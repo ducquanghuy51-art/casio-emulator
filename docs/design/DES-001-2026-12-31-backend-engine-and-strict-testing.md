@@ -1,290 +1,265 @@
-# DES-001: Thiết kế Kiến trúc Backend Engine & Hệ thống Kiểm thử Nghiêm ngặt cho Casio fx-580VN X
+# DES-001: Thiết kế Kiến trúc Backend Engine Đa Nền tảng Hiệu năng Cao & Hệ thống Kiểm thử Nghiêm ngặt (Casio fx-580VN X)
 
-- **Mã tài liệu:** `DES-001`
+- **Mã tài liệu:** `DES-001` (v1.1 — Cập nhật yêu cầu Đa nền tảng Web/Android/iOS/PC/macOS & Hiệu năng cao)
 - **Ngày tạo:** `2026-12-31`
 - **Trạng thái:** `PROPOSED` (Chờ triển khai theo kế hoạch đi kèm)
 - **Kế hoạch thực thi bắt buộc đi kèm:** [`PLAN-001-2026-12-31-backend-engine-implementation.md`](../plans/PLAN-001-2026-12-31-backend-engine-implementation.md)
 - **Nguồn sự thật duy nhất (SSOT):** [`casio-fx580vnx-kb/`](../../casio-fx580vnx-kb/README.md)
-- **Phạm vi ưu tiên:** **100% Backend-First (Headless Core Engine + Strict Testing)** — tạm hoãn phát triển Frontend sản phẩm; chỉ cho phép công cụ kiểm thử tối giản (CLI REPL / trang debug thô) khi cần bấm thử xác nhận hành vi backend.
+- **Phạm vi ưu tiên:** **100% Backend-First (Headless High-Performance Rust Core + WASM/FFI Bindings + Strict 7-Layer Testing)** — tạm hoãn phát triển Frontend sản phẩm; chỉ cung cấp công cụ kiểm thử tối giản (`casio-cli` REPL / trang HTML thô gọi WASM) khi cần test nhanh.
+
+### Lịch sử hiệu đính tài liệu
+| Phiên bản | Ngày | Nội dung thay đổi |
+| :---: | :---: | --- |
+| `v1.0` | `2026-12-31` | Phác thảo kiến trúc Backend-First (TypeScript) & hệ thống kiểm thử 6 tầng `G1–G6`. |
+| `v1.1` | `2026-12-31` | Chuyển lõi sang **Rust (`casio-core`)** biên dịch đa nền tảng (**WASM** cho Web + **Native C ABI / FFI** cho Android, iOS, Windows, Linux, macOS), thiết kế số học thập phân zero-allocation **`Dec24`**, và bổ sung cổng kiểm thử **`G7` (Performance Budget & Native/WASM Parity)**. |
 
 ---
 
-## 1. Mục tiêu Thiết kế & Ràng buộc Không thỏa hiệp
+## 1. Mục tiêu Thiết kế, Ma trận Nền tảng & Ràng buộc Bất biến
 
-### 1.1 Mục tiêu cốt lõi
-Xây dựng **lõi mô phỏng Casio fx-580VN X chạy hoàn toàn không giao diện (headless)**, đạt độ trung thực cấp phần cứng trên đủ **12 chế độ `MENU`**, **13 mức ưu tiên toán tử**, **4 loại ngăn xếp**, **10 mã lỗi**, **47 hằng số CODATA 2014**, **40 phép đổi đơn vị NIST SP 811**, và **50 phím vật lý (5 lớp chức năng)**, đồng thời đi kèm **hệ thống kiểm thử 6 tầng nghiêm ngặt** bảo đảm mọi thay đổi đều có thể kiểm chứng tự động.
+### 1.1 Mục tiêu Đa nền tảng (1 Lõi Duy nhất — Chạy Mọi Nơi)
+Xây dựng **một lõi mô phỏng Casio fx-580VN X duy nhất (`casio-core`)** không lặp logic giữa các nền tảng, phục vụ đồng thời:
+
+| Nền tảng đích | Định dạng đóng gói Backend | Cách tích hợp / Vỏ ứng dụng (giai đoạn sau) |
+| --- | --- | --- |
+| **Web (nhúng vào website / LMS / SPA)** | **WebAssembly (`wasm32-unknown-unknown`)** + `@casio/web-sdk` (TypeScript, hỗ trợ chạy trong **Web Worker** không chặn UI thread) | Nhúng qua `<script>`, npm package, iframe, React/Vue/Svelte/Vanilla JS |
+| **Android (ứng dụng độc lập)** | Thư viện native **`.so`** (`aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`) qua **C ABI / UniFFI / `flutter_rust_bridge`** | Flutter (`dart:ffi`), Tauri v2 Mobile, hoặc Android Native (Kotlin/JNI) |
+| **iOS (ứng dụng độc lập)** | Thư viện tĩnh **`XCFramework` (`.a`)** (`aarch64-apple-ios`, `aarch64-apple-ios-sim`) qua **C ABI / UniFFI / `flutter_rust_bridge`** | Flutter (`dart:ffi`), Tauri v2 Mobile, hoặc iOS Native (Swift) |
+| **PC — Windows & Linux (ứng dụng độc lập)** | Thư viện native **`.dll`** (`x86_64/aarch64-pc-windows-msvc`) & **`.so`** (`x86_64/aarch64-unknown-linux-gnu`) | Flutter Desktop, Tauri v2 Desktop (nhẹ RAM hơn Electron), hoặc Native |
+| **macOS (ứng dụng độc lập)** | **Universal Binary `.dylib` / `.a`** (`aarch64-apple-darwin` + `x86_64-apple-darwin`) | Flutter macOS, Tauri v2 macOS, hoặc Swift/AppKit |
+| **CI & Conformance Runner (Node.js)** | Chạy song song **Native CLI/Test (`cargo test`)** VÀ **WASM module** cắm thẳng vào [`tests/conformance/runner.mjs`](../../tests/conformance/runner.mjs) | Chứng minh **bit-for-bit parity** giữa Native và Web |
+
+> **Tính tách rời vỏ UI (UI-Shell Agnostic):** Vì `casio-core` xuất ra cả **WASM** và **C ABI (`casio_core.h`)**, về sau dù chọn **Flutter** (1 codebase UI cho Web + Android + iOS + PC + macOS), **Tauri v2**, hay **Native riêng từng nền tảng**, toàn bộ backend vẫn giữ nguyên 100% không cần viết lại.
 
 ### 1.2 Các nguyên tắc bất biến (Non-Negotiable Invariants)
-1. **Zero UI / DOM Coupling:** Toàn bộ gói `@casio/core` chạy thuần trên Node.js (ESM) và sau này có thể chạy trong trình duyệt/WebWorker mà không import `window`, `document`, React, hay bất kỳ framework UI nào.
-2. **100% SSOT-Driven Data:** Không hardcode bảng phím, 12 chế độ, `SETUP`, `OPTN`, 47 hằng số, 40 đơn vị, 10 mã lỗi hay 17 chỉ báo LCD. Toàn bộ được nạp và kiểm chứng trực tiếp từ [`casio-fx580vnx-kb/02-core-data/`](../../casio-fx580vnx-kb/02-core-data/).
-3. **Cấm dùng trực tiếp `IEEE-754 float64` cho kết quả & làm tròn:** Mọi phép tính số thực phải chạy trên số học thập phân độ chính xác cao (`Decimal15`: tính nội bộ **15 chữ số có nghĩa**, dùng 5–10 chữ số bảo vệ trung gian, làm tròn chuẩn `ROUND_HALF_UP`, miền `±1×10⁻⁹⁹ .. ±9.999999999×10⁹⁹`, underflow về `0`, overflow ném `Math ERROR`).
-4. **Cấm rò rỉ `NaN`, `Infinity`, `-0`, hoặc ngoại lệ JS chưa bắt:** Mọi lỗi hợp lệ đều phải ánh xạ về đúng 1 trong 10 `CasioErrorCode` kèm vị trí token lỗi (`errorSpan`) để phục vụ phím `[◀]`/`[▶]`.
-5. **Tính tất định tuyệt đối (Deterministic Execution):** Mọi lệnh ngẫu nhiên (`Ran#`, `RanInt#`) phải hỗ trợ tiêm `seed` từ ngoài khi chạy kiểm thử.
-6. **Tạm hoãn Frontend:** Không khởi tạo ứng dụng frontend đầy đủ (Next.js/React/Flutter/CSS hoàn chỉnh) cho đến khi Backend vượt qua **100%** các cổng kiểm thử trong Mục 6.
+1. **Zero OS / GUI / DOM Coupling trong `casio-core`:** Crate lõi thuần logic tính toán, không gọi filesystem, network, clock hệ thống, hay bất kỳ API UI nào.
+2. **100% SSOT-Driven tại thời điểm biên dịch (`build.rs`):** Toàn bộ 7 tệp JSON trong [`casio-fx580vnx-kb/02-core-data/`](../../casio-fx580vnx-kb/02-core-data/) được sinh thành hằng số tĩnh Rust (`const` / `static` tables) lúc build — **0ms chi phí parse JSON lúc khởi chạy**, **0% lệch dữ liệu** giữa SSOT và binary.
+3. **Số học thập phân tốc độ mã máy (`Dec24`, Zero-Allocation, Cấm `f64` cho kết quả/làm tròn):** Dùng kiểu `Copy` đặt hoàn toàn trên stack (`i128` định trị `24–28` chữ số + `i16` số mũ), chuẩn hóa về **15 chữ số nội bộ** (`10` hiển thị + `5` chữ số bảo vệ, `ROUND_HALF_UP`), loại bỏ hoàn toàn GC pause và sai số nhị phân `IEEE-754`.
+4. **Cấm panic / `NaN` / `Infinity` / `-0`:** Toàn bộ hàm công khai trả về `Result<T, CasioError>` ánh xạ chính xác 1 trong 10 mã lỗi kèm `error_span` cho phím `[◀]/[▶]`. Mọi `unwrap()` trong mã runtime đều bị cấm bằng lint `#![deny(clippy::unwrap_used, clippy::panic)]`.
+5. **Tính tất định tuyệt đối (Deterministic):** Không phụ thuộc kiến trúc CPU hay thư viện toán `libm` khác nhau giữa macOS/Linux/Windows/Android/iOS/WASM — mọi hàm siêu việt (`sin`, `cos`, `exp`, `ln`, `atan`, ...) chạy bằng thuật toán thập phân thuần Rust trên `Dec24` → kết quả **giống nhau từng bit trên mọi nền tảng**.
+6. **Tạm hoãn Frontend:** Không xây dựng giao diện sản phẩm cho đến khi Backend vượt qua **100%** cả **7 cổng kiểm thử (`G1 → G7`)**.
 
 ---
 
-## 2. Lựa chọn Công nghệ & Cấu trúc Mã nguồn Backend
+## 2. Lựa chọn Công nghệ & Cấu trúc Cargo Workspace
 
-### 2.1 Công nghệ cốt lõi
-- **Ngôn ngữ:** TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`), biên dịch sang Node.js ESM (`"type": "module"`, target ES2022, Node.js `>= 22`).
-- **Thư viện số học duy nhất cho lõi:** `decimal.js` (nhẹ, không phụ thuộc ngoài, hỗ trợ cấu hình `precision`, `rounding: Decimal.ROUND_HALF_UP`, lượng giác/log/mũ thập phân). Phần hữu tỷ/căn thức/nguyên 32-bit dùng `BigInt` chuẩn của JS để bảo đảm chính xác tuyệt đối.
-- **Công cụ kiểm thử:**
-  - `vitest` + `@vitest/coverage-v8` cho unit test, property-based test (`fast-check` — devDependency thuần test), và đo phủ mã nguồn (coverage gate).
-  - Runner tuân thủ sẵn có: [`tests/conformance/runner.mjs`](../../tests/conformance/runner.mjs) (`12 suites / 161+ cases`).
-  - Runner kiểm thử vàng theo chuỗi phím mới: `scripts/run-golden-tests.mjs` chạy toàn bộ [`casio-fx580vnx-kb/05-golden-tests/`](../../casio-fx580vnx-kb/05-golden-tests/) (`5 suites / 36+ cases`).
+### 2.1 Chuỗi công cụ (Toolchain)
+- **Ngôn ngữ lõi:** **Rust** (`edition = "2024"` / `rustc >= 1.85`; môi trường hiện tại đã có sẵn `rustc 1.100.0`, `cargo 1.100.0`).
+- **Tối ưu hiệu năng & kích thước:**
+  - Profile `[profile.release]`: `opt-level = 3`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"` (cho WASM/FFI), `strip = true`.
+  - Profile `[profile.wasm-release]`: `opt-level = "z"`, `lto = "fat"`, kết hợp `wasm-opt -Oz` để giữ dung lượng WASM `< 250 KB` sau gzip/brotli.
+- **Phụ thuộc tối giản (Zero-bloat):**
+  - `casio-core`: hầu như **0 dependency nặng** (chỉ dùng `serde` cho serialization giao tiếp FFI/WASM/JSON-test và crate nhỏ cố định nếu cần cho big-int fallback khi phân số vượt 128-bit).
+  - `casio-wasm`: `wasm-bindgen`, `serde-wasm-bindgen`.
+  - `casio-ffi`: C ABI chuẩn (`extern "C"`) + sinh header tự động (`cbindgen`) hoặc `uniffi` khi tích hợp Swift/Kotlin.
+  - Kiểm thử & Đo hiệu năng: `proptest` (Property-based & Fuzzing), `criterion` (Micro-benchmarks & regression tracking), `cargo-llvm-cov` (Coverage Gate), kết hợp Node.js `tests/conformance/runner.mjs` & `scripts/run-golden-tests.mjs`.
 
-### 2.2 Cấu trúc thư mục dự kiến cho Backend
+### 2.2 Cấu trúc Workspace Backend
 
 ```text
 casio-emulator/
-├── package.json                        # Scripts kiểm thử tập trung (test, test:unit, test:conformance, test:golden, test:fuzz, test:all)
-├── tsconfig.json
+├── Cargo.toml                           # Rust workspace root (4 crates)
+├── package.json                         # Script điều phối CI chung (SSOT + Rust + WASM + Conformance + Golden)
+├── crates/
+│   ├── casio-core/                      # LÕI THUẦN HEADLESS (chạy mọi nền tảng)
+│   │   ├── build.rs                     # Đọc casio-fx580vnx-kb/02-core-data/*.json -> sinh static const tables
+│   │   ├── benches/                     # Benchmark hiệu năng (Criterion) -> Gate G7
+│   │   │   ├── kernel_bench.rs          # Dec24 arithmetic, trig, exp/ln, FACT
+│   │   │   └── solvers_bench.rs         # ∫ (GK15), d/dx, SOLVE, Matrix 4x4, Poly4, Table 45 rows
+│   │   ├── src/
+│   │   │   ├── lib.rs                   # Public Rust API (#![deny(clippy::unwrap_used, clippy::panic)])
+│   │   │   ├── ssot.rs                  # Static tables sinh từ build.rs (50 keys, 12 modes, 47 const, 40 conv, 10 err, 17 ind)
+│   │   │   ├── types.rs                 # CasioError, CalcMode, SetupState, CalcValue, VirtualDisplayFrame
+│   │   │   ├── kernel/
+│   │   │   │   ├── dec24.rs             # Stack-only Copy decimal (i128 mantissa + i16 exp, zero-alloc hot path)
+│   │   │   │   ├── transcendental.rs    # Thuật toán thập phân thuần Rust: exp, ln, log10, sin, cos, tan, asin, acos, atan, sinh..tanh
+│   │   │   │   ├── exact_rational.rs    # Phân số tối giản i128 (fallback BigInt), hỗn số, quy tắc ≤ 10 ký tự
+│   │   │   │   ├── exact_surd.rs        # (a√b + c√d)/e & bội π (|x| < 10⁶), hạ cấp mượt sang Dec24
+│   │   │   │   ├── exact_trig.rs        # Argument reduction chính xác & bảng góc đặc biệt bội 15° (π/12)
+│   │   │   │   ├── power_root.rs        # Cơ số âm & mũ hữu tỷ mẫu lẻ (x^y, x√y), 0^0 -> Math ERROR
+│   │   │   │   ├── arithmetic_ext.rs    # %, FACT, GCD/LCM, ÷R, nPr/nCr, x!, Int/Intg, °′″, Recurring, Pol/Rec
+│   │   │   │   ├── numerical.rs         # ∫ (Gauss-Kronrod G7-K15), d/dx (Richardson), Σ, ∏, SOLVE (Newton/Brent)
+│   │   │   │   ├── domain_guard.rs      # Kiểm tra miền đầu vào chính thức toàn bộ hàm
+│   │   │   │   └── rng.rs               # SplitMix64/Xoshiro PRNG có seed tất định cho Ran# / RanInt#
+│   │   │   ├── parser/
+│   │   │   │   ├── tokens.rs
+│   │   │   │   ├── lexer.rs             # SCI_LITERAL (×10^x), IMPLICIT_MUL, hậu tố, CONV, CONST, Base-N prefix
+│   │   │   │   ├── stack_tracker.rs     # Numeric(10 / Complex 5), Command(24), Matrix(3), Vector(5)
+│   │   │   │   ├── ast.rs               # Arena-allocated AST (Vec<ExprNode> phẳng, không Box đệ quy -> cache-friendly!)
+│   │   │   │   └── parser.rs            # Pratt parser chính xác 13 mức ưu tiên + error_span
+│   │   │   ├── state/
+│   │   │   │   ├── setup.rs             # 14 mục SETUP & mặc định
+│   │   │   │   ├── memory.rs            # Ans, PreAns, A–F, x/y/z, M, MatA–D, VctA–D, Stat, Dist, Table, History
+│   │   │   │   └── reset_policy.rs      # Ma trận xóa khi Mode Switch / AC / RESET 1,2,3
+│   │   │   ├── modes/                   # 12 Mode Engines độc lập (01_calculate.rs .. 12_ratio.rs)
+│   │   │   ├── formatter/
+│   │   │   │   ├── output.rs            # MathO/DecimalO/LineO, S⇔D cycle, Fix/Sci/Norm, Rnd, ENG, Decimal Mark
+│   │   │   │   └── status_bar.rs        # Tập cờ 17 chỉ báo LCD
+│   │   │   ├── controller/
+│   │   │   │   ├── keymap.rs            # Tra cứu 50 phím × 5 lớp màu từ SSOT
+│   │   │   │   ├── editor.rs            # MathI 2D box tree & LineI 1D buffer, INS, DEL, UNDO
+│   │   │   │   ├── menu_fsm.rs          # MENU (12 chế độ), SETUP (4 trang), OPTN (theo ngữ cảnh)
+│   │   │   │   └── engine.rs            # Facade `CalculatorEngine` (press_key, evaluate, execute_conformance)
+│   │   │   └── conformance.rs           # Bộ thực thi 32 dạng đầu vào conformance (dùng chung cho Native & WASM!)
+│   │   └── tests/
+│   │       ├── conformance_native.rs    # Chạy 12 suites (161+ cases) trực tiếp ở tốc độ native
+│   │       ├── golden_native.rs         # Chạy 5 suites (36+ cases) bấm phím ở tốc độ native
+│   │       ├── property_invariants.rs   # proptest 12 nhóm bất biến đại số
+│   │       └── fuzz_stress.rs           # 10,000+ biểu thức & chuỗi phím ngẫu nhiên
+│   ├── casio-ffi/                       # C ABI & FFI cho Android, iOS, Windows, Linux, macOS
+│   │   ├── src/lib.rs                   # Opaque handle `CasioHandle*`, JSON/binary command API, memory-safe free
+│   │   └── include/casio_core.h         # C header sinh tự động bằng cbindgen
+│   ├── casio-wasm/                      # WebAssembly binding cho Web & Node.js
+│   │   └── src/lib.rs                   # #[wasm_bindgen] WasmCalculator (pressKey, evaluate, executeConformance)
+│   └── casio-cli/                       # Công cụ kiểm thử dòng lệnh tối giản (REPL + JSON-RPC runner)
+│       └── src/main.rs
 ├── packages/
-│   └── core/                           # Lõi Backend thuần headless (@casio/core)
-│       ├── src/
-│       │   ├── index.ts                # Public Headless API
-│       │   ├── types/                  # Kiểu chuẩn: CasioError, CalcMode, SetupState, CalcValue, DisplayFrame
-│       │   ├── ssot/                   # Nạp & kiểm chứng dữ liệu từ casio-fx580vnx-kb/02-core-data/
-│       │   ├── kernel/                 # Lõi toán học độc lập
-│       │   │   ├── decimal15.ts        # Số học thập phân 15 chữ số, overflow/underflow, Fix/Sci/Norm/Rnd
-│       │   │   ├── exact-rational.ts   # Phân số tối giản BigInt, hỗn số, quy tắc ≤ 10 ký tự
-│       │   │   ├── exact-surd.ts       # Đóng đại số căn thức (a√b + c√d)/e & bội π (|x| < 10⁶)
-│       │   │   ├── exact-trig.ts       # Bảng chính xác góc đặc biệt bội 15° (π/12) & argument reduction
-│       │   │   ├── power-root.ts       # Quy tắc cơ số âm & mũ hữu tỷ mẫu lẻ (x^y, x√y)
-│       │   │   ├── arithmetic-ext.ts   # %, FACT, GCD/LCM, ÷R, nPr/nCr, x!, Int/Intg, °′″, Recurring, Pol/Rec
-│       │   │   ├── numerical.ts        # ∫ (Gauss-Kronrod G7-K15), d/dx (Richardson), Σ, ∏, SOLVE (Newton/Brent)
-│       │   │   ├── domain-guard.ts     # Bảng kiểm tra miền đầu vào chính thức cho toàn bộ hàm
-│       │   │   └── rng.ts              # PRNG có seed cho Ran# / RanInt#
-│       │   ├── parser/                 # Lexer + Pratt Parser 13 mức + Bộ đếm Stack tường minh
-│       │   │   ├── tokens.ts
-│       │   │   ├── lexer.ts            # Xử lý ×10^x gắn literal, nhân ngầm, tiền tố Base-N, ký hiệu kỹ thuật
-│       │   │   ├── stack-tracker.ts    # Numeric(10 / Complex 5), Command(24), Matrix(3), Vector(5)
-│       │   │   ├── ast.ts
-│       │   │   └── parser.ts           # Chính xác 13 mức ưu tiên + báo lỗi có vị trí token
-│       │   ├── state/                  # Trạng thái máy & Bộ nhớ
-│       │   │   ├── setup-state.ts      # 14 mục SETUP + giá trị mặc định chuẩn
-│       │   │   ├── memory-store.ts     # Ans, PreAns, A-F, x/y/z, M, MatA-D, VctA-D, Stat, Dist, Table, History
-│       │   │   └── reset-policy.ts     # Ma trận xóa dữ liệu theo Mode Switch / AC / RESET 1,2,3
-│       │   ├── modes/                  # 12 Mode Engines riêng biệt (1 tệp / 1 chế độ)
-│       │   │   ├── 01-calculate.ts     # + CALC & SOLVE state machine
-│       │   │   ├── 02-complex.ts
-│       │   │   ├── 03-base-n.ts
-│       │   │   ├── 04-matrix.ts
-│       │   │   ├── 05-vector.ts
-│       │   │   ├── 06-statistics.ts
-│       │   │   ├── 07-distribution.ts
-│       │   │   ├── 08-table.ts
-│       │   │   ├── 09-equation-func.ts
-│       │   │   ├── 10-inequality.ts
-│       │   │   ├── 11-verify.ts
-│       │   │   └── 12-ratio.ts
-│       │   ├── formatter/              # Định dạng xuất & khung hiển thị ảo
-│       │   │   ├── output-formatter.ts # MathO / DecimalO / LineO, S⇔D cycle, Recurring, ENG, Decimal Mark
-│       │   │   └── status-bar.ts       # Tính toán tập cờ 17 chỉ báo LCD từ trạng thái máy
-│       │   ├── controller/             # Điều khiển phím vật lý & bộ soạn thảo
-│       │   │   ├── keymap-resolver.ts  # Ánh xạ 50 key_id qua 5 lớp màu từ keymap.json
-│       │   │   ├── editor-buffer.ts    # MathI 2D box tree & LineI 1D buffer, INS, DEL, UNDO
-│       │   │   ├── menu-fsm.ts         # Máy trạng thái MENU (12 chế độ), SETUP (4 trang), OPTN (theo ngữ cảnh)
-│       │   │   └── calculator-engine.ts# Facade gom toàn bộ thành 1 máy tính hoàn chỉnh (pressKey / evaluate)
-│       │   └── adapters/
-│       │       ├── conformance-adapter.ts # Đấu nối trực tiếp vào tests/conformance/runner.mjs
-│       │       └── golden-adapter.ts      # Đấu nối trực tiếp vào 05-golden-tests/*.json
-│       └── tests/
-│           ├── unit/                   # Unit tests theo từng module lõi & chế độ
-│           ├── property/               # Property-based & algebraic invariant tests
-│           └── fuzz/                   # Keystroke & expression fuzzer (chống crash/NaN)
+│   └── web-sdk/                         # Lớp vỏ TypeScript siêu mỏng nhúng vào Web & nối Node.js test runner
+│       ├── src/index.ts                 # Khởi tạo WASM (hỗ trợ cả Main Thread & Web Worker)
+│       ├── src/worker.ts                # Web Worker wrapper (không chặn UI khi chạy ∫ / SOLVE)
+│       ├── conformance-adapter.mjs      # Đấu nối WASM vào tests/conformance/runner.mjs
+│       └── golden-adapter.mjs           # Đấu nối WASM vào scripts/run-golden-tests.mjs
+├── scripts/
+│   ├── run-golden-tests.mjs             # Runner Node.js chạy casio-fx580vnx-kb/05-golden-tests/*.json
+│   └── check-parity.mjs                 # Đối chiếu bit-for-bit kết quả giữa Native (casio-cli) & WASM
 └── tools/
-    └── debug-shell/                    # CHỈ LÀ CÔNG CỤ TEST TỐI GIẢN (tùy chọn sau khi core pass)
-        ├── cli-repl.mjs                # Terminal REPL gõ biểu thức hoặc chuỗi key_id, in màn hình + status bar
-        └── mini-harness.html           # (Tùy chọn, không framework) 1 file HTML cực gọn chỉ bấm thử 1 vài phím
+    └── debug-shell/                     # Tùy chọn cực gọn sau khi backend pass 100%
+        └── mini-harness.html            # 1 file HTML thuần gọi WASM trực tiếp, không framework UI
 ```
 
 ---
 
-## 3. Thiết kế Chi tiết Từng Phân hệ Backend
+## 3. Thiết kế Hiệu năng Cao cho Lõi Toán học & Thực thi
 
-### 3.1 Phân hệ `ssot/` — Nạp Dữ liệu Từ Kho Tri thức Duy nhất
-- Đọc toàn bộ 7 tệp JSON trong `casio-fx580vnx-kb/02-core-data/` ở thời điểm khởi tạo (hoặc bước build tạo JSON bundle bất biến).
-- Cung cấp các bảng tra cứu read-only đã đóng băng (`Object.freeze`):
-  - `getKeyDefinition(keyId)` → đầy đủ 5 lớp màu.
-  - `getModeDefinition(modeId | menuCode)` → khóa cứng 12 chế độ `1..9, A..C`.
-  - `getScientificConstant(symbol)` → trả về `Decimal15` từ đúng chuỗi CODATA 2014 (`47` hằng số).
-  - `getMetricConversion(code)` → hệ số tuyến tính + phân số chính xác `exact_rational` (vd `cm▸in = 50/127`, `km/h▸m/s = 5/18`) hoặc công thức nhiệt độ `°C ↔ °F`.
-  - `getErrorMeta(errorCode)` → nhãn EN/VI & hành vi khôi phục.
+### 3.1 Kiểu số thập phân đặt trên Stack `Dec24` (Zero-Allocation Hot Path)
+Thay vì lưu số thập phân bằng mảng byte trên heap (như `decimal.js` hay `BigDecimal`), thiết kế **`Dec24`** vừa khít trong thanh ghi/stack (`Copy`, `24 bytes`, không cấp phát bộ nhớ động):
 
-### 3.2 Phân hệ `kernel/` — Mô hình Giá trị Kép & Toán học Chính xác
+```rust
+#[derive(Copy, Clone, Debug, Eq, PartialEq)]
+pub struct Dec24 {
+    /// Định trị có dấu, chuẩn hóa về khoảng [10^23, 10^24 - 1] (hoặc 0).
+    /// i128 chứa được tối đa 38 chữ số thập phân -> cộng/trừ/nhân trung gian an toàn, không tràn.
+    mantissa: i128,
+    /// Số mũ cơ số 10 sao cho giá trị thực = mantissa * 10^exp.
+    /// Biên Casio fx-580VN X: ±1e-99 .. ±9.999999999e99.
+    exp: i16,
+}
+```
 
-#### A. Mô hình `CalcValue` (Dual Representation)
-Mọi giá trị thực được biểu diễn bởi cấu trúc phân biệt rõ **dạng chính xác (`exact`)** và **giá trị thập phân nội bộ (`decimal`)**:
+- **Tại sao chọn 24 chữ số nội bộ cho tính toán trung gian rồi làm tròn về 15 chữ số?**
+  - `Casio fx-580VN X` tính nội bộ **15 chữ số** và hiển thị **10 chữ số**.
+  - Giữ **24 chữ số** (`i128` vẫn dư 14 chữ số chống tràn khi nhân/tích lũy) đảm bảo sai số làm tròn trung gian ở chuỗi dài (như `∫` G7-K15, khử Gauss `4×4`, đa thức bậc 4, `Inverse Normal`) luôn `< 10⁻²⁰` — hoàn toàn vô hình ở chữ số thứ 15!
+  - Tại ranh giới mỗi phép toán chuẩn Casio (hoặc trước khi xuất kết quả / lưu `Ans`), gọi `round_to_15_sig_figs_half_up()` và kiểm tra biên:
+    - `|x| < 10⁻⁹⁹` → `Dec24::ZERO` (không bao giờ có `-0`).
+    - `|x| ≥ 10¹⁰⁰` → `Err(CasioError::MathError)`.
+- **Tốc độ dự kiến:**
+  - `+`, `−`, `×`, `÷` trên `Dec24`: `~15–40 ns` trên x86_64/ARM64 (nhanh gấp **50×–100×** so với JS `decimal.js`).
+  - `sin`, `cos`, `tan`, `exp`, `ln`, `atan` thuần thập phân (argument reduction + đa thức minimax / Taylor-Cordic tối ưu): `~0.5–2 µs`.
+  - Kết quả giống nhau **100% từng bit** trên Linux, macOS, Windows, Android, iOS và WebAssembly (vì không phụ thuộc `f64` hay `libm` của từng hệ điều hành!).
 
+### 3.2 Arena-Allocated Flat AST & Zero-Copy Parser
+- Parser không dùng `Box<Expr>` cấp phát rời rạc từng nút trên heap mà dùng **`Vec<ExprNode>` phẳng (Arena / Index-based AST)** tái sử dụng buffer giữa các lần tính → cache-friendly, giảm 90% số lần cấp phát heap, phù hợp cực tốt với môi trường WASM linear memory và mobile.
+- Bộ đếm ngăn xếp (`StackTracker`) duy trì 4 biến đếm `u8` cố định: `numeric_depth` (`≤ 10`, hoặc `≤ 5` trong `Complex`), `command_depth` (`≤ 24`), `matrix_depth` (`≤ 3`), `vector_depth` (`≤ 5`) — chi phí kiểm tra bằng `O(1)` (`1` lệnh so sánh CPU).
+
+### 3.3 Chiến lược Hiệu năng cho Các Tác vụ Nặng (Solvers & Numerical)
+- **Tích phân `∫` (Gauss-Kronrod G7-K15 thích nghi):** Lưu trọng số & nút G7-K15 dạng hằng số `const Dec24` tĩnh; dùng hàng đợi ưu tiên (binary heap trên `Vec` cố định kích thước) chỉ chia đôi đoạn có ước lượng sai số lớn nhất → hội tụ trong `15–150` lượt đánh giá (`< 1 ms` trên native, `< 3 ms` trên WASM), giới hạn cứng `max_evals = 15_000` để ném `Time Out` không bao giờ treo.
+- **Đạo hàm `d/dx`:** Bảng ngoại suy Richardson tối đa 8 bậc đặt hoàn toàn trên mảng tĩnh `[[Dec24; 8]; 8]` (stack-only).
+- **`SOLVE`:** Damped Newton-Raphson kết hợp Secant/Brent fallback, ngân sách tối đa `200` vòng lặp (`< 1 ms`).
+- **Đa thức bậc 3 & 4 (`Equation/Func` & `Inequality`):** Giải tích trực tiếp cho bậc 2; khử nghiệm thực + Aberth-Ehrlich hội tụ bậc 3 trên `Complex<Dec24>` (hội tụ 15 chữ số chỉ sau `8–15` vòng lặp, `< 100 µs`).
+- **Web Worker cho Web SDK (`packages/web-sdk`):** Mặc định hỗ trợ chạy đồng bộ cực nhanh trên main thread cho phép tính thường (`< 200 µs`) và tùy chọn đẩy sang **Web Worker** khi người dùng chạy vòng lặp tích phân/SOLVE nặng hoặc nhấn `[AC]` để hủy tác vụ đang chạy giống máy thật!
+
+---
+
+## 4. Hợp đồng Giao diện Đa Nền tảng (`C ABI` & `WASM`)
+
+### 4.1 Giao diện C ABI (`crates/casio-ffi` — Android / iOS / Windows / macOS / Linux)
+Giao diện cực nhỏ gọn, an toàn bộ nhớ, tương thích hoàn hảo với `dart:ffi` (Flutter), Swift, Kotlin/JNI, C/C++, C#:
+
+```c
+typedef struct CasioHandle CasioHandle;
+
+CasioHandle* casio_new(void);
+void         casio_free(CasioHandle* handle);
+void         casio_reset_all(CasioHandle* handle);
+
+/* Thực thi lệnh (press_key, evaluate, apply_setup, set_mode, execute_conformance)
+ * Đầu vào & đầu ra dạng UTF-8 JSON (dễ dùng, tương thích mọi ngôn ngữ);
+ * Với hot path nút bấm có thể gọi trực tiếp casio_press_key(handle, key_code). */
+char*        casio_dispatch_json(CasioHandle* handle, const char* req_json);
+char*        casio_press_key(CasioHandle* handle, uint8_t key_enum);
+void         casio_string_free(char* ptr);
+```
+
+### 4.2 Giao diện WASM & Web SDK (`crates/casio-wasm` + `packages/web-sdk`)
 ```ts
-export type ExactForm =
-  | { kind: "rational"; num: bigint; den: bigint } // den > 0, gcd(|num|, den) = 1
-  | {
-      kind: "surd";
-      // Biểu diễn (a * sqrt(r1) + b * sqrt(r2)) / den
-      // Phủ đầy đủ căn đơn, cộng/trừ căn, sin/cos/tan bội 15° như (√6 ± √2)/4, 2 ± √3
-      terms: Array<{ coeff: bigint; radicand: bigint }>; // tối đa 2 hạng tử không âm, radicand square-free
-      den: bigint;
-    }
-  | { kind: "pi_multiple"; num: bigint; den: bigint }; // (num/den) * π, chỉ hợp lệ khi |value| < 10^6
-
-export interface RealValue {
-  kind: "real";
-  decimal: Decimal15;         // Luôn tồn tại, 15 chữ số nội bộ
-  exact?: ExactForm;          // Tồn tại nếu kết quả đóng trong lớp chính xác của MathO
-  recurring?: RecurringForm;  // Dạng tuần hoàn phát hiện từ rational (mẫu chứa ước nguyên tố ≠ 2, 5)
-}
-
-export interface ComplexValue {
-  kind: "complex";
-  re: RealValue;
-  im: RealValue;
+export class CasioEmulator {
+  static async create(options?: { worker?: boolean }): Promise<CasioEmulator>;
+  resetAll(): void;
+  applySetup(setup: Partial<SetupConfig>): void;
+  setMode(mode: CalcMode): void;
+  pressKey(keyId: KeyId): VirtualDisplayFrame;
+  pressSequence(keyIds: KeyId[]): VirtualDisplayFrame;
+  evaluateExpression(expr: string): EvalResult;
+  executeConformance(testCase: ConformanceTestCase): ConformanceActualResult;
+  dispose(): void;
 }
 ```
-
-- **Quy tắc hạ cấp mượt (Graceful Exact Downgrade):**
-  - Bất kỳ phép toán nào vượt khỏi cấu trúc đóng (vd `√2 + √3 + √5` thành 3 hạng tử, tử/mẫu vượt giới hạn 10 ký tự phân số, `|k·π| ≥ 10⁶`, hoặc gọi `ln(2)`, `∫`, `SOLVE`) → xóa trường `exact` và giữ `decimal: Decimal15` chính xác 15 chữ số.
-- **Quy tắc `Decimal15`:**
-  - Dùng `Decimal.clone({ precision: 22, rounding: Decimal.ROUND_HALF_UP })` cho phép tính trung gian, sau mỗi toán tử/kết thúc biểu thức chuẩn hóa về 15 chữ số có nghĩa (`toSignificantDigits(15)`).
-  - Kiểm tra biên sau chuẩn hóa:
-    - `|x| === 0` hoặc `|x| < 1e-99` → chuẩn hóa về `+0` (loại bỏ `-0`).
-    - `|x| >= 1e100` hoặc `!x.isFinite()` → ném `CasioError("Math ERROR")`.
-
-#### B. Các phép toán đặc thù dễ sai của Casio fx-580VN X
-1. **Lượng giác & Argument Reduction:**
-   - Rút gọn góc theo chu kỳ bằng số học chính xác trước khi tính (`Deg`: mod `360`, `Rad`: đối chiếu bội hữu tỷ của `π` nếu là `PiMultiple`, `Gra`: mod `400`).
-   - Đảm bảo chính xác tuyệt đối tại các góc biên: `sin(180°) = 0`, `cos(90°) = 0`, `tan(90°) → Math ERROR`, và trả `ExactForm` dạng `surd` cho mọi góc bội `15°` ở `MathO`.
-2. **Cơ số âm & số mũ hữu tỷ (`power-root.ts`):**
-   - `x^y` khi `x < 0`: nếu `y` có dạng hữu tỷ tối giản `m/q` với `q` lẻ (kể cả số nguyên `q = 1`), tính `((-1)^m) * |x|^(m/q)`. Nếu `q` chẵn hoặc vô tỷ → `Math ERROR` (trong `Calculate`).
-   - `0^0` → luôn ném `Math ERROR`.
-3. **Phân tích thừa số nguyên tố (`FACT`):**
-   - Nhận số nguyên `2 ≤ n ≤ 9,999,999,999`. Phân tích bằng chia thử nhanh (wheel factorization đến `√n ≤ 10⁵`, mất `< 1ms`). Nếu còn thừa số nguyên tố `> 3` chữ số không phân tích hết? Trên fx-580VN X, nếu phần dư là số nguyên tố `> 1,000,000` (hoặc có thừa số `> 1000` không chia hết trong giới hạn thử của máy phần cứng — gắn cờ lưu ý đối chiếu nếu cần, mặc định chuẩn toán học chia hết đến `√n` cho mọi `n < 10¹⁰` vì `√(10¹⁰) = 10⁵` chỉ có `9,592` số nguyên tố).
-4. **Giải tích số (`numerical.ts`):**
-   - **`∫(f, a, b, tol)`:** Gauss-Kronrod thích nghi 7–15 điểm (G7-K15), `tol` mặc định `1e-5`, tối thiểu `1e-14` (`tol < 1e-14 → Argument ERROR`), giới hạn độ sâu chia đoạn (`maxSubdivisions = 512`, `maxEvals = 15000`) → quá ngân sách ném `Time Out`. Cấm lồng `∫`, `d/dx`, `Σ`, `∏`, `Pol`, `Rec`, `÷R`. Không thay đổi giá trị biến `x` sau khi tính.
-   - **`d/dx(f, a, tol)`:** Sai phân trung tâm kết hợp bảng ngoại suy Richardson, `tol` mặc định `1e-10`, tối thiểu `1e-14`; quá ngân sách ném `Time Out`.
-   - **`SOLVE(expr, targetVar, seed)`:** Kiểm tra có ít nhất 1 biến (`Variable ERROR` nếu không), dùng Newton-Raphson có bảo vệ bước (damped step) kết hợp chuyển sang Secant/Brent khi đạo hàm nhỏ; hội tụ trả `{ value, residualLR }` với `L - R` đánh giá bằng `Decimal15`; không hội tụ → `Cannot Solve`.
-
-### 3.3 Phân hệ `parser/` — 13 Mức Ưu tiên & Bộ đếm Stack Tường minh
-
-#### A. Bảng mức ưu tiên trong Pratt Parser (Binding Power)
-Ánh xạ chính xác 1-1 với [`precision-and-rounding.md`](../../casio-fx580vnx-kb/03-specs/00-global-behavior/precision-and-rounding.md):
-- `1`: `(...)`
-- `2`: Hàm tiền tố kèm `(`: `sin(`, `cos(`, `log(`, `ln(`, `Abs(`, `Pol(`, `Rec(`, `Det(`, `Trn(`, `Not(`, `Neg(`, ...
-- `3`: Hậu tố (`x²`, `x³`, `x⁻¹`, `x!`, `°′″`, `°`, `r`, `g`, `%`, `▶r∠θ`, `▶a+bi`), ký hiệu kỹ thuật (`f..E`), lũy thừa `^` (phải-sang-trái theo khuôn mẫu), căn bậc `n` (`x√y`).
-- `4`: Phân số (`■/□`, `a┘b`).
-- `5`: Dấu âm đơn ngôi `(-)`, tiền tố Base-N (`d`, `h`, `b`, `o`).
-- `6`: Chuyển đổi đơn vị (`cm▸in`, `°C▸°F`...), ước lượng thống kê (`x̂`, `ŷ`, `x̂₁`, `x̂₂`).
-- `7`: **Phép nhân ngầm** (`IMPLICIT_MUL`: `2π`, `2(1+2)`, `2sin(30)`, `2A`, `2MatA`, `2√3`) — **binding power CAO HƠN `÷` (Mức 10)** để đảm bảo `6 ÷ 2(1+2) = 1` và `1 ÷ 2π = 1/(2π)`.
-- `8`: `nPr`, `nCr`, ký hiệu cực `∠`.
-- `9`: Tích vô hướng vectơ `•`.
-- `10`: Nhân tường minh `×`, chia `÷`, chia có dư `÷R`, tích có hướng vectơ `×`.
-- `11`: Cộng `+`, trừ `−`.
-- `12`: Logic `and` (Base-N).
-- `13`: Logic `or`, `xor`, `xnor` (Base-N).
-
-> **Xử lý `×10^x`:** Lexer gom chuỗi `<mantissa>×10^<signed-exp>` thành 1 token `SCI_LITERAL` duy nhất để đảm bảo `1 ÷ 2×10^3 = 0.0005` đúng chuẩn fx-580VN X (khác fx-880BTG).
-
-#### B. `StackTracker` (Giả lập phần cứng chính xác)
-Trong quá trình duyệt AST/đánh giá Shunting-Yard, bộ đánh giá duy trì 4 bộ đếm thực:
-- `numericDepth`: tối đa `10` (trong `Complex`, mỗi toán hạng chiếm `2` slot → tối đa `5` giá trị chờ).
-- `commandDepth`: tối đa `24` (toán tử, dấu `(`, lời gọi hàm đang mở).
-- `matrixDepth`: tối đa `3` (kể cả `MatA²`, `MatA³`, `MatA⁻¹`, `Trn`).
-- `vectorDepth`: tối đa `5`.
-- Vượt bất kỳ ngưỡng nào → lập tức ném `CasioError("Stack ERROR", span)`.
-
-### 3.4 Phân hệ `modes/` — Hợp đồng 12 Mode Engines
-
-Mỗi chế độ là một module độc lập cài đặt interface `ModeEngine`:
-
-| Mã | Module | Điểm kỹ thuật bắt buộc |
-| :-: | --- | --- |
-| `1` | `01-calculate.ts` | Đủ phép tính cơ bản, khoa học, giải tích, `CALC` (kể cả gán `Y=X²+1` & đa câu lệnh `:`), `SOLVE`, `FACT`, `÷R`, `Pol`/`Rec`, `CONST`, `CONV`. |
-| `2` | `02-complex.ts` | `a+bi` ↔ `r∠θ`, `Arg`, `Conjg`, `ReP`, `ImP`, `Abs`, `▶r∠θ`, `▶a+bi`; cho phép `√(âm)`, `z²`, `z³`, `z⁻¹`; cấm `z^4`, `√(i)`, lượng giác/log phức → `Math ERROR`. |
-| `3` | `03-base-n.ts` | Số nguyên có dấu **32-bit bù 2** (`Int32` trong `[-2147483648, 2147483647]`); kiểm tra tràn trước và sau mọi phép tính (`Math ERROR`); chia nguyên cắt về `0`; tiền tố `d/h/b/o`; `Not`, `Neg`, `and > or/xor/xnor`. |
-| `4` | `04-matrix.ts` | `MatA–MatD` (`1×1 .. 4×4`), `MatAns`; `Det` (khử Gauss có chọn trụ phần tử lớn nhất trên `Decimal15`), `Mat⁻¹` (Gauss-Jordan; `|det| < 1e-14 → Math ERROR`), `Trn`, `Identity(1..4)`, `Mat²`/`Mat³`, kiểm tra `Dimension ERROR` và `Stack ERROR` (3 mức). |
-| `5` | `05-vector.ts` | `VctA–VctD` (2D hoặc 3D), `VctAns`; tích vô hướng `•` (Mức 9), tích có hướng `×` (Mức 10; 2D tự mở rộng `[x, y, 0]` trả vectơ 3D `[0, 0, x₁y₂−y₁x₂]`), `Abs`, `Angle`, `UnitV` (vectơ `0 → Math ERROR`). |
-| `6` | `06-statistics.ts` | 1-Var (`160/80` dòng) & 7 mô hình hồi quy 2-Var (`80/53` dòng); thuật toán tứ phân vị **Moore & McCabe**; 5 mô hình tuyến tính hóa + bậc hai hệ 3×3; `x̂`, `ŷ`, `x̂₁`, `x̂₂` ở Mức 6; tràn dòng → `Insufficient MEM`. |
-| `7` | `07-distribution.ts` | 7 phân phối: `Normal PD`, `Normal CD` (`Lower ≥ Upper → 0`), `Inverse Normal` (Left tail, thuật toán Acklam + bước tinh chỉnh Halley đạt 15 chữ số), `Binomial PD/CD`, `Poisson PD/CD`, hỗ trợ `List` tối đa 45 dòng & `Variable`. |
-| `8` | `08-table.ts` | `f(x)` tối đa **45 dòng**, `f(x), g(x)` tối đa **30 dòng**; kiểm tra `Range ERROR` (`step = 0`, sai chiều, vượt dòng); lỗi tại 1 điểm (`1/0`) hiển thị `"ERROR"` riêng ô đó không sập cả bảng; cho phép sửa trực tiếp giá trị `x` trên bảng. |
-| `9` | `09-equation-func.ts` | Hệ PT tuyến tính `2–4` ẩn (khử Gauss với phân loại rõ `Unique`, `No Solution`, `Infinite Sol`); PT đa thức bậc `2, 3, 4` (công thức nghiệm chuẩn + tinh chỉnh Durand-Kerner/Aberth + Newton đến 15 chữ số; tôn trọng cờ `eqnComplexRoots: On/Off`); cực trị hàm bậc 2 (`Min`/`Max`) và bậc 3 (`Local Max`/`Local Min`). |
-| `A` | `10-inequality.ts` | Bất phương trình bậc `2, 3, 4` với 4 dấu `>, <, ≥, ≤`: giải toàn bộ nghiệm thực bằng bộ giải đa thức của Mode 9, lập **bảng xét dấu (sign-chart)** theo bội nghiệm, xuất chính xác `All Real Numbers`, `No Solution`, `x ≠ r`, `x = r`, hoặc các khoảng chuẩn hóa. |
-| `B` | `11-verify.ts` | 6 toán tử `=, ≠, >, <, ≥, ≤`, hỗ trợ biểu thức liên hoàn (`a < b ≤ c`); so sánh trên 10–15 chữ số theo chuẩn máy; phát hiện lỗi cú pháp chuỗi hỗn hợp không hợp lệ (`Syntax ERROR`). |
-| `C` | `12-ratio.ts` | 2 dạng `A:B = X:D` (`X = A·D/B`) và `A:B = C:X` (`X = B·C/A`); mẫu bằng `0 → Math ERROR`; xuất dạng chính xác `MathO` khi có thể. |
-
-### 3.5 Phân hệ `formatter/` & `controller/`
-- **`OutputFormatter`:**
-  - Chuyển `CalcValue` + `SetupState` thành chuỗi hiển thị chuẩn hóa (khớp 100% `display`, `exact`, `decimal`, `toggledDisplays` của bộ conformance).
-  - Cài đặt chu trình `[S⇔D]` chuẩn: `Exact (Frac/Surd/Pi)` ↔ `Recurring (nếu có & bật)` ↔ `Decimal` (và `SHIFT + S⇔D` đổi `d/c ↔ ab/c`).
-  - Xử lý `Decimal Mark` (`.` với dấu phân tách kết quả `,` vs `,` với dấu phân tách `;`), `Digit Separator`, `Engineer Symbol`, `Fix`/`Sci`/`Norm 1`/`Norm 2`.
-- **`KeystrokeController` & `MenuFsm`:**
-  - Tiếp nhận `pressKey(keyId: KeyId)` và `pressSequence(keyIds: KeyId[])`.
-  - Quản lý trạng thái modifier (`SHIFT`, `ALPHA`, `STO`, `RECALL`), 12 chế độ `MENU`, 4 trang `SETUP`, cây `OPTN` theo từng chế độ & ngữ cảnh con, và xuất `VirtualDisplayFrame` thuần dữ liệu:
-    ```ts
-    export interface VirtualDisplayFrame {
-      mode: ModeId;
-      indicators: StatusIndicatorId[]; // subset của 17 chỉ báo trong status-indicators.json
-      inputLine: string;               // Biểu thức đang soạn hoặc prompt
-      outputLines: string[];           // Các dòng kết quả / màn hình lỗi / danh sách menu
-      cursorIndex: number;
-      errorCode: CasioErrorCode | null;
-      scrollIndicator: { up: boolean; down: boolean; left: boolean; right: boolean };
-    }
-    ```
-
-### 3.6 Phân hệ `adapters/` — Đấu nối Đủ 32 Dạng Đầu vào Conformance & Golden Tests
-- `conformance-adapter.ts` cài đặt đầy đủ `CasioEmulatorAdapter` theo [`tests/conformance/adapter-template.mjs`](../../tests/conformance/adapter-template.mjs), xử lý trọn vẹn **32 dạng `input`** đã kiểm kê trên 12 suites (từ `expression`, `sdToggles`, `CALC`, `SOLVE`, `Base-N`, `Matrix`, `Vector`, `Statistics`, `Distribution`, `Table`, `Equation`, `Inequality`, `Verify`, `Ratio`, đến chuỗi đa bước `steps` / `expressions` kiểm tra bộ nhớ & `RESET`).
-- `golden-adapter.ts` chạy trực tiếp mảng `keystrokes: KeyId[]` trong [`casio-fx580vnx-kb/05-golden-tests/`](../../casio-fx580vnx-kb/05-golden-tests/) qua `CalculatorEngine.pressSequence(...)`, kiểm tra đối khớp `expected_output.screens` hoặc `expected_error`.
+- **Tích hợp Web gọn nhẹ:** Chỉ cần 1 gói `@casio/web-sdk` (chứa file `.wasm` + wrapper TS `< 5 KB`), chạy tốt trên Chrome, Safari, Firefox, Edge, WebView Android/iOS và Node.js.
 
 ---
 
-## 4. Chính sách Tạm hoãn Frontend (Minimal Test-Only Frontend Boundary)
+## 5. Chính sách Tạm hoãn Frontend (Minimal Test-Only Boundary)
 
-Để tập trung 100% nguồn lực cho độ đúng đắn của Backend:
-- **Trong toàn bộ giai đoạn triển khai `PLAN-001`:**
-  - **KHÔNG** tạo app React / Next.js / Flutter / Tailwind / CSS phức tạp.
-  - **KHÔNG** vẽ giao diện đồ họa hoàn chỉnh hay tối ưu UX/animation.
-- **Công cụ tối giản duy nhất được phép (chỉ dùng để debug backend):**
-  1. **`tools/debug-shell/cli-repl.mjs`** (~80–120 dòng Node.js): chạy trên terminal, cho phép gõ biểu thức (`eval 6÷2(1+2)`), gửi chuỗi `key_id` (`keys KEY_MENU KEY_9 ...`), đổi `setup`, in `VirtualDisplayFrame` dạng text + trạng thái `Ans/A–F/M`.
-  2. **`tools/debug-shell/mini-harness.html`** (tùy chọn, **chỉ tạo nếu cần** sau khi backend pass Gate 3): 1 file HTML thuần không build, hiển thị text box LCD đơn giản + nút bấm theo `keymap.json` để test thủ công vài kịch bản trực quan.
-- **Điều kiện mở khóa phát triển Frontend chính thức:** Chỉ khi có báo cáo `docs/reviews/REV-xxx` xác nhận **TẤT CẢ 6 Cổng Kiểm thử Backend đạt PASS 100%**.
+- **Trong suốt `PLAN-001`:**
+  - **KHÔNG** khởi tạo app Flutter / Tauri / React / Next.js hay viết UI sản phẩm.
+  - Công cụ kiểm thử tương tác tối giản duy nhất:
+    1. `crates/casio-cli`: REPL dòng lệnh (`eval`, `keys`, `setup`, `mem`) + chế độ JSON-RPC để chạy kiểm thử parity.
+    2. `tools/debug-shell/mini-harness.html` *(tùy chọn, chỉ tạo sau khi pass G1–G7 nếu cần bấm tay)*: 1 file HTML thuần `< 200` dòng gọi thẳng `@casio/web-sdk` (WASM) để xác nhận khả năng nhúng web thực tế.
+- **Điều kiện mở khóa giai đoạn Frontend (Web + Android + iOS + PC + macOS):** Chỉ khi có báo cáo `docs/reviews/REV-xxx` xác nhận **100% PASS cả 7 cổng `G1 → G7`**.
 
 ---
 
-## 5. Kiến trúc Kiểm thử Nghiêm ngặt 6 Tầng (Strict 6-Layer Testing)
+## 6. Hệ thống Kiểm thử Nghiêm ngặt 7 Tầng (`G1 → G7`)
 
-Mỗi tầng kiểm thử là một **cổng chặn bắt buộc (Hard Gate)** — không được bỏ qua hoặc hạ ngưỡng:
+Mỗi tầng là một **Hard Gate** chặn merge/hoàn thành mốc:
 
-| Tầng | Tên cổng kiểm thử | Phạm vi & Mục tiêu | Tiêu chuẩn PASS bắt buộc |
+| Tầng | Tên cổng kiểm thử | Phạm vi & Công cụ | Tiêu chuẩn PASS bắt buộc |
 | :-: | --- | --- | --- |
-| **G1** | **SSOT Integrity Gate** | `validate-schemas.mjs` + `verify-key-tokens.mjs` + `runner.mjs --validate` | Exit code `0`, `0` lỗi schema/token/rò rỉ dòng máy khác. |
-| **G2** | **Kernel & Module Unit Gate** | Unit tests cho từng module trong `kernel/`, `parser/`, `state/`, `modes/`, `formatter/`, `controller/` | **100% pass**; độ phủ mã nguồn **`≥ 95%` lines & `≥ 90%` branches** trên `packages/core/src/kernel` và `parser`; kiểm đủ biên miền của mọi hàm & đủ 10 mã lỗi + vị trí con trỏ lỗi. |
-| **G3** | **Conformance Suite Gate** | `node tests/conformance/runner.mjs --adapter ...` trên đủ 12 suites (`161` ca hiện có, mở rộng thêm ca biên mới phát hiện thành `≥ 220` ca) | **100% PASS (`161/161`, không `skip`, không nới `tolerance` tùy tiện)**. |
-| **G4** | **Golden Keystroke E2E Gate** | `scripts/run-golden-tests.mjs` chạy toàn bộ 5 tệp JSON trong `casio-fx580vnx-kb/05-golden-tests/` (`36` ca bấm phím vật lý `key_id[]`) | **100% PASS (`36/36`)** toàn bộ chuỗi phím từ `KEY_MENU` đến màn hình kết quả/lỗi. |
-| **G5** | **Property-Based, Differential & Fuzz Gate** | `fast-check` kiểm tra bất biến đại số + fuzzer sinh ngẫu nhiên 10.000+ biểu thức & chuỗi phím | **0 uncaught exceptions**, **0 `NaN`/`Infinity`/`-0` leak**, 100% bất biến đại số thỏa mãn trong sai số chuẩn (`sin²+cos²=1`, `A·A⁻¹=I`, `Pol↔Rec`, `DEC↔HEX↔BIN↔OCT`, `S⇔D` tuần hoàn, `a+bi ↔ r∠θ`). |
-| **G6** | **Hardware Check & Regression Gate** | Đánh dấu liên kết mọi hành vi phụ thuộc `NEEDS_HARDWARE_CHECK` bằng metadata `hardwareCheckRef`; mọi lỗi từng sửa phải có regression test riêng | **0 regression**, mọi hành vi `NEEDS_HARDWARE_CHECK` được cô lập rõ ràng để cập nhật 1 chỗ khi bạn bấm kiểm tra trên máy thật. |
+| **G1** | **SSOT Integrity Gate** | `validate-schemas.mjs`, `verify-key-tokens.mjs`, `tests/conformance/runner.mjs --validate`, kiểm tra `build.rs` khớp 100% SSOT | Exit code `0`, `0` lỗi schema/token/rò rỉ dòng máy khác. |
+| **G2** | **Kernel & Module Unit Gate** | `cargo test --workspace` + `cargo-llvm-cov` + `cargo clippy -- -D warnings` | **100% pass**, `0` cảnh báo clippy, `0` `unwrap()`/`panic!()` trong runtime; phủ mã **`≥ 95%` lines / `≥ 90%` branches** trên `kernel/` & `parser/`. |
+| **G3** | **Conformance Suite Gate (Native + WASM)** | Chạy đủ **12 suites (`161` ca → mở rộng `≥ 220` ca)** qua cả `conformance_native.rs` VÀ `node tests/conformance/runner.mjs --adapter packages/web-sdk/conformance-adapter.mjs` | **100% PASS trên CẢ Native và WASM** (`0` skip, không nới `tolerance`). |
+| **G4** | **Golden Keystroke E2E Gate (Native + WASM)** | Chạy đủ **5 bộ (`36` ca chuỗi phím `key_id[]`)** trong `casio-fx580vnx-kb/05-golden-tests/` qua cả Native và WASM (`scripts/run-golden-tests.mjs`) | **100% PASS (`36/36`)** toàn bộ chuỗi phím, màn hình trung gian & mã lỗi. |
+| **G5** | **Property-Based & Fuzz Gate** | `proptest` (12 nhóm bất biến đại số) + Fuzzer `50,000+` biểu thức & chuỗi phím ngẫu nhiên (tốc độ Rust cho phép fuzz sâu gấp 5×!) | **0 panic / uncaught exception**, **0 `NaN`/`Infinity`/`-0`**, 100% bất biến đại số đúng chuẩn. |
+| **G6** | **Hardware Check & Regression Gate** | Gắn cờ cô lập 17 mục JSON `NEEDS_HARDWARE_CHECK` qua SSOT; mọi bug từng sửa phải có regression test riêng | **0 regression**, cập nhật 1 chỗ ở SSOT tự lan truyền sang mọi nền tảng. |
+| **G7** | **Performance, Footprint & Cross-Target Parity Gate** | `criterion` benchmark budgets + kiểm tra kích thước `.wasm` + `scripts/check-parity.mjs` so sánh từng byte output giữa Native & WASM | Đạt toàn bộ **Ngân sách Hiệu năng (Mục 6.1)** & **100% Bit-for-Bit Parity** giữa Native và WASM. |
 
-### 5.1 Chi tiết chính sách sai số & tính nhất quán
-- **So khớp tuyệt đối (Exact Match — 0 sai số):** Kết quả `MathO` (`exact`, `display`), số nguyên `Base-N`, `FACT`, `GCD/LCM`, `÷R`, `Verify`, nhãn `Inequality`/`Equation`, danh sách chỉ báo LCD, và `errorCode`.
-- **So khớp số thực thập phân:**
-  - Hàm sơ cấp, lượng giác, ma trận, vectơ, thống kê: sai số tương đối `≤ 10⁻⁹` (khớp đủ 10 chữ số hiển thị).
-  - Giải tích số (`∫`, `d/dx`), `SOLVE`, `Inverse Normal`: sai số tương đối `≤ 10⁻⁷` (hoặc `tolerance` tường minh trong từng test case).
-- **Cấm hack test:** Tuyệt đối không sửa kết quả kỳ vọng của conformance/golden test để làm xanh test nếu không chứng minh được lỗi nằm ở test dựa trên tài liệu chính thức hoặc bấm máy thật.
+### 6.1 Ngân sách Hiệu năng Cứng (Gate `G7` — Hard Performance Budgets)
+
+| Chỉ tiêu hiệu năng | Ngưỡng Native (x86_64/ARM64) | Ngưỡng WebAssembly (Node/Browser) |
+| --- | :---: | :---: |
+| Phép toán cơ bản `Dec24` (`+`, `−`, `×`, `÷`) | `< 100 ns` (`0` heap alloc) | `< 300 ns` |
+| Parse + Eval biểu thức khoa học trung bình | `< 50 µs` | `< 200 µs` |
+| Ma trận `4×4` (`Det`, `Mat⁻¹`) & Đa thức bậc 4 | `< 200 µs` | `< 1 ms` |
+| Tích phân `∫` (G7-K15), `d/dx` (Richardson), `SOLVE` | `< 2 ms` | `< 5 ms` |
+| Tạo bảng `Table` tối đa `45` dòng | `< 1 ms` | `< 3 ms` |
+| Chạy toàn bộ `161` conformance + `36` golden tests | `< 100 ms` | `< 500 ms` |
+| Fuzzing `50,000` biểu thức & chuỗi phím | `< 3 s` | — |
+| Kích thước binary WASM (`wasm-opt -Oz` + gzip) | — | **`< 250 KB`** |
+| Chi phí khởi tạo engine (`casio_new` / `WasmCalculator::new`) | `< 50 µs` | `< 2 ms` |
 
 ---
 
-## 6. Rủi ro Kỹ thuật & Biện pháp Giảm thiểu
+## 7. Rủi ro Kỹ thuật & Biện pháp Giảm thiểu
 
-| Rủi ro | Ảnh hưởng | Biện pháp xử lý trong thiết kế |
+| Rủi ro | Ảnh hưởng | Biện pháp xử lý |
 | --- | --- | --- |
-| Lệch độ ưu tiên giữa `×10^x`, nhân ngầm `2(1+2)`, dấu âm `-2²` và phép chia `÷` | Sai kết quả ở các bài kiểm tra kinh điển của Casio | Tách riêng token `SCI_LITERAL` ở Lexer, cài đặt bảng binding power 13 mức cố định và kiểm thử đối chiếu ngay ở Mốc M2. |
-| Đa thức bậc 3, bậc 4 bị mất nghiệm bội hoặc sai cực trị do sai số số học | Sai nghiệm `Equation/Func` và sai khoảng `Inequality` | Dùng khử nhân tử + Aberth-Ehrlich/Durand-Kerner trên `Decimal` 22 chữ số + tinh chỉnh Newton + gom nghiệm bội theo ngưỡng ổn định. |
-| Chênh lệch nhỏ trên 17 mục `NEEDS_HARDWARE_CHECK` (phân trang `OPTN`/`SETUP`, vị trí một số phím phụ) | Test golden có thể cần điều chỉnh nhẹ sau khi đối chiếu máy thật | Cô lập qua cấu hình SSOT `keymap.json` / `optn-menus.json` / `setup-menu.json`; khi cập nhật SSOT thì engine tự cập nhật theo, không phải sửa logic lõi. |
-| Tích phân / đạo hàm / SOLVE bị treo vòng lặp vô hạn trên hàm kỳ dị | Treo test runner / CI | Mọi vòng lặp số học bắt buộc có ngân sách cứng (`maxIterations` / `maxEvals`), vượt ngưỡng ném ngay `CasioError("Time Out")` hoặc `CasioError("Cannot Solve")`. |
+| Tự cài đặt các hàm siêu việt (`sin`, `cos`, `exp`, `ln`, `atan`) trên `Dec24` có thể sai chữ số cuối gần điểm kỳ dị | Lệch chữ số thứ 10 ở một số test case góc lớn hoặc gần `0`/`1` | Dùng 24 chữ số nội bộ (dư 9 chữ số bảo vệ so với 15 chữ số của Casio), kiểm chứng chéo bằng differential testing với thư viện độ chính xác 50 chữ số trong `dev-dependencies` (chỉ chạy lúc test!). |
+| Target `wasm32-unknown-unknown` hoặc `wasm-bindgen-cli` chưa cài sẵn trên máy build | Không xuất được bản WASM ở bước CI | Trong Mốc M0 kiểm tra & cấu hình script cài target `wasm32` rõ ràng; đồng thời `casio-cli` luôn cung cấp adapter dự phòng tốc độ cao ngay lập tức cho `runner.mjs` trong khi build WASM độc lập. |
+| Lệch nhỏ giữa hành vi bản Native và bản WASM | Sai kết quả giữa Web và Mobile/Desktop | Loại bỏ hoàn toàn `f64` libm phụ thuộc OS; bắt buộc chạy `scripts/check-parity.mjs` (Gate `G7`) so khớp từng chuỗi kết quả giữa Native và WASM. |
+| Tích phân / đạo hàm / SOLVE gặp hàm kỳ dị gây lặp dài | Đơ UI hoặc timeout CI | Ngân sách cứng `max_evals` / `max_iterations` ném `Time Out` / `Cannot Solve`, cộng thêm Web Worker ở `@casio/web-sdk`. |
 
 ---
 
-## 7. Bước tiếp theo theo Quy trình `AGENTS.md`
+## 8. Bước tiếp theo theo Quy trình `AGENTS.md`
 
-Theo quy tắc bắt buộc trong [`AGENTS.md`](../../AGENTS.md), ngay sau bản thiết kế này là kế hoạch thực thi chi tiết từng mốc tại [`docs/plans/PLAN-001-2026-12-31-backend-engine-implementation.md`](../plans/PLAN-001-2026-12-31-backend-engine-implementation.md), và sau mỗi mốc hoàn thành sẽ có báo cáo đánh giá tương ứng trong `docs/reviews/REV-xxx-...md`.
+Triển khai tuần tự theo kế hoạch đã đồng bộ tương ứng tại [`docs/plans/PLAN-001-2026-12-31-backend-engine-implementation.md`](../plans/PLAN-001-2026-12-31-backend-engine-implementation.md) (`M0 → M7`) và thực hiện đầy đủ các mốc đánh giá bắt buộc trong `docs/reviews/REV-xxx-...md`.

@@ -1,6 +1,6 @@
 # casio-emulator
 
-Dự án xây dựng trình giả lập máy tính khoa học **CASIO fx-580VN X (ClassWiz)** dựa trên **Bộ Tri thức Chuẩn duy nhất (Single Source of Truth — SSOT)** và **Bộ Kiểm thử Tuân thủ tự động (Conformance Test Suite)** bao phủ đầy đủ 12 phương thức tính toán.
+Dự án xây dựng trình giả lập máy tính khoa học **CASIO fx-580VN X (ClassWiz)** hiệu năng cao, chạy đa nền tảng (**tích hợp Web qua WebAssembly**, và **ứng dụng độc lập tốc độ mã máy trên Android, iOS, PC Windows/Linux, macOS qua Native FFI**) từ **1 lõi Rust duy nhất (`casio-core`)**, dựa trên **Bộ Tri thức Chuẩn SSOT** và **Hệ thống Kiểm thử Nghiêm ngặt 7 tầng (`G1 → G7`)**.
 
 ## Cấu trúc dự án
 

@@ -48,13 +48,17 @@ Mọi thay đổi kỹ thuật lớn đều phải tuân theo vòng đời khép
 
 ---
 
-## 3. Chiến lược Phát triển: Backend-First & Kiểm thử Nghiêm ngặt
+## 3. Chiến lược Phát triển: Backend-First Đa Nền tảng & Hiệu năng Cao
 
-- **Ưu tiên tuyệt đối cho Backend / Core Engine:**
-  - Toàn bộ lõi tính toán, parser, máy trạng thái 12 chế độ, bộ nhớ, định dạng hiển thị và điều khiển phím phải được phát triển **headless** (thuần logic, không phụ thuộc DOM/React/Flutter/Browser) và phải đạt chuẩn kiểm thử nghiêm ngặt trước.
+- **Một Lõi Duy nhất — Chạy Đa Nền tảng (Write Once, Run Everywhere):**
+  - Toàn bộ lõi tính toán (`casio-core`) phải viết bằng **Rust** (thuần headless, không phụ thuộc OS/GUI) để đạt hiệu năng mã máy, không bị trễ Garbage Collector, và biên dịch ra:
+    - **WebAssembly (`wasm32`)** → tích hợp trực tiếp vào **Web** (trình duyệt / Web Worker / embeddable JS-TS SDK) và chạy chung với bộ test Node.js.
+    - **Thư viện Native (`C ABI` / FFI)** → chạy ứng dụng độc lập hiệu năng cao trên **Android, iOS, PC (Windows/Linux) và macOS**.
+- **Hiệu năng là Tiêu chí Cứng (Hard Performance Budget):**
+  - Số học lõi sử dụng kiểu thập phân cố định trên stack (`Dec24`, zero-allocation trên hot path, không dùng `float64` cho kết quả/làm tròn), bảo đảm tốc độ tính toán cấp micro-giây/mili-giây và kích thước WASM gọn nhẹ.
 - **Hạn chế tạm thời Frontend:**
-  - KHÔNG xây dựng giao diện sản phẩm hoàn chỉnh (styling phức tạp, framework frontend nặng, hoạt ảnh, bố cục hoàn thiện) trong giai đoạn backend chưa pass 100% các cổng kiểm thử.
-  - Cùng lắm chỉ được tạo công cụ kiểm thử tối giản (CLI REPL hoặc trang HTML cực gọn không phụ thuộc nặng) đủ để bấm thử nhanh một vài thao tác phục vụ kiểm chứng backend.
+  - KHÔNG xây dựng giao diện sản phẩm hoàn chỉnh (Web UI hoàn thiện, Flutter/Native UI phức tạp, styling, animation) trong giai đoạn backend chưa pass 100% các cổng kiểm thử (`G1 → G7`).
+  - Cùng lắm chỉ được tạo công cụ kiểm thử tối giản (`casio-cli` REPL trên terminal hoặc 1 tệp HTML debug cực gọn gọi WASM) đủ để bấm thử nhanh vài thao tác kiểm chứng backend.
 
 ---
 
@@ -74,14 +78,16 @@ Mọi thay đổi kỹ thuật lớn đều phải tuân theo vòng đời khép
 Mọi commit hoặc báo cáo `REV-xxx` phải đảm bảo các lệnh sau chạy sạch (exit code `0`):
 
 ```bash
-# 1. Kiểm định kho tri thức SSOT
+# 1. Kiểm định kho tri thức SSOT (Gate G1)
 node casio-fx580vnx-kb/scripts/validate-schemas.mjs
 node casio-fx580vnx-kb/scripts/verify-key-tokens.mjs
 
-# 2. Kiểm định toàn vẹn bộ test tuân thủ
+# 2. Kiểm định toàn vẹn bộ test tuân thủ (Gate G1)
 node tests/conformance/runner.mjs --validate
 
-# 3. Khi backend engine đã khởi tạo: chạy toàn bộ unit + conformance + golden + property tests
-# npm test
-# node tests/conformance/runner.mjs --adapter ./packages/core/dist/conformance-adapter.mjs
+# 3. Khi Rust backend đã khởi tạo (Gates G2–G7):
+# cargo test --workspace
+# cargo bench --workspace -- --test
+# node tests/conformance/runner.mjs --adapter ./packages/web-sdk/conformance-adapter.mjs
+# node scripts/run-golden-tests.mjs --adapter ./packages/web-sdk/golden-adapter.mjs
 ```
