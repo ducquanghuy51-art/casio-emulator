@@ -1,0 +1,11 @@
+[package]
+name = "casio-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+casio-core = { path = "../casio-core" }
+
+[lints]
+workspace = true

@@ -1,1 +1,3 @@
 casio-fx580vnx-kb/dist/
+/target/
+node_modules/

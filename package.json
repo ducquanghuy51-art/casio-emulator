@@ -1,0 +1,15 @@
+{
+  "name": "casio-emulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "High-performance multi-platform CASIO fx-580VN X headless backend engine (Rust -> WASM + Native FFI) with strict SSOT & conformance testing",
+  "scripts": {
+    "test:ssot": "node casio-fx580vnx-kb/scripts/validate-schemas.mjs && node casio-fx580vnx-kb/scripts/verify-key-tokens.mjs",
+    "test:conformance:validate": "node tests/conformance/runner.mjs --validate",
+    "clippy": "cargo clippy --workspace --all-targets -- -D warnings",
+    "test:rust": "cargo test --workspace",
+    "build:release": "cargo build --workspace --release",
+    "test:m0": "npm run test:ssot && npm run test:conformance:validate && npm run clippy && npm run test:rust"
+  }
+}
