@@ -1,0 +1,119 @@
+{
+  "suiteId": "06-complex-mode",
+  "title": "Mode 2: Complex Number Calculations",
+  "specRefs": [
+    "docs/functions/07-complex-and-base-n.md",
+    "docs/functions/12-technical-specs-and-errors.md"
+  ],
+  "cases": [
+    {
+      "id": "CPLX-001",
+      "mode": "Complex",
+      "description": "Complex division exact MathO: (1+3i) ÷ (2i) = 3/2 - 1/2 i",
+      "setup": { "inputOutput": "MathI/MathO", "complexFormat": "a+bi" },
+      "input": { "expression": "(1+3i)÷(2i)" },
+      "expect": {
+        "status": "ok",
+        "outputs": { "re": 1.5, "im": -0.5 },
+        "tolerance": 1e-9
+      },
+      "tags": ["complex"]
+    },
+    {
+      "id": "CPLX-002",
+      "mode": "Complex",
+      "description": "Polar to rectangular: √2 ∠ 45° = 1 + i",
+      "setup": { "angleUnit": "Degree", "complexFormat": "a+bi" },
+      "input": { "expression": "√(2)∠45" },
+      "expect": {
+        "status": "ok",
+        "outputs": { "re": 1, "im": 1 },
+        "tolerance": 1e-9
+      },
+      "tags": ["complex", "polar"]
+    },
+    {
+      "id": "CPLX-003",
+      "mode": "Complex",
+      "description": "Polar precedence (L8) vs multiplication (L10): 2∠30 × 3∠60 = 6∠90 = 6i",
+      "setup": { "angleUnit": "Degree", "complexFormat": "a+bi" },
+      "input": { "expression": "2∠30×3∠60" },
+      "expect": {
+        "status": "ok",
+        "outputs": { "re": 0, "im": 6 },
+        "tolerance": 1e-9
+      },
+      "tags": ["complex", "precedence"]
+    },
+    {
+      "id": "CPLX-004",
+      "mode": "Complex",
+      "description": "Output override ▶r∠θ: (1+i)▶r∠θ = √2 ∠ 45°",
+      "setup": { "angleUnit": "Degree", "complexFormat": "a+bi" },
+      "input": { "expression": "(1+i)▶r∠θ" },
+      "expect": {
+        "status": "ok",
+        "outputs": { "r": 1.4142135624, "theta": 45 },
+        "tolerance": 1e-9
+      },
+      "tags": ["complex", "polar"]
+    },
+    {
+      "id": "CPLX-005",
+      "mode": "Complex",
+      "description": "Argument principal branch (-180°, 180°]: Arg(-1 - i) = -135°",
+      "setup": { "angleUnit": "Degree" },
+      "input": { "expression": "Arg(-1-i)" },
+      "expect": { "status": "ok", "decimal": -135, "tolerance": 1e-9 },
+      "tags": ["complex"]
+    },
+    {
+      "id": "CPLX-006",
+      "mode": "Complex",
+      "description": "Conjg(2+3i) = 2-3i, ReP(2+3i) = 2, ImP(2+3i) = 3, Abs(3+4i) = 5",
+      "input": { "action": "batch", "expressions": ["Conjg(2+3i)", "ReP(2+3i)", "ImP(2+3i)", "Abs(3+4i)"] },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "conjg": { "re": 2, "im": -3 },
+          "rep": 2,
+          "imp": 3,
+          "abs": 5
+        }
+      },
+      "tags": ["complex"]
+    },
+    {
+      "id": "CPLX-007",
+      "mode": "Complex",
+      "description": "Square root of negative real is allowed in Complex: √(-4) = 2i",
+      "input": { "expression": "√(-4)" },
+      "expect": { "status": "ok", "outputs": { "re": 0, "im": 2 } },
+      "tags": ["complex", "quirk"]
+    },
+    {
+      "id": "CPLX-008",
+      "mode": "Complex",
+      "description": "Cube of complex number is supported: (1+i)^3 = -2+2i",
+      "input": { "expression": "(1+i)^3" },
+      "expect": { "status": "ok", "outputs": { "re": -2, "im": 2 } },
+      "tags": ["complex"]
+    },
+    {
+      "id": "CPLX-009",
+      "mode": "Complex",
+      "description": "Complex power exponent > 3 raises Math ERROR on fx-580VN X: (1+i)^4",
+      "input": { "expression": "(1+i)^4" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["complex", "quirk", "error"]
+    },
+    {
+      "id": "CPLX-010",
+      "mode": "Complex",
+      "description": "Square root of non-real complex number raises Math ERROR: √(i)",
+      "input": { "expression": "√(i)" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["complex", "quirk", "error"]
+    }
+  ]
+}

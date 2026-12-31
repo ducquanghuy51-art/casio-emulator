@@ -1,0 +1,231 @@
+{
+  "suiteId": "01-precedence-and-arithmetic",
+  "title": "Precedence (13 Levels), Arithmetic, Percentage, Combinatorics & Discrete Math",
+  "specRefs": [
+    "docs/functions/04-basic-and-arithmetic.md",
+    "docs/functions/12-technical-specs-and-errors.md"
+  ],
+  "cases": [
+    {
+      "id": "PREC-001",
+      "mode": "Calculate",
+      "description": "Unary minus (L5) has lower priority than square (L3): -2^2 = -4",
+      "input": { "expression": "-2^2" },
+      "expect": { "status": "ok", "display": "-4", "decimal": -4 },
+      "tags": ["precedence", "quirk"]
+    },
+    {
+      "id": "PREC-002",
+      "mode": "Calculate",
+      "description": "Parenthesized negative squared: (-2)^2 = 4",
+      "input": { "expression": "(-2)^2" },
+      "expect": { "status": "ok", "display": "4", "decimal": 4 },
+      "tags": ["precedence"]
+    },
+    {
+      "id": "PREC-003",
+      "mode": "Calculate",
+      "description": "Implied multiplication (L7) binds tighter than division (L10): 6÷2(1+2) = 1",
+      "input": { "expression": "6÷2(1+2)" },
+      "expect": { "status": "ok", "display": "1", "decimal": 1 },
+      "tags": ["precedence", "implied-multiplication", "quirk"]
+    },
+    {
+      "id": "PREC-004",
+      "mode": "Calculate",
+      "description": "Explicit multiplication (L10) is left-to-right with division: 6÷2×(1+2) = 9",
+      "input": { "expression": "6÷2×(1+2)" },
+      "expect": { "status": "ok", "display": "9", "decimal": 9 },
+      "tags": ["precedence"]
+    },
+    {
+      "id": "PREC-005",
+      "mode": "Calculate",
+      "description": "Implied multiplication with π binds tighter than ÷: 1÷2π = 1/(2π)",
+      "input": { "expression": "1÷2π" },
+      "expect": { "status": "ok", "decimal": 0.15915494309189535, "tolerance": 1e-9 },
+      "tags": ["precedence", "implied-multiplication"]
+    },
+    {
+      "id": "PREC-006",
+      "mode": "Calculate",
+      "description": "Scientific notation literal ×10^x binds tighter than ÷: 1÷2×10^3 = 0.0005",
+      "input": { "expression": "1÷2E3" },
+      "expect": { "status": "ok", "decimal": 0.0005, "tolerance": 1e-12 },
+      "tags": ["precedence", "quirk"]
+    },
+    {
+      "id": "PREC-007",
+      "mode": "Calculate",
+      "description": "Auto-close trailing parentheses at evaluation: (2+3×(4+1 = 17",
+      "input": { "expression": "(2+3×(4+1" },
+      "expect": { "status": "ok", "display": "17", "decimal": 17 },
+      "tags": ["syntax", "auto-close"]
+    },
+    {
+      "id": "PREC-008",
+      "mode": "Calculate",
+      "description": "Unmatched closing parenthesis causes Syntax ERROR",
+      "input": { "expression": "2+3)" },
+      "expect": { "status": "error", "errorCode": "Syntax ERROR" },
+      "tags": ["syntax", "error"]
+    },
+    {
+      "id": "ARITH-001",
+      "mode": "Calculate",
+      "description": "Decimal floating-point exactness: 0.1 + 0.2 = 0.3 (no IEEE-754 artifact)",
+      "setup": { "inputOutput": "MathI/DecimalO" },
+      "input": { "expression": "0.1+0.2" },
+      "expect": { "status": "ok", "display": "0.3", "decimal": 0.3 },
+      "tags": ["decimal15"]
+    },
+    {
+      "id": "PCT-001",
+      "mode": "Calculate",
+      "description": "Casio markup percentage: 2500 + 15% = 2875",
+      "input": { "expression": "2500+15%" },
+      "expect": { "status": "ok", "display": "2875", "decimal": 2875 },
+      "tags": ["percent", "quirk"]
+    },
+    {
+      "id": "PCT-002",
+      "mode": "Calculate",
+      "description": "Casio discount percentage: 3500 - 25% = 2625",
+      "input": { "expression": "3500-25%" },
+      "expect": { "status": "ok", "display": "2625", "decimal": 2625 },
+      "tags": ["percent", "quirk"]
+    },
+    {
+      "id": "PCT-003",
+      "mode": "Calculate",
+      "description": "Percentage multiplication: 150 × 20% = 30",
+      "input": { "expression": "150×20%" },
+      "expect": { "status": "ok", "display": "30", "decimal": 30 },
+      "tags": ["percent"]
+    },
+    {
+      "id": "PCT-004",
+      "mode": "Calculate",
+      "description": "Percentage division: 660 ÷ 880% = 75",
+      "input": { "expression": "660÷880%" },
+      "expect": { "status": "ok", "display": "75", "decimal": 75 },
+      "tags": ["percent"]
+    },
+    {
+      "id": "FACT-001",
+      "mode": "Calculate",
+      "description": "0! = 1",
+      "input": { "expression": "0!" },
+      "expect": { "status": "ok", "display": "1", "decimal": 1 },
+      "tags": ["factorial"]
+    },
+    {
+      "id": "FACT-002",
+      "mode": "Calculate",
+      "description": "Upper factorial bound: 69! is valid (~1.711224524e98)",
+      "input": { "expression": "69!" },
+      "expect": { "status": "ok", "decimal": 1.711224524281413e98, "tolerance": 1e89 },
+      "tags": ["factorial", "boundary"]
+    },
+    {
+      "id": "FACT-003",
+      "mode": "Calculate",
+      "description": "70! exceeds 10^100 and raises Math ERROR",
+      "input": { "expression": "70!" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["factorial", "overflow", "error"]
+    },
+    {
+      "id": "FACT-004",
+      "mode": "Calculate",
+      "description": "Negative factorial (-3)! raises Math ERROR",
+      "input": { "expression": "(-3)!" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["factorial", "error"]
+    },
+    {
+      "id": "COMB-001",
+      "mode": "Calculate",
+      "description": "Permutation 10P4 = 5040",
+      "input": { "expression": "10P4" },
+      "expect": { "status": "ok", "display": "5040", "decimal": 5040 },
+      "tags": ["combinatorics"]
+    },
+    {
+      "id": "COMB-002",
+      "mode": "Calculate",
+      "description": "Combination 10C4 = 210",
+      "input": { "expression": "10C4" },
+      "expect": { "status": "ok", "display": "210", "decimal": 210 },
+      "tags": ["combinatorics"]
+    },
+    {
+      "id": "COMB-003",
+      "mode": "Calculate",
+      "description": "nCr with r > n raises Math ERROR",
+      "input": { "expression": "4C5" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["combinatorics", "error"]
+    },
+    {
+      "id": "DISC-001",
+      "mode": "Calculate",
+      "description": "GCD of negative and positive integers: GCD(-12, 18) = 6",
+      "input": { "expression": "GCD(-12,18)" },
+      "expect": { "status": "ok", "display": "6", "decimal": 6 },
+      "tags": ["discrete"]
+    },
+    {
+      "id": "DISC-002",
+      "mode": "Calculate",
+      "description": "LCM(12, 18) = 36",
+      "input": { "expression": "LCM(12,18)" },
+      "expect": { "status": "ok", "display": "36", "decimal": 36 },
+      "tags": ["discrete"]
+    },
+    {
+      "id": "DISC-003",
+      "mode": "Calculate",
+      "description": "Int(-3.7) truncates toward zero = -3",
+      "input": { "expression": "Int(-3.7)" },
+      "expect": { "status": "ok", "display": "-3", "decimal": -3 },
+      "tags": ["discrete", "quirk"]
+    },
+    {
+      "id": "DISC-004",
+      "mode": "Calculate",
+      "description": "Intg(-3.7) floors toward -infinity = -4",
+      "input": { "expression": "Intg(-3.7)" },
+      "expect": { "status": "ok", "display": "-4", "decimal": -4 },
+      "tags": ["discrete", "quirk"]
+    },
+    {
+      "id": "DISC-005",
+      "mode": "Calculate",
+      "description": "Euclidean division with remainder: 17 ÷R 5 = Q:3, R:2 (Ans = 3)",
+      "input": { "expression": "17÷R5" },
+      "expect": {
+        "status": "ok",
+        "outputs": { "quotient": 3, "remainder": 2 },
+        "memory": { "Ans": 3 }
+      },
+      "tags": ["division-remainder"]
+    },
+    {
+      "id": "DISC-006",
+      "mode": "Calculate",
+      "description": "Prime factorization FACT(1014) = 2×3×13^2",
+      "input": { "action": "fact", "value": 1014 },
+      "expect": { "status": "ok", "display": "2×3×13^2" },
+      "tags": ["prime-factorization"]
+    },
+    {
+      "id": "DISC-007",
+      "mode": "Calculate",
+      "description": "RanInt#(5, 2) with a >= b raises Argument ERROR",
+      "input": { "expression": "RanInt#(5,2)" },
+      "expect": { "status": "error", "errorCode": "Argument ERROR" },
+      "tags": ["random", "error"]
+    }
+  ]
+}

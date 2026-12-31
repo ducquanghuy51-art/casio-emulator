@@ -1,34 +1,53 @@
 # casio-emulator
 
-Dự án xây dựng trình giả lập máy tính khoa học **CASIO fx-580VN X (ClassWiz)**.
+Dự án xây dựng trình giả lập máy tính khoa học **CASIO fx-580VN X (ClassWiz)** kèm bộ **đặc tả kỹ thuật cấp độ trình giả lập** và **bộ kiểm thử tuân thủ tự động (Conformance Test Suite)** bao phủ đầy đủ 12 phương thức tính toán.
 
-## Cấu trúc thư mục
+## Cấu trúc dự án
 
 ```text
 casio-emulator/
 ├── README.md
-└── docs/
-    └── functions/
-        ├── README.md                          # Mục lục tổng hợp tài liệu chức năng
-        ├── 01-overview-and-specs.md           # Tổng quan, phần cứng, bàn phím, chỉ báo
-        ├── 02-setup-and-modes.md              # 12 chế độ MENU & cài đặt SETUP
-        ├── 03-input-display-and-memory.md     # Nhập/xuất, S⇔D, lịch sử, hệ thống bộ nhớ
-        ├── 04-basic-and-arithmetic.md         # Số học, phân số, %, °′″, FACT, GCD/LCM...
-        ├── 05-scientific-functions.md         # Lượng giác, hyperbolic, log, ∫, d/dx, CALC, SOLVE
-        ├── 06-constants-and-conversions.md    # 47 hằng số khoa học & 40 phép chuyển đổi đơn vị
-        ├── 07-complex-and-base-n.md           # Chế độ Complex & Base-N
-        ├── 08-matrix-and-vector.md            # Chế độ Matrix (4×4) & Vector (2D/3D)
-        ├── 09-statistics-and-distribution.md  # Chế độ Statistics & Distribution
-        ├── 10-table-equation-inequality.md    # Chế độ Table, Equation/Func & Inequality
-        ├── 11-verify-and-ratio.md             # Chế độ Verify & Ratio
-        └── 12-technical-specs-and-errors.md   # Thứ tự ưu tiên, stack, độ chính xác, mã lỗi
+├── docs/
+│   └── functions/                               # Đặc tả kỹ thuật toàn diện CASIO fx-580VN X
+│       ├── README.md                            # Mục lục tổng hợp & bảng 12 chế độ MENU
+│       ├── 01-overview-and-specs.md             # Phần cứng, LCD 192×63, status bar, ma trận 50 phím
+│       ├── 02-setup-and-modes.md                # Máy trạng thái 12 chế độ, 14 mục SETUP & RESET
+│       ├── 03-input-display-and-memory.md       # MathI/LineI, UNDO/INS, MathO, S⇔D, Fix/Sci/Norm, Bộ nhớ
+│       ├── 04-basic-and-arithmetic.md           # Phân số, tuần hoàn, %, °′″, FACT, ÷R, nPr/nCr, GCD/LCM
+│       ├── 05-scientific-functions.md           # Lượng giác & bảng góc đặc biệt, hyperbolic, ∫, d/dx, CALC, SOLVE
+│       ├── 06-constants-and-conversions.md      # 47 hằng số khoa học (CODATA 2014) & 40 đổi đơn vị
+│       ├── 07-complex-and-base-n.md             # Chế độ Complex & Base-N (32-bit bù 2)
+│       ├── 08-matrix-and-vector.md              # Chế độ Matrix (4×4) & Vector (2D/3D)
+│       ├── 09-statistics-and-distribution.md    # Chế độ Statistics (Q1/Med/Q3, 7 hồi quy) & Distribution
+│       ├── 10-table-equation-inequality.md      # Chế độ Table, Equation/Func (2–4) & Inequality (2–4)
+│       ├── 11-verify-and-ratio.md               # Chế độ Verify & Ratio
+│       ├── 12-technical-specs-and-errors.md     # Ưu tiên 13 mức, ngăn xếp, miền hàm & 10 mã lỗi
+│       └── 13-emulator-architecture-and-testing.md  # Kiến trúc phần mềm & hợp đồng kiểm thử
+└── tests/
+    └── conformance/                             # Bộ kiểm thử tuân thủ máy đọc được (12 suites, 150+ ca)
+        ├── README.md
+        ├── schema.json
+        ├── runner.mjs                           # Trình kiểm tra & chạy test (Node.js)
+        ├── adapter-template.mjs                 # Mẫu adapter đấu nối engine mô phỏng
+        ├── data/
+        │   ├── constants-47.json                # Bảng JSON 47 hằng số khoa học
+        │   └── conversions-40.json              # Bảng JSON 40 phép chuyển đổi đơn vị
+        └── suites/                              # 12 bộ test vector JSON bao phủ đủ 12/12 chế độ
 ```
 
-## Tài liệu chức năng
+## Kiểm tra nhanh bộ kiểm thử
 
-Xem mục lục chi tiết tại [docs/functions/README.md](./docs/functions/README.md).
+```bash
+node tests/conformance/runner.mjs --validate
+```
+
+## Tài liệu chính
+
+- Mục lục đặc tả chức năng: [docs/functions/README.md](./docs/functions/README.md)
+- Kiến trúc trình giả lập & chiến lược kiểm thử: [docs/functions/13-emulator-architecture-and-testing.md](./docs/functions/13-emulator-architecture-and-testing.md)
+- Hướng dẫn chạy bộ kiểm thử tuân thủ: [tests/conformance/README.md](./tests/conformance/README.md)
 
 ## Nguồn tham khảo
 
-- [CASIO Support — Hướng dẫn sử dụng fx-580VN X (Tiếng Việt)](https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/)
+- [CASIO Support — Hướng dẫn sử dụng chính thức fx-580VN X (Tiếng Việt)](https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/)
 - [CASIO International — fx-580VN X Product Specifications](https://www.casio.com/intl/scientific-calculators/product.FX-580VNX/)

@@ -1,0 +1,102 @@
+{
+  "suiteId": "02-fractions-recurring-sexagesimal",
+  "title": "Fractions, Mixed Numbers, Recurring Decimals, S⇔D & Sexagesimal (°′″)",
+  "specRefs": [
+    "docs/functions/03-input-display-and-memory.md",
+    "docs/functions/04-basic-and-arithmetic.md"
+  ],
+  "cases": [
+    {
+      "id": "FRAC-001",
+      "mode": "Calculate",
+      "description": "Fraction addition reduced to d/c by default: 2/3 + 1/2 = 7/6",
+      "setup": { "inputOutput": "MathI/MathO", "fractionResult": "d/c" },
+      "input": { "expression": "2/3+1/2" },
+      "expect": { "status": "ok", "exact": "7/6", "decimal": 1.1666666667, "tolerance": 1e-9 },
+      "tags": ["fraction"]
+    },
+    {
+      "id": "FRAC-002",
+      "mode": "Calculate",
+      "description": "Mixed fraction display when Fraction Result = ab/c: 2/3 + 1/2 = 1 1/6",
+      "setup": { "inputOutput": "MathI/MathO", "fractionResult": "ab/c" },
+      "input": { "expression": "2/3+1/2" },
+      "expect": { "status": "ok", "exact": "1 1/6", "decimal": 1.1666666667, "tolerance": 1e-9 },
+      "tags": ["fraction", "mixed"]
+    },
+    {
+      "id": "FRAC-003",
+      "mode": "Calculate",
+      "description": "Fraction exceeding 10-character total limit falls back to decimal: 1/999999999",
+      "setup": { "inputOutput": "MathI/MathO" },
+      "input": { "expression": "1/999999999" },
+      "expect": { "status": "ok", "decimal": 1.000000001e-9, "tolerance": 1e-18 },
+      "tags": ["fraction", "boundary"]
+    },
+    {
+      "id": "FRAC-004",
+      "mode": "Calculate",
+      "description": "Division by zero in fraction raises Math ERROR",
+      "input": { "expression": "5/0" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["fraction", "error"]
+    },
+    {
+      "id": "REC-001",
+      "mode": "Calculate",
+      "description": "Recurring decimal addition from official manual: 0.(3) + 0.(45) = 26/33 = 0.(78)",
+      "setup": { "inputOutput": "MathI/MathO", "recurringDec": "On" },
+      "input": { "expression": "0.(3)+0.(45)", "sdToggles": 2 },
+      "expect": {
+        "status": "ok",
+        "exact": "26/33",
+        "decimal": 0.7878787879,
+        "toggledDisplays": ["0.(78)", "0.7878787879"],
+        "tolerance": 1e-9
+      },
+      "tags": ["recurring-decimal", "s-d"]
+    },
+    {
+      "id": "REC-002",
+      "mode": "Calculate",
+      "description": "Mixed non-repeating + repeating decimal: 1.2(34) = 611/495",
+      "setup": { "inputOutput": "MathI/MathO", "recurringDec": "On" },
+      "input": { "expression": "1.2(34)" },
+      "expect": { "status": "ok", "exact": "611/495", "decimal": 1.2343434343, "tolerance": 1e-9 },
+      "tags": ["recurring-decimal"]
+    },
+    {
+      "id": "REC-003",
+      "mode": "Calculate",
+      "description": "0.(9) equals exact 1",
+      "setup": { "inputOutput": "MathI/MathO", "recurringDec": "On" },
+      "input": { "expression": "0.(9)" },
+      "expect": { "status": "ok", "display": "1", "decimal": 1 },
+      "tags": ["recurring-decimal", "edge-case"]
+    },
+    {
+      "id": "SEX-001",
+      "mode": "Calculate",
+      "description": "Sexagesimal addition: 2°20'30\" + 0°39'30\" = 3°0'0\"",
+      "input": { "expression": "2°20'30\"+0°39'30\"" },
+      "expect": { "status": "ok", "display": "3°0'0\"", "decimal": 3 },
+      "tags": ["sexagesimal"]
+    },
+    {
+      "id": "SEX-002",
+      "mode": "Calculate",
+      "description": "Decimal to sexagesimal conversion: 2.255 -> 2°15'18\"",
+      "input": { "action": "toSexagesimal", "value": 2.255 },
+      "expect": { "status": "ok", "display": "2°15'18\"", "decimal": 2.255 },
+      "tags": ["sexagesimal"]
+    },
+    {
+      "id": "SEX-003",
+      "mode": "Calculate",
+      "description": "Negative sexagesimal: -1°30'0\" = -1.5",
+      "input": { "expression": "-1°30'0\"" },
+      "expect": { "status": "ok", "decimal": -1.5 },
+      "tags": ["sexagesimal"]
+    }
+  ]
+}

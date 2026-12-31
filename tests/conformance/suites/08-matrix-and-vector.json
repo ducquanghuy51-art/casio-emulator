@@ -1,0 +1,166 @@
+{
+  "suiteId": "08-matrix-and-vector",
+  "title": "Mode 4: Matrix (up to 4×4) & Mode 5: Vector (2D/3D)",
+  "specRefs": [
+    "docs/functions/08-matrix-and-vector.md",
+    "docs/functions/12-technical-specs-and-errors.md"
+  ],
+  "cases": [
+    {
+      "id": "MAT-001",
+      "mode": "Matrix",
+      "description": "2×2 matrix multiplication and MatAns update",
+      "input": {
+        "matrices": {
+          "MatA": [[1, 2], [3, 4]],
+          "MatB": [[5, 6], [7, 8]]
+        },
+        "expression": "MatA×MatB"
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": { "matrix": [[19, 22], [43, 50]] },
+        "memory": { "MatAns": [[19, 22], [43, 50]] }
+      },
+      "tags": ["matrix"]
+    },
+    {
+      "id": "MAT-002",
+      "mode": "Matrix",
+      "description": "4×4 determinant computation (upper-triangular with swaps)",
+      "input": {
+        "matrices": {
+          "MatA": [
+            [2, 1, 0, 3],
+            [0, 3, -1, 2],
+            [0, 0, 4, 1],
+            [0, 0, 0, -5]
+          ]
+        },
+        "expression": "Det(MatA)"
+      },
+      "expect": { "status": "ok", "decimal": -120, "tolerance": 1e-9 },
+      "tags": ["matrix", "4x4"]
+    },
+    {
+      "id": "MAT-003",
+      "mode": "Matrix",
+      "description": "2×2 matrix inverse: [[4,7],[2,6]]^-1 = [[0.6,-0.7],[-0.2,0.4]]",
+      "input": {
+        "matrices": { "MatA": [[4, 7], [2, 6]] },
+        "expression": "MatA^-1"
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": { "matrix": [[0.6, -0.7], [-0.2, 0.4]] },
+        "tolerance": 1e-9
+      },
+      "tags": ["matrix", "inverse"]
+    },
+    {
+      "id": "MAT-004",
+      "mode": "Matrix",
+      "description": "Inverse of singular matrix raises Math ERROR",
+      "input": {
+        "matrices": { "MatA": [[1, 2], [2, 4]] },
+        "expression": "MatA^-1"
+      },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["matrix", "error"]
+    },
+    {
+      "id": "MAT-005",
+      "mode": "Matrix",
+      "description": "Transpose and Identity(3): Trn([[1,2,3],[4,5,6]])",
+      "input": {
+        "matrices": { "MatA": [[1, 2, 3], [4, 5, 6]] },
+        "expression": "Trn(MatA)"
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": { "matrix": [[1, 4], [2, 5], [3, 6]] }
+      },
+      "tags": ["matrix", "transpose"]
+    },
+    {
+      "id": "MAT-006",
+      "mode": "Matrix",
+      "description": "Incompatible dimensions in multiplication raise Dimension ERROR",
+      "input": {
+        "matrices": {
+          "MatA": [[1, 2]],
+          "MatB": [[1, 2]]
+        },
+        "expression": "MatA×MatB"
+      },
+      "expect": { "status": "error", "errorCode": "Dimension ERROR" },
+      "tags": ["matrix", "error"]
+    },
+    {
+      "id": "VCT-001",
+      "mode": "Vector",
+      "description": "3D cross product: (1, 0, 0) × (0, 1, 0) = (0, 0, 1)",
+      "input": {
+        "vectors": { "VctA": [1, 0, 0], "VctB": [0, 1, 0] },
+        "expression": "VctA×VctB"
+      },
+      "expect": { "status": "ok", "outputs": { "vector": [0, 0, 1] } },
+      "tags": ["vector", "cross"]
+    },
+    {
+      "id": "VCT-002",
+      "mode": "Vector",
+      "description": "2D cross product auto-promotes to 3D on CASIO fx-580VN X: (2, 3) × (4, 5) = (0, 0, -2)",
+      "input": {
+        "vectors": { "VctA": [2, 3], "VctB": [4, 5] },
+        "expression": "VctA×VctB"
+      },
+      "expect": { "status": "ok", "outputs": { "vector": [0, 0, -2] } },
+      "tags": ["vector", "cross", "quirk"]
+    },
+    {
+      "id": "VCT-003",
+      "mode": "Vector",
+      "description": "Dot product, Angle (DEG) and UnitV",
+      "setup": { "angleUnit": "Degree" },
+      "input": {
+        "vectors": { "VctA": [3, 4], "VctB": [4, -3] },
+        "action": "batch",
+        "expressions": ["VctA•VctB", "Angle(VctA,VctB)", "UnitV(VctA)", "Abs(VctA)"]
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "dot": 0,
+          "angle": 90,
+          "unitV": [0.6, 0.8],
+          "abs": 5
+        },
+        "tolerance": 1e-9
+      },
+      "tags": ["vector"]
+    },
+    {
+      "id": "VCT-004",
+      "mode": "Vector",
+      "description": "Dot product of 2D and 3D vectors raises Dimension ERROR",
+      "input": {
+        "vectors": { "VctA": [1, 2], "VctB": [1, 2, 3] },
+        "expression": "VctA•VctB"
+      },
+      "expect": { "status": "error", "errorCode": "Dimension ERROR" },
+      "tags": ["vector", "error"]
+    },
+    {
+      "id": "VCT-005",
+      "mode": "Vector",
+      "description": "UnitV of zero vector raises Math ERROR",
+      "input": {
+        "vectors": { "VctA": [0, 0, 0] },
+        "expression": "UnitV(VctA)"
+      },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["vector", "error"]
+    }
+  ]
+}

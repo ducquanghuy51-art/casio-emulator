@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CASIO fx-580VN X Conformance Test Suite",
+  "type": "object",
+  "required": ["suiteId", "title", "specRefs", "cases"],
+  "properties": {
+    "suiteId": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "specRefs": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "mode", "description", "input", "expect"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z0-9_-]+$" },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "Calculate",
+              "Complex",
+              "Base-N",
+              "Matrix",
+              "Vector",
+              "Statistics",
+              "Distribution",
+              "Table",
+              "Equation",
+              "Inequality",
+              "Verify",
+              "Ratio"
+            ]
+          },
+          "description": { "type": "string", "minLength": 1 },
+          "setup": { "type": "object" },
+          "memoryInit": { "type": "object" },
+          "input": { "type": "object" },
+          "expect": {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": { "type": "string", "enum": ["ok", "error"] },
+              "errorCode": {
+                "type": "string",
+                "enum": [
+                  "Syntax ERROR",
+                  "Math ERROR",
+                  "Stack ERROR",
+                  "Argument ERROR",
+                  "Dimension ERROR",
+                  "Variable ERROR",
+                  "Cannot Solve",
+                  "Range ERROR",
+                  "Time Out",
+                  "Insufficient MEM"
+                ]
+              },
+              "display": { "type": "string" },
+              "exact": { "type": "string" },
+              "decimal": { "type": ["number", "string"] },
+              "tolerance": { "type": "number", "minimum": 0 },
+              "toggledDisplays": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "outputs": { "type": "object" },
+              "memory": { "type": "object" }
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

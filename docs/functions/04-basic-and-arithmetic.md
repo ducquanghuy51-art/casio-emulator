@@ -1,83 +1,108 @@
-# 04. Tính toán Cơ bản & Số học
+# 04. Tính toán Cơ bản, Số học & Số học Rời rạc
 
-Áp dụng chủ yếu trong phương thức `1: Calculate`.
+Áp dụng chính trong chế độ `1: Calculate` (một số hàm khả dụng thêm ở `Complex`, `Table`, `Verify`, v.v.).
 
-## 1. Phép toán số học cơ bản
+## 1. Phân số & Hỗn số
 
-- Cộng `+`, trừ `−`, nhân `×`, chia `÷`, dấu âm đơn ngôi `(-)`.
-- Dấu ngoặc `(` `)` lồng nhau (có thể giản lược dấu ngoặc đóng cuối biểu thức trước `=`).
-- Nhân ngầm (Implied multiplication): Ví dụ `2π`, `2(3+4)`, `2sin(30)`, `3x`. (Xem thứ tự ưu tiên tại [12-technical-specs-and-errors.md](./12-technical-specs-and-errors.md).)
+- **Nhập liệu**:
+  - Phân số thường: `■/□` (mẫu `MathI`) hoặc `a ┘ b` (`LineI`).
+  - Hỗn số: `SHIFT` + `■/□` (`■ □/□` trong `MathI`, `a ┘ b ┘ c` trong `LineI`).
+- **Rút gọn & giới hạn**:
+  - Mẫu số bằng `0` → **`Math ERROR`**.
+  - Kết quả phân số tự động rút gọn về dạng tối giản với mẫu dương (`−2/4 → −1/2`).
+  - **Giới hạn 10 ký tự**: Nếu tổng số ký tự của dạng phân số/hỗn số (gồm phần nguyên, tử, mẫu và các ký hiệu phân tách) `> 10`, kết quả tự động xuất dạng thập phân và `S⇔D` sẽ không chuyển được về hỗn số.
+  - Phép tính trộn phân số với số thập phân: nếu số thập phân biểu diễn được chính xác dưới dạng phân số ngắn thì máy vẫn có thể rút gọn về phân số; nếu vượt giới hạn sẽ xuất thập phân.
 
-## 2. Phân số & Hỗn số
+## 2. Số thập phân tuần hoàn (Recurring Decimals)
 
-- Nhập phân số bằng phím `■/□`.
-- Nhập hỗn số bằng phím `SHIFT` + `■/□` (`■ □/□`).
-- Giới hạn tổng số ký tự của phân số (tử số + mẫu số + phần nguyên + vạch phân số): tối đa `10` ký tự; vượt quá sẽ tự chuyển sang số thập phân.
-- Kết quả phân số tự động rút gọn về dạng tối giản.
+### Nhập liệu
+- Nhấn `ALPHA` + `x²` (`(( ))` — khung chu kỳ tuần hoàn) ngay tại vị trí bắt đầu phần tuần hoàn sau dấu thập phân.
+- Ví dụ:
+  - `0.(3)` = `1/3`
+  - `0.(90)` = `90/99 = 10/11`
+  - `1.2(34)` = `(1234 − 12) / 990 = 1222/990 = 611/495`
+  - `0.(9)` = `1`
+- **Công thức chuyển đổi chính xác** (cho emulator):
+  Cho số không âm dạng `I . N (R)` trong đó `N` có `m` chữ số phần thập phân không lặp và `R` có `k ≥ 1` chữ số lặp:
+  $$x = I + \frac{N \cdot (10^k - 1) + R}{10^m (10^k - 1)}$$
+  Sau đó rút gọn bằng `GCD`.
+- Nhập `0.(3) + 0.(45)` → kết quả `26/33` (`MathO`), nhấn `S⇔D` → `0.(78)` (khi `Recurring Dec: On`), nhấn `S⇔D` lần nữa → `0.7878787879`.
 
-## 3. Phần trăm (`%`)
+### Điều kiện hiển thị kết quả dạng tuần hoàn
+Kết quả phân số `p/q` (tối giản) chỉ hiển thị được ở dạng tuần hoàn khi đồng thời thỏa:
+1. `SETUP → Recurring Dec` đang là **`On`**.
+2. Tổng số chữ số của dạng hỗn số (gồm phần nguyên, tử, mẫu và ký hiệu phân tách) **`≤ 10`**.
+3. `q` có ước nguyên tố khác `2` và `5` (tức là số thập phân vô hạn tuần hoàn thực sự).
+4. Chuỗi hiển thị (phần nguyên + dấu thập phân + phần không lặp + phần lặp) vừa trong độ rộng hiển thị của dòng kết quả (tối đa khoảng 14 chữ số thập phân hiển thị chu kỳ).
 
-- Nhấn `SHIFT` + `Ans` (`%`).
-- Ý nghĩa:
-  - `x%` → `x / 100`
-  - `A + B%` → `A + A × (B/100)`
-  - `A − B%` → `A − A × (B/100)`
-  - `A × B%` → `A × (B/100)`
-  - `A ÷ B%` → `A ÷ (B/100)`
+## 3. Phép tính Phần trăm (`%`)
 
-## 4. Độ, phút, giây (Hệ lục thập phân — Sexagesimal)
+Gọi bằng `SHIFT` + `Ans` (`%`). Độ ưu tiên: **Mức 3** (hậu tố).
 
-- Nhập giá trị bằng phím `°′″` (ví dụ `12° 34′ 56″`).
-- Thực hiện cộng, trừ, nhân, chia trực tiếp giữa các giá trị hệ lục thập phân.
-- Nhấn `°′″` sau khi có kết quả để chuyển đổi qua lại giữa dạng `d° m′ s″` và số thập phân.
+| Biểu thức nhập | Diễn giải toán học chính xác trên CASIO fx-580VN X | Ví dụ |
+| -------------- | -------------------------------------------------- | ----- |
+| `x%` | `x / 100` | `2% = 1/50 = 0.02` |
+| `A × B%` | `A × (B / 100)` | `150 × 20% = 30` |
+| `A ÷ B%` | `A ÷ (B / 100)` | `660 ÷ 880% = 75` |
+| `A + B%` | **`A + A × (B / 100)`** *(tăng thêm `B%` của `A`)* | `2500 + 15% = 2875` |
+| `A − B%` | **`A − A × (B / 100)`** *(giảm đi `B%` của `A`)* | `3500 − 25% = 2625` |
 
-## 5. Phép tính số thập phân tuần hoàn (Recurring Decimal)
+> **Cảnh báo quan trọng cho Emulator**: Không được dịch máy móc `A + B%` thành `A + (B/100)`! Trên máy CASIO (cả ES PLUS và ClassWiz), phép cộng/trừ một hạng tử kết thúc bằng `%` cộng/trừ **phần trăm của toán hạng bên trái** (`A × (1 ± B/100)`). Riêng `2500 + (15%)` có ngoặc thì `15%` được tính độc lập thành `0.15` → `2500.15`.
 
-- Khi `Recurring Dec: On`:
-  - Nhập số thập phân tuần hoàn bằng phím `ALPHA` + `x²` (`0.□`).
-  - Ví dụ: `0.(3) = 1/3`, `1.2(34) = 1222/990 = 611/495`.
-  - Hỗ trợ chuyển đổi kết quả phân số sang dạng chu kỳ lặp bằng `S⇔D` (khi chu kỳ nằm trong giới hạn hiển thị).
+## 4. Hệ lục thập phân (Độ, Phút, Giây — `° ′ ″`)
 
-## 6. Nghịch đảo, Giai thừa & Giá trị tuyệt đối
+- **Nhập liệu**: Nhấn `°′″` sau mỗi thành phần: `a ° b ′ c ″` (nếu bỏ qua giây thì `a° b′`; nếu bỏ qua phút thì `a° 0′ c″`).
+- **Quy đổi giá trị**:
+  $$\text{val} = \text{sign}(a)\left(|a| + \frac{b}{60} + \frac{c}{3600}\right)$$
+  (Nếu `a < 0`, toàn bộ giá trị là âm; `b, c ≥ 0`).
+- **Miền đầu vào**: `|a|, b, c < 10¹⁰⁰`, `b, c ≥ 0`.
+- **Chuyển đổi kết quả**:
+  - Sau khi có kết quả, nhấn `°′″` để chuyển qua lại giữa dạng `d° m′ s″` và số thập phân.
+  - Miền chuyển đổi sang lục thập phân: `0°0′0″ ≤ |x| ≤ 9999999°59′59″`. Ngoài miền này giữ nguyên dạng thập phân.
+  - Phần giây `s` làm tròn đến **2 chữ số thập phân** (`±0.01″`).
 
-| Phép tính | Phím / Ký hiệu | Miền xác định / Ghi chú |
-| --------- | :-------------: | ----------------------- |
-| Nghịch đảo | `x⁻¹` | `x ≠ 0` |
-| Giai thừa | `SHIFT` + `x⁻¹` (`x!`) | Số nguyên `0 ≤ x ≤ 69` |
-| Giá trị tuyệt đối | `SHIFT` + `(` (`Abs`) | Hỗ trợ cả số thực và số phức (mô-đun) |
+## 5. Phân tích thừa số nguyên tố (`FACT`)
 
-## 7. Phân tích thừa số nguyên tố (`FACT`)
+- Gọi bằng `SHIFT` + `°′″` (`FACT`) ngay sau khi có kết quả số nguyên dương `n`.
+- **Miền hỗ trợ**: Số nguyên dương `2 ≤ n ≤ 9,999,999,999` (tối đa **10 chữ số**).
+- **Quy tắc hiển thị**:
+  - Xuất tích các thừa số nguyên tố theo thứ tự tăng dần: `p₁^{e₁} × p₂^{e₂} × ...` (bỏ mũ nếu `eᵢ = 1`).
+  - Nếu `n` là số nguyên tố (hoặc `n = 1`, `n ≤ 0`, không nguyên): hiển thị lại chính số đó.
+  - **Thừa số nguyên tố lớn**: Trên phần cứng thật, máy thử chia các số nguyên tố đến giới hạn (thường đến `1000` hoặc `√n` trong giới hạn thời gian); nếu phần dư không phân tích tiếp được, máy bọc trong ngoặc đơn `(q)` (vd `1014000017`). Trên emulator hiện đại có thể phân tích đầy đủ 10 chữ số (vì `√10¹⁰ = 10⁵`, chỉ mất `< 1 ms`), nhưng nên ghi chú hành vi `(q)` nếu muốn mô phỏng sát phần cứng 100%.
+- Nhấn `FACT` lần nữa hoặc `S⇔D` để quay lại dạng số nguyên ban đầu.
 
-- Sau khi tính ra một số nguyên dương tối đa 10 chữ số, nhấn `SHIFT` + `°′″` (`FACT`).
-- Ví dụ: `1014 =` → `FACT` → `2 × 3 × 13²`.
-- Nếu có thừa số nguyên tố quá lớn không thể phân tích trong thời gian/giới hạn cho phép, máy sẽ bọc thừa số đó trong ngoặc đơn `(…)`.
+## 6. Phép chia có dư (`÷R`)
 
-## 8. Phép chia có dư (`÷R`)
+- Gọi bằng `ALPHA` + `■/□` (`÷R`). Độ ưu tiên: **Mức 10** (ngang hàng với `×`, `÷`).
+- Cú pháp: `a ÷R b` (chỉ được dùng **một** phép `÷R` ở cấp ngoài cùng, không kết hợp phức tạp hoặc lồng trong `∫`/`d/dx`/`SOLVE`/`Verify`).
+- **Điều kiện đầu vào**:
+  - `a` và `b` phải là số nguyên dương (hoặc nguyên không âm với `a ≥ 0`, `b > 0`, `a, b < 10¹⁰`; trên fx-580VN X: `b = 0` → `Math ERROR`, số âm hoặc không nguyên → `Math ERROR` hoặc `Argument ERROR` — cụ thể theo tài liệu: chỉ dùng cho số nguyên dương, nếu thương/dư không nguyên hoặc vượt 10 chữ số sẽ chuyển về phép chia thường hoặc báo lỗi).
+  - Kết quả hiển thị: `Q, R=r` với `a = b·Q + r`, `0 ≤ r < b`.
+  - **Cập nhật `Ans`**: Chỉ lưu giá trị **thương `Q`** vào `Ans`!
 
-- Nhấn `ALPHA` + `■/□` (`÷R`).
-- Cú pháp: `<Số bị chia> ÷R <Số chia>`.
-- Trả về thương và số dư (ví dụ `17 ÷R 5` → `3, R=2`).
-- Hỗ trợ chỉ trong chế độ `Calculate` với toán hạng phù hợp.
+## 7. Giai thừa, Hoán vị, Tổ hợp & Giá trị tuyệt đối
 
-## 9. Hoán vị (`nPr`) & Tổ hợp (`nCr`)
+| Hàm | Cách gọi | Công thức & Miền xác định |
+| --- | -------- | ------------------------- |
+| `x⁻¹` | `x⁻¹` | `1 / x`; `|x| < 10¹⁰⁰`, `x ≠ 0` |
+| `x!` | `SHIFT`+`x⁻¹` | `x!`; số nguyên `0 ≤ x ≤ 69` (`0! = 1`; `70! ≥ 10¹⁰⁰` → `Math ERROR`; số âm hoặc không nguyên → `Math ERROR`) |
+| `Abs(x)` | `SHIFT`+`(` | `|x|` (thực) hoặc `√(a² + b²)` (phức) |
+| `nPr` | `SHIFT`+`×` | `n! / (n − r)!`; `n, r` nguyên, `0 ≤ r ≤ n < 10¹⁰`, kết quả `< 10¹⁰⁰` |
+| `nCr` | `SHIFT`+`÷` | `n! / (r!(n − r)!)`; `n, r` nguyên, `0 ≤ r ≤ n < 10¹⁰`, và `n!/r! < 10¹⁰⁰` hoặc `n!/(n−r)! < 10¹⁰⁰` |
 
-- `nPr`: `SHIFT` + `×` — số chỉnh hợp chập `r` của `n` phần tử.
-- `nCr`: `SHIFT` + `÷` — số tổ hợp chập `r` của `n` phần tử.
-- Điều kiện: `n, r` là số nguyên, `0 ≤ r ≤ n < 10¹⁰`.
+## 8. Số học rời rạc & Hàm làm tròn
 
-## 10. Số học rời rạc & Làm tròn
+| Hàm | Cách gọi | Đặc tả chính xác |
+| --- | -------- | ---------------- |
+| `GCD(a, b)` | `ALPHA`+`×` | Ước chung lớn nhất không âm; `a, b` nguyên, `|a|, |b| < 10¹⁰`; `GCD(0, 0) = 0`, `GCD(a, 0) = |a|`, `GCD(-12, 18) = 6` |
+| `LCM(a, b)` | `ALPHA`+`÷` | Bội chung nhỏ nhất; `a, b` nguyên, `0 ≤ a, b < 10¹⁰` (số âm → `Math ERROR`); `LCM(a, 0) = 0`; nếu kết quả `≥ 10¹⁰` → `Math ERROR` |
+| `Int(x)` | `ALPHA`+`+` | Cắt bỏ phần thập phân về phía `0` (`trunc(x)`): `Int(3.7) = 3`, **`Int(-3.7) = -3`** |
+| `Intg(x)` | `ALPHA`+`−` | Số nguyên lớn nhất `≤ x` (`floor(x)`): `Intg(3.7) = 3`, **`Intg(-3.7) = -4`** |
+| `Rnd(x)` | `SHIFT`+`0` | Làm tròn **thực sự** giá trị nội bộ của `x` theo thiết lập `Number Format` hiện tại: <br>• `Fix n`: làm tròn đến `n` chữ số thập phân.<br>• `Sci n`: làm tròn đến `n` chữ số có nghĩa.<br>• `Norm 1/2`: làm tròn đến **10 chữ số có nghĩa** (cắt 5 chữ số bảo vệ nội bộ!). |
 
-| Hàm | Cách gọi | Mô tả |
-| --- | -------- | ----- |
-| `GCD(a, b)` | `ALPHA` + `×` | Ước chung lớn nhất của hai số nguyên |
-| `LCM(a, b)` | `ALPHA` + `÷` | Bội chung nhỏ nhất của hai số nguyên |
-| `Int(x)` | `ALPHA` + `+` | Phần nguyên cắt bỏ phần thập phân (hướng về 0) |
-| `Intg(x)` | `ALPHA` + `−` | Số nguyên lớn nhất không vượt quá `x` (hàm sàn `⌊x⌋`) |
-| `Rnd(x)` | `SHIFT` + `0` | Làm tròn `x` theo thiết lập `Fix` / `Sci` / `Norm` hiện tại |
+## 9. Sinh số ngẫu nhiên
 
-## 11. Số ngẫu nhiên
-
-| Hàm | Cách gọi | Kết quả |
-| --- | -------- | ------- |
-| `Ran#` | `SHIFT` + `.` | Số thực giả ngẫu nhiên trong khoảng `[0.000, 0.999]` |
-| `RanInt#(a, b)` | `ALPHA` + `.` | Số nguyên giả ngẫu nhiên trong đoạn `[a, b]` (`a, b` nguyên, `a < b`, `|a|, |b| < 10¹⁰`) |
+| Hàm | Cách gọi | Đặc tả chính xác |
+| --- | -------- | ---------------- |
+| `Ran#` | `SHIFT`+`.` | Trả về số thực giả ngẫu nhiên dạng 3 chữ số thập phân trong `[0.000, 0.999]` (tức là `k / 1000` với `k ∈ {0..999}` đều nhau) |
+| `RanInt#(a, b)` | `ALPHA`+`.` | Trả về số nguyên giả ngẫu nhiên phân phối đều trong đoạn đóng `[a, b]`. Điều kiện: `a, b` nguyên, **`a < b`** (nếu `a ≥ b` → `Argument ERROR`), `|a|, |b| < 10¹⁰`, `b − a < 10¹⁰` |

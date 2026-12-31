@@ -1,0 +1,83 @@
+{
+  "suiteId": "11-verify-and-ratio",
+  "title": "Mode B: Verify & Mode C: Ratio",
+  "specRefs": [
+    "docs/functions/11-verify-and-ratio.md"
+  ],
+  "cases": [
+    {
+      "id": "VER-001",
+      "mode": "Verify",
+      "description": "Trigonometric identity equality: sin(30°) = 0.5 -> TRUE",
+      "setup": { "angleUnit": "Degree" },
+      "input": { "expression": "sin(30)=0.5" },
+      "expect": { "status": "ok", "display": "TRUE", "outputs": { "result": true } },
+      "tags": ["verify"]
+    },
+    {
+      "id": "VER-002",
+      "mode": "Verify",
+      "description": "Chained inequality: 1 < √2 < 2 -> TRUE",
+      "input": { "expression": "1<√(2)<2" },
+      "expect": { "status": "ok", "display": "TRUE", "outputs": { "result": true } },
+      "tags": ["verify", "chained"]
+    },
+    {
+      "id": "VER-003",
+      "mode": "Verify",
+      "description": "Chained inequality failing on second link: 1 < 3 < 2 -> FALSE",
+      "input": { "expression": "1<3<2" },
+      "expect": { "status": "ok", "display": "FALSE", "outputs": { "result": false } },
+      "tags": ["verify", "chained"]
+    },
+    {
+      "id": "VER-004",
+      "mode": "Verify",
+      "description": "Expression with no relational operator raises Syntax ERROR",
+      "input": { "expression": "2+3" },
+      "expect": { "status": "error", "errorCode": "Syntax ERROR" },
+      "tags": ["verify", "error"]
+    },
+    {
+      "id": "VER-005",
+      "mode": "Verify",
+      "description": "Mixed opposing directions 1 < 3 > 2 raises Syntax ERROR",
+      "input": { "expression": "1<3>2" },
+      "expect": { "status": "error", "errorCode": "Syntax ERROR" },
+      "tags": ["verify", "error"]
+    },
+    {
+      "id": "RAT-001",
+      "mode": "Ratio",
+      "description": "Ratio Type 1 (A:B = X:D): 3:5 = X:10 -> X = 6",
+      "input": { "ratioType": "A:B=X:D", "A": 3, "B": 5, "D": 10 },
+      "expect": { "status": "ok", "display": "6", "decimal": 6 },
+      "tags": ["ratio"]
+    },
+    {
+      "id": "RAT-002",
+      "mode": "Ratio",
+      "description": "Ratio Type 2 (A:B = C:X): 3:4 = 5:X -> X = 20/3",
+      "setup": { "inputOutput": "MathI/MathO" },
+      "input": { "ratioType": "A:B=C:X", "A": 3, "B": 4, "C": 5 },
+      "expect": { "status": "ok", "exact": "20/3", "decimal": 6.6666666667, "tolerance": 1e-9 },
+      "tags": ["ratio"]
+    },
+    {
+      "id": "RAT-003",
+      "mode": "Ratio",
+      "description": "Ratio Type 1 with B = 0 raises Math ERROR",
+      "input": { "ratioType": "A:B=X:D", "A": 3, "B": 0, "D": 5 },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["ratio", "error"]
+    },
+    {
+      "id": "RAT-004",
+      "mode": "Ratio",
+      "description": "Ratio Type 2 with B = 0 is valid: 3:0 = 6:X -> X = 0",
+      "input": { "ratioType": "A:B=C:X", "A": 3, "B": 0, "C": 6 },
+      "expect": { "status": "ok", "display": "0", "decimal": 0 },
+      "tags": ["ratio", "edge-case"]
+    }
+  ]
+}

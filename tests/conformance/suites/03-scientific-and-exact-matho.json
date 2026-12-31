@@ -1,0 +1,192 @@
+{
+  "suiteId": "03-scientific-and-exact-matho",
+  "title": "Trigonometry, Exact MathO (√/π), Hyperbolic, Powers/Roots & Pol/Rec",
+  "specRefs": [
+    "docs/functions/03-input-display-and-memory.md",
+    "docs/functions/05-scientific-functions.md",
+    "docs/functions/12-technical-specs-and-errors.md"
+  ],
+  "cases": [
+    {
+      "id": "MATHO-001",
+      "mode": "Calculate",
+      "description": "Exact radical simplification: √2 + √8 = 3√2",
+      "setup": { "inputOutput": "MathI/MathO" },
+      "input": { "expression": "√(2)+√(8)" },
+      "expect": { "status": "ok", "exact": "3√2", "decimal": 4.2426406871, "tolerance": 1e-9 },
+      "tags": ["matho", "surd"]
+    },
+    {
+      "id": "MATHO-002",
+      "mode": "Calculate",
+      "description": "Rationalizing denominator: 1/(√3 - √2) = √3 + √2",
+      "setup": { "inputOutput": "MathI/MathO" },
+      "input": { "expression": "1÷(√(3)-√(2))" },
+      "expect": { "status": "ok", "exact": "√3+√2", "decimal": 3.1462643699, "tolerance": 1e-9 },
+      "tags": ["matho", "surd"]
+    },
+    {
+      "id": "TRIG-001",
+      "mode": "Calculate",
+      "description": "Exact special angle DEG: sin(60°) = √3/2",
+      "setup": { "inputOutput": "MathI/MathO", "angleUnit": "Degree" },
+      "input": { "expression": "sin(60)" },
+      "expect": { "status": "ok", "exact": "√3/2", "decimal": 0.8660254038, "tolerance": 1e-9 },
+      "tags": ["trig", "matho"]
+    },
+    {
+      "id": "TRIG-002",
+      "mode": "Calculate",
+      "description": "Exact special angle DEG: sin(15°) = (√6 - √2)/4",
+      "setup": { "inputOutput": "MathI/MathO", "angleUnit": "Degree" },
+      "input": { "expression": "sin(15)" },
+      "expect": { "status": "ok", "exact": "(√6-√2)/4", "decimal": 0.2588190451, "tolerance": 1e-9 },
+      "tags": ["trig", "matho"]
+    },
+    {
+      "id": "TRIG-003",
+      "mode": "Calculate",
+      "description": "Exact inverse trig in RAD: sin⁻¹(0.5) = π/6",
+      "setup": { "inputOutput": "MathI/MathO", "angleUnit": "Radian" },
+      "input": { "expression": "asin(0.5)" },
+      "expect": { "status": "ok", "exact": "(1/6)π", "decimal": 0.5235987756, "tolerance": 1e-9 },
+      "tags": ["trig", "matho", "pi"]
+    },
+    {
+      "id": "TRIG-004",
+      "mode": "Calculate",
+      "description": "tan(90°) in DEG is a pole -> Math ERROR",
+      "setup": { "angleUnit": "Degree" },
+      "input": { "expression": "tan(90)" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["trig", "error"]
+    },
+    {
+      "id": "TRIG-005",
+      "mode": "Calculate",
+      "description": "Angle unit override in DEG mode: cos(π/2 r) = 0",
+      "setup": { "angleUnit": "Degree" },
+      "input": { "expression": "cos((π/2)r)" },
+      "expect": { "status": "ok", "display": "0", "decimal": 0 },
+      "tags": ["trig", "angle-override"]
+    },
+    {
+      "id": "TRIG-006",
+      "mode": "Calculate",
+      "description": "Gradian mode: sin(100g) = 1",
+      "setup": { "angleUnit": "Gradian" },
+      "input": { "expression": "sin(100)" },
+      "expect": { "status": "ok", "display": "1", "decimal": 1 },
+      "tags": ["trig", "gradian"]
+    },
+    {
+      "id": "HYP-001",
+      "mode": "Calculate",
+      "description": "sinh(1) ≈ 1.175201194",
+      "input": { "expression": "sinh(1)" },
+      "expect": { "status": "ok", "decimal": 1.1752011936438014, "tolerance": 1e-9 },
+      "tags": ["hyperbolic"]
+    },
+    {
+      "id": "HYP-002",
+      "mode": "Calculate",
+      "description": "cosh⁻¹(0.5) outside domain [1, ∞) raises Math ERROR",
+      "input": { "expression": "acosh(0.5)" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["hyperbolic", "error"]
+    },
+    {
+      "id": "HYP-003",
+      "mode": "Calculate",
+      "description": "tanh⁻¹(1) raises Math ERROR",
+      "input": { "expression": "atanh(1)" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["hyperbolic", "error"]
+    },
+    {
+      "id": "POW-001",
+      "mode": "Calculate",
+      "description": "0^0 raises Math ERROR on CASIO fx-580VN X",
+      "input": { "expression": "0^0" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["power", "quirk", "error"]
+    },
+    {
+      "id": "POW-002",
+      "mode": "Calculate",
+      "description": "Negative base with odd-denominator rational exponent: (-8)^(1/3) = -2",
+      "input": { "expression": "(-8)^(1/3)" },
+      "expect": { "status": "ok", "display": "-2", "decimal": -2 },
+      "tags": ["power", "quirk"]
+    },
+    {
+      "id": "POW-003",
+      "mode": "Calculate",
+      "description": "Negative base with odd-denominator rational exponent: (-8)^(2/3) = 4",
+      "input": { "expression": "(-8)^(2/3)" },
+      "expect": { "status": "ok", "display": "4", "decimal": 4 },
+      "tags": ["power", "quirk"]
+    },
+    {
+      "id": "POW-004",
+      "mode": "Calculate",
+      "description": "Negative base with even-denominator exponent raises Math ERROR in Calculate: (-4)^(1/2)",
+      "input": { "expression": "(-4)^(1/2)" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["power", "error"]
+    },
+    {
+      "id": "LOG-001",
+      "mode": "Calculate",
+      "description": "Arbitrary base logarithm: log_2(16) = 4",
+      "input": { "expression": "log_base(2,16)" },
+      "expect": { "status": "ok", "display": "4", "decimal": 4 },
+      "tags": ["log"]
+    },
+    {
+      "id": "LOG-002",
+      "mode": "Calculate",
+      "description": "Logarithm base 1 raises Math ERROR",
+      "input": { "expression": "log_base(1,10)" },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["log", "error"]
+    },
+    {
+      "id": "COORD-001",
+      "mode": "Calculate",
+      "description": "Pol(√2, √2) in DEG sets x=2, y=45",
+      "setup": { "angleUnit": "Degree" },
+      "input": { "expression": "Pol(√(2),√(2))" },
+      "expect": {
+        "status": "ok",
+        "outputs": { "r": 2, "theta": 45 },
+        "memory": { "x": 2, "y": 45 },
+        "tolerance": 1e-9
+      },
+      "tags": ["pol-rec", "memory"]
+    },
+    {
+      "id": "COORD-002",
+      "mode": "Calculate",
+      "description": "Rec(2, 30°) in DEG sets x=√3, y=1",
+      "setup": { "angleUnit": "Degree" },
+      "input": { "expression": "Rec(2,30)" },
+      "expect": {
+        "status": "ok",
+        "outputs": { "x": 1.7320508076, "y": 1 },
+        "memory": { "x": 1.7320508076, "y": 1 },
+        "tolerance": 1e-9
+      },
+      "tags": ["pol-rec", "memory"]
+    },
+    {
+      "id": "COORD-003",
+      "mode": "Calculate",
+      "description": "Pol used inside expression returns only r (first value): Pol(3, 4) + 1 = 6",
+      "setup": { "angleUnit": "Degree" },
+      "input": { "expression": "Pol(3,4)+1" },
+      "expect": { "status": "ok", "decimal": 6, "tolerance": 1e-9 },
+      "tags": ["pol-rec", "quirk"]
+    }
+  ]
+}

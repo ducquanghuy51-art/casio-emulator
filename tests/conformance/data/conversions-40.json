@@ -1,0 +1,55 @@
+{
+  "model": "CASIO fx-580VN X",
+  "source": "NIST Special Publication 811 (official fx-580VN X CONV menu)",
+  "count": 40,
+  "conversions": [
+    { "index": 1, "category": "Length", "code": "in>cm", "label": "in▸cm", "kind": "linear", "numerator": 127, "denominator": 50, "factor": 2.54 },
+    { "index": 2, "category": "Length", "code": "cm>in", "label": "cm▸in", "kind": "linear", "numerator": 50, "denominator": 127, "factor": 0.3937007874015748 },
+    { "index": 3, "category": "Length", "code": "ft>m", "label": "ft▸m", "kind": "linear", "numerator": 381, "denominator": 1250, "factor": 0.3048 },
+    { "index": 4, "category": "Length", "code": "m>ft", "label": "m▸ft", "kind": "linear", "numerator": 1250, "denominator": 381, "factor": 3.2808398950131235 },
+    { "index": 5, "category": "Length", "code": "yd>m", "label": "yd▸m", "kind": "linear", "numerator": 1143, "denominator": 1250, "factor": 0.9144 },
+    { "index": 6, "category": "Length", "code": "m>yd", "label": "m▸yd", "kind": "linear", "numerator": 1250, "denominator": 1143, "factor": 1.0936132983377078 },
+    { "index": 7, "category": "Length", "code": "mile>km", "label": "mile▸km", "kind": "linear", "numerator": 201168, "denominator": 125000, "factor": 1.609344 },
+    { "index": 8, "category": "Length", "code": "km>mile", "label": "km▸mile", "kind": "linear", "numerator": 125000, "denominator": 201168, "factor": 0.621371192237334 },
+    { "index": 9, "category": "Length", "code": "nmile>m", "label": "n mile▸m", "kind": "linear", "numerator": 1852, "denominator": 1, "factor": 1852 },
+    { "index": 10, "category": "Length", "code": "m>nmile", "label": "m▸n mile", "kind": "linear", "numerator": 1, "denominator": 1852, "factor": 0.0005399568034557236 },
+    { "index": 11, "category": "Length", "code": "pc>km", "label": "pc▸km", "kind": "linear", "factor": 3.085678e13 },
+    { "index": 12, "category": "Length", "code": "km>pc", "label": "km▸pc", "kind": "linear", "factor": 3.2407788498994384e-14 },
+
+    { "index": 13, "category": "Area", "code": "acre>m2", "label": "acre▸m²", "kind": "linear", "factor": 4046.856 },
+    { "index": 14, "category": "Area", "code": "m2>acre", "label": "m²▸acre", "kind": "linear", "factor": 0.0002471054072593638 },
+
+    { "index": 15, "category": "Volume", "code": "galUS>l", "label": "gal(US)▸l", "kind": "linear", "factor": 3.785412 },
+    { "index": 16, "category": "Volume", "code": "l>galUS", "label": "l▸gal(US)", "kind": "linear", "factor": 0.26417203728418466 },
+    { "index": 17, "category": "Volume", "code": "galUK>l", "label": "gal(UK)▸l", "kind": "linear", "factor": 4.54609 },
+    { "index": 18, "category": "Volume", "code": "l>galUK", "label": "l▸gal(UK)", "kind": "linear", "factor": 0.21996924829908776 },
+
+    { "index": 19, "category": "Mass", "code": "oz>g", "label": "oz▸g", "kind": "linear", "factor": 28.34952 },
+    { "index": 20, "category": "Mass", "code": "g>oz", "label": "g▸oz", "kind": "linear", "factor": 0.035273965837869566 },
+    { "index": 21, "category": "Mass", "code": "lb>kg", "label": "lb▸kg", "kind": "linear", "factor": 0.4535924 },
+    { "index": 22, "category": "Mass", "code": "kg>lb", "label": "kg▸lb", "kind": "linear", "factor": 2.204622476037958 },
+
+    { "index": 23, "category": "Velocity", "code": "kmh>ms", "label": "km/h▸m/s", "kind": "linear", "numerator": 5, "denominator": 18, "factor": 0.2777777777777778 },
+    { "index": 24, "category": "Velocity", "code": "ms>kmh", "label": "m/s▸km/h", "kind": "linear", "numerator": 18, "denominator": 5, "factor": 3.6 },
+
+    { "index": 25, "category": "Pressure", "code": "atm>Pa", "label": "atm▸Pa", "kind": "linear", "numerator": 101325, "denominator": 1, "factor": 101325 },
+    { "index": 26, "category": "Pressure", "code": "Pa>atm", "label": "Pa▸atm", "kind": "linear", "numerator": 1, "denominator": 101325, "factor": 9.869232667160128e-6 },
+    { "index": 27, "category": "Pressure", "code": "mmHg>Pa", "label": "mmHg▸Pa", "kind": "linear", "factor": 133.3224 },
+    { "index": 28, "category": "Pressure", "code": "Pa>mmHg", "label": "Pa▸mmHg", "kind": "linear", "factor": 0.007500615050434136 },
+    { "index": 29, "category": "Pressure", "code": "kgfcm2>Pa", "label": "kgf/cm²▸Pa", "kind": "linear", "factor": 98066.5 },
+    { "index": 30, "category": "Pressure", "code": "Pa>kgfcm2", "label": "Pa▸kgf/cm²", "kind": "linear", "factor": 1.0197162129779282e-5 },
+    { "index": 31, "category": "Pressure", "code": "lbfin2>kPa", "label": "lbf/in²▸kPa", "kind": "linear", "factor": 6.894757 },
+    { "index": 32, "category": "Pressure", "code": "kPa>lbfin2", "label": "kPa▸lbf/in²", "kind": "linear", "factor": 0.14503774389728312 },
+
+    { "index": 33, "category": "Energy", "code": "kgfm>J", "label": "kgf·m▸J", "kind": "linear", "factor": 9.80665 },
+    { "index": 34, "category": "Energy", "code": "J>kgfm", "label": "J▸kgf·m", "kind": "linear", "factor": 0.10197162129779283 },
+    { "index": 35, "category": "Energy", "code": "J>cal", "label": "J▸cal", "kind": "linear", "factor": 0.23890295761861532, "note": "15°C calorie (1 cal = 4.1858 J)" },
+    { "index": 36, "category": "Energy", "code": "cal>J", "label": "cal▸J", "kind": "linear", "factor": 4.1858, "note": "15°C calorie" },
+
+    { "index": 37, "category": "Power", "code": "hp>kW", "label": "hp▸kW", "kind": "linear", "factor": 0.7457 },
+    { "index": 38, "category": "Power", "code": "kW>hp", "label": "kW▸hp", "kind": "linear", "factor": 1.341021858656296 },
+
+    { "index": 39, "category": "Temperature", "code": "F>C", "label": "°F▸°C", "kind": "affine", "formula": "(x - 32) * 5 / 9" },
+    { "index": 40, "category": "Temperature", "code": "C>F", "label": "°C▸°F", "kind": "affine", "formula": "x * 9 / 5 + 32" }
+  ]
+}

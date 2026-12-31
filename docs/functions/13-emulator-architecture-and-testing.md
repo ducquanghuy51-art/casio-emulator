@@ -1,0 +1,127 @@
+# 13. Kiến trúc Trình giả lập (`casio-emulator`) & Chiến lược Kiểm thử
+
+Tài liệu này định nghĩa **kiến trúc kỹ thuật đề xuất** cho ứng dụng mô phỏng CASIO fx-580VN X và hướng dẫn sử dụng **Bộ Kiểm thử Tuân thủ (Conformance Test Suite)** đi kèm tại [`tests/conformance/`](../../tests/conformance/README.md).
+
+---
+
+## 1. Kiến trúc phân lớp đề xuất cho `casio-emulator`
+
+Để ứng dụng vừa dễ kiểm thử đơn vị/tự động (headless) vừa tái hiện chân thực giao diện vật lý (Web / Desktop / Mobile), hệ thống nên tách thành **7 module độc lập**:
+
+```text
++-----------------------------------------------------------------------+
+|  7. UI Shell & 192x63 LCD Renderer (React / Canvas / SVG / Flutter)   |
++-----------------------------------------------------------------------+
+         | KeyEvent (KeyCode)                        ^ DisplayFrame
+         v                                           | (StatusBar + Main)
++-----------------------------------------------------------------------+
+|  6. Controller & Mode State Machine (12 Modes, MENU, SETUP, OPTN)     |
++-----------------------------------------------------------------------+
+         |                                           ^
+         v                                           |
++------------------------------+     +----------------------------------+
+|  1. MathEditor (2D Box Tree  |     |  5. Output Formatter             |
+|     & 1D Line Buffer, UNDO)  |     |     (Exact √/π/Frac, S⇔D, Fix/   |
++------------------------------+     |      Sci/Norm, ENG, Recurring)   |
+         | TokenStream               +----------------------------------+
+         v                                           ^ CalcResult
++------------------------------+                     |
+|  2. Lexer & Pratt/Shunting-  |     +----------------------------------+
+|     Yard Parser (13-level    | --> |  4. Mode Engines & Solvers       |
+|     precedence + StackCheck) | AST |     (Calc, Complex, Base-N, Mat, |
++------------------------------+     |      Vct, Stat, Dist, Table,     |
+                                     |      Eqn, Ineq, Verify, Ratio)   |
+                                     +----------------------------------+
+                                                     |
+                                                     v
+                                     +----------------------------------+
+                                     |  3. Core Math Kernel             |
+                                     |     - Decimal15 (BCD / 15-digit) |
+                                     |     - ExactRational & Surd(√, π) |
+                                     |     - Numerical (GK15, Newton)   |
+                                     |     - 47 Constants / 40 Convs    |
+                                     +----------------------------------+
+```
+
+### Nguyên tắc vàng khi cài đặt lõi toán học
+1. **Không dùng thẳng `IEEE-754 float64` cho định dạng hiển thị**: Dùng số học thập phân ít nhất 15 chữ số có nghĩa (ví dụ `Decimal` với `precision = 15..20`, làm tròn cuối về 15 chữ số nội bộ và 10 chữ số hiển thị) để khớp `Fix`, `Sci`, `Norm`, `Rnd` và tránh sai số nhị phân (`0.1 + 0.2`).
+2. **Mô hình Giá trị Kép (Dual Representation — Exact + Decimal15)**:
+   - Khi ở `MathI/MathO`, giữ song song dạng biểu diễn chính xác (`ExactValue = Rational | SurdLinear(a√b + c√d)/e | PiMultiple(p/q · π)`) nếu phép toán còn đóng trong lớp chính xác; ngay khi phép toán thoát lớp chính xác (vd `ln(2)`, `∫`, `SOLVE`, vượt giới hạn 10 ký tự phân số, vượt `|x| ≥ 10⁶` cho `π`), hạ cấp mượt xuống `Decimal15`.
+3. **Bộ đếm ngăn xếp tường minh (Explicit Stack Depth Tracker)**:
+   - Parser/Evaluator phải theo dõi chiều sâu `numericStackDepth` (`≤ 10`, hoặc `≤ 5` trong `Complex`), `commandStackDepth` (`≤ 24`), `matrixStackDepth` (`≤ 3`), `vectorStackDepth` (`≤ 5`) để ném đúng `Stack ERROR` giống phần cứng.
+4. **Dữ liệu hằng số & chuyển đổi đơn vị nạp từ JSON chung**:
+   - Đọc trực tiếp từ [`tests/conformance/data/constants-47.json`](../../tests/conformance/data/constants-47.json) và [`tests/conformance/data/conversions-40.json`](../../tests/conformance/data/conversions-40.json) để đảm bảo 0% sai lệch giữa ứng dụng và bộ test.
+
+---
+
+## 2. Giao diện chuẩn `CasioEmulatorAdapter` cho kiểm thử tự động
+
+Mọi phiên bản cài đặt của `casio-emulator` (bằng TypeScript, JavaScript, WebAssembly, Python/CLI wrapper, v.v.) chỉ cần xuất một adapter tuân theo hợp đồng sau để chạy toàn bộ 12 bộ kiểm thử:
+
+```ts
+export interface CasioEmulatorAdapter {
+  /** Khởi tạo lại trạng thái máy (tương đương SHIFT+9 -> 3: Initialize All) */
+  resetAll(): void;
+
+  /** Áp dụng cấu hình SETUP trước test case */
+  applySetup(setup: Partial<SetupConfig>): void;
+
+  /** Chuyển phương thức tính toán (1..12) */
+  setMode(mode: CalcMode): void;
+
+  /** Thực thi một test case theo loại hành động (expr, sequence, matrix, stat, dist, equation, inequality, table, verify, ratio...) */
+  execute(testCase: ConformanceTestCase): ConformanceActualResult;
+}
+
+export interface ConformanceActualResult {
+  status: "ok" | "error";
+  errorCode?: CasioErrorCode;         // "Math ERROR" | "Syntax ERROR" | ...
+  display?: string;                   // Chuỗi hiển thị chính (MathO hoặc Decimal)
+  decimal?: number | string;          // Giá trị thập phân 10-15 chữ số
+  exact?: string;                     // Dạng chính xác (nếu có)
+  toggledDisplays?: string[];         // Kết quả các lần bấm S⇔D liên tiếp
+  outputs?: Record<string, unknown>;  // Cho chế độ trả nhiều trường (Pol, ÷R, STAT, EQN, INEQ, TABLE, SOLVE, MAT, VCT)
+  memory?: Record<string, unknown>;   // Snapshot bộ nhớ sau khi chạy (Ans, PreAns, A-F, x, y, z, M)
+}
+```
+
+---
+
+## 3. Ma trận bao phủ kiểm thử (Test Coverage Matrix)
+
+Bộ kiểm thử tại [`tests/conformance/suites/`](../../tests/conformance/suites/) gồm **12 bộ vector kiểm chuẩn** phủ kín toàn bộ đặc tả:
+
+| Suite | Tệp JSON | Nội dung kiểm chứng trọng tâm |
+| :---: | -------- | ----------------------------- |
+| 01 | `01-precedence-and-arithmetic.json` | 13 mức ưu tiên (`-2²=-4`, `6÷2(1+2)=1`, `6÷2×(1+2)=9`), `%` kiểu Casio, `x!`, `nPr`/`nCr`, `GCD`/`LCM`, `Int`/`Intg`, `÷R`, `FACT`, `Abs`, `Ran#`/`RanInt#` |
+| 02 | `02-fractions-recurring-sexagesimal.json` | Phân số rút gọn, hỗn số `ab/c` vs `d/c`, giới hạn 10 ký tự, số thập phân tuần hoàn `0.(3)+0.(45)`, chu trình `S⇔D`, lục thập phân `°′″` |
+| 03 | `03-scientific-and-exact-matho.json` | Lượng giác `DEG`/`RAD`/`GRA`, góc đặc biệt bội `15°` ở `MathO`, `sin⁻¹`/`cos⁻¹`/`tan⁻¹`, hyperbolic, cơ số âm mũ hữu tỷ mẫu lẻ `(-8)^(1/3)`, `Pol`/`Rec` & tác dụng phụ biến `x, y` |
+| 04 | `04-calculus-calc-solve.json` | `∫`, `d/dx`, `Σ`, `∏`, cấm lồng hàm, `CALC` (kể cả gán `Y=X²+1` và `Complex`), `SOLVE` (`L−R`, `Variable ERROR`, `Cannot Solve`) |
+| 05 | `05-constants-and-conversions.json` | Kiểm tra biểu thức dùng hằng số CODATA 2014 (vd `1/√(ε₀μ₀) ≈ c₀`, `h/(2π) ≈ ħ`) và đủ 9 nhóm chuyển đổi đơn vị (kể cả `5 cm▸in = 250/127`, `1 m²▸acre`, `1 J▸cal`, `-40 °C▸°F = -40`) |
+| 06 | `06-complex-mode.json` | `a+bi` ↔ `r∠θ`, `Arg`, `Conjg`, `ReP`, `ImP`, `Abs`, `▶r∠θ`, `▶a+bi`, `√(-4)=2i`, `(1+i)³`, cấm `(1+i)^4` và `√(i)`, ưu tiên `∠` |
+| 07 | `07-base-n-mode.json` | `DEC`/`HEX`/`BIN`/`OCT`, bù 2 32-bit, `and`/`or`/`xor`/`xnor`/`Not`/`Neg`, tiền tố `d`/`h`/`b`/`o`, chia nguyên cắt về 0, tràn 32-bit → `Math ERROR` |
+| 08 | `08-matrix-and-vector.json` | `MatA–D` (đến 4×4), `Det`, `Trn`, `Identity`, `Mat⁻¹`, `Mat²`/`Mat³`, ma trận suy biến, `Dimension ERROR`; `VctA–D`, `•`, `×` (kể cả 2D mở rộng 3D), `Angle`, `UnitV` |
+| 09 | `09-statistics-and-distribution.json` | Thống kê 1 biến (`x̄, σx, sx, Q1, Med, Q3` cho `n` chẵn/lẻ & `Freq On`), 7 mô hình hồi quy + `x̂`/`ŷ`/`r`; 7 phân phối xác suất (`Normal`, `Binomial`, `Poisson`) |
+| 10 | `10-table-equation-inequality.json` | `Table` (45/30 dòng, `Range ERROR`, ô `ERROR`), `Simul Equation` 2–4 ẩn (`Unique`/`No Solution`/`Infinite Sol`), `Polynomial` bậc 2–4 (nghiệm phức On/Off, cực trị bậc 2 & 3), `Inequality` bậc 2–4 (`All Real Numbers`, `No Solution`, `x ≠ r`, `x = r`) |
+| 11 | `11-verify-and-ratio.json` | `Verify` 6 toán tử quan hệ, bất đẳng thức liên hoàn, chuỗi lỗi cú pháp; `Ratio` dạng 1 & 2, chia cho 0 |
+| 12 | `12-memory-setup-errors-stacks.json` | `Ans`/`PreAns`, `STO`, `M+`/`M−`, đa câu lệnh `:`, `Fix`/`Sci`/`Norm 1/2`, `Rnd`, `Decimal Mark` (`.` vs `,`), `Engineer Symbol`, `Stack ERROR` (10 số / 5 Complex / 3 Matrix / 5 Vector), `RESET` |
+
+---
+
+## 4. Quy trình chạy kiểm thử (CI & phát triển)
+
+1. **Kiểm tra tính toàn vẹn của bộ test & bảng dữ liệu** (không cần emulator):
+   ```bash
+   node tests/conformance/runner.mjs --validate
+   ```
+2. **Chạy toàn bộ bộ kiểm thử đối chiếu với trình giả lập của bạn**:
+   ```bash
+   node tests/conformance/runner.mjs --adapter ./path/to/your-adapter.mjs
+   ```
+3. **Lọc chạy theo từng chế độ / suite trong quá trình phát triển từng phần**:
+   ```bash
+   node tests/conformance/runner.mjs --adapter ./path/to/your-adapter.mjs --suite 01-precedence-and-arithmetic
+   ```
+4. **Quy định sai số số học (Tolerance Policy)**:
+   - Kết quả chính xác (`exact`, `display` trong `MathO`, số nguyên `Base-N`, `Verify`, mã lỗi): **khớp chính xác 100%**.
+   - Kết quả số thực thập phân (`decimal`): khớp đến **10 chữ số có nghĩa** (`relTol ≤ 1e-9` cho hàm sơ cấp, `relTol ≤ 1e-7` cho giải tích số `∫`/`d/dx` và phân phối `Inverse Normal`, hoặc dung sai riêng `tolerance` ghi trực tiếp trong test case).

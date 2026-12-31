@@ -1,0 +1,190 @@
+{
+  "suiteId": "10-table-equation-inequality",
+  "title": "Mode 8: Table, Mode 9: Equation/Func & Mode A: Inequality",
+  "specRefs": [
+    "docs/functions/10-table-equation-inequality.md"
+  ],
+  "cases": [
+    {
+      "id": "TBL-001",
+      "mode": "Table",
+      "description": "Table with per-cell domain ERROR does not abort other rows: f(x) = 1/x on [-1, 1] step 1",
+      "setup": { "tableMode": "f(x)" },
+      "input": { "f": "1/x", "start": -1, "end": 1, "step": 1 },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "rows": [
+            { "x": -1, "fx": -1 },
+            { "x": 0, "fx": "ERROR" },
+            { "x": 1, "fx": 1 }
+          ]
+        }
+      },
+      "tags": ["table", "quirk"]
+    },
+    {
+      "id": "TBL-002",
+      "mode": "Table",
+      "description": "Table f(x) allows exactly 45 rows (0..44 step 1) and fails at 46 rows with Range ERROR",
+      "setup": { "tableMode": "f(x)" },
+      "input": { "f": "x^2", "start": 0, "end": 45, "step": 1 },
+      "expect": { "status": "error", "errorCode": "Range ERROR" },
+      "tags": ["table", "boundary", "error"]
+    },
+    {
+      "id": "TBL-003",
+      "mode": "Table",
+      "description": "Table f(x),g(x) allows at most 30 rows; 31 rows raises Range ERROR",
+      "setup": { "tableMode": "f(x),g(x)" },
+      "input": { "f": "x", "g": "2x", "start": 0, "end": 30, "step": 1 },
+      "expect": { "status": "error", "errorCode": "Range ERROR" },
+      "tags": ["table", "boundary", "error"]
+    },
+    {
+      "id": "EQN-001",
+      "mode": "Equation",
+      "description": "4-unknown linear system with unique solution",
+      "input": {
+        "eqnType": "Simul",
+        "unknowns": 4,
+        "matrix": [
+          [1, 1, 1, 1, 10],
+          [2, -1, 1, 0, 3],
+          [1, 2, -1, 1, 6],
+          [0, 1, 2, -1, 4]
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": { "solutionType": "Unique", "x": 1, "y": 2, "z": 3, "t": 4 },
+        "tolerance": 1e-9
+      },
+      "tags": ["equation", "simul", "4-unknowns"]
+    },
+    {
+      "id": "EQN-002",
+      "mode": "Equation",
+      "description": "Inconsistent 2-unknown system returns No Solution",
+      "input": {
+        "eqnType": "Simul",
+        "unknowns": 2,
+        "matrix": [[1, 1, 2], [2, 2, 5]]
+      },
+      "expect": { "status": "ok", "outputs": { "solutionType": "No Solution" } },
+      "tags": ["equation", "simul"]
+    },
+    {
+      "id": "EQN-003",
+      "mode": "Equation",
+      "description": "Dependent 2-unknown system returns Infinite Sol",
+      "input": {
+        "eqnType": "Simul",
+        "unknowns": 2,
+        "matrix": [[1, 1, 2], [2, 2, 4]]
+      },
+      "expect": { "status": "ok", "outputs": { "solutionType": "Infinite Sol" } },
+      "tags": ["equation", "simul"]
+    },
+    {
+      "id": "EQN-004",
+      "mode": "Equation",
+      "description": "Quadratic with complex roots (Complex Roots: On) and parabola minimum: x^2 - 2x + 5 = 0",
+      "setup": { "eqnComplexRoots": "On", "complexFormat": "a+bi" },
+      "input": { "eqnType": "Polynomial", "degree": 2, "coeffs": [1, -2, 5] },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "roots": [{ "re": 1, "im": 2 }, { "re": 1, "im": -2 }],
+          "extremum": { "kind": "Minimum", "x": 1, "y": 4 }
+        },
+        "tolerance": 1e-9
+      },
+      "tags": ["equation", "polynomial", "extremum"]
+    },
+    {
+      "id": "EQN-005",
+      "mode": "Equation",
+      "description": "Cubic with 3 real roots and local max/min: x^3 - 3x = 0",
+      "input": { "eqnType": "Polynomial", "degree": 3, "coeffs": [1, 0, -3, 0] },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "roots": [1.7320508076, 0, -1.7320508076],
+          "localMax": { "x": -1, "y": 2 },
+          "localMin": { "x": 1, "y": -2 }
+        },
+        "tolerance": 1e-8
+      },
+      "tags": ["equation", "polynomial", "cubic", "extremum"]
+    },
+    {
+      "id": "EQN-006",
+      "mode": "Equation",
+      "description": "Quartic polynomial: x^4 - 5x^2 + 4 = 0 -> roots {2, 1, -1, -2}",
+      "input": { "eqnType": "Polynomial", "degree": 4, "coeffs": [1, 0, -5, 0, 4] },
+      "expect": {
+        "status": "ok",
+        "outputs": { "roots": [2, 1, -1, -2] },
+        "tolerance": 1e-8
+      },
+      "tags": ["equation", "polynomial", "quartic"]
+    },
+    {
+      "id": "EQN-007",
+      "mode": "Equation",
+      "description": "Polynomial with leading coefficient a = 0 raises Math ERROR",
+      "input": { "eqnType": "Polynomial", "degree": 2, "coeffs": [0, 2, 1] },
+      "expect": { "status": "error", "errorCode": "Math ERROR" },
+      "tags": ["equation", "error"]
+    },
+    {
+      "id": "INEQ-001",
+      "mode": "Inequality",
+      "description": "Quadratic inequality x^2 - 3x + 2 < 0 -> 1 < x < 2",
+      "input": { "degree": 2, "op": "<", "coeffs": [1, -3, 2] },
+      "expect": { "status": "ok", "display": "1<x<2" },
+      "tags": ["inequality"]
+    },
+    {
+      "id": "INEQ-002",
+      "mode": "Inequality",
+      "description": "Even multiplicity strict inequality x^2 > 0 -> x ≠ 0",
+      "input": { "degree": 2, "op": ">", "coeffs": [1, 0, 0] },
+      "expect": { "status": "ok", "display": "x≠0" },
+      "tags": ["inequality", "multiplicity", "quirk"]
+    },
+    {
+      "id": "INEQ-003",
+      "mode": "Inequality",
+      "description": "Even multiplicity non-strict inequality x^2 <= 0 -> isolated point x = 0",
+      "input": { "degree": 2, "op": "<=", "coeffs": [1, 0, 0] },
+      "expect": { "status": "ok", "display": "x=0" },
+      "tags": ["inequality", "multiplicity", "quirk"]
+    },
+    {
+      "id": "INEQ-004",
+      "mode": "Inequality",
+      "description": "Always positive polynomial x^2 + 1 > 0 -> All Real Numbers",
+      "input": { "degree": 2, "op": ">", "coeffs": [1, 0, 1] },
+      "expect": { "status": "ok", "display": "All Real Numbers" },
+      "tags": ["inequality"]
+    },
+    {
+      "id": "INEQ-005",
+      "mode": "Inequality",
+      "description": "Always positive polynomial x^2 + 1 < 0 -> No Solution",
+      "input": { "degree": 2, "op": "<", "coeffs": [1, 0, 1] },
+      "expect": { "status": "ok", "display": "No Solution" },
+      "tags": ["inequality"]
+    },
+    {
+      "id": "INEQ-006",
+      "mode": "Inequality",
+      "description": "Quartic inequality x^4 - 5x^2 + 4 <= 0 -> -2 <= x <= -1, 1 <= x <= 2",
+      "input": { "degree": 4, "op": "<=", "coeffs": [1, 0, -5, 0, 4] },
+      "expect": { "status": "ok", "display": "-2≤x≤-1,1≤x≤2" },
+      "tags": ["inequality", "quartic"]
+    }
+  ]
+}
