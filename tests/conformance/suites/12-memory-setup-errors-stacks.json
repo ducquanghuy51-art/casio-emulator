@@ -2,22 +2,38 @@
   "suiteId": "12-memory-setup-errors-stacks",
   "title": "Memory (Ans/PreAns/STO/M), Multi-Statement, Number Format, Rnd & Stack Limits",
   "specRefs": [
-    "docs/functions/02-setup-and-modes.md",
-    "docs/functions/03-input-display-and-memory.md",
-    "docs/functions/12-technical-specs-and-errors.md"
+    "casio-fx580vnx-kb/02-core-data/setup-menu.json",
+    "casio-fx580vnx-kb/02-core-data/error-codes.json",
+    "casio-fx580vnx-kb/03-specs/00-global-behavior/memory-and-variables.md",
+    "casio-fx580vnx-kb/03-specs/00-global-behavior/precision-and-rounding.md"
   ],
   "cases": [
     {
       "id": "MEM-001",
       "mode": "Calculate",
       "description": "Ans and PreAns tracking across consecutive evaluations (Fibonacci step)",
-      "input": { "action": "sequence", "expressions": ["1", "1", "Ans+PreAns", "Ans+PreAns", "Ans+PreAns"] },
+      "input": {
+        "action": "sequence",
+        "expressions": [
+          "1",
+          "1",
+          "Ans+PreAns",
+          "Ans+PreAns",
+          "Ans+PreAns"
+        ]
+      },
       "expect": {
         "status": "ok",
         "decimal": 5,
-        "memory": { "Ans": 5, "PreAns": 3 }
+        "memory": {
+          "Ans": 5,
+          "PreAns": 3
+        }
       },
-      "tags": ["memory", "preans"]
+      "tags": [
+        "memory",
+        "preans"
+      ]
     },
     {
       "id": "MEM-002",
@@ -26,111 +42,240 @@
       "input": {
         "action": "sequence",
         "steps": [
-          { "op": "mplus", "expression": "10+5" },
-          { "op": "mminus", "expression": "3" },
-          { "op": "eval", "expression": "M" }
+          {
+            "op": "mplus",
+            "expression": "10+5"
+          },
+          {
+            "op": "mminus",
+            "expression": "3"
+          },
+          {
+            "op": "eval",
+            "expression": "M"
+          }
         ]
       },
       "expect": {
         "status": "ok",
         "decimal": 12,
-        "memory": { "M": 12 }
+        "memory": {
+          "M": 12
+        }
       },
-      "tags": ["memory", "M"]
+      "tags": [
+        "memory",
+        "M"
+      ]
     },
     {
       "id": "MEM-003",
       "mode": "Calculate",
       "description": "Multi-statement ':' evaluates sequentially with Disp intermediate results",
-      "input": { "expression": "3+4:Ans×2" },
+      "input": {
+        "expression": "3+4:Ans×2"
+      },
       "expect": {
         "status": "ok",
-        "outputs": { "steps": [7, 14] },
-        "memory": { "Ans": 14, "PreAns": 7 }
+        "outputs": {
+          "steps": [
+            7,
+            14
+          ]
+        },
+        "memory": {
+          "Ans": 14,
+          "PreAns": 7
+        }
       },
-      "tags": ["multi-statement"]
+      "tags": [
+        "multi-statement"
+      ]
     },
     {
       "id": "FMT-001",
       "mode": "Calculate",
       "description": "Fix 3 formatting from official manual: 100/7 ≈ 14.286 (internal precision preserved)",
-      "setup": { "inputOutput": "MathI/DecimalO", "numberFormat": { "kind": "Fix", "digits": 3 } },
-      "input": { "expression": "100÷7" },
+      "setup": {
+        "inputOutput": "MathI/DecimalO",
+        "numberFormat": {
+          "kind": "Fix",
+          "digits": 3
+        }
+      },
+      "input": {
+        "expression": "100÷7"
+      },
       "expect": {
         "status": "ok",
         "display": "14.286",
         "decimal": 14.28571428571429,
         "tolerance": 1e-10
       },
-      "tags": ["format", "fix"]
+      "tags": [
+        "format",
+        "fix"
+      ]
     },
     {
       "id": "FMT-002",
       "mode": "Calculate",
       "description": "Rnd(x) permanently rounds internal value to active Fix 2 setting: Rnd(100/7) × 7 = 14.29 × 7 = 100.03",
-      "setup": { "inputOutput": "MathI/DecimalO", "numberFormat": { "kind": "Fix", "digits": 2 } },
-      "input": { "expression": "Rnd(100÷7)×7" },
-      "expect": { "status": "ok", "display": "100.03", "decimal": 100.03 },
-      "tags": ["format", "rnd", "quirk"]
+      "setup": {
+        "inputOutput": "MathI/DecimalO",
+        "numberFormat": {
+          "kind": "Fix",
+          "digits": 2
+        }
+      },
+      "input": {
+        "expression": "Rnd(100÷7)×7"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "100.03",
+        "decimal": 100.03
+      },
+      "tags": [
+        "format",
+        "rnd",
+        "quirk"
+      ]
     },
     {
       "id": "FMT-003",
       "mode": "Calculate",
       "description": "Norm 1 vs Norm 2 threshold at 1/200 = 0.005: Norm 1 displays 5×10^-3",
-      "setup": { "inputOutput": "MathI/DecimalO", "numberFormat": { "kind": "Norm", "variant": 1 } },
-      "input": { "expression": "1÷200" },
-      "expect": { "status": "ok", "display": "5×10^-3", "decimal": 0.005 },
-      "tags": ["format", "norm"]
+      "setup": {
+        "inputOutput": "MathI/DecimalO",
+        "numberFormat": {
+          "kind": "Norm",
+          "variant": 1
+        }
+      },
+      "input": {
+        "expression": "1÷200"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "5×10^-3",
+        "decimal": 0.005
+      },
+      "tags": [
+        "format",
+        "norm"
+      ]
     },
     {
       "id": "FMT-004",
       "mode": "Calculate",
       "description": "Norm 2 threshold at 1/200 = 0.005 displays 0.005",
-      "setup": { "inputOutput": "MathI/DecimalO", "numberFormat": { "kind": "Norm", "variant": 2 } },
-      "input": { "expression": "1÷200" },
-      "expect": { "status": "ok", "display": "0.005", "decimal": 0.005 },
-      "tags": ["format", "norm"]
+      "setup": {
+        "inputOutput": "MathI/DecimalO",
+        "numberFormat": {
+          "kind": "Norm",
+          "variant": 2
+        }
+      },
+      "input": {
+        "expression": "1÷200"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "0.005",
+        "decimal": 0.005
+      },
+      "tags": [
+        "format",
+        "norm"
+      ]
     },
     {
       "id": "FMT-005",
       "mode": "Calculate",
       "description": "Engineer Symbol On parses and formats SI prefixes: 5k + 500m = 5.0005k (5000.5)",
-      "setup": { "engineerSymbol": "On" },
-      "input": { "expression": "5k+500m" },
-      "expect": { "status": "ok", "decimal": 5000.5, "tolerance": 1e-12 },
-      "tags": ["format", "engineer-symbol"]
+      "setup": {
+        "engineerSymbol": "On"
+      },
+      "input": {
+        "expression": "5k+500m"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 5000.5,
+        "tolerance": 1e-12
+      },
+      "tags": [
+        "format",
+        "engineer-symbol"
+      ]
     },
     {
       "id": "FMT-006",
       "mode": "Calculate",
       "description": "Underflow below 1e-99 silently flushes to 0 (no Math ERROR): 1e-60 × 1e-60 = 0",
-      "input": { "expression": "1E-60×1E-60" },
-      "expect": { "status": "ok", "display": "0", "decimal": 0 },
-      "tags": ["boundary", "underflow"]
+      "input": {
+        "expression": "1E-60×1E-60"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "0",
+        "decimal": 0
+      },
+      "tags": [
+        "boundary",
+        "underflow"
+      ]
     },
     {
       "id": "FMT-007",
       "mode": "Calculate",
       "description": "Overflow at >= 1e100 raises Math ERROR: 1e60 × 1e40",
-      "input": { "expression": "1E60×1E40" },
-      "expect": { "status": "error", "errorCode": "Math ERROR" },
-      "tags": ["boundary", "overflow", "error"]
+      "input": {
+        "expression": "1E60×1E40"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "boundary",
+        "overflow",
+        "error"
+      ]
     },
     {
       "id": "STK-001",
       "mode": "Calculate",
       "description": "Exceeding 10-level numeric stack raises Stack ERROR",
-      "input": { "expression": "1+(2+(3+(4+(5+(6+(7+(8+(9+(10+11)))))))))" },
-      "expect": { "status": "error", "errorCode": "Stack ERROR" },
-      "tags": ["stack", "error"]
+      "input": {
+        "expression": "1+(2+(3+(4+(5+(6+(7+(8+(9+(10+11)))))))))"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Stack ERROR"
+      },
+      "tags": [
+        "stack",
+        "error"
+      ]
     },
     {
       "id": "STK-002",
       "mode": "Complex",
       "description": "Complex mode uses 2 numeric stack slots per value (effective depth 5); depth 6 raises Stack ERROR",
-      "input": { "expression": "1+(2+(3+(4+(5+6))))" },
-      "expect": { "status": "error", "errorCode": "Stack ERROR" },
-      "tags": ["stack", "complex", "error"]
+      "input": {
+        "expression": "1+(2+(3+(4+(5+6))))"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Stack ERROR"
+      },
+      "tags": [
+        "stack",
+        "complex",
+        "error"
+      ]
     }
   ]
 }

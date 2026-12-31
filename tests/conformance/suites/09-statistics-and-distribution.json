@@ -2,17 +2,30 @@
   "suiteId": "09-statistics-and-distribution",
   "title": "Mode 6: Statistics (1-Var Quartiles & 7 Regressions) & Mode 7: Distribution",
   "specRefs": [
-    "docs/functions/09-statistics-and-distribution.md"
+    "casio-fx580vnx-kb/03-specs/modes/06-statistics.md",
+    "casio-fx580vnx-kb/03-specs/modes/07-distribution.md"
   ],
   "cases": [
     {
       "id": "STAT-001",
       "mode": "Statistics",
       "description": "1-Variable with odd n=9 verifies Casio Moore-McCabe quartiles (exclude median)",
-      "setup": { "statFreq": "Off" },
+      "setup": {
+        "statFreq": "Off"
+      },
       "input": {
         "statType": "1-Variable",
-        "x": [4, 5, 6, 7, 7, 8, 9, 9, 10]
+        "x": [
+          4,
+          5,
+          6,
+          7,
+          7,
+          8,
+          9,
+          9,
+          10
+        ]
       },
       "expect": {
         "status": "ok",
@@ -28,16 +41,33 @@
         },
         "tolerance": 1e-8
       },
-      "tags": ["statistics", "quartiles", "quirk"]
+      "tags": [
+        "statistics",
+        "quartiles",
+        "quirk"
+      ]
     },
     {
       "id": "STAT-002",
       "mode": "Statistics",
       "description": "1-Variable with even n=10 verifies quartiles and population vs sample std dev",
-      "setup": { "statFreq": "Off" },
+      "setup": {
+        "statFreq": "Off"
+      },
       "input": {
         "statType": "1-Variable",
-        "x": [30, 35, 40, 45, 50, 60, 65, 75, 80, 90]
+        "x": [
+          30,
+          35,
+          40,
+          45,
+          50,
+          60,
+          65,
+          75,
+          80,
+          90
+        ]
       },
       "expect": {
         "status": "ok",
@@ -52,17 +82,30 @@
         },
         "tolerance": 1e-8
       },
-      "tags": ["statistics", "quartiles"]
+      "tags": [
+        "statistics",
+        "quartiles"
+      ]
     },
     {
       "id": "STAT-003",
       "mode": "Statistics",
       "description": "1-Variable with Freq On computes weighted mean and expanded quartiles",
-      "setup": { "statFreq": "On" },
+      "setup": {
+        "statFreq": "On"
+      },
       "input": {
         "statType": "1-Variable",
-        "x": [1, 2, 3],
-        "freq": [2, 3, 5]
+        "x": [
+          1,
+          2,
+          3
+        ],
+        "freq": [
+          2,
+          3,
+          5
+        ]
       },
       "expect": {
         "status": "ok",
@@ -76,7 +119,10 @@
         },
         "tolerance": 1e-9
       },
-      "tags": ["statistics", "freq"]
+      "tags": [
+        "statistics",
+        "freq"
+      ]
     },
     {
       "id": "STAT-004",
@@ -84,17 +130,36 @@
       "description": "Linear regression y = a + bx on exact collinear data",
       "input": {
         "statType": "Linear",
-        "x": [1, 2, 3, 4],
-        "y": [3, 5, 7, 9],
+        "x": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "y": [
+          3,
+          5,
+          7,
+          9
+        ],
         "estimateYAt": 10,
         "estimateXAt": 23
       },
       "expect": {
         "status": "ok",
-        "outputs": { "a": 1, "b": 2, "r": 1, "yHat": 21, "xHat": 11 },
+        "outputs": {
+          "a": 1,
+          "b": 2,
+          "r": 1,
+          "yHat": 21,
+          "xHat": 11
+        },
         "tolerance": 1e-9
       },
-      "tags": ["statistics", "regression"]
+      "tags": [
+        "statistics",
+        "regression"
+      ]
     },
     {
       "id": "STAT-005",
@@ -102,15 +167,35 @@
       "description": "Quadratic regression y = a + bx + cx^2 on exact parabola y = 2 - 3x + x^2",
       "input": {
         "statType": "Quadratic",
-        "x": [0, 1, 2, 3, 4],
-        "y": [2, 0, 0, 2, 6]
+        "x": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "y": [
+          2,
+          0,
+          0,
+          2,
+          6
+        ]
       },
       "expect": {
         "status": "ok",
-        "outputs": { "a": 2, "b": -3, "c": 1 },
+        "outputs": {
+          "a": 2,
+          "b": -3,
+          "c": 1
+        },
         "tolerance": 1e-9
       },
-      "tags": ["statistics", "regression", "quadratic"]
+      "tags": [
+        "statistics",
+        "regression",
+        "quadratic"
+      ]
     },
     {
       "id": "STAT-006",
@@ -118,69 +203,165 @@
       "description": "Power regression y = a * x^b on exact y = 3 * x^2",
       "input": {
         "statType": "Power",
-        "x": [1, 2, 3, 4],
-        "y": [3, 12, 27, 48]
+        "x": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "y": [
+          3,
+          12,
+          27,
+          48
+        ]
       },
       "expect": {
         "status": "ok",
-        "outputs": { "a": 3, "b": 2, "r": 1 },
+        "outputs": {
+          "a": 3,
+          "b": 2,
+          "r": 1
+        },
         "tolerance": 1e-8
       },
-      "tags": ["statistics", "regression"]
+      "tags": [
+        "statistics",
+        "regression"
+      ]
     },
     {
       "id": "DIST-001",
       "mode": "Distribution",
       "description": "Standard Normal PD at x=0, σ=1, μ=0 equals 1/√(2π) ≈ 0.3989422804",
-      "input": { "distType": "Normal PD", "x": 0, "sigma": 1, "mu": 0 },
-      "expect": { "status": "ok", "decimal": 0.3989422804, "tolerance": 1e-9 },
-      "tags": ["distribution", "normal"]
+      "input": {
+        "distType": "Normal PD",
+        "x": 0,
+        "sigma": 1,
+        "mu": 0
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.3989422804,
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "distribution",
+        "normal"
+      ]
     },
     {
       "id": "DIST-002",
       "mode": "Distribution",
       "description": "Standard Normal CD from -1 to 1 ≈ 0.6826894921",
-      "input": { "distType": "Normal CD", "lower": -1, "upper": 1, "sigma": 1, "mu": 0 },
-      "expect": { "status": "ok", "decimal": 0.6826894921, "tolerance": 1e-8 },
-      "tags": ["distribution", "normal"]
+      "input": {
+        "distType": "Normal CD",
+        "lower": -1,
+        "upper": 1,
+        "sigma": 1,
+        "mu": 0
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.6826894921,
+        "tolerance": 1e-8
+      },
+      "tags": [
+        "distribution",
+        "normal"
+      ]
     },
     {
       "id": "DIST-003",
       "mode": "Distribution",
       "description": "Inverse Normal (Left tail): Area=0.975, σ=1, μ=0 ≈ 1.959963985",
-      "input": { "distType": "Inverse Normal", "area": 0.975, "sigma": 1, "mu": 0 },
-      "expect": { "status": "ok", "decimal": 1.9599639845, "tolerance": 1e-7 },
-      "tags": ["distribution", "normal"]
+      "input": {
+        "distType": "Inverse Normal",
+        "area": 0.975,
+        "sigma": 1,
+        "mu": 0
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 1.9599639845,
+        "tolerance": 1e-7
+      },
+      "tags": [
+        "distribution",
+        "normal"
+      ]
     },
     {
       "id": "DIST-004",
       "mode": "Distribution",
       "description": "Binomial PD List from official manual: x=[10,11,12,13,14], N=15, p=0.6",
-      "input": { "distType": "Binomial PD", "xList": [10, 11, 12, 13, 14], "N": 15, "p": 0.6 },
+      "input": {
+        "distType": "Binomial PD",
+        "xList": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "N": 15,
+        "p": 0.6
+      },
       "expect": {
         "status": "ok",
         "outputs": {
-          "probabilities": [0.1859378448, 0.1267758032, 0.06338790162, 0.02194196595, 0.004701849846]
+          "probabilities": [
+            0.1859378448,
+            0.1267758032,
+            0.06338790162,
+            0.02194196595,
+            0.004701849846
+          ]
         },
         "tolerance": 1e-8
       },
-      "tags": ["distribution", "binomial"]
+      "tags": [
+        "distribution",
+        "binomial"
+      ]
     },
     {
       "id": "DIST-005",
       "mode": "Distribution",
       "description": "Poisson PD: x=2, λ=3 equals 9*e^(-3)/2 ≈ 0.2240418077",
-      "input": { "distType": "Poisson PD", "x": 2, "lambda": 3 },
-      "expect": { "status": "ok", "decimal": 0.2240418077, "tolerance": 1e-9 },
-      "tags": ["distribution", "poisson"]
+      "input": {
+        "distType": "Poisson PD",
+        "x": 2,
+        "lambda": 3
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.2240418077,
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "distribution",
+        "poisson"
+      ]
     },
     {
       "id": "DIST-006",
       "mode": "Distribution",
       "description": "Inverse Normal with Area=1 raises Math ERROR",
-      "input": { "distType": "Inverse Normal", "area": 1, "sigma": 1, "mu": 0 },
-      "expect": { "status": "error", "errorCode": "Math ERROR" },
-      "tags": ["distribution", "error"]
+      "input": {
+        "distType": "Inverse Normal",
+        "area": 1,
+        "sigma": 1,
+        "mu": 0
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "distribution",
+        "error"
+      ]
     }
   ]
 }

@@ -21,7 +21,20 @@
 - **Số dòng tối đa:**
   - 1 biến (`Freq Off` / `Freq On`): **`160`** / **`80`** dòng.
   - 2 biến (`Freq Off` / `Freq On`): **`80`** / **`53`** dòng.
-- **Thuật toán Tứ phân vị (`Q1`, `Med`, `Q3`) của fx-580VN X:** Phương pháp **Moore & McCabe** (sắp xếp không giảm; khi `n` lẻ, tách hai nửa **không tính** phần tử trung vị `Med` vào nửa dưới `L` và nửa trên `U`).
+- **Thuật toán Tứ phân vị (`Q1`, `Med`, `Q3`) của fx-580VN X (Moore & McCabe):**
+  1. Khai triển dãy sắp xếp không giảm `d[1..n]` (tần số nguyên dương; nếu `n = 1` thì `Q1 = Med = Q3 = d[1]`).
+  2. `Med`: nếu `n = 2k + 1` → `d[k + 1]`; nếu `n = 2k` → `(d[k] + d[k + 1]) / 2`.
+  3. Tách hai nửa **không gồm phần tử trung vị khi `n` lẻ**: nửa dưới `L = d[1..⌊n/2⌋]`, nửa trên `U = d[n − ⌊n/2⌋ + 1..n]`.
+  4. `Q1 = median(L)`, `Q3 = median(U)`.
+- **Công thức hồi quy 2 biến:**
+  - Tuyến tính cơ sở `y = a + bx`: `Sxx = Σx² − (Σx)²/n`, `Syy = Σy² − (Σy)²/n`, `Sxy = Σxy − (Σx)(Σy)/n`; `b = Sxy/Sxx`, `a = ȳ − b·x̄`, `r = Sxy/√(Sxx·Syy)`.
+  - 5 mô hình tuyến tính hóa qua biến đổi `(X, Y)` → giải tuyến tính `(A, B, r)` rồi ánh xạ ngược:
+    - `y = a + b·ln(x)`: `X = ln(x), Y = y` → `a = A, b = B`
+    - `y = a·e^(bx)`: `X = x, Y = ln(y)` → `a = e^A, b = B`
+    - `y = a·b^x`: `X = x, Y = ln(y)` → `a = e^A, b = e^B`
+    - `y = a·x^b`: `X = ln(x), Y = ln(y)` → `a = e^A, b = B`
+    - `y = a + b/x`: `X = 1/x, Y = y` → `a = A, b = B`
+  - Bậc hai `y = a + bx + cx²`: giải hệ chuẩn 3×3 theo `(n, Σx, Σx², Σx³, Σx⁴, Σy, Σxy, Σx²y)`; không xuất `r`; ước lượng ngược `x̂₁`, `x̂₂` là 2 nghiệm của `cx² + bx + (a − y₀) = 0`.
 - **Độ ưu tiên ước lượng:** `x̂`, `ŷ`, `x̂₁`, `x̂₂` thuộc **Mức 6** (ví dụ `10ŷ` tính `ŷ` tại `x = 10`).
 
 ## 4. Cây menu phụ `OPTN`

@@ -14,7 +14,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
 const SUITES_DIR = path.join(__dirname, "suites");
-const DATA_DIR = path.join(__dirname, "data");
+const SSOT_CONST_CONV_FILE = path.join(
+  REPO_ROOT,
+  "casio-fx580vnx-kb/02-core-data/constants-and-units.json"
+);
 
 const VALID_MODES = new Set([
   "Calculate",
@@ -88,19 +91,20 @@ function validateDataAndSuites() {
   const errors = [];
   const warnings = [];
 
-  // 1. Validate constants-47.json
-  const constData = readJson(path.join(DATA_DIR, "constants-47.json"));
-  if (constData.count !== 47 || constData.constants.length !== 47) {
-    errors.push(`constants-47.json: expected 47 constants, got ${constData.constants.length}`);
+  // 1. Validate SSOT constants-and-units.json (47 CODATA 2014 constants & 40 NIST SP 811 conversions)
+  const ssotData = readJson(SSOT_CONST_CONV_FILE);
+  const constants = ssotData.scientific_constants?.items || [];
+  if (ssotData.scientific_constants?.total_count !== 47 || constants.length !== 47) {
+    errors.push(`constants-and-units.json: expected 47 constants, got ${constants.length}`);
   }
   const constBySymbol = new Map();
-  constData.constants.forEach((c, idx) => {
+  constants.forEach((c, idx) => {
     if (c.index !== idx + 1) {
-      errors.push(`constants-47.json: constant ${c.symbol} has index ${c.index}, expected ${idx + 1}`);
+      errors.push(`constants-and-units.json: constant ${c.symbol} has index ${c.index}, expected ${idx + 1}`);
     }
     const num = Number(c.value);
     if (!Number.isFinite(num)) {
-      errors.push(`constants-47.json: constant ${c.symbol} has non-finite value "${c.value}"`);
+      errors.push(`constants-and-units.json: constant ${c.symbol} has non-finite value "${c.value}"`);
     }
     constBySymbol.set(c.symbol, num);
   });
@@ -111,46 +115,45 @@ function validateDataAndSuites() {
   const mu0 = constBySymbol.get("μ0");
   const cFromEM = 1 / Math.sqrt(eps0 * mu0);
   if (Math.abs(cFromEM - c0) / c0 > 1e-8) {
-    errors.push(`constants-47.json: 1/sqrt(ε0*μ0)=${cFromEM} deviates from c0=${c0}`);
+    errors.push(`constants-and-units.json: 1/sqrt(ε0*μ0)=${cFromEM} deviates from c0=${c0}`);
   }
   const h = constBySymbol.get("h");
   const hbar = constBySymbol.get("ħ");
   if (Math.abs(h / (2 * Math.PI) - hbar) / hbar > 1e-8) {
-    errors.push(`constants-47.json: h/(2π) deviates from ħ`);
+    errors.push(`constants-and-units.json: h/(2π) deviates from ħ`);
   }
 
-  // 2. Validate conversions-40.json
-  const convData = readJson(path.join(DATA_DIR, "conversions-40.json"));
-  if (convData.count !== 40 || convData.conversions.length !== 40) {
-    errors.push(`conversions-40.json: expected 40 conversions, got ${convData.conversions.length}`);
+  // 2. Validate 40 metric conversions from SSOT
+  const conversions = ssotData.metric_conversions?.items || [];
+  if (ssotData.metric_conversions?.total_count !== 40 || conversions.length !== 40) {
+    errors.push(`constants-and-units.json: expected 40 conversions, got ${conversions.length}`);
   }
-  const convByCode = new Map();
-  convData.conversions.forEach((cv, idx) => {
+  conversions.forEach((cv, idx) => {
     if (cv.index !== idx + 1) {
-      errors.push(`conversions-40.json: conversion ${cv.code} has index ${cv.index}, expected ${idx + 1}`);
+      errors.push(`constants-and-units.json: conversion ${cv.code} has index ${cv.index}, expected ${idx + 1}`);
     }
     if (cv.kind === "linear") {
       if (!Number.isFinite(cv.factor) || cv.factor <= 0) {
-        errors.push(`conversions-40.json: conversion ${cv.code} invalid factor ${cv.factor}`);
+        errors.push(`constants-and-units.json: conversion ${cv.code} invalid factor ${cv.factor}`);
       }
-      if (cv.numerator && cv.denominator) {
-        const ratio = cv.numerator / cv.denominator;
+      if (typeof cv.exact_rational === "string" && cv.exact_rational.includes("/")) {
+        const [num, den] = cv.exact_rational.split("/").map(Number);
+        const ratio = num / den;
         if (Math.abs(ratio - cv.factor) / cv.factor > 1e-12) {
-          errors.push(`conversions-40.json: ${cv.code} rational ${cv.numerator}/${cv.denominator} != factor ${cv.factor}`);
+          errors.push(`constants-and-units.json: ${cv.code} rational ${cv.exact_rational} != factor ${cv.factor}`);
         }
       }
     }
-    convByCode.set(cv.code, cv);
   });
 
   // Verify every pair (2k-1, 2k) of linear conversions are inverses
-  for (let i = 0; i < convData.conversions.length; i += 2) {
-    const a = convData.conversions[i];
-    const b = convData.conversions[i + 1];
+  for (let i = 0; i < conversions.length; i += 2) {
+    const a = conversions[i];
+    const b = conversions[i + 1];
     if (a.kind === "linear" && b.kind === "linear") {
       const prod = a.factor * b.factor;
       if (Math.abs(prod - 1) > 1e-9) {
-        errors.push(`conversions-40.json: pair (${a.code}, ${b.code}) product = ${prod}, expected 1`);
+        errors.push(`constants-and-units.json: pair (${a.code}, ${b.code}) product = ${prod}, expected 1`);
       }
     }
   }
@@ -204,8 +207,8 @@ function validateDataAndSuites() {
   }
 
   console.log("=== CASIO fx-580VN X Conformance Suite Validation ===");
-  console.log(`Constants verified : ${constData.constants.length} / 47`);
-  console.log(`Conversions verified: ${convData.conversions.length} / 40`);
+  console.log(`Constants verified : ${constants.length} / 47`);
+  console.log(`Conversions verified: ${conversions.length} / 40`);
   console.log(`Suites loaded      : ${suites.length}`);
   console.log(`Total test cases   : ${totalCases}`);
   console.log(`Modes covered      : ${coveredModes.size} / ${VALID_MODES.size}`);

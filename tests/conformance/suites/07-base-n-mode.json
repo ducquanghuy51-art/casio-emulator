@@ -2,73 +2,165 @@
   "suiteId": "07-base-n-mode",
   "title": "Mode 3: Base-N (32-bit Two's Complement, DEC/HEX/BIN/OCT & Bitwise Logic)",
   "specRefs": [
-    "docs/functions/07-complex-and-base-n.md",
-    "docs/functions/12-technical-specs-and-errors.md"
+    "casio-fx580vnx-kb/03-specs/modes/03-base-n.md",
+    "casio-fx580vnx-kb/03-specs/00-global-behavior/precision-and-rounding.md"
   ],
   "cases": [
     {
       "id": "BASE-001",
       "mode": "Base-N",
       "description": "Mixed base addition in DEC: hFF + b1010 + o10 + d5 = 255 + 10 + 8 + 5 = 278",
-      "input": { "base": "DEC", "expression": "hFF+b1010+o10+d5" },
-      "expect": { "status": "ok", "display": "278", "outputs": { "DEC": 278, "HEX": "116", "OCT": "426", "BIN": "100010110" } },
-      "tags": ["base-n"]
+      "input": {
+        "base": "DEC",
+        "expression": "hFF+b1010+o10+d5"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "278",
+        "outputs": {
+          "DEC": 278,
+          "HEX": "116",
+          "OCT": "426",
+          "BIN": "100010110"
+        }
+      },
+      "tags": [
+        "base-n"
+      ]
     },
     {
       "id": "BASE-002",
       "mode": "Base-N",
       "description": "32-bit two's complement of -1 in HEX is FFFFFFFF",
-      "input": { "base": "DEC", "expression": "-1", "convertTo": "HEX" },
-      "expect": { "status": "ok", "display": "FFFFFFFF" },
-      "tags": ["base-n", "twos-complement"]
+      "input": {
+        "base": "DEC",
+        "expression": "-1",
+        "convertTo": "HEX"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "FFFFFFFF"
+      },
+      "tags": [
+        "base-n",
+        "twos-complement"
+      ]
     },
     {
       "id": "BASE-003",
       "mode": "Base-N",
       "description": "Bitwise precedence: and (L12) before or (L13): b1010 or b1100 and b0101 = b1010 or b0100 = b1110 (14)",
-      "input": { "base": "BIN", "expression": "1010 or 1100 and 0101" },
-      "expect": { "status": "ok", "display": "1110", "outputs": { "DEC": 14 } },
-      "tags": ["base-n", "precedence", "bitwise"]
+      "input": {
+        "base": "BIN",
+        "expression": "1010 or 1100 and 0101"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "1110",
+        "outputs": {
+          "DEC": 14
+        }
+      },
+      "tags": [
+        "base-n",
+        "precedence",
+        "bitwise"
+      ]
     },
     {
       "id": "BASE-004",
       "mode": "Base-N",
       "description": "Bitwise Not(0) = -1 (FFFFFFFF in HEX)",
-      "input": { "base": "HEX", "expression": "Not(0)" },
-      "expect": { "status": "ok", "display": "FFFFFFFF", "outputs": { "DEC": -1 } },
-      "tags": ["base-n", "bitwise"]
+      "input": {
+        "base": "HEX",
+        "expression": "Not(0)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "FFFFFFFF",
+        "outputs": {
+          "DEC": -1
+        }
+      },
+      "tags": [
+        "base-n",
+        "bitwise"
+      ]
     },
     {
       "id": "BASE-005",
       "mode": "Base-N",
       "description": "Bitwise xnor in HEX: h0F xnor hF0 = 0 (32-bit: ~(0F ^ F0) = FFFFFF00)",
-      "input": { "base": "HEX", "expression": "0F xnor F0" },
-      "expect": { "status": "ok", "display": "FFFFFF00", "outputs": { "DEC": -256 } },
-      "tags": ["base-n", "bitwise"]
+      "input": {
+        "base": "HEX",
+        "expression": "0F xnor F0"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "FFFFFF00",
+        "outputs": {
+          "DEC": -256
+        }
+      },
+      "tags": [
+        "base-n",
+        "bitwise"
+      ]
     },
     {
       "id": "BASE-006",
       "mode": "Base-N",
       "description": "Integer division truncates toward zero: -7 ÷ 2 = -3",
-      "input": { "base": "DEC", "expression": "-7÷2" },
-      "expect": { "status": "ok", "display": "-3", "outputs": { "DEC": -3 } },
-      "tags": ["base-n", "division"]
+      "input": {
+        "base": "DEC",
+        "expression": "-7÷2"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "-3",
+        "outputs": {
+          "DEC": -3
+        }
+      },
+      "tags": [
+        "base-n",
+        "division"
+      ]
     },
     {
       "id": "BASE-007",
       "mode": "Base-N",
       "description": "Signed 32-bit overflow raises Math ERROR: 2147483647 + 1",
-      "input": { "base": "DEC", "expression": "2147483647+1" },
-      "expect": { "status": "error", "errorCode": "Math ERROR" },
-      "tags": ["base-n", "overflow", "error"]
+      "input": {
+        "base": "DEC",
+        "expression": "2147483647+1"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "base-n",
+        "overflow",
+        "error"
+      ]
     },
     {
       "id": "BASE-008",
       "mode": "Base-N",
       "description": "Invalid digit '8' in OCT mode raises Syntax ERROR",
-      "input": { "base": "OCT", "expression": "8+1" },
-      "expect": { "status": "error", "errorCode": "Syntax ERROR" },
-      "tags": ["base-n", "error"]
+      "input": {
+        "base": "OCT",
+        "expression": "8+1"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Syntax ERROR"
+      },
+      "tags": [
+        "base-n",
+        "error"
+      ]
     }
   ]
 }

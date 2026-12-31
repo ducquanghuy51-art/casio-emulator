@@ -27,6 +27,24 @@
 - `∫`: dung sai mặc định `tol = 10⁻⁵`, tối thiểu `10⁻¹⁴`; `d/dx`: dung sai mặc định `tol = 10⁻¹⁰`, tối thiểu `10⁻¹⁴`.
 - `Σ`, `∏`: cận dưới `a` và cận trên `b` là số nguyên, `a ≤ b`, `|a|, |b| < 10¹⁰`.
 - Chức năng đặc biệt khác: phân số/hỗn số (`≤ 10` ký tự), số thập phân tuần hoàn, `%` (`A ± B% = A(1 ± B/100)`), lục thập phân `°′″`, `÷R` (chia có dư), `Pol`/`Rec`, 47 hằng số `CONST` (`[SHIFT] [7]`), 40 đổi đơn vị `CONV` (`[SHIFT] [8]`), `CALC`, `SOLVE`.
+- **Bảng giá trị chính xác (`MathI/MathO`) cho góc đặc biệt (bội `15°` / `π/12`):**
+
+  | Góc (`Deg`) | Góc (`Rad`) | `sin` | `cos` | `tan` |
+  | :---: | :---: | :---: | :---: | :---: |
+  | `0°` | `0` | `0` | `1` | `0` |
+  | `15°` | `π/12` | `(√6 − √2)/4` | `(√6 + √2)/4` | `2 − √3` |
+  | `30°` | `π/6` | `1/2` | `√3/2` | `√3/3` |
+  | `45°` | `π/4` | `√2/2` | `√2/2` | `1` |
+  | `60°` | `π/3` | `√3/2` | `1/2` | `√3` |
+  | `75°` | `5π/12` | `(√6 + √2)/4` | `(√6 − √2)/4` | `2 + √3` |
+  | `90°` | `π/2` | `1` | `0` | `Math ERROR` |
+
+- **Quy tắc cơ số âm & số mũ hữu tỷ:**
+  - `x^y` với `x < 0`: hợp lệ khi `y = n` (nguyên) hoặc `y = m / (2n + 1)` (phân số tối giản mẫu lẻ, vd `(-8)^(1/3) = -2`, `(-8)^(2/3) = 4`); mẫu chẵn → `Math ERROR`.
+  - `x√y` với `y < 0`: hợp lệ khi `x = 2n + 1` hoặc `x = (2n + 1)/m` (`m ≠ 0`, vd `³√(-27) = -3`).
+- **Tọa độ cực / Đề-các:**
+  - `Pol(x, y)`: `r = √(x² + y²)`, `θ = atan2(y, x)` (`−180° < θ ≤ 180°`), `(0, 0) → Math ERROR`; gán `x ← r`, `y ← θ`; trả về `r` trong biểu thức lớn.
+  - `Rec(r, θ)`: `x = r·cos(θ)`, `y = r·sin(θ)` (`r ≥ 0`; `r < 0 → Math ERROR`); gán `x ← x_res`, `y ← y_res`; trả về `x_res` trong biểu thức lớn.
 
 ## 4. Cây menu phụ `OPTN`
 - Trang 1:

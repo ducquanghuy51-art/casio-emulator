@@ -2,6 +2,15 @@
 
 Mọi thay đổi đáng kể đối với kho tri thức `casio-fx580vnx-kb` được ghi nhận tại đây theo chuẩn Semantic Versioning.
 
+## [1.0.1] - 2026-12-31
+
+### Changed
+- Hợp nhất hoàn toàn đặc tả phần cứng về SSOT duy nhất `casio-fx580vnx-kb/`:
+  - Bổ sung bảng giá trị lượng giác góc đặc biệt (`MathI/MathO`), quy tắc cơ số âm/mũ hữu tỷ và `Pol`/`Rec` vào `03-specs/modes/01-calculate.md`.
+  - Bổ sung thuật toán tứ phân vị Moore & McCabe và công thức 7 mô hình hồi quy vào `03-specs/modes/06-statistics.md`.
+  - Bổ sung bảng đầy đủ miền đầu vào chính thức của toàn bộ hàm và thứ tự ưu tiên/khôi phục lỗi vào `03-specs/00-global-behavior/precision-and-rounding.md`.
+- Gỡ bỏ các tệp trùng lặp `docs/functions/01–12` và `tests/conformance/data/`; chuyển tài liệu kiến trúc sang `docs/emulator-architecture.md` và trỏ `tests/conformance/runner.mjs` + 12 suite `specRefs` đọc trực tiếp từ `casio-fx580vnx-kb/`.
+
 ## [1.0.0] - 2026-12-31
 
 ### Added

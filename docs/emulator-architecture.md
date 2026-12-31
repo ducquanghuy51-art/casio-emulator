@@ -1,6 +1,6 @@
-# 13. Kiến trúc Trình giả lập (`casio-emulator`) & Chiến lược Kiểm thử
+# Kiến trúc Trình giả lập (`casio-emulator`) & Chiến lược Kiểm thử
 
-Tài liệu này định nghĩa **kiến trúc kỹ thuật đề xuất** cho ứng dụng mô phỏng CASIO fx-580VN X và hướng dẫn sử dụng **Bộ Kiểm thử Tuân thủ (Conformance Test Suite)** đi kèm tại [`tests/conformance/`](../../tests/conformance/README.md).
+Tài liệu này định nghĩa **kiến trúc kỹ thuật đề xuất** cho ứng dụng mô phỏng **CASIO fx-580VN X** (dựa trên bộ tri thức chuẩn SSOT tại [`casio-fx580vnx-kb/`](../casio-fx580vnx-kb/README.md)) và hướng dẫn sử dụng **Bộ Kiểm thử Tuân thủ (Conformance Test Suite)** tại [`tests/conformance/`](../tests/conformance/README.md).
 
 ---
 
@@ -49,8 +49,8 @@ Tài liệu này định nghĩa **kiến trúc kỹ thuật đề xuất** cho �
    - Khi ở `MathI/MathO`, giữ song song dạng biểu diễn chính xác (`ExactValue = Rational | SurdLinear(a√b + c√d)/e | PiMultiple(p/q · π)`) nếu phép toán còn đóng trong lớp chính xác; ngay khi phép toán thoát lớp chính xác (vd `ln(2)`, `∫`, `SOLVE`, vượt giới hạn 10 ký tự phân số, vượt `|x| ≥ 10⁶` cho `π`), hạ cấp mượt xuống `Decimal15`.
 3. **Bộ đếm ngăn xếp tường minh (Explicit Stack Depth Tracker)**:
    - Parser/Evaluator phải theo dõi chiều sâu `numericStackDepth` (`≤ 10`, hoặc `≤ 5` trong `Complex`), `commandStackDepth` (`≤ 24`), `matrixStackDepth` (`≤ 3`), `vectorStackDepth` (`≤ 5`) để ném đúng `Stack ERROR` giống phần cứng.
-4. **Dữ liệu hằng số & chuyển đổi đơn vị nạp từ JSON chung**:
-   - Đọc trực tiếp từ [`tests/conformance/data/constants-47.json`](../../tests/conformance/data/constants-47.json) và [`tests/conformance/data/conversions-40.json`](../../tests/conformance/data/conversions-40.json) để đảm bảo 0% sai lệch giữa ứng dụng và bộ test.
+4. **Nạp toàn bộ dữ liệu phần cứng từ SSOT (`casio-fx580vnx-kb/02-core-data/`)**:
+   - Đọc trực tiếp bàn phím ([`keymap.json`](../casio-fx580vnx-kb/02-core-data/keymap.json)), cây `MENU`/`SETUP`/`OPTN` ([`modes-index.json`](../casio-fx580vnx-kb/02-core-data/modes-index.json), [`setup-menu.json`](../casio-fx580vnx-kb/02-core-data/setup-menu.json), [`optn-menus.json`](../casio-fx580vnx-kb/02-core-data/optn-menus.json)), 47 hằng số & 40 chuyển đổi đơn vị ([`constants-and-units.json`](../casio-fx580vnx-kb/02-core-data/constants-and-units.json)), mã lỗi ([`error-codes.json`](../casio-fx580vnx-kb/02-core-data/error-codes.json)) và chỉ báo LCD ([`status-indicators.json`](../casio-fx580vnx-kb/02-core-data/status-indicators.json)) để đảm bảo 0% sai lệch giữa ứng dụng, tài liệu và bộ kiểm thử.
 
 ---
 
@@ -89,7 +89,9 @@ export interface ConformanceActualResult {
 
 ## 3. Ma trận bao phủ kiểm thử (Test Coverage Matrix)
 
-Bộ kiểm thử tại [`tests/conformance/suites/`](../../tests/conformance/suites/) gồm **12 bộ vector kiểm chuẩn** phủ kín toàn bộ đặc tả:
+Hệ thống kiểm thử gồm 2 tầng bổ trợ nhau:
+- **Tầng 1 — Golden Keystroke Tests ([`casio-fx580vnx-kb/05-golden-tests/`](../casio-fx580vnx-kb/05-golden-tests/))**: 5 bộ (`36` ca) kiểm tra end-to-end theo chuỗi phím vật lý `key_id`, màn hình trung gian và trạng thái xác thực phần cứng.
+- **Tầng 2 — Conformance Test Suite ([`tests/conformance/suites/`](../tests/conformance/suites/))**: **12 bộ vector kiểm chuẩn (`161` ca)** phủ kín toàn bộ đặc tả toán học & trạng thái:
 
 | Suite | Tệp JSON | Nội dung kiểm chứng trọng tâm |
 | :---: | -------- | ----------------------------- |
@@ -110,18 +112,23 @@ Bộ kiểm thử tại [`tests/conformance/suites/`](../../tests/conformance/su
 
 ## 4. Quy trình chạy kiểm thử (CI & phát triển)
 
-1. **Kiểm tra tính toàn vẹn của bộ test & bảng dữ liệu** (không cần emulator):
+1. **Kiểm định toàn bộ kho tri thức SSOT (`casio-fx580vnx-kb/`)**:
+   ```bash
+   node casio-fx580vnx-kb/scripts/validate-schemas.mjs
+   node casio-fx580vnx-kb/scripts/verify-key-tokens.mjs
+   ```
+2. **Kiểm tra tính toàn vẹn của bộ kiểm thử tuân thủ** (không cần emulator):
    ```bash
    node tests/conformance/runner.mjs --validate
    ```
-2. **Chạy toàn bộ bộ kiểm thử đối chiếu với trình giả lập của bạn**:
+3. **Chạy toàn bộ bộ kiểm thử đối chiếu với trình giả lập của bạn**:
    ```bash
    node tests/conformance/runner.mjs --adapter ./path/to/your-adapter.mjs
    ```
-3. **Lọc chạy theo từng chế độ / suite trong quá trình phát triển từng phần**:
+4. **Lọc chạy theo từng chế độ / suite trong quá trình phát triển từng phần**:
    ```bash
    node tests/conformance/runner.mjs --adapter ./path/to/your-adapter.mjs --suite 01-precedence-and-arithmetic
    ```
-4. **Quy định sai số số học (Tolerance Policy)**:
+5. **Quy định sai số số học (Tolerance Policy)**:
    - Kết quả chính xác (`exact`, `display` trong `MathO`, số nguyên `Base-N`, `Verify`, mã lỗi): **khớp chính xác 100%**.
    - Kết quả số thực thập phân (`decimal`): khớp đến **10 chữ số có nghĩa** (`relTol ≤ 1e-9` cho hàm sơ cấp, `relTol ≤ 1e-7` cho giải tích số `∫`/`d/dx` và phân phối `Inverse Normal`, hoặc dung sai riêng `tolerance` ghi trực tiếp trong test case).

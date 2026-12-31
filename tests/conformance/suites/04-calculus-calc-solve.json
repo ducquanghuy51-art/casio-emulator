@@ -2,137 +2,284 @@
   "suiteId": "04-calculus-calc-solve",
   "title": "Numerical Integration (∫), Differentiation (d/dx), Σ, ∏, CALC & SOLVE",
   "specRefs": [
-    "docs/functions/05-scientific-functions.md",
-    "docs/functions/12-technical-specs-and-errors.md"
+    "casio-fx580vnx-kb/03-specs/00-global-behavior/calc-and-solve.md",
+    "casio-fx580vnx-kb/03-specs/modes/01-calculate.md",
+    "casio-fx580vnx-kb/03-specs/00-global-behavior/precision-and-rounding.md"
   ],
   "cases": [
     {
       "id": "INT-001",
       "mode": "Calculate",
       "description": "Definite integral from manual: ∫_1^e ln(x) dx = 1",
-      "input": { "expression": "integrate(ln(x), 1, e)" },
-      "expect": { "status": "ok", "decimal": 1, "tolerance": 1e-7 },
-      "tags": ["calculus", "integral"]
+      "input": {
+        "expression": "integrate(ln(x), 1, e)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 1,
+        "tolerance": 1e-7
+      },
+      "tags": [
+        "calculus",
+        "integral"
+      ]
     },
     {
       "id": "INT-002",
       "mode": "Calculate",
       "description": "Definite integral: ∫_0^2 x^2 dx = 8/3 ≈ 2.666666667",
-      "input": { "expression": "integrate(x^2, 0, 2)" },
-      "expect": { "status": "ok", "decimal": 2.6666666667, "tolerance": 1e-7 },
-      "tags": ["calculus", "integral"]
+      "input": {
+        "expression": "integrate(x^2, 0, 2)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 2.6666666667,
+        "tolerance": 1e-7
+      },
+      "tags": [
+        "calculus",
+        "integral"
+      ]
     },
     {
       "id": "INT-003",
       "mode": "Calculate",
       "description": "Definite integral with custom tol in LineI: ∫(1/x^2, 1, 5, 1e-7) = 0.8",
-      "setup": { "inputOutput": "LineI/LineO" },
-      "input": { "expression": "integrate(1/x^2, 1, 5, 1e-7)" },
-      "expect": { "status": "ok", "decimal": 0.8, "tolerance": 1e-7 },
-      "tags": ["calculus", "integral", "linei"]
+      "setup": {
+        "inputOutput": "LineI/LineO"
+      },
+      "input": {
+        "expression": "integrate(1/x^2, 1, 5, 1e-7)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.8,
+        "tolerance": 1e-7
+      },
+      "tags": [
+        "calculus",
+        "integral",
+        "linei"
+      ]
     },
     {
       "id": "INT-004",
       "mode": "Calculate",
       "description": "Integral tolerance below 1e-14 raises Argument ERROR",
-      "setup": { "inputOutput": "LineI/LineO" },
-      "input": { "expression": "integrate(x, 0, 1, 1e-15)" },
-      "expect": { "status": "error", "errorCode": "Argument ERROR" },
-      "tags": ["calculus", "error"]
+      "setup": {
+        "inputOutput": "LineI/LineO"
+      },
+      "input": {
+        "expression": "integrate(x, 0, 1, 1e-15)"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Argument ERROR"
+      },
+      "tags": [
+        "calculus",
+        "error"
+      ]
     },
     {
       "id": "DIFF-001",
       "mode": "Calculate",
       "description": "Derivative at a point: d/dx(3x^2 - 5x + 2)|_{x=2} = 7",
-      "input": { "expression": "diff(3x^2-5x+2, 2)" },
-      "expect": { "status": "ok", "decimal": 7, "tolerance": 1e-7 },
-      "tags": ["calculus", "derivative"]
+      "input": {
+        "expression": "diff(3x^2-5x+2, 2)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 7,
+        "tolerance": 1e-7
+      },
+      "tags": [
+        "calculus",
+        "derivative"
+      ]
     },
     {
       "id": "DIFF-002",
       "mode": "Calculate",
       "description": "Derivative of sin(x) at x = π/3 in Radian = cos(π/3) = 0.5",
-      "setup": { "angleUnit": "Radian" },
-      "input": { "expression": "diff(sin(x), π/3)" },
-      "expect": { "status": "ok", "decimal": 0.5, "tolerance": 1e-7 },
-      "tags": ["calculus", "derivative"]
+      "setup": {
+        "angleUnit": "Radian"
+      },
+      "input": {
+        "expression": "diff(sin(x), π/3)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.5,
+        "tolerance": 1e-7
+      },
+      "tags": [
+        "calculus",
+        "derivative"
+      ]
     },
     {
       "id": "SUM-001",
       "mode": "Calculate",
       "description": "Summation: Σ_{x=1}^{10} x = 55",
-      "input": { "expression": "sum(x, 1, 10)" },
-      "expect": { "status": "ok", "display": "55", "decimal": 55 },
-      "tags": ["summation"]
+      "input": {
+        "expression": "sum(x, 1, 10)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "55",
+        "decimal": 55
+      },
+      "tags": [
+        "summation"
+      ]
     },
     {
       "id": "PROD-001",
       "mode": "Calculate",
       "description": "Product: ∏_{x=1}^{5} (x+1) = 720",
-      "input": { "expression": "prod(x+1, 1, 5)" },
-      "expect": { "status": "ok", "display": "720", "decimal": 720 },
-      "tags": ["product"]
+      "input": {
+        "expression": "prod(x+1, 1, 5)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "720",
+        "decimal": 720
+      },
+      "tags": [
+        "product"
+      ]
     },
     {
       "id": "SUM-002",
       "mode": "Calculate",
       "description": "Summation with lower > upper raises Argument ERROR",
-      "input": { "expression": "sum(x, 5, 1)" },
-      "expect": { "status": "error", "errorCode": "Argument ERROR" },
-      "tags": ["summation", "error"]
+      "input": {
+        "expression": "sum(x, 5, 1)"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Argument ERROR"
+      },
+      "tags": [
+        "summation",
+        "error"
+      ]
     },
     {
       "id": "CALC-001",
       "mode": "Calculate",
       "description": "CALC evaluates formula with variable assignment Y = X^2 + 2A at X=3, A=5 -> Y=19",
-      "input": { "action": "calc", "expression": "y=x^2+2A", "vars": { "x": 3, "A": 5 } },
+      "input": {
+        "action": "calc",
+        "expression": "y=x^2+2A",
+        "vars": {
+          "x": 3,
+          "A": 5
+        }
+      },
       "expect": {
         "status": "ok",
         "decimal": 19,
-        "memory": { "x": 3, "A": 5, "y": 19 }
+        "memory": {
+          "x": 3,
+          "A": 5,
+          "y": 19
+        }
       },
-      "tags": ["calc", "memory"]
+      "tags": [
+        "calc",
+        "memory"
+      ]
     },
     {
       "id": "SOLVE-001",
       "mode": "Calculate",
       "description": "SOLVE linear equation 3x - 4 = 2 + x with seed x=0 -> x=3, L-R=0",
-      "input": { "action": "solve", "equation": "3x-4=2+x", "target": "x", "seed": { "x": 0 } },
+      "input": {
+        "action": "solve",
+        "equation": "3x-4=2+x",
+        "target": "x",
+        "seed": {
+          "x": 0
+        }
+      },
       "expect": {
         "status": "ok",
-        "outputs": { "x": 3, "residual": 0 },
-        "memory": { "x": 3 },
+        "outputs": {
+          "x": 3,
+          "residual": 0
+        },
+        "memory": {
+          "x": 3
+        },
         "tolerance": 1e-9
       },
-      "tags": ["solve"]
+      "tags": [
+        "solve"
+      ]
     },
     {
       "id": "SOLVE-002",
       "mode": "Calculate",
       "description": "SOLVE transcendental equation e^x = 2 with seed x=1 -> ln(2) ≈ 0.6931471806",
-      "input": { "action": "solve", "equation": "e^x=2", "target": "x", "seed": { "x": 1 } },
+      "input": {
+        "action": "solve",
+        "equation": "e^x=2",
+        "target": "x",
+        "seed": {
+          "x": 1
+        }
+      },
       "expect": {
         "status": "ok",
-        "outputs": { "x": 0.6931471806, "residual": 0 },
+        "outputs": {
+          "x": 0.6931471806,
+          "residual": 0
+        },
         "tolerance": 1e-8
       },
-      "tags": ["solve"]
+      "tags": [
+        "solve"
+      ]
     },
     {
       "id": "SOLVE-003",
       "mode": "Calculate",
       "description": "SOLVE expression with no variable raises Variable ERROR",
-      "input": { "action": "solve", "equation": "2+3=5" },
-      "expect": { "status": "error", "errorCode": "Variable ERROR" },
-      "tags": ["solve", "error"]
+      "input": {
+        "action": "solve",
+        "equation": "2+3=5"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Variable ERROR"
+      },
+      "tags": [
+        "solve",
+        "error"
+      ]
     },
     {
       "id": "SOLVE-004",
       "mode": "Calculate",
       "description": "SOLVE unsolvable real equation x^2 + 1 = 0 raises Cannot Solve",
-      "input": { "action": "solve", "equation": "x^2+1=0", "target": "x", "seed": { "x": 1 } },
-      "expect": { "status": "error", "errorCode": "Cannot Solve" },
-      "tags": ["solve", "error"]
+      "input": {
+        "action": "solve",
+        "equation": "x^2+1=0",
+        "target": "x",
+        "seed": {
+          "x": 1
+        }
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Cannot Solve"
+      },
+      "tags": [
+        "solve",
+        "error"
+      ]
     }
   ]
 }

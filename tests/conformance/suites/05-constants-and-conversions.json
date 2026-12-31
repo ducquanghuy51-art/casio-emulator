@@ -2,107 +2,217 @@
   "suiteId": "05-constants-and-conversions",
   "title": "47 Scientific Constants (CODATA 2014) & 40 Metric Conversions (NIST SP 811)",
   "specRefs": [
-    "docs/functions/06-constants-and-conversions.md",
-    "tests/conformance/data/constants-47.json",
-    "tests/conformance/data/conversions-40.json"
+    "casio-fx580vnx-kb/02-core-data/constants-and-units.json",
+    "casio-fx580vnx-kb/03-specs/modes/01-calculate.md"
   ],
   "cases": [
     {
       "id": "CONST-001",
       "mode": "Calculate",
       "description": "Speed of light constant c0 = 299792458",
-      "input": { "expression": "CONST(c0)" },
-      "expect": { "status": "ok", "display": "299792458", "decimal": 299792458 },
-      "tags": ["constants"]
+      "input": {
+        "expression": "CONST(c0)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "299792458",
+        "decimal": 299792458
+      },
+      "tags": [
+        "constants"
+      ]
     },
     {
       "id": "CONST-002",
       "mode": "Calculate",
       "description": "Official manual example: 1 / √(ε0 × μ0) ≈ c0 (299792458)",
-      "input": { "expression": "1÷√(CONST(ε0)×CONST(μ0))" },
-      "expect": { "status": "ok", "decimal": 299792458, "tolerance": 1e-1 },
-      "tags": ["constants", "physics"]
+      "input": {
+        "expression": "1÷√(CONST(ε0)×CONST(μ0))"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 299792458,
+        "tolerance": 0.1
+      },
+      "tags": [
+        "constants",
+        "physics"
+      ]
     },
     {
       "id": "CONST-003",
       "mode": "Calculate",
       "description": "Planck constant identity: h / (2π) ≈ ħ (1.054571800e-34)",
-      "input": { "expression": "CONST(h)÷(2π)" },
-      "expect": { "status": "ok", "decimal": 1.0545718e-34, "tolerance": 1e-42 },
-      "tags": ["constants", "physics"]
+      "input": {
+        "expression": "CONST(h)÷(2π)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 1.0545718e-34,
+        "tolerance": 1e-42
+      },
+      "tags": [
+        "constants",
+        "physics"
+      ]
     },
     {
       "id": "CONST-004",
       "mode": "Calculate",
       "description": "Gas constant identity: NA × k ≈ R (8.3144598)",
-      "input": { "expression": "CONST(NA)×CONST(k)" },
-      "expect": { "status": "ok", "decimal": 8.3144598, "tolerance": 1e-6 },
-      "tags": ["constants", "physics"]
+      "input": {
+        "expression": "CONST(NA)×CONST(k)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 8.3144598,
+        "tolerance": 0.000001
+      },
+      "tags": [
+        "constants",
+        "physics"
+      ]
     },
     {
       "id": "CONST-005",
       "mode": "Calculate",
       "description": "Negative magnetic moment constant μe = -9.284764620e-24",
-      "input": { "expression": "CONST(μe)" },
-      "expect": { "status": "ok", "decimal": -9.28476462e-24, "tolerance": 1e-32 },
-      "tags": ["constants"]
+      "input": {
+        "expression": "CONST(μe)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": -9.28476462e-24,
+        "tolerance": 1e-32
+      },
+      "tags": [
+        "constants"
+      ]
     },
     {
       "id": "CONV-001",
       "mode": "Calculate",
       "description": "Length exact rational: 5 cm▸in = 250/127",
-      "setup": { "inputOutput": "MathI/MathO" },
-      "input": { "expression": "5 CONV(cm>in)" },
-      "expect": { "status": "ok", "exact": "250/127", "decimal": 1.968503937, "tolerance": 1e-9 },
-      "tags": ["conversion", "length"]
+      "setup": {
+        "inputOutput": "MathI/MathO"
+      },
+      "input": {
+        "expression": "5 CONV(cm>in)"
+      },
+      "expect": {
+        "status": "ok",
+        "exact": "250/127",
+        "decimal": 1.968503937,
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "conversion",
+        "length"
+      ]
     },
     {
       "id": "CONV-002",
       "mode": "Calculate",
       "description": "Area conversion verified on fx-580VN X: 1 m²▸acre = 0.0002471054073",
-      "input": { "expression": "1 CONV(m2>acre)" },
-      "expect": { "status": "ok", "decimal": 0.0002471054073, "tolerance": 1e-12 },
-      "tags": ["conversion", "area"]
+      "input": {
+        "expression": "1 CONV(m2>acre)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.0002471054073,
+        "tolerance": 1e-12
+      },
+      "tags": [
+        "conversion",
+        "area"
+      ]
     },
     {
       "id": "CONV-003",
       "mode": "Calculate",
       "description": "Velocity conversion: 1 km/h▸m/s = 5/18 ≈ 0.2777777778",
-      "input": { "expression": "1 CONV(kmh>ms)" },
-      "expect": { "status": "ok", "exact": "5/18", "decimal": 0.2777777778, "tolerance": 1e-9 },
-      "tags": ["conversion", "velocity"]
+      "input": {
+        "expression": "1 CONV(kmh>ms)"
+      },
+      "expect": {
+        "status": "ok",
+        "exact": "5/18",
+        "decimal": 0.2777777778,
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "conversion",
+        "velocity"
+      ]
     },
     {
       "id": "CONV-004",
       "mode": "Calculate",
       "description": "Energy 15°C calorie verified on fx-580VN X: 1 J▸cal = 0.2389029576",
-      "input": { "expression": "1 CONV(J>cal)" },
-      "expect": { "status": "ok", "decimal": 0.2389029576, "tolerance": 1e-9 },
-      "tags": ["conversion", "energy"]
+      "input": {
+        "expression": "1 CONV(J>cal)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.2389029576,
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "conversion",
+        "energy"
+      ]
     },
     {
       "id": "CONV-005",
       "mode": "Calculate",
       "description": "Temperature affine conversion with negative precedence (L5 before L6): -40 °C▸°F = -40",
-      "input": { "expression": "-40 CONV(C>F)" },
-      "expect": { "status": "ok", "display": "-40", "decimal": -40 },
-      "tags": ["conversion", "temperature", "precedence"]
+      "input": {
+        "expression": "-40 CONV(C>F)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "-40",
+        "decimal": -40
+      },
+      "tags": [
+        "conversion",
+        "temperature",
+        "precedence"
+      ]
     },
     {
       "id": "CONV-006",
       "mode": "Calculate",
       "description": "Temperature conversion: 1 °C▸°F = 33.8",
-      "input": { "expression": "1 CONV(C>F)" },
-      "expect": { "status": "ok", "decimal": 33.8, "tolerance": 1e-12 },
-      "tags": ["conversion", "temperature"]
+      "input": {
+        "expression": "1 CONV(C>F)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 33.8,
+        "tolerance": 1e-12
+      },
+      "tags": [
+        "conversion",
+        "temperature"
+      ]
     },
     {
       "id": "CONV-007",
       "mode": "Calculate",
       "description": "Pressure conversion: 1 atm▸Pa = 101325",
-      "input": { "expression": "1 CONV(atm>Pa)" },
-      "expect": { "status": "ok", "display": "101325", "decimal": 101325 },
-      "tags": ["conversion", "pressure"]
+      "input": {
+        "expression": "1 CONV(atm>Pa)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "101325",
+        "decimal": 101325
+      },
+      "tags": [
+        "conversion",
+        "pressure"
+      ]
     }
   ]
 }

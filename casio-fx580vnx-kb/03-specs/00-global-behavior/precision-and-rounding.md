@@ -51,3 +51,45 @@ Cùng mức ưu tiên thực hiện từ trái sang phải (trừ dấu âm ti�
 - **`Norm 1` ◆**: Dạng mũ khi `|x| < 10⁻²` hoặc `|x| ≥ 10¹⁰` (`1÷200 → 5×10⁻³`).
 - **`Norm 2`**: Dạng mũ khi `|x| < 10⁻⁹` hoặc `|x| ≥ 10¹⁰` (`1÷200 → 0.005`).
 - **Hàm `Rnd(x)` (`[SHIFT] [0]`)**: Khác với `Fix`/`Sci` chỉ đổi hiển thị, `Rnd(x)` **làm tròn trực tiếp giá trị nội bộ** theo cài đặt `Fix`/`Sci` đang bật (hoặc về 10 chữ số có nghĩa nếu đang ở `Norm`).
+
+## 5. Bảng Miền Đầu vào Chính thức của Toàn bộ Hàm (`VERIFIED_OFFICIAL`)
+
+| Hàm | Miền đầu vào hợp lệ |
+| --- | ------------------- |
+| `sin(x)`, `cos(x)` | **Deg**: `0 ≤ \|x\| < 9 × 10⁹`; **Rad**: `0 ≤ \|x\| < 157079632.7` (`5×10⁷ π`); **Gra**: `0 ≤ \|x\| < 1 × 10¹⁰` |
+| `tan(x)` | Như `sin(x)`, trừ `\|x\| = (2n − 1)·90°` / `(2n − 1)·π/2` / `(2n − 1)·100g` |
+| `sin⁻¹(x)`, `cos⁻¹(x)` | `0 ≤ \|x\| ≤ 1` |
+| `tan⁻¹(x)` | `0 ≤ \|x\| ≤ 9.999999999 × 10⁹⁹` |
+| `sinh(x)`, `cosh(x)` | `0 ≤ \|x\| ≤ 230.2585092` |
+| `sinh⁻¹(x)` | `0 ≤ \|x\| ≤ 4.999999999 × 10⁹⁹` |
+| `cosh⁻¹(x)` | `1 ≤ x ≤ 4.999999999 × 10⁹⁹` |
+| `tanh(x)` | `0 ≤ \|x\| ≤ 9.999999999 × 10⁹⁹` |
+| `tanh⁻¹(x)` | `0 ≤ \|x\| ≤ 9.999999999 × 10⁻¹` (`\|x\| < 1`) |
+| `log(x)`, `ln(x)` | `0 < x ≤ 9.999999999 × 10⁹⁹` |
+| `10^x` | `−9.999999999 × 10⁹⁹ ≤ x ≤ 99.99999999` |
+| `e^x` | `−9.999999999 × 10⁹⁹ ≤ x ≤ 230.2585092` |
+| `√x` | `0 ≤ x < 1 × 10¹⁰⁰` *(trong `Calculate`; `Complex` cho phép số thực âm)* |
+| `x²` | `\|x\| < 1 × 10⁵⁰` |
+| `x⁻¹` | `\|x\| < 1 × 10¹⁰⁰`, `x ≠ 0` |
+| `∛x` | `\|x\| < 1 × 10¹⁰⁰` |
+| `x!` | Số nguyên `0 ≤ x ≤ 69` |
+| `nPr` | Số nguyên `0 ≤ r ≤ n < 1 × 10¹⁰` và `1 ≤ n!/(n−r)! < 1 × 10¹⁰⁰` |
+| `nCr` | Số nguyên `0 ≤ r ≤ n < 1 × 10¹⁰` và (`1 ≤ n!/r! < 10¹⁰⁰` hoặc `1 ≤ n!/(n−r)! < 10¹⁰⁰`) |
+| `Pol(x, y)` | `\|x\|, \|y\| ≤ 9.999999999 × 10⁹⁹`, `√(x² + y²) ≤ 9.999999999 × 10⁹⁹`, `(x, y) ≠ (0, 0)` |
+| `Rec(r, θ)` | `0 ≤ r ≤ 9.999999999 × 10⁹⁹`; `θ` theo miền `sin(x)` |
+| `°′″` (nhập / đổi) | Nhập `\|a\|, b, c < 10¹⁰⁰`, `b, c ≥ 0`; chuyển đổi `0°0′0″ ≤ \|x\| ≤ 9999999°59′59″` |
+| `x^y` | `x > 0`: `−10¹⁰⁰ < y·log₁₀(x) < 100`; `x = 0`: `y > 0`; `x < 0`: `y = n` hoặc `m/(2n+1)` |
+| `x√y` | `y > 0`: `x ≠ 0`, `−10¹⁰⁰ < (1/x)·log₁₀(y) < 100`; `y = 0`: `x > 0`; `y < 0`: `x = 2n+1` hoặc `(2n+1)/m` |
+| `a b/c`, `d/c` | Tổng số ký tự (phần nguyên + tử + mẫu + phân tách) `≤ 10` |
+| `RanInt#(a, b)` | Số nguyên `a < b`, `\|a\|, \|b\| < 10¹⁰`, `b − a < 10¹⁰` |
+| `GCD(a, b)`, `LCM(a, b)` | `GCD`: nguyên `\|a\|, \|b\| < 10¹⁰`; `LCM`: nguyên `0 ≤ a, b < 10¹⁰` (kết quả `< 10¹⁰`) |
+| Hiển thị dạng `π` (`MathO`) | `\|x\| < 10⁶` |
+
+## 6. Thứ tự Ưu tiên Báo lỗi & Hành vi Khôi phục
+
+1. **`Syntax ERROR`** được kiểm tra trước khi đánh giá toán học.
+2. **`Argument ERROR`** kiểm tra số lượng/ràng buộc đối số trước tính toán lõi.
+3. Khi màn hình đang hiển thị thông báo lỗi:
+   - Nhấn `[◀]` hoặc `[▶]`: đóng màn hình lỗi, quay về biểu thức và **đặt con trỏ ngay tại vị trí gây lỗi**.
+   - Nhấn `[AC]`: xóa màn hình lỗi và xóa biểu thức hiện tại (**giữ nguyên** `Ans`, biến nhớ và lịch sử trước đó).
+
