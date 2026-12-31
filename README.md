@@ -6,6 +6,7 @@ Dự án xây dựng trình giả lập máy tính khoa học **CASIO fx-580VN X
 
 ```text
 casio-emulator/
+├── AGENTS.md                                    # Quy tắc vận hành, quy ước đặt tên docs & quy trình Design → Plan → Review
 ├── README.md
 ├── casio-fx580vnx-kb/                           # Bộ tri thức chuẩn SSOT duy nhất cho Casio fx-580VN X
 │   ├── 00-raw-sources/                          # Nguồn gốc PDF VI/EN chính hãng & ảnh đối chứng
@@ -16,7 +17,12 @@ casio-emulator/
 │   ├── 05-golden-tests/                         # 5 bộ kịch bản kiểm thử vàng theo chuỗi phím (36 test case)
 │   └── scripts/                                 # 3 script Node.js ESM kiểm định chéo & xuất ngữ cảnh AI
 ├── docs/
-│   └── emulator-architecture.md                 # Kiến trúc phần mềm 7 lớp của ứng dụng mô phỏng & chiến lược kiểm thử
+│   ├── emulator-architecture.md                 # Tổng quan kiến trúc 7 lớp & chiến lược kiểm thử
+│   ├── design/                                  # Tài liệu thiết kế (DES-<STT>-<YYYY-MM-DD>-<slug>.md)
+│   │   └── DES-001-2026-12-31-backend-engine-and-strict-testing.md
+│   ├── plans/                                   # Kế hoạch thực thi (PLAN-<STT>-<YYYY-MM-DD>-<slug>.md)
+│   │   └── PLAN-001-2026-12-31-backend-engine-implementation.md
+│   └── reviews/                                 # Báo cáo đánh giá sau thực thi (REV-<STT>-<YYYY-MM-DD>-<slug>.md)
 └── tests/
     └── conformance/                             # Bộ kiểm thử tuân thủ máy đọc được (12 suites, 161 test case)
         ├── README.md
@@ -40,9 +46,11 @@ node tests/conformance/runner.mjs --validate
 
 ## Tài liệu chính
 
+- Quy tắc vận hành & quy trình dự án: [AGENTS.md](./AGENTS.md)
 - Bộ tri thức chuẩn SSOT (Single Source of Truth): [casio-fx580vnx-kb/README.md](./casio-fx580vnx-kb/README.md)
-- Kiến trúc trình giả lập & chiến lược kiểm thử: [docs/emulator-architecture.md](./docs/emulator-architecture.md)
-- Hướng dẫn chạy bộ kiểm thử tuân thủ: [tests/conformance/README.md](./tests/conformance/README.md)
+- Thiết kế Backend Engine & Kiểm thử Nghiêm ngặt: [docs/design/DES-001-2026-12-31-backend-engine-and-strict-testing.md](./docs/design/DES-001-2026-12-31-backend-engine-and-strict-testing.md)
+- Kế hoạch thực thi Backend (`M0 → M7`): [docs/plans/PLAN-001-2026-12-31-backend-engine-implementation.md](./docs/plans/PLAN-001-2026-12-31-backend-engine-implementation.md)
+- Tổng quan kiến trúc & hướng dẫn kiểm thử: [docs/emulator-architecture.md](./docs/emulator-architecture.md) · [tests/conformance/README.md](./tests/conformance/README.md)
 
 ## Nguồn tham khảo
 
