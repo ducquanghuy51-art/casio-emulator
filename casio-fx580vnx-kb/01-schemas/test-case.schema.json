@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casio-fx580vnx-kb/schemas/test-case.schema.json",
+  "title": "Casio fx-580VN X Golden Test Suite Schema",
+  "type": "object",
+  "required": ["model", "schema_version", "suite_name", "tests"],
+  "additionalProperties": false,
+  "properties": {
+    "model": { "const": "Casio fx-580VN X" },
+    "schema_version": { "type": "string" },
+    "suite_name": { "type": "string", "minLength": 1 },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "test_id",
+          "category",
+          "description",
+          "preconditions",
+          "keystrokes",
+          "intermediate_screens",
+          "expected_output",
+          "verification"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "test_id": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+          "category": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "preconditions": {
+            "type": "object",
+            "required": ["mode", "angle_unit", "io_format"],
+            "additionalProperties": false,
+            "properties": {
+              "mode": { "type": "string", "pattern": "^MODE_[1-9ABC]_[A-Z0-9_]+$" },
+              "angle_unit": { "type": "string", "enum": ["Deg", "Rad", "Gra"] },
+              "io_format": {
+                "type": "string",
+                "enum": ["MathI/MathO", "MathI/DecimalO", "LineI/LineO", "LineI/DecimalO"]
+              },
+              "extra_setup": { "type": "object" }
+            }
+          },
+          "keystrokes": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^KEY_[A-Z0-9_]+$" }
+          },
+          "intermediate_screens": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "expected_output": {
+            "type": "object",
+            "required": ["type", "expected_error"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["single_value", "multi_screen_values", "matrix", "vector", "table", "boolean", "error"]
+              },
+              "display": { "type": "string" },
+              "decimal": { "type": ["number", "string"] },
+              "tolerance": { "type": "number", "minimum": 0 },
+              "screens": { "type": "array", "items": { "type": "string" } },
+              "expected_error": {
+                "anyOf": [
+                  { "type": "null" },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "Math ERROR",
+                      "Syntax ERROR",
+                      "Stack ERROR",
+                      "Argument ERROR",
+                      "Dimension ERROR",
+                      "Variable ERROR",
+                      "Cannot Solve",
+                      "Range ERROR",
+                      "Time Out",
+                      "Insufficient MEM"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "verification": {
+            "type": "object",
+            "required": ["status", "emulator_verified", "screenshot_ref"],
+            "properties": {
+              "status": { "type": "string", "enum": ["VERIFIED_OFFICIAL", "NEEDS_HARDWARE_CHECK"] },
+              "emulator_verified": { "type": "boolean" },
+              "screenshot_ref": { "type": "string" },
+              "todo_check": { "type": "string" },
+              "notes": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,335 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "menu_kind": "optn_menus",
+  "by_mode": {
+    "MODE_1_CALCULATE": {
+      "mode_id": "MODE_1_CALCULATE",
+      "contexts": [
+        {
+          "context_name": "main_input",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Hyperbolic Func", "label_vi": "Hàm Hyperbolic", "sub_items": ["1: sinh", "2: cosh", "3: tanh", "4: sinh⁻¹", "5: cosh⁻¹", "6: tanh⁻¹"] },
+                { "index": 2, "label_en": "Angle Unit", "label_vi": "Đơn vị góc", "sub_items": ["1: °", "2: r", "3: g"] },
+                { "index": 3, "label_en": "Engineer Symbol", "label_vi": "Ký hiệu kỹ thuật", "sub_items": ["m", "μ", "n", "p", "f", "k", "M", "G", "T", "P", "E"] }
+              ]
+            }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Hyperbolic, Angle Unit & Engineer Symbol", "emulator_verified": false, "notes": "" }
+        }
+      ]
+    },
+    "MODE_2_COMPLEX": {
+      "mode_id": "MODE_2_COMPLEX",
+      "contexts": [
+        {
+          "context_name": "main_input",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Argument", "label_vi": "Góc (Arg)", "token": "Arg(" },
+                { "index": 2, "label_en": "Conjugate", "label_vi": "Số phức liên hợp", "token": "Conjg(" },
+                { "index": 3, "label_en": "Real Part", "label_vi": "Phần thực", "token": "ReP(" },
+                { "index": 4, "label_en": "Imaginary Part", "label_vi": "Phần ảo", "token": "ImP(" }
+              ]
+            },
+            {
+              "page": 2,
+              "items": [
+                { "index": 1, "label_en": "▶r∠θ", "label_vi": "▶r∠θ", "token": "▶r∠θ" },
+                { "index": 2, "label_en": "▶a+bi", "label_vi": "▶a+bi", "token": "▶a+bi" }
+              ]
+            }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Tính toán số phức", "emulator_verified": false, "notes": "" }
+        }
+      ]
+    },
+    "MODE_3_BASE_N": {
+      "mode_id": "MODE_3_BASE_N",
+      "contexts": [
+        {
+          "context_name": "main_input",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Neg(", "label_vi": "Neg(", "token": "Neg(" },
+                { "index": 2, "label_en": "Not(", "label_vi": "Not(", "token": "Not(" },
+                { "index": 3, "label_en": "and", "label_vi": "and", "token": "and" },
+                { "index": 4, "label_en": "or", "label_vi": "or", "token": "or" }
+              ]
+            },
+            {
+              "page": 2,
+              "items": [
+                { "index": 1, "label_en": "xor", "label_vi": "xor", "token": "xor" },
+                { "index": 2, "label_en": "xnor", "label_vi": "xnor", "token": "xnor" },
+                { "index": 3, "label_en": "d", "label_vi": "d (Thập phân)", "token": "d" },
+                { "index": 4, "label_en": "h", "label_vi": "h (Thập lục phân)", "token": "h" }
+              ]
+            },
+            {
+              "page": 3,
+              "items": [
+                { "index": 1, "label_en": "b", "label_vi": "b (Nhị phân)", "token": "b" },
+                { "index": 2, "label_en": "o", "label_vi": "o (Bát phân)", "token": "o" }
+              ]
+            }
+          ],
+          "verification": {
+            "status": "NEEDS_HARDWARE_CHECK",
+            "manual_ref": "fx-580VNX_VI: Tính toán cơ số n",
+            "emulator_verified": false,
+            "notes": "Xác nhận chính xác thứ tự Neg/Not/and/or/xor/xnor và các tiền tố d/h/b/o qua các trang OPTN trên máy thật.",
+            "todo_check": "Vào MENU 3 rồi bấm OPTN và cuộn xuống các trang để kiểm tra số thứ tự từng mục."
+          }
+        }
+      ]
+    },
+    "MODE_4_MATRIX": {
+      "mode_id": "MODE_4_MATRIX",
+      "contexts": [
+        {
+          "context_name": "matrix_calculation_screen",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Define Matrix", "label_vi": "Tạo ma trận" },
+                { "index": 2, "label_en": "Edit Matrix", "label_vi": "Sửa ma trận" },
+                { "index": 3, "label_en": "MatA", "label_vi": "MatA" },
+                { "index": 4, "label_en": "MatB", "label_vi": "MatB" }
+              ]
+            },
+            {
+              "page": 2,
+              "items": [
+                { "index": 1, "label_en": "MatC", "label_vi": "MatC" },
+                { "index": 2, "label_en": "MatD", "label_vi": "MatD" },
+                { "index": 3, "label_en": "MatAns", "label_vi": "MatAns" },
+                { "index": 4, "label_en": "Determinant", "label_vi": "Định thức (Det)" }
+              ]
+            },
+            {
+              "page": 3,
+              "items": [
+                { "index": 1, "label_en": "Transposition", "label_vi": "Chuyển vị (Trn)" },
+                { "index": 2, "label_en": "Identity", "label_vi": "Ma trận đơn vị (Identity)" }
+              ]
+            }
+          ],
+          "verification": {
+            "status": "NEEDS_HARDWARE_CHECK",
+            "manual_ref": "fx-580VNX_VI: Các mục menu ma trận",
+            "emulator_verified": false,
+            "notes": "Trong ClassWiz, trang 1 thường hiển thị 1:Define, 2:Edit, 3:MatA, 4:MatB, 5:MatC, 6:MatD (6 mục) rồi trang 2 là 1:MatAns, 2:Det, 3:Trn, 4:Identity.",
+            "todo_check": "Vào MENU 4, bấm AC rồi OPTN, xác nhận số mục trên trang 1 (4 mục hay 6 mục 1..6) và trang 2."
+          }
+        }
+      ]
+    },
+    "MODE_5_VECTOR": {
+      "mode_id": "MODE_5_VECTOR",
+      "contexts": [
+        {
+          "context_name": "vector_calculation_screen",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Define Vector", "label_vi": "Tạo vectơ" },
+                { "index": 2, "label_en": "Edit Vector", "label_vi": "Sửa vectơ" },
+                { "index": 3, "label_en": "VctA", "label_vi": "VctA" },
+                { "index": 4, "label_en": "VctB", "label_vi": "VctB" }
+              ]
+            },
+            {
+              "page": 2,
+              "items": [
+                { "index": 1, "label_en": "VctC", "label_vi": "VctC" },
+                { "index": 2, "label_en": "VctD", "label_vi": "VctD" },
+                { "index": 3, "label_en": "VctAns", "label_vi": "VctAns" },
+                { "index": 4, "label_en": "Dot Product", "label_vi": "Tích vô hướng (•)" }
+              ]
+            },
+            {
+              "page": 3,
+              "items": [
+                { "index": 1, "label_en": "Angle", "label_vi": "Góc giữa 2 vectơ (Angle)" },
+                { "index": 2, "label_en": "Unit Vector", "label_vi": "Vectơ đơn vị (UnitV)" }
+              ]
+            }
+          ],
+          "verification": {
+            "status": "NEEDS_HARDWARE_CHECK",
+            "manual_ref": "fx-580VNX_VI: Các mục menu véc-tơ",
+            "emulator_verified": false,
+            "notes": "Kiểm tra phân trang 4 mục hay 6 mục (1..6) giống Matrix.",
+            "todo_check": "Vào MENU 5, bấm AC rồi OPTN, xác nhận số trang và số phím chọn từng mục."
+          }
+        }
+      ]
+    },
+    "MODE_6_STATISTICS": {
+      "mode_id": "MODE_6_STATISTICS",
+      "contexts": [
+        {
+          "context_name": "stat_editor_or_calc_screen",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Select Type", "label_vi": "Chọn loại" },
+                { "index": 2, "label_en": "1-Variable Calc / 2-Variable Calc", "label_vi": "Tính 1 biến / Tính 2 biến" },
+                { "index": 3, "label_en": "Regression Calc (2-Var only) / Data (1-Var)", "label_vi": "Tính hồi quy (2 biến) / Dữ liệu (1 biến)" },
+                { "index": 4, "label_en": "Data (2-Var)", "label_vi": "Dữ liệu (2 biến)" }
+              ]
+            },
+            {
+              "page": 2,
+              "items": [
+                { "index": 1, "label_en": "Summation", "label_vi": "Tổng (Σx, Σx², Σy, Σy², Σxy, ...)" },
+                { "index": 2, "label_en": "Variable", "label_vi": "Biến (n, x̄, σx, sx, ...)" },
+                { "index": 3, "label_en": "Min/Max", "label_vi": "Cực tiểu/Cực đại (min, Q1, Med, Q3, max)" },
+                { "index": 4, "label_en": "Regression (2-Var) / Norm Dist (1-Var)", "label_vi": "Hồi quy (a, b, c, r, x̂, ŷ) / Phân phối chuẩn (P, Q, R, t)" }
+              ]
+            }
+          ],
+          "verification": {
+            "status": "NEEDS_HARDWARE_CHECK",
+            "manual_ref": "fx-580VNX_VI: Dùng menu thống kê",
+            "emulator_verified": false,
+            "notes": "Menu OPTN thay đổi giữa màn hình Data Editor (có Editor -> Insert/Delete Row) và màn hình Calculation Screen (sau khi bấm AC).",
+            "todo_check": "Kiểm tra đầy đủ 2 ngữ cảnh OPTN trong MENU 6 (lúc đang đứng trong bảng nhập và lúc đã bấm AC ra màn hình tính toán)."
+          }
+        }
+      ]
+    },
+    "MODE_7_DISTRIBUTION": {
+      "mode_id": "MODE_7_DISTRIBUTION",
+      "contexts": [
+        {
+          "context_name": "inside_distribution",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Select Type", "label_vi": "Chọn loại phân phối" }
+              ]
+            }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Tính toán phân phối", "emulator_verified": false, "notes": "" }
+        }
+      ]
+    },
+    "MODE_8_TABLE": {
+      "mode_id": "MODE_8_TABLE",
+      "contexts": [
+        {
+          "context_name": "function_input",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Hyperbolic Func", "label_vi": "Hàm Hyperbolic" },
+                { "index": 2, "label_en": "Angle Unit", "label_vi": "Đơn vị góc" },
+                { "index": 3, "label_en": "Engineer Symbol", "label_vi": "Ký hiệu kỹ thuật" }
+              ]
+            }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Tạo một bảng số", "emulator_verified": false, "notes": "" }
+        }
+      ]
+    },
+    "MODE_9_EQUATION_FUNC": {
+      "mode_id": "MODE_9_EQUATION_FUNC",
+      "contexts": [
+        {
+          "context_name": "inside_solver",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Simul Equation", "label_vi": "Hệ phương trình" },
+                { "index": 2, "label_en": "Polynomial", "label_vi": "Phương trình đa thức" }
+              ]
+            }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Thay đổi cài đặt kiểu phương trình hiện tại", "emulator_verified": false, "notes": "" }
+        }
+      ]
+    },
+    "MODE_A_INEQUALITY": {
+      "mode_id": "MODE_A_INEQUALITY",
+      "contexts": [
+        {
+          "context_name": "inside_inequality",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Select Type (Degree 2~4 & Operator)", "label_vi": "Đổi bậc & loại bất phương trình" }
+              ]
+            }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Để thay đổi loại bất phương trình", "emulator_verified": false, "notes": "" }
+        }
+      ]
+    },
+    "MODE_B_VERIFY": {
+      "mode_id": "MODE_B_VERIFY",
+      "contexts": [
+        {
+          "context_name": "verify_input",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "=", "label_vi": "=", "token": "=" },
+                { "index": 2, "label_en": "≠", "label_vi": "≠", "token": "≠" },
+                { "index": 3, "label_en": ">", "label_vi": ">", "token": ">" },
+                { "index": 4, "label_en": "<", "label_vi": "<", "token": "<" }
+              ]
+            },
+            {
+              "page": 2,
+              "items": [
+                { "index": 1, "label_en": "≥", "label_vi": "≥", "token": "≥" },
+                { "index": 2, "label_en": "≤", "label_vi": "≤", "token": "≤" }
+              ]
+            }
+          ],
+          "verification": {
+            "status": "NEEDS_HARDWARE_CHECK",
+            "manual_ref": "fx-580VNX_VI: Kiểm tra tính đúng đắn của biểu thức",
+            "emulator_verified": false,
+            "notes": "Xác nhận thứ tự 6 toán tử (=, ≠, >, <, ≥, ≤) nằm trên 1 màn hình 6 mục hay 2 trang trong OPTN của Verify.",
+            "todo_check": "Vào MENU B (Verify), bấm OPTN và kiểm tra danh sách đánh số 1..6."
+          }
+        }
+      ]
+    },
+    "MODE_C_RATIO": {
+      "mode_id": "MODE_C_RATIO",
+      "contexts": [
+        {
+          "context_name": "inside_ratio",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Select Type (1: A:B=X:D, 2: A:B=C:X)", "label_vi": "Chọn loại tỉ lệ thức" }
+              ]
+            }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Thay đổi loại biểu thức tỷ lệ", "emulator_verified": false, "notes": "" }
+        }
+      ]
+    }
+  }
+}

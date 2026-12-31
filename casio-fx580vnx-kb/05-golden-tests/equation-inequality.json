@@ -1,0 +1,190 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "suite_name": "equation-inequality",
+  "tests": [
+    {
+      "test_id": "EQN_SIMUL4_UNIQUE_01",
+      "category": "equation-inequality",
+      "description": "Giải hệ phương trình tuyến tính 4 ẩn có nghiệm duy nhất (x=1, y=2, z=3, t=4)",
+      "preconditions": {
+        "mode": "MODE_9_EQUATION_FUNC",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": [
+        "KEY_MENU", "KEY_9", "KEY_1", "KEY_4",
+        "KEY_1", "KEY_EQ", "KEY_1", "KEY_EQ", "KEY_1", "KEY_EQ", "KEY_1", "KEY_EQ", "KEY_1", "KEY_0", "KEY_EQ",
+        "KEY_2", "KEY_EQ", "KEY_NEG", "KEY_1", "KEY_EQ", "KEY_1", "KEY_EQ", "KEY_0", "KEY_EQ", "KEY_3", "KEY_EQ",
+        "KEY_1", "KEY_EQ", "KEY_2", "KEY_EQ", "KEY_NEG", "KEY_1", "KEY_EQ", "KEY_1", "KEY_EQ", "KEY_6", "KEY_EQ",
+        "KEY_0", "KEY_EQ", "KEY_1", "KEY_EQ", "KEY_2", "KEY_EQ", "KEY_NEG", "KEY_1", "KEY_EQ", "KEY_4", "KEY_EQ",
+        "KEY_EQ"
+      ],
+      "intermediate_screens": [
+        "Chọn 1: Hệ phương trình -> 4 ẩn",
+        "Nhập ma trận hệ số 4×5"
+      ],
+      "expected_output": {
+        "type": "multi_screen_values",
+        "screens": ["x = 1", "y = 2", "z = 3", "t = 4"],
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/EQN_SIMUL4_UNIQUE_01.png"
+      }
+    },
+    {
+      "test_id": "EQN_POLY2_COMPLEX_MIN_01",
+      "category": "equation-inequality",
+      "description": "Giải PT bậc 2 x² - 2x + 5 = 0 ra nghiệm phức 1±2i và cực tiểu parabol (1, 4)",
+      "preconditions": {
+        "mode": "MODE_9_EQUATION_FUNC",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO",
+        "extra_setup": { "equation_complex": "On", "complex_format": "a+bi" }
+      },
+      "keystrokes": ["KEY_MENU", "KEY_9", "KEY_2", "KEY_2", "KEY_1", "KEY_EQ", "KEY_NEG", "KEY_2", "KEY_EQ", "KEY_5", "KEY_EQ", "KEY_EQ"],
+      "intermediate_screens": [
+        "Chọn 2: Phương trình đa thức -> Bậc 2",
+        "Nhập hệ số: a=1, b=-2, c=5"
+      ],
+      "expected_output": {
+        "type": "multi_screen_values",
+        "screens": ["x1 = 1+2i", "x2 = 1-2i", "Minimum x = 1", "Minimum y = 4"],
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/EQN_POLY2_COMPLEX_MIN_01.png"
+      }
+    },
+    {
+      "test_id": "EQN_POLY3_EXTREMA_01",
+      "category": "equation-inequality",
+      "description": "Tìm nghiệm và cực trị hàm bậc 3 y = x³ - 3x + 1",
+      "preconditions": {
+        "mode": "MODE_9_EQUATION_FUNC",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO",
+        "extra_setup": { "complex_roots": "a+bi" }
+      },
+      "keystrokes": ["KEY_MENU", "KEY_9", "KEY_2", "KEY_3", "KEY_1", "KEY_EQ", "KEY_0", "KEY_EQ", "KEY_MINUS", "KEY_3", "KEY_EQ", "KEY_1", "KEY_EQ", "KEY_EQ"],
+      "intermediate_screens": [
+        "Chọn 2: Phương trình đa thức -> Bậc 3",
+        "Nhập hệ số: a=1, b=0, c=-3, d=1"
+      ],
+      "expected_output": {
+        "type": "multi_screen_values",
+        "screens": [
+          "x1 ≈ 1.532088886",
+          "x2 ≈ -1.879385242",
+          "x3 ≈ 0.3472963556",
+          "Cực đại x=-1",
+          "Cực đại y=3",
+          "Cực tiểu x=1",
+          "Cực tiểu y=-1"
+        ],
+        "expected_error": null
+      },
+      "verification": {
+        "status": "NEEDS_HARDWARE_CHECK",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/EQN_POLY3_EXTREMA_01.png",
+        "todo_check": "Xác nhận thứ tự xuất hiện của x1, x2, x3 và nhãn Tiếng Việt Cực đại / Cực tiểu trên máy thật."
+      }
+    },
+    {
+      "test_id": "INEQ_POLY2_EVEN_MULT_01",
+      "category": "equation-inequality",
+      "description": "Bất phương trình bậc 2 nghiệm bội chẵn nghiêm ngặt: x² > 0 -> x ≠ 0",
+      "preconditions": {
+        "mode": "MODE_A_INEQUALITY",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_MENU", "KEY_NEG", "KEY_2", "KEY_1", "KEY_1", "KEY_EQ", "KEY_0", "KEY_EQ", "KEY_0", "KEY_EQ", "KEY_EQ"],
+      "intermediate_screens": ["Bậc 2 -> 1: ax²+bx+c > 0", "a=1, b=0, c=0"],
+      "expected_output": {
+        "type": "single_value",
+        "display": "x≠0",
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/INEQ_POLY2_EVEN_MULT_01.png"
+      }
+    },
+    {
+      "test_id": "INEQ_POLY4_INTERVALS_01",
+      "category": "equation-inequality",
+      "description": "Bất phương trình bậc 4: x⁴ - 5x² + 4 ≤ 0 -> -2 ≤ x ≤ -1, 1 ≤ x ≤ 2",
+      "preconditions": {
+        "mode": "MODE_A_INEQUALITY",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_MENU", "KEY_NEG", "KEY_4", "KEY_4", "KEY_1", "KEY_EQ", "KEY_0", "KEY_EQ", "KEY_NEG", "KEY_5", "KEY_EQ", "KEY_0", "KEY_EQ", "KEY_4", "KEY_EQ", "KEY_EQ"],
+      "intermediate_screens": ["Bậc 4 -> 4: P(x) ≤ 0", "a=1, b=0, c=-5, d=0, e=4"],
+      "expected_output": {
+        "type": "single_value",
+        "display": "-2≤x≤-1,1≤x≤2",
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/INEQ_POLY4_INTERVALS_01.png"
+      }
+    },
+    {
+      "test_id": "VERIFY_CHAINED_TRUE_01",
+      "category": "equation-inequality",
+      "description": "Chế độ Verify: bất đẳng thức liên hoàn 1 < √2 < 2 -> TRUE",
+      "preconditions": {
+        "mode": "MODE_B_VERIFY",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_MENU", "KEY_DMS", "KEY_1", "KEY_OPTN", "KEY_4", "KEY_SQRT", "KEY_2", "KEY_RIGHT", "KEY_OPTN", "KEY_4", "KEY_2", "KEY_EQ"],
+      "intermediate_screens": ["1<√2<2 (chỉ báo VERIFY)"],
+      "expected_output": {
+        "type": "boolean",
+        "display": "TRUE",
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/VERIFY_CHAINED_TRUE_01.png"
+      }
+    },
+    {
+      "test_id": "RATIO_FORM2_EXACT_01",
+      "category": "equation-inequality",
+      "description": "Chế độ Ratio dạng 2 (A:B = C:X): 3:4 = 5:X -> X = 20/3",
+      "preconditions": {
+        "mode": "MODE_C_RATIO",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_MENU", "KEY_INV", "KEY_2", "KEY_3", "KEY_EQ", "KEY_4", "KEY_EQ", "KEY_5", "KEY_EQ", "KEY_EQ"],
+      "intermediate_screens": ["Chọn 2: A:B = C:X", "A=3, B=4, C=5"],
+      "expected_output": {
+        "type": "single_value",
+        "display": "20/3",
+        "decimal": 6.666666667,
+        "tolerance": 1e-8,
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/RATIO_FORM2_EXACT_01.png"
+      }
+    }
+  ]
+}

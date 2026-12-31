@@ -1,0 +1,843 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "total_keys": 50,
+  "keys": [
+    {
+      "key_id": "KEY_SHIFT",
+      "row": 1,
+      "col": 1,
+      "zone": "control_pad",
+      "label_primary": "SHIFT",
+      "layers": {
+        "main": { "action": "Shift modifier", "vi": "Kích hoạt lớp chức năng vàng" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Sử dụng phím chức năng phụ", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_ALPHA",
+      "row": 1,
+      "col": 2,
+      "zone": "control_pad",
+      "label_primary": "ALPHA",
+      "layers": {
+        "main": { "action": "Alpha modifier", "vi": "Kích hoạt lớp ký hiệu/biến đỏ" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Sử dụng phím chức năng phụ", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_UP",
+      "row": 1,
+      "col": 3,
+      "zone": "dpad",
+      "label_primary": "▲",
+      "layers": {
+        "main": { "action": "Cursor Up / History Back", "vi": "Di chuyển lên / Lịch sử trước" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Bắt đầu", "emulator_verified": false, "notes": "Cụm D-pad giữa hàng 1-2." }
+    },
+    {
+      "key_id": "KEY_DOWN",
+      "row": 2,
+      "col": 3,
+      "zone": "dpad",
+      "label_primary": "▼",
+      "layers": {
+        "main": { "action": "Cursor Down / History Forward", "vi": "Di chuyển xuống / Lịch sử sau" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Bắt đầu", "emulator_verified": false, "notes": "Cụm D-pad giữa hàng 1-2." }
+    },
+    {
+      "key_id": "KEY_LEFT",
+      "row": 1,
+      "col": 4,
+      "zone": "dpad",
+      "label_primary": "◀",
+      "layers": {
+        "main": { "action": "Cursor Left / Submenu Back", "vi": "Di chuyển trái / Quay lại menu cha" },
+        "shift_yellow": { "action": "Jump Left of Template", "vi": "Nhảy ra trước khuôn mẫu (template)" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Nhập định dạng sách giáo khoa", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_RIGHT",
+      "row": 2,
+      "col": 4,
+      "zone": "dpad",
+      "label_primary": "▶",
+      "layers": {
+        "main": { "action": "Cursor Right", "vi": "Di chuyển phải" },
+        "shift_yellow": { "action": "Jump Right of Template", "vi": "Nhảy ra sau khuôn mẫu (template)" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Nhập định dạng sách giáo khoa", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_MENU",
+      "row": 1,
+      "col": 5,
+      "zone": "control_pad",
+      "label_primary": "MENU",
+      "layers": {
+        "main": { "action": "Main Mode Menu", "vi": "Mở Menu 12 chế độ" },
+        "shift_yellow": { "action": "SETUP", "vi": "Mở Menu cài đặt hệ thống" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Phương thức tính toán & Cài đặt", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_ON",
+      "row": 1,
+      "col": 6,
+      "zone": "control_pad",
+      "label_primary": "ON",
+      "layers": {
+        "main": { "action": "Power On / Break", "vi": "Bật máy / Thoát ngắt" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Bật và tắt nguồn", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_OPTN",
+      "row": 2,
+      "col": 1,
+      "zone": "control_pad",
+      "label_primary": "OPTN",
+      "layers": {
+        "main": { "action": "Context Options Menu", "vi": "Mở menu tùy chọn theo chế độ" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Dùng menu", "emulator_verified": false, "notes": "Khác fx-991EX: SHIFT+OPTN trên fx-580VN X KHÔNG có chức năng xuất mã vạch." }
+    },
+    {
+      "key_id": "KEY_CALC",
+      "row": 2,
+      "col": 2,
+      "zone": "control_pad",
+      "label_primary": "CALC",
+      "layers": {
+        "main": { "action": "CALC", "vi": "Thế giá trị biến tính nhanh" },
+        "shift_yellow": { "action": "SOLVE", "vi": "Giải phương trình số (Newton)" },
+        "alpha_red": { "action": "Equation Equals (=)", "vi": "Dấu bằng phương trình / gán", "symbol": "=" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Dùng CALC & Dùng SOLVE", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_INT",
+      "row": 2,
+      "col": 5,
+      "zone": "control_pad",
+      "label_primary": "∫dx",
+      "layers": {
+        "main": { "action": "Definite Integral (∫)", "vi": "Tích phân xác định", "symbol": "∫" },
+        "shift_yellow": { "action": "Derivative (d/dx)", "vi": "Đạo hàm tại một điểm", "symbol": "d/dx" },
+        "alpha_red": { "action": "Multi-statement (:)", "vi": "Dấu ngăn cách đa câu lệnh", "symbol": ":" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Tích phân, Vi phân & Đa câu lệnh", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_X",
+      "row": 2,
+      "col": 6,
+      "zone": "control_pad",
+      "label_primary": "x",
+      "layers": {
+        "main": { "action": "Variable x", "vi": "Nhập trực tiếp biến x", "symbol": "x" },
+        "shift_yellow": { "action": "Summation (Σ)", "vi": "Tính tổng dãy số", "symbol": "Σ" },
+        "alpha_red": { "action": "Product (∏)", "vi": "Tính tích dãy số", "symbol": "∏" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": {
+        "status": "NEEDS_HARDWARE_CHECK",
+        "manual_ref": "fx-580VNX_VI: Phép tính Σ & ∏",
+        "emulator_verified": false,
+        "notes": "Xác nhận vị trí in chữ vàng Σ và đỏ ∏ trên phím x so với phím log_■□ trên phần cứng fx-580VN X thật.",
+        "todo_check": "Kiểm tra trực tiếp mặt phím vật lý fx-580VN X xem Σ nằm trên phím x (SHIFT+x) hay trên phím khác, và ∏ nằm ở SHIFT/ALPHA của phím nào."
+      }
+    },
+    {
+      "key_id": "KEY_FRAC",
+      "row": 3,
+      "col": 1,
+      "zone": "function_pad",
+      "label_primary": "■/□",
+      "layers": {
+        "main": { "action": "Fraction template", "vi": "Nhập phân số" },
+        "shift_yellow": { "action": "Mixed Fraction template", "vi": "Nhập hỗn số" },
+        "alpha_red": { "action": "Remainder Division (÷R)", "vi": "Phép chia có dư", "symbol": "÷R" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Phép tính phân số & Phép tính số dư", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_SQRT",
+      "row": 3,
+      "col": 2,
+      "zone": "function_pad",
+      "label_primary": "√■",
+      "layers": {
+        "main": { "action": "Square Root", "vi": "Căn bậc hai", "symbol": "√" },
+        "shift_yellow": { "action": "Cube Root", "vi": "Căn bậc ba", "symbol": "∛" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Các hàm lũy thừa căn", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_SQR",
+      "row": 3,
+      "col": 3,
+      "zone": "function_pad",
+      "label_primary": "x²",
+      "layers": {
+        "main": { "action": "Square", "vi": "Bình phương", "symbol": "²" },
+        "shift_yellow": { "action": "Cube", "vi": "Lập phương", "symbol": "³" },
+        "alpha_red": { "action": "Recurring Decimal Cycle", "vi": "Nhập chu kỳ số thập phân tuần hoàn", "symbol": "(( ))" },
+        "complex_purple": null,
+        "base_n_blue": { "action": "DEC (Base 10)", "vi": "Chọn hệ thập phân (Base-N)", "symbol": "DEC" }
+      },
+      "menu_shortcut": null,
+      "verification": {
+        "status": "NEEDS_HARDWARE_CHECK",
+        "manual_ref": "fx-580VNX_VI: Số thập phân tuần hoàn & Cơ số n",
+        "emulator_verified": false,
+        "notes": "Xác nhận vị trí ALPHA+x² là (( )) trên mặt máy fx-580VN X (một số bản ClassWiz đặt ở ALPHA+√■).",
+        "todo_check": "Kiểm tra phím nhập số thập phân tuần hoàn 0.□ (ALPHA+x² hay ALPHA+√■) trên máy thật."
+      }
+    },
+    {
+      "key_id": "KEY_POW",
+      "row": 3,
+      "col": 4,
+      "zone": "function_pad",
+      "label_primary": "x^■",
+      "layers": {
+        "main": { "action": "Power", "vi": "Lũy thừa tùy ý", "symbol": "^" },
+        "shift_yellow": { "action": "nth Root", "vi": "Căn bậc n", "symbol": "■√□" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": { "action": "HEX (Base 16)", "vi": "Chọn hệ thập lục phân (Base-N)", "symbol": "HEX" }
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Lũy thừa & Cơ số n", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_LOG_BASE",
+      "row": 3,
+      "col": 5,
+      "zone": "function_pad",
+      "label_primary": "log_■□",
+      "layers": {
+        "main": { "action": "Logarithm arbitrary base", "vi": "Lôgarit cơ số tùy chọn", "symbol": "log_a(b)" },
+        "shift_yellow": { "action": "10^x", "vi": "Lũy thừa cơ số 10", "symbol": "10^" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": { "action": "BIN (Base 2)", "vi": "Chọn hệ nhị phân (Base-N)", "symbol": "BIN" }
+      },
+      "menu_shortcut": null,
+      "verification": {
+        "status": "NEEDS_HARDWARE_CHECK",
+        "manual_ref": "fx-580VNX_VI: Hàm số mũ & lôgarit",
+        "emulator_verified": false,
+        "notes": "Xác nhận phím 10^x nằm ở SHIFT+log_■□ hay SHIFT+log trên phần cứng fx-580VN X.",
+        "todo_check": "Đối chiếu hàng 3 cột 5–6 (log_■□, ln, log, 10^x, e^x) trên ảnh mặt máy fx-580VN X."
+      }
+    },
+    {
+      "key_id": "KEY_LN",
+      "row": 3,
+      "col": 6,
+      "zone": "function_pad",
+      "label_primary": "ln",
+      "layers": {
+        "main": { "action": "Natural Logarithm", "vi": "Lôgarit tự nhiên cơ số e", "symbol": "ln(" },
+        "shift_yellow": { "action": "e^x", "vi": "Hàm mũ cơ số e", "symbol": "e^" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": { "action": "OCT (Base 8)", "vi": "Chọn hệ bát phân (Base-N)", "symbol": "OCT" }
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Hàm số mũ, lôgarit & Cơ số n", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_NEG",
+      "row": 4,
+      "col": 1,
+      "zone": "function_pad",
+      "label_primary": "(-)",
+      "layers": {
+        "main": { "action": "Unary Negative Sign", "vi": "Dấu âm đơn ngôi", "symbol": "-" },
+        "shift_yellow": { "action": "Common Logarithm (log)", "vi": "Lôgarit thập phân cơ số 10", "symbol": "log(" },
+        "alpha_red": { "action": "Variable A", "vi": "Biến nhớ A", "symbol": "A" },
+        "complex_purple": null,
+        "base_n_blue": { "action": "Hex Digit A", "vi": "Chữ số Hex A (10)", "symbol": "A" }
+      },
+      "menu_shortcut": "A",
+      "verification": {
+        "status": "NEEDS_HARDWARE_CHECK",
+        "manual_ref": "fx-580VNX_VI: Hàm lôgarit & MENU",
+        "emulator_verified": false,
+        "notes": "Xác nhận phím SHIFT+(-) có đúng là log( cơ số 10 trên fx-580VN X hay không.",
+        "todo_check": "Kiểm tra nhãn vàng phía trên phím (-) trên mặt máy fx-580VN X thật."
+      }
+    },
+    {
+      "key_id": "KEY_DMS",
+      "row": 4,
+      "col": 2,
+      "zone": "function_pad",
+      "label_primary": "°′″",
+      "layers": {
+        "main": { "action": "Sexagesimal (Deg/Min/Sec)", "vi": "Nhập/đổi độ, phút, giây", "symbol": "°′″" },
+        "shift_yellow": { "action": "Prime Factorization (FACT)", "vi": "Phân tích thừa số nguyên tố", "symbol": "FACT" },
+        "alpha_red": { "action": "Variable B", "vi": "Biến nhớ B", "symbol": "B" },
+        "complex_purple": null,
+        "base_n_blue": { "action": "Hex Digit B", "vi": "Chữ số Hex B (11)", "symbol": "B" }
+      },
+      "menu_shortcut": "B",
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Lục thập phân & FACT", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_INV",
+      "row": 4,
+      "col": 3,
+      "zone": "function_pad",
+      "label_primary": "x⁻¹",
+      "layers": {
+        "main": { "action": "Reciprocal", "vi": "Nghịch đảo (x⁻¹)", "symbol": "⁻¹" },
+        "shift_yellow": { "action": "Factorial", "vi": "Giai thừa (x!)", "symbol": "!" },
+        "alpha_red": { "action": "Variable C", "vi": "Biến nhớ C", "symbol": "C" },
+        "complex_purple": null,
+        "base_n_blue": { "action": "Hex Digit C", "vi": "Chữ số Hex C (12)", "symbol": "C" }
+      },
+      "menu_shortcut": "C",
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Nghịch đảo & Giai thừa", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_SIN",
+      "row": 4,
+      "col": 4,
+      "zone": "function_pad",
+      "label_primary": "sin",
+      "layers": {
+        "main": { "action": "Sine", "vi": "Hàm sin", "symbol": "sin(" },
+        "shift_yellow": { "action": "Arcsine", "vi": "Hàm sin⁻¹", "symbol": "sin⁻¹(" },
+        "alpha_red": { "action": "Variable D", "vi": "Biến nhớ D", "symbol": "D" },
+        "complex_purple": null,
+        "base_n_blue": { "action": "Hex Digit D", "vi": "Chữ số Hex D (13)", "symbol": "D" }
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Các hàm lượng giác", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_COS",
+      "row": 4,
+      "col": 5,
+      "zone": "function_pad",
+      "label_primary": "cos",
+      "layers": {
+        "main": { "action": "Cosine", "vi": "Hàm cos", "symbol": "cos(" },
+        "shift_yellow": { "action": "Arccosine", "vi": "Hàm cos⁻¹", "symbol": "cos⁻¹(" },
+        "alpha_red": { "action": "Variable E", "vi": "Biến nhớ E", "symbol": "E" },
+        "complex_purple": null,
+        "base_n_blue": { "action": "Hex Digit E", "vi": "Chữ số Hex E (14)", "symbol": "E" }
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Các hàm lượng giác", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_TAN",
+      "row": 4,
+      "col": 6,
+      "zone": "function_pad",
+      "label_primary": "tan",
+      "layers": {
+        "main": { "action": "Tangent", "vi": "Hàm tan", "symbol": "tan(" },
+        "shift_yellow": { "action": "Arctangent", "vi": "Hàm tan⁻¹", "symbol": "tan⁻¹(" },
+        "alpha_red": { "action": "Variable F", "vi": "Biến nhớ F", "symbol": "F" },
+        "complex_purple": null,
+        "base_n_blue": { "action": "Hex Digit F", "vi": "Chữ số Hex F (15)", "symbol": "F" }
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Các hàm lượng giác", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_STO",
+      "row": 5,
+      "col": 1,
+      "zone": "function_pad",
+      "label_primary": "STO",
+      "layers": {
+        "main": { "action": "Store to variable", "vi": "Lưu vào biến (STO nằm nổi)" },
+        "shift_yellow": { "action": "RECALL", "vi": "Hiển thị danh sách giá trị các biến" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Các biến (A-F, x, y, z)", "emulator_verified": false, "notes": "Đặc trưng ClassWiz: STO nổi, SHIFT+STO là RECALL." }
+    },
+    {
+      "key_id": "KEY_ENG",
+      "row": 5,
+      "col": 2,
+      "zone": "function_pad",
+      "label_primary": "ENG",
+      "layers": {
+        "main": { "action": "Engineering Notation Shift Right", "vi": "Ký pháp kỹ thuật (tăng 10³)" },
+        "shift_yellow": { "action": "Engineering Shift Left (←) / Polar Angle (∠)", "vi": "Dịch kỹ thuật ngược (←) / Ký hiệu góc cực ∠ trong Complex", "symbol": "← / ∠" },
+        "alpha_red": null,
+        "complex_purple": { "action": "Imaginary Unit i", "vi": "Đơn vị ảo i (trong chế độ Complex)", "symbol": "i" },
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Ký pháp kỹ thuật & Số phức", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_LPAREN",
+      "row": 5,
+      "col": 3,
+      "zone": "function_pad",
+      "label_primary": "(",
+      "layers": {
+        "main": { "action": "Open Parenthesis", "vi": "Dấu mở ngoặc đơn", "symbol": "(" },
+        "shift_yellow": { "action": "Absolute Value (Abs)", "vi": "Giá trị tuyệt đối", "symbol": "Abs(" },
+        "alpha_red": { "action": "Variable x", "vi": "Biến nhớ x", "symbol": "x" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": {
+        "status": "NEEDS_HARDWARE_CHECK",
+        "manual_ref": "fx-580VNX_VI: Giá trị tuyệt đối (Abs)",
+        "emulator_verified": false,
+        "notes": "Xác nhận vị trí chính xác nhãn vàng Abs và chữ đỏ x trên phím ( so với phím ) trên phần cứng fx-580VN X.",
+        "todo_check": "Kiểm tra nhãn vàng phía trên phím ( (Abs hay %) và vị trí chữ đỏ x, y, z trên hàng 5 mặt máy fx-580VN X."
+      }
+    },
+    {
+      "key_id": "KEY_RPAREN",
+      "row": 5,
+      "col": 4,
+      "zone": "function_pad",
+      "label_primary": ")",
+      "layers": {
+        "main": { "action": "Close Parenthesis", "vi": "Dấu đóng ngoặc đơn", "symbol": ")" },
+        "shift_yellow": { "action": "Argument Separator (,)", "vi": "Dấu phẩy ngăn cách đối số", "symbol": "," },
+        "alpha_red": { "action": "Variable y", "vi": "Biến nhớ y", "symbol": "y" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Các biến & Hàm nhiều đối số", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_SD",
+      "row": 5,
+      "col": 5,
+      "zone": "function_pad",
+      "label_primary": "S⇔D",
+      "layers": {
+        "main": { "action": "Standard to Decimal Toggle", "vi": "Đổi dạng chuẩn ↔ thập phân ↔ tuần hoàn" },
+        "shift_yellow": { "action": "Mixed ↔ Improper Fraction", "vi": "Đổi hỗn số ↔ phân số thường", "symbol": "a b/c ⇔ d/c" },
+        "alpha_red": { "action": "Variable z", "vi": "Biến nhớ z", "symbol": "z" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": {
+        "status": "NEEDS_HARDWARE_CHECK",
+        "manual_ref": "fx-580VNX_VI: Chuyển kết quả tính toán",
+        "emulator_verified": false,
+        "notes": "Xác nhận chữ đỏ trên phím S⇔D là z (hoặc biến khác).",
+        "todo_check": "Kiểm tra nhãn đỏ trên phím S⇔D (x/y/z) trên mặt máy fx-580VN X."
+      }
+    },
+    {
+      "key_id": "KEY_MPLUS",
+      "row": 5,
+      "col": 6,
+      "zone": "function_pad",
+      "label_primary": "M+",
+      "layers": {
+        "main": { "action": "Add to Independent Memory M", "vi": "Cộng kết quả vào bộ nhớ độc lập M" },
+        "shift_yellow": { "action": "Subtract from Memory M (M-)", "vi": "Trừ kết quả khỏi bộ nhớ độc lập M", "symbol": "M-" },
+        "alpha_red": { "action": "Independent Memory M", "vi": "Gọi biến nhớ độc lập M", "symbol": "M" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Bộ nhớ độc lập (M)", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_7",
+      "row": 6,
+      "col": 1,
+      "zone": "numpad",
+      "label_primary": "7",
+      "layers": {
+        "main": { "action": "Digit 7", "vi": "Chữ số 7", "symbol": "7" },
+        "shift_yellow": { "action": "Scientific Constants (CONST)", "vi": "Mở danh mục 47 hằng số khoa học", "symbol": "CONST" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": "7",
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Hằng số khoa học", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_8",
+      "row": 6,
+      "col": 2,
+      "zone": "numpad",
+      "label_primary": "8",
+      "layers": {
+        "main": { "action": "Digit 8", "vi": "Chữ số 8", "symbol": "8" },
+        "shift_yellow": { "action": "Metric Conversions (CONV)", "vi": "Mở danh mục 40 phép chuyển đổi đơn vị", "symbol": "CONV" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": "8",
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Chuyển đổi độ đo", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_9",
+      "row": 6,
+      "col": 3,
+      "zone": "numpad",
+      "label_primary": "9",
+      "layers": {
+        "main": { "action": "Digit 9", "vi": "Chữ số 9", "symbol": "9" },
+        "shift_yellow": { "action": "RESET", "vi": "Mở menu đặt lại cài đặt / bộ nhớ / khởi tạo tất cả", "symbol": "RESET" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": "9",
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Khởi động máy tính", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_DEL",
+      "row": 6,
+      "col": 4,
+      "zone": "numpad",
+      "label_primary": "DEL",
+      "layers": {
+        "main": { "action": "Delete", "vi": "Xóa ký tự trước con trỏ" },
+        "shift_yellow": { "action": "Insert/Overwrite Toggle (INS)", "vi": "Bật/tắt chế độ ghi đè (LineI)" },
+        "alpha_red": { "action": "UNDO", "vi": "Hoàn tác thao tác (MathI)" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Sửa biểu thức & Hoàn tác", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_AC",
+      "row": 6,
+      "col": 5,
+      "zone": "numpad",
+      "label_primary": "AC",
+      "layers": {
+        "main": { "action": "All Clear", "vi": "Xóa màn hình nhập / Đóng menu / Xóa thông báo lỗi" },
+        "shift_yellow": { "action": "Power Off (OFF)", "vi": "Tắt nguồn máy tính" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Bật và tắt nguồn", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_4",
+      "row": 7,
+      "col": 1,
+      "zone": "numpad",
+      "label_primary": "4",
+      "layers": {
+        "main": { "action": "Digit 4", "vi": "Chữ số 4", "symbol": "4" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": "4",
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": null, "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_5",
+      "row": 7,
+      "col": 2,
+      "zone": "numpad",
+      "label_primary": "5",
+      "layers": {
+        "main": { "action": "Digit 5", "vi": "Chữ số 5", "symbol": "5" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": "5",
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": null, "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_6",
+      "row": 7,
+      "col": 3,
+      "zone": "numpad",
+      "label_primary": "6",
+      "layers": {
+        "main": { "action": "Digit 6", "vi": "Chữ số 6", "symbol": "6" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": "6",
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": null, "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_MUL",
+      "row": 7,
+      "col": 4,
+      "zone": "numpad",
+      "label_primary": "×",
+      "layers": {
+        "main": { "action": "Multiply / Cross Product", "vi": "Phép nhân / Tích có hướng vectơ", "symbol": "×" },
+        "shift_yellow": { "action": "Permutation (nPr)", "vi": "Chỉnh hợp nPr", "symbol": "P" },
+        "alpha_red": { "action": "Greatest Common Divisor (GCD)", "vi": "Ước chung lớn nhất", "symbol": "GCD(" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: nPr & GCD", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_DIV",
+      "row": 7,
+      "col": 5,
+      "zone": "numpad",
+      "label_primary": "÷",
+      "layers": {
+        "main": { "action": "Divide", "vi": "Phép chia", "symbol": "÷" },
+        "shift_yellow": { "action": "Combination (nCr)", "vi": "Tổ hợp nCr", "symbol": "C" },
+        "alpha_red": { "action": "Least Common Multiple (LCM)", "vi": "Bội chung nhỏ nhất", "symbol": "LCM(" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: nCr & LCM", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_1",
+      "row": 8,
+      "col": 1,
+      "zone": "numpad",
+      "label_primary": "1",
+      "layers": {
+        "main": { "action": "Digit 1", "vi": "Chữ số 1", "symbol": "1" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": "1",
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": null, "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_2",
+      "row": 8,
+      "col": 2,
+      "zone": "numpad",
+      "label_primary": "2",
+      "layers": {
+        "main": { "action": "Digit 2", "vi": "Chữ số 2", "symbol": "2" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": "2",
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": null, "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_3",
+      "row": 8,
+      "col": 3,
+      "zone": "numpad",
+      "label_primary": "3",
+      "layers": {
+        "main": { "action": "Digit 3", "vi": "Chữ số 3", "symbol": "3" },
+        "shift_yellow": null,
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": "3",
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": null, "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_PLUS",
+      "row": 8,
+      "col": 4,
+      "zone": "numpad",
+      "label_primary": "+",
+      "layers": {
+        "main": { "action": "Add", "vi": "Phép cộng", "symbol": "+" },
+        "shift_yellow": { "action": "Rectangular to Polar (Pol)", "vi": "Chuyển sang tọa độ cực", "symbol": "Pol(" },
+        "alpha_red": { "action": "Integer Part (Int)", "vi": "Phần nguyên cắt về 0", "symbol": "Int(" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Pol & Int", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_MINUS",
+      "row": 8,
+      "col": 5,
+      "zone": "numpad",
+      "label_primary": "−",
+      "layers": {
+        "main": { "action": "Subtract", "vi": "Phép trừ", "symbol": "-" },
+        "shift_yellow": { "action": "Polar to Rectangular (Rec)", "vi": "Chuyển sang tọa độ chữ nhật", "symbol": "Rec(" },
+        "alpha_red": { "action": "Floor Integer (Intg)", "vi": "Số nguyên lớn nhất không vượt quá", "symbol": "Intg(" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Rec & Intg", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_0",
+      "row": 9,
+      "col": 1,
+      "zone": "numpad",
+      "label_primary": "0",
+      "layers": {
+        "main": { "action": "Digit 0", "vi": "Chữ số 0", "symbol": "0" },
+        "shift_yellow": { "action": "Round (Rnd)", "vi": "Làm tròn nội bộ theo Fix/Sci/Norm", "symbol": "Rnd(" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Hàm làm tròn (Rnd)", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_DOT",
+      "row": 9,
+      "col": 2,
+      "zone": "numpad",
+      "label_primary": ".",
+      "layers": {
+        "main": { "action": "Decimal Point", "vi": "Dấu thập phân", "symbol": "." },
+        "shift_yellow": { "action": "Random Number (Ran#)", "vi": "Số ngẫu nhiên [0.000, 0.999]", "symbol": "Ran#" },
+        "alpha_red": { "action": "Random Integer (RanInt#)", "vi": "Số nguyên ngẫu nhiên [a, b]", "symbol": "RanInt#(" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Ran# & RanInt#", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_EXP",
+      "row": 9,
+      "col": 3,
+      "zone": "numpad",
+      "label_primary": "×10^x",
+      "layers": {
+        "main": { "action": "Scientific Notation ×10^x", "vi": "Nhập số dạng khoa học ×10^x", "symbol": "×10^" },
+        "shift_yellow": { "action": "Pi (π)", "vi": "Hằng số π", "symbol": "π" },
+        "alpha_red": { "action": "Euler Number (e)", "vi": "Cơ số lôgarit tự nhiên e", "symbol": "e" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Số Pi & e", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_ANS",
+      "row": 9,
+      "col": 4,
+      "zone": "numpad",
+      "label_primary": "Ans",
+      "layers": {
+        "main": { "action": "Last Answer Memory (Ans)", "vi": "Bộ nhớ kết quả gần nhất", "symbol": "Ans" },
+        "shift_yellow": { "action": "Percent (%)", "vi": "Phép tính phần trăm", "symbol": "%" },
+        "alpha_red": { "action": "Previous Answer Memory (PreAns)", "vi": "Bộ nhớ kết quả trước đó", "symbol": "PreAns" },
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Ans/PreAns & Phần trăm", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "key_id": "KEY_EQ",
+      "row": 9,
+      "col": 5,
+      "zone": "numpad",
+      "label_primary": "=",
+      "layers": {
+        "main": { "action": "Execute / Evaluate", "vi": "Thực thi phép tính / Xác nhận" },
+        "shift_yellow": { "action": "Approximate Decimal Output (≈)", "vi": "Ép xuất kết quả thập phân", "symbol": "≈" },
+        "alpha_red": null,
+        "complex_purple": null,
+        "base_n_blue": null
+      },
+      "menu_shortcut": null,
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Dạng số vô tỷ & Hiển thị kết quả", "emulator_verified": false, "notes": "" }
+    }
+  ]
+}

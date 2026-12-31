@@ -1,0 +1,195 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "suite_name": "basic-and-calculus",
+  "tests": [
+    {
+      "test_id": "CALC_PREC_NEG_SQR_01",
+      "category": "basic-and-calculus",
+      "description": "Kiểm tra ưu tiên lũy thừa (Mức 3) cao hơn dấu âm (Mức 5): -2^2 = -4",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_NEG", "KEY_2", "KEY_SQR", "KEY_EQ"],
+      "intermediate_screens": ["-2²"],
+      "expected_output": {
+        "type": "single_value",
+        "display": "-4",
+        "decimal": -4,
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/CALC_PREC_NEG_SQR_01.png"
+      }
+    },
+    {
+      "test_id": "CALC_PREC_IMPLIED_MUL_01",
+      "category": "basic-and-calculus",
+      "description": "Nhân ngầm (Mức 7) cao hơn phép chia (Mức 10): 6 ÷ 2(1+2) = 1",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_6", "KEY_DIV", "KEY_2", "KEY_LPAREN", "KEY_1", "KEY_PLUS", "KEY_2", "KEY_RPAREN", "KEY_EQ"],
+      "intermediate_screens": ["6÷2(1+2)"],
+      "expected_output": {
+        "type": "single_value",
+        "display": "1",
+        "decimal": 1,
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/CALC_PREC_IMPLIED_MUL_01.png"
+      }
+    },
+    {
+      "test_id": "CALC_SURD_SD_TOGGLE_01",
+      "category": "basic-and-calculus",
+      "description": "Hiển thị dạng vô tỷ √2 + √8 = 3√2 và chuyển đổi S⇔D sang thập phân",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_SQRT", "KEY_2", "KEY_RIGHT", "KEY_PLUS", "KEY_SQRT", "KEY_8", "KEY_EQ", "KEY_SD"],
+      "intermediate_screens": ["√2+√8 -> 3√2", "Nhấn S⇔D chuyển sang thập phân"],
+      "expected_output": {
+        "type": "multi_screen_values",
+        "screens": ["3√2", "4.242640687"],
+        "decimal": 4.242640687,
+        "tolerance": 1e-8,
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/CALC_SURD_SD_TOGGLE_01.png"
+      }
+    },
+    {
+      "test_id": "CALC_FACT_PRIME_01",
+      "category": "basic-and-calculus",
+      "description": "Phân tích thừa số nguyên tố FACT(1014) = 2×3×13²",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_1", "KEY_0", "KEY_1", "KEY_4", "KEY_EQ", "KEY_SHIFT", "KEY_DMS"],
+      "intermediate_screens": ["1014", "SHIFT + °′″ (FACT)"],
+      "expected_output": {
+        "type": "single_value",
+        "display": "2×3×13²",
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/CALC_FACT_PRIME_01.png"
+      }
+    },
+    {
+      "test_id": "CALC_DIV_REM_01",
+      "category": "basic-and-calculus",
+      "description": "Phép chia có dư 17 ÷R 5 = 3, R=2",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_1", "KEY_7", "KEY_ALPHA", "KEY_FRAC", "KEY_5", "KEY_EQ"],
+      "intermediate_screens": ["17÷R5"],
+      "expected_output": {
+        "type": "single_value",
+        "display": "3, R=2",
+        "decimal": 3,
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/CALC_DIV_REM_01.png"
+      }
+    },
+    {
+      "test_id": "CALC_INTEGRAL_SIN_01",
+      "category": "basic-and-calculus",
+      "description": "Tích phân xác định ∫_0^π sin(x) dx = 2 (ở đơn vị Radian)",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Rad",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_INT", "KEY_SIN", "KEY_X", "KEY_RPAREN", "KEY_RIGHT", "KEY_0", "KEY_RIGHT", "KEY_SHIFT", "KEY_EXP", "KEY_EQ"],
+      "intermediate_screens": ["∫_0^π (sin(x)) dx"],
+      "expected_output": {
+        "type": "single_value",
+        "display": "2",
+        "decimal": 2,
+        "tolerance": 1e-7,
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/CALC_INTEGRAL_SIN_01.png"
+      }
+    },
+    {
+      "test_id": "CALC_DIFF_POLY_01",
+      "category": "basic-and-calculus",
+      "description": "Đạo hàm tại một điểm d/dx(3x² - 5x + 2)|_{x=2} = 7",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_SHIFT", "KEY_INT", "KEY_3", "KEY_X", "KEY_SQR", "KEY_MINUS", "KEY_5", "KEY_X", "KEY_PLUS", "KEY_2", "KEY_RIGHT", "KEY_2", "KEY_EQ"],
+      "intermediate_screens": ["d/dx(3x²-5x+2)|_{x=2}"],
+      "expected_output": {
+        "type": "single_value",
+        "display": "7",
+        "decimal": 7,
+        "tolerance": 1e-7,
+        "expected_error": null
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/CALC_DIFF_POLY_01.png"
+      }
+    },
+    {
+      "test_id": "CALC_SOLVE_EXP_01",
+      "category": "basic-and-calculus",
+      "description": "Giải phương trình siêu việt e^x = 2 bằng SOLVE với seed x=1",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_SHIFT", "KEY_LN", "KEY_X", "KEY_RIGHT", "KEY_ALPHA", "KEY_CALC", "KEY_2", "KEY_SHIFT", "KEY_CALC", "KEY_1", "KEY_EQ", "KEY_EQ"],
+      "intermediate_screens": ["e^x=2", "Nhập giá trị khởi tạo x=1 -> nhấn [=]"],
+      "expected_output": {
+        "type": "multi_screen_values",
+        "screens": ["x = 0.6931471806", "L - R = 0"],
+        "decimal": 0.6931471806,
+        "tolerance": 1e-8,
+        "expected_error": null
+      },
+      "verification": {
+        "status": "NEEDS_HARDWARE_CHECK",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/CALC_SOLVE_EXP_01.png",
+        "todo_check": "Xác nhận chuỗi hiển thị chính xác L-R và số chữ số của x trên máy thật fx-580VN X."
+      }
+    }
+  ]
+}

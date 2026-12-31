@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casio-fx580vnx-kb/schemas/mode-menu.schema.json",
+  "title": "Casio fx-580VN X 12-Mode MENU Index Schema",
+  "type": "object",
+  "required": ["model", "schema_version", "total_modes", "modes"],
+  "additionalProperties": false,
+  "properties": {
+    "model": { "const": "Casio fx-580VN X" },
+    "schema_version": { "type": "string" },
+    "total_modes": { "type": "integer", "const": 12 },
+    "modes": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": [
+          "mode_id",
+          "menu_code",
+          "shortcut_key_id",
+          "grid_row",
+          "grid_col",
+          "name_en",
+          "name_vi",
+          "spec_file",
+          "core_limits",
+          "clears_on_exit",
+          "verification"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "mode_id": { "type": "string", "pattern": "^MODE_[1-9ABC]_[A-Z0-9_]+$" },
+          "menu_code": { "type": "string", "enum": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C"] },
+          "shortcut_key_id": { "type": "string", "pattern": "^KEY_[A-Z0-9_]+$" },
+          "grid_row": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "grid_col": { "type": "integer", "minimum": 1, "maximum": 4 },
+          "name_en": { "type": "string", "minLength": 1 },
+          "name_vi": { "type": "string", "minLength": 1 },
+          "spec_file": { "type": "string", "pattern": "^03-specs/modes/[0-9]{2}-[a-z0-9-]+\\.md$" },
+          "status_indicator": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "core_limits": { "type": "object" },
+          "clears_on_exit": { "type": "array", "items": { "type": "string" } },
+          "verification": {
+            "type": "object",
+            "required": ["status", "manual_ref", "emulator_verified", "notes"],
+            "properties": {
+              "status": { "type": "string", "enum": ["VERIFIED_OFFICIAL", "NEEDS_HARDWARE_CHECK"] },
+              "manual_ref": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+              "emulator_verified": { "type": "boolean" },
+              "notes": { "type": "string" },
+              "todo_check": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

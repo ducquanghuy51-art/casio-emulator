@@ -1,0 +1,24 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "total_indicators": 17,
+  "indicators": [
+    { "id": "IND_SHIFT", "symbol": "S", "meaning_en": "SHIFT key active", "meaning_vi": "Đang bật phím SHIFT (chờ phím vàng)", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_ALPHA", "symbol": "A", "meaning_en": "ALPHA key active", "meaning_vi": "Đang bật phím ALPHA (chờ phím đỏ)", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_MEM", "symbol": "M", "meaning_en": "Independent memory M is non-zero", "meaning_vi": "Bộ nhớ độc lập M có giá trị khác 0", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_STO", "symbol": "STO", "meaning_en": "Waiting for variable key to store value", "meaning_vi": "Đang chờ chọn biến để gán giá trị sau khi nhấn STO", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_DEG", "symbol": "D", "meaning_en": "Angle Unit: Degree", "meaning_vi": "Đơn vị góc: Độ", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_RAD", "symbol": "R", "meaning_en": "Angle Unit: Radian", "meaning_vi": "Đơn vị góc: Radian", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_GRA", "symbol": "G", "meaning_en": "Angle Unit: Gradian", "meaning_vi": "Đơn vị góc: Gradian", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_FIX", "symbol": "FIX", "meaning_en": "Fixed decimal places active", "meaning_vi": "Đang bật làm tròn cố định số chữ số thập phân", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_SCI", "symbol": "SCI", "meaning_en": "Scientific significant digits active", "meaning_vi": "Đang bật định dạng số chữ số có nghĩa", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_MATH", "symbol": "√", "meaning_en": "MathI/MathO or MathI/DecimalO active", "meaning_vi": "Đang dùng chế độ nhập định dạng sách giáo khoa", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_ENG_SYM", "symbol": "E", "meaning_en": "Engineer Symbol On", "meaning_vi": "Đang bật ký hiệu kỹ thuật SI (f..E)", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Engineer Symbol", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_COMPLEX_RECT", "symbol": "i", "meaning_en": "Complex rectangular format (a+bi)", "meaning_vi": "Chế độ Complex đang xuất dạng a+bi", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Complex setup", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_COMPLEX_POLAR", "symbol": "∠", "meaning_en": "Complex polar format (r∠θ)", "meaning_vi": "Chế độ Complex đang xuất dạng r∠θ", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Complex setup", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_DISP", "symbol": "Disp", "meaning_en": "Intermediate result of multi-statement", "meaning_vi": "Đang hiển thị kết quả trung gian của đa câu lệnh (:)", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_SCROLL_V", "symbol": "▲▼", "meaning_en": "Vertical history or multi-result scroll available", "meaning_vi": "Có nội dung cuộn lên/xuống (lịch sử, nghiệm, menu)", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_SCROLL_H", "symbol": "◀▶", "meaning_en": "Horizontal line overflow", "meaning_vi": "Biểu thức hoặc kết quả còn tiếp tục sang trái/phải", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Đọc hiển thị", "emulator_verified": false, "notes": "" } },
+    { "id": "IND_VERIFY", "symbol": "VERIFY", "meaning_en": "Verify mode active", "meaning_vi": "Đang ở chế độ kiểm chứng Đúng/Sai", "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Kiểm tra tính đúng đắn", "emulator_verified": false, "notes": "" } }
+  ]
+}

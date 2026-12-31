@@ -1,0 +1,227 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "suite_name": "edge-cases-and-errors",
+  "tests": [
+    {
+      "test_id": "ERR_MATH_ZERO_POW_ZERO_01",
+      "category": "edge-cases-and-errors",
+      "description": "0^0 gây Math ERROR trên Casio fx-580VN X",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_0", "KEY_POW", "KEY_0", "KEY_EQ"],
+      "intermediate_screens": ["0^0"],
+      "expected_output": {
+        "type": "error",
+        "expected_error": "Math ERROR"
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/ERR_MATH_ZERO_POW_ZERO_01.png"
+      }
+    },
+    {
+      "test_id": "ERR_MATH_FACT70_OVERFLOW_01",
+      "category": "edge-cases-and-errors",
+      "description": "70! vượt giới hạn 10¹⁰⁰ gây Math ERROR (69! là giá trị lớn nhất hợp lệ)",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_7", "KEY_0", "KEY_SHIFT", "KEY_INV", "KEY_EQ"],
+      "intermediate_screens": ["70!"],
+      "expected_output": {
+        "type": "error",
+        "expected_error": "Math ERROR"
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/ERR_MATH_FACT70_OVERFLOW_01.png"
+      }
+    },
+    {
+      "test_id": "ERR_MATH_COMPLEX_POW4_01",
+      "category": "edge-cases-and-errors",
+      "description": "Lũy thừa số phức bậc > 3 gây Math ERROR: (1+i)^4",
+      "preconditions": {
+        "mode": "MODE_2_COMPLEX",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_MENU", "KEY_2", "KEY_LPAREN", "KEY_1", "KEY_PLUS", "KEY_ENG", "KEY_RPAREN", "KEY_POW", "KEY_4", "KEY_EQ"],
+      "intermediate_screens": ["(1+i)^4"],
+      "expected_output": {
+        "type": "error",
+        "expected_error": "Math ERROR"
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/ERR_MATH_COMPLEX_POW4_01.png"
+      }
+    },
+    {
+      "test_id": "ERR_STACK_COMPLEX_DEPTH6_01",
+      "category": "edge-cases-and-errors",
+      "description": "Chồng số Complex hiệu dụng 5 mức: biểu thức lồng 6 mức gây Stack ERROR",
+      "preconditions": {
+        "mode": "MODE_2_COMPLEX",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": [
+        "KEY_MENU", "KEY_2",
+        "KEY_1", "KEY_PLUS", "KEY_LPAREN", "KEY_2", "KEY_PLUS", "KEY_LPAREN",
+        "KEY_3", "KEY_PLUS", "KEY_LPAREN", "KEY_4", "KEY_PLUS", "KEY_LPAREN",
+        "KEY_5", "KEY_PLUS", "KEY_6", "KEY_EQ"
+      ],
+      "intermediate_screens": ["1+(2+(3+(4+(5+6"],
+      "expected_output": {
+        "type": "error",
+        "expected_error": "Stack ERROR"
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/ERR_STACK_COMPLEX_DEPTH6_01.png"
+      }
+    },
+    {
+      "test_id": "ERR_DIM_MATRIX_MISMATCH_01",
+      "category": "edge-cases-and-errors",
+      "description": "Nhân hai ma trận 1×2 với 1×2 không tương thích chiều gây Dimension ERROR",
+      "preconditions": {
+        "mode": "MODE_4_MATRIX",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": [
+        "KEY_MENU", "KEY_4", "KEY_1", "KEY_1", "KEY_2", "KEY_1", "KEY_EQ", "KEY_2", "KEY_EQ",
+        "KEY_OPTN", "KEY_1", "KEY_2", "KEY_1", "KEY_2", "KEY_1", "KEY_EQ", "KEY_2", "KEY_EQ",
+        "KEY_AC", "KEY_OPTN", "KEY_3", "KEY_MUL", "KEY_OPTN", "KEY_4", "KEY_EQ"
+      ],
+      "intermediate_screens": ["MatA(1×2) × MatB(1×2)"],
+      "expected_output": {
+        "type": "error",
+        "expected_error": "Dimension ERROR"
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/ERR_DIM_MATRIX_MISMATCH_01.png"
+      }
+    },
+    {
+      "test_id": "ERR_RANGE_TABLE_46ROWS_01",
+      "category": "edge-cases-and-errors",
+      "description": "Table ở chế độ 1 hàm f(x) sinh 46 dòng (0..45 bước 1) vượt giới hạn 45 dòng -> Range ERROR",
+      "preconditions": {
+        "mode": "MODE_8_TABLE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO",
+        "extra_setup": { "table_mode": "f(x)" }
+      },
+      "keystrokes": ["KEY_MENU", "KEY_8", "KEY_X", "KEY_EQ", "KEY_0", "KEY_EQ", "KEY_4", "KEY_5", "KEY_EQ", "KEY_1", "KEY_EQ", "KEY_EQ"],
+      "intermediate_screens": ["f(x)=x", "Start=0, End=45, Step=1 (46 dòng)"],
+      "expected_output": {
+        "type": "error",
+        "expected_error": "Range ERROR"
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/ERR_RANGE_TABLE_46ROWS_01.png"
+      }
+    },
+    {
+      "test_id": "ERR_VAR_SOLVE_NO_VAR_01",
+      "category": "edge-cases-and-errors",
+      "description": "Chạy SOLVE trên biểu thức không có biến (2+3=5) gây Variable ERROR",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_2", "KEY_PLUS", "KEY_3", "KEY_ALPHA", "KEY_CALC", "KEY_5", "KEY_SHIFT", "KEY_CALC"],
+      "intermediate_screens": ["2+3=5 -> SHIFT+CALC (SOLVE)"],
+      "expected_output": {
+        "type": "error",
+        "expected_error": "Variable ERROR"
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/ERR_VAR_SOLVE_NO_VAR_01.png"
+      }
+    },
+    {
+      "test_id": "ERR_CANNOT_SOLVE_01",
+      "category": "edge-cases-and-errors",
+      "description": "Chạy SOLVE trên phương trình vô nghiệm thực x² + 1 = 0 gây Cannot Solve",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_X", "KEY_SQR", "KEY_PLUS", "KEY_1", "KEY_ALPHA", "KEY_CALC", "KEY_0", "KEY_SHIFT", "KEY_CALC", "KEY_1", "KEY_EQ", "KEY_EQ"],
+      "intermediate_screens": ["x²+1=0 -> seed x=1"],
+      "expected_output": {
+        "type": "error",
+        "expected_error": "Cannot Solve"
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/ERR_CANNOT_SOLVE_01.png"
+      }
+    },
+    {
+      "test_id": "ERR_ARG_RANINT_ORDER_01",
+      "category": "edge-cases-and-errors",
+      "description": "RanInt#(5, 2) với a >= b gây Argument ERROR",
+      "preconditions": {
+        "mode": "MODE_1_CALCULATE",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_ALPHA", "KEY_DOT", "KEY_5", "KEY_SHIFT", "KEY_RPAREN", "KEY_2", "KEY_RPAREN", "KEY_EQ"],
+      "intermediate_screens": ["RanInt#(5,2)"],
+      "expected_output": {
+        "type": "error",
+        "expected_error": "Argument ERROR"
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/ERR_ARG_RANINT_ORDER_01.png"
+      }
+    },
+    {
+      "test_id": "ERR_SYNTAX_VERIFY_OPPOSING_01",
+      "category": "edge-cases-and-errors",
+      "description": "Verify chuỗi quan hệ ngược chiều 1 < 3 > 2 gây Syntax ERROR",
+      "preconditions": {
+        "mode": "MODE_B_VERIFY",
+        "angle_unit": "Deg",
+        "io_format": "MathI/MathO"
+      },
+      "keystrokes": ["KEY_MENU", "KEY_DMS", "KEY_1", "KEY_OPTN", "KEY_4", "KEY_3", "KEY_OPTN", "KEY_3", "KEY_2", "KEY_EQ"],
+      "intermediate_screens": ["1<3>2"],
+      "expected_output": {
+        "type": "error",
+        "expected_error": "Syntax ERROR"
+      },
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "emulator_verified": false,
+        "screenshot_ref": "00-raw-sources/screenshots/ERR_SYNTAX_VERIFY_OPPOSING_01.png"
+      }
+    }
+  ]
+}

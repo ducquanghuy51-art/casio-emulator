@@ -1,0 +1,136 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "total_errors": 10,
+  "recovery_keys": {
+    "locate_error": ["KEY_LEFT", "KEY_RIGHT"],
+    "clear_error": ["KEY_AC"]
+  },
+  "errors": [
+    {
+      "code": "Math ERROR",
+      "vi": "Lỗi phép tính",
+      "applicable_modes": "ALL",
+      "causes": [
+        "Kết quả trung gian hoặc cuối cùng vượt miền ±9.999999999×10⁹⁹.",
+        "Đầu vào vượt miền xác định của hàm (ví dụ log(0), √(-1) trong Calculate, 70!, tan(90°)).",
+        "Thao tác toán học không hợp lệ (chia cho 0, 0^0, nghịch đảo ma trận suy biến, hệ số bậc cao nhất a=0 trong PT/BPT, tràn 32-bit trong Base-N)."
+      ],
+      "resolution": [
+        "Nhấn [◀] hoặc [▶] để quay về vị trí lỗi, kiểm tra giá trị nhập và miền xác định.",
+        "Kiểm tra giá trị đang lưu trong biến nhớ nếu dùng biến làm đối số."
+      ],
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Thông báo lỗi", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "code": "Stack ERROR",
+      "vi": "Lỗi tràn chồng",
+      "applicable_modes": ["MODE_1_CALCULATE", "MODE_2_COMPLEX", "MODE_4_MATRIX", "MODE_5_VECTOR"],
+      "causes": [
+        "Vượt quá 10 mức chồng số (hoặc 5 mức hiệu dụng trong Complex) hoặc 24 mức chồng lệnh.",
+        "Vượt quá 3 mức chồng ma trận trong Matrix hoặc 5 mức chồng vectơ trong Vector."
+      ],
+      "resolution": [
+        "Đơn giản hóa biểu thức hoặc chia thành nhiều bước, lưu kết quả trung gian vào biến."
+      ],
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Thông báo lỗi & Giới hạn chồng", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "code": "Syntax ERROR",
+      "vi": "Lỗi cú pháp",
+      "applicable_modes": "ALL",
+      "causes": [
+        "Cú pháp biểu thức không hợp lệ (thiếu toán hạng, đặt sai toán tử, thừa dấu đóng ngoặc, chữ số không hợp lệ với cơ số trong Base-N, chuỗi bất đẳng thức ngược chiều trong Verify)."
+      ],
+      "resolution": [
+        "Nhấn [◀] hoặc [▶] để con trỏ trỏ đúng vị trí lỗi cú pháp và chỉnh sửa."
+      ],
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Thông báo lỗi", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "code": "Argument ERROR",
+      "vi": "Lỗi đối số",
+      "applicable_modes": "ALL",
+      "causes": [
+        "Sai số lượng, thứ tự hoặc ràng buộc của đối số truyền vào hàm (ví dụ RanInt#(5,2), sum(x,5,1), tol < 10⁻¹⁴ trong ∫/d/dx, Identity(5))."
+      ],
+      "resolution": [
+        "Kiểm tra đúng cú pháp và ràng buộc đối số của hàm."
+      ],
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Thông báo lỗi", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "code": "Dimension ERROR",
+      "vi": "Lỗi kích thước",
+      "applicable_modes": ["MODE_4_MATRIX", "MODE_5_VECTOR"],
+      "causes": [
+        "Sử dụng ma trận hoặc vectơ chưa định nghĩa kích thước.",
+        "Kích thước ma trận hoặc số chiều vectơ không tương thích với phép toán (ví dụ cộng/nhân ma trận sai cỡ, tính Det cho ma trận không vuông, nhân vô hướng 2D với 3D)."
+      ],
+      "resolution": [
+        "Định nghĩa lại kích thước ma trận/vectơ qua [OPTN] -> Define và kiểm tra điều kiện chiều."
+      ],
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Thông báo lỗi", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "code": "Variable ERROR",
+      "vi": "Lỗi biến",
+      "applicable_modes": ["MODE_1_CALCULATE"],
+      "causes": [
+        "Thực hiện SOLVE trên biểu thức không chứa bất kỳ biến nào."
+      ],
+      "resolution": [
+        "Bổ sung ít nhất một biến (thường là x) vào phương trình trước khi bấm [SHIFT] [CALC] (SOLVE)."
+      ],
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Thông báo lỗi", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "code": "Cannot Solve",
+      "vi": "Không thể giải",
+      "applicable_modes": ["MODE_1_CALCULATE"],
+      "causes": [
+        "Thuật toán SOLVE không hội tụ tới nghiệm thực nào (phương trình vô nghiệm thực, đạo hàm triệt tiêu hoặc giá trị khởi tạo quá xa nghiệm)."
+      ],
+      "resolution": [
+        "Kiểm tra lại phương trình và thử giá trị khởi tạo (seed) gần nghiệm mong đợi hơn."
+      ],
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Thông báo lỗi", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "code": "Range ERROR",
+      "vi": "Lỗi phạm vi",
+      "applicable_modes": ["MODE_8_TABLE"],
+      "causes": [
+        "Tham số Start, End, Step trong Table tạo ra vượt quá 45 dòng (chế độ f(x)) hoặc 30 dòng (chế độ f(x), g(x)), hoặc Step ngược hướng từ Start tới End."
+      ],
+      "resolution": [
+        "Thu hẹp khoảng [Start, End] hoặc tăng độ lớn của Step."
+      ],
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Thông báo lỗi", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "code": "Time Out",
+      "vi": "Hết thời gian",
+      "applicable_modes": ["MODE_1_CALCULATE", "MODE_7_DISTRIBUTION"],
+      "causes": [
+        "Phép tính vi phân (d/dx), tích phân (∫) hoặc tính phân phối xác suất kết thúc mà chưa đạt điều kiện hội tụ."
+      ],
+      "resolution": [
+        "Với ∫ hoặc d/dx ở LineI: tăng giá trị tol lên hoặc chia nhỏ khoảng tích phân."
+      ],
+      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Thông báo lỗi", "emulator_verified": false, "notes": "" }
+    },
+    {
+      "code": "Insufficient MEM",
+      "vi": "Không đủ bộ nhớ",
+      "applicable_modes": ["MODE_6_STATISTICS", "MODE_8_TABLE"],
+      "causes": [
+        "Dữ liệu bảng thống kê hoặc bảng giá trị vượt dung lượng bộ nhớ khả dụng."
+      ],
+      "resolution": [
+        "Giảm số dòng dữ liệu hoặc tắt cột Freq / chuyển sang chế độ 1 hàm f(x)."
+      ],
+      "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Statistics & Table", "emulator_verified": false, "notes": "Xác nhận chính xác chuỗi hiển thị Insufficient MEM trên fx-580VN X khi tràn bộ nhớ Statistics.", "todo_check": "Kiểm tra thông báo khi nhập vượt 160 dòng 1-Var hoặc 80 dòng 2-Var trên máy thật." }
+    }
+  ]
+}

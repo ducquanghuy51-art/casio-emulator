@@ -1,0 +1,293 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "total_modes": 12,
+  "modes": [
+    {
+      "mode_id": "MODE_1_CALCULATE",
+      "menu_code": "1",
+      "shortcut_key_id": "KEY_1",
+      "grid_row": 1,
+      "grid_col": 1,
+      "name_en": "Calculate",
+      "name_vi": "Tính toán thường",
+      "spec_file": "03-specs/modes/01-calculate.md",
+      "status_indicator": null,
+      "core_limits": {
+        "internal_digits": 15,
+        "display_digits": "10+2",
+        "numeric_stack": 10,
+        "command_stack": 24,
+        "factorial_max": 69,
+        "pi_exact_abs_limit": 1000000,
+        "fraction_max_chars": 10
+      },
+      "clears_on_exit": ["calculation_history"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Phương thức tính toán",
+        "emulator_verified": false,
+        "notes": "Chế độ mặc định sau Initialize All. Kiểm tra nhãn ngắn tiếng Việt trên LCD (Tính toán thường vs Tính toán)."
+      }
+    },
+    {
+      "mode_id": "MODE_2_COMPLEX",
+      "menu_code": "2",
+      "shortcut_key_id": "KEY_2",
+      "grid_row": 1,
+      "grid_col": 2,
+      "name_en": "Complex",
+      "name_vi": "Số phức",
+      "spec_file": "03-specs/modes/02-complex.md",
+      "status_indicator": "i (a+bi) / ∠ (r∠θ)",
+      "core_limits": {
+        "numeric_stack_effective": 5,
+        "numeric_stack_slots_per_value": 2,
+        "command_stack": 24,
+        "allowed_complex_powers": [-1, 2, 3],
+        "arg_range_deg": "(-180, 180]"
+      },
+      "clears_on_exit": ["calculation_history"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Tính toán số phức & Giới hạn chồng",
+        "emulator_verified": false,
+        "notes": "Mỗi giá trị chiếm 2 mức chồng số; chỉ báo i hoặc ∠ theo SETUP."
+      }
+    },
+    {
+      "mode_id": "MODE_3_BASE_N",
+      "menu_code": "3",
+      "shortcut_key_id": "KEY_3",
+      "grid_row": 1,
+      "grid_col": 3,
+      "name_en": "Base-N",
+      "name_vi": "Hệ đếm cơ số n",
+      "spec_file": "03-specs/modes/03-base-n.md",
+      "status_indicator": "Dec / Hex / Bin / Oct",
+      "core_limits": {
+        "bit_width": 32,
+        "encoding": "two_complement_signed",
+        "dec_min": -2147483648,
+        "dec_max": 2147483647,
+        "bases": ["DEC", "HEX", "BIN", "OCT"]
+      },
+      "clears_on_exit": ["calculation_history"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Tính toán cơ số n",
+        "emulator_verified": false,
+        "notes": "Số nguyên 32-bit bù 2 có dấu; chia nguyên cắt về 0."
+      }
+    },
+    {
+      "mode_id": "MODE_4_MATRIX",
+      "menu_code": "4",
+      "shortcut_key_id": "KEY_4",
+      "grid_row": 1,
+      "grid_col": 4,
+      "name_en": "Matrix",
+      "name_vi": "Ma trận",
+      "spec_file": "03-specs/modes/04-matrix.md",
+      "status_indicator": "Mat",
+      "core_limits": {
+        "max_rows": 4,
+        "max_cols": 4,
+        "user_variables": ["MatA", "MatB", "MatC", "MatD"],
+        "answer_variable": "MatAns",
+        "matrix_stack": 3
+      },
+      "clears_on_exit": ["MatA", "MatB", "MatC", "MatD", "MatAns"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Tính toán ma trận & Giới hạn chồng",
+        "emulator_verified": false,
+        "notes": "Ma trận tối đa 4×4; chồng ma trận 3 mức."
+      }
+    },
+    {
+      "mode_id": "MODE_5_VECTOR",
+      "menu_code": "5",
+      "shortcut_key_id": "KEY_5",
+      "grid_row": 2,
+      "grid_col": 1,
+      "name_en": "Vector",
+      "name_vi": "Vectơ",
+      "spec_file": "03-specs/modes/05-vector.md",
+      "status_indicator": "Vct",
+      "core_limits": {
+        "dimensions": [2, 3],
+        "user_variables": ["VctA", "VctB", "VctC", "VctD"],
+        "answer_variable": "VctAns",
+        "vector_stack": 5
+      },
+      "clears_on_exit": ["VctA", "VctB", "VctC", "VctD", "VctAns"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Tính toán véc-tơ & Giới hạn chồng",
+        "emulator_verified": false,
+        "notes": "Hỗ trợ 2D và 3D; chồng véc-tơ 5 mức; tích có hướng 2D tự mở rộng sang 3D."
+      }
+    },
+    {
+      "mode_id": "MODE_6_STATISTICS",
+      "menu_code": "6",
+      "shortcut_key_id": "KEY_6",
+      "grid_row": 2,
+      "grid_col": 2,
+      "name_en": "Statistics",
+      "name_vi": "Thống kê",
+      "spec_file": "03-specs/modes/06-statistics.md",
+      "status_indicator": null,
+      "core_limits": {
+        "stat_types": 8,
+        "regression_models": 7,
+        "max_rows_1var_freq_off": 160,
+        "max_rows_1var_freq_on": 80,
+        "max_rows_2var_freq_off": 80,
+        "max_rows_2var_freq_on": 53,
+        "quartiles": true
+      },
+      "clears_on_exit": ["stat_editor_table"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Tính toán thống kê",
+        "emulator_verified": false,
+        "notes": "Gồm 1-Var (có Q1, Med, Q3) và 7 mô hình hồi quy 2 biến."
+      }
+    },
+    {
+      "mode_id": "MODE_7_DISTRIBUTION",
+      "menu_code": "7",
+      "shortcut_key_id": "KEY_7",
+      "grid_row": 2,
+      "grid_col": 3,
+      "name_en": "Distribution",
+      "name_vi": "Phân phối",
+      "spec_file": "03-specs/modes/07-distribution.md",
+      "status_indicator": null,
+      "core_limits": {
+        "distribution_types": 7,
+        "max_list_entries": 45
+      },
+      "clears_on_exit": ["dist_list_data"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Tính toán phân phối",
+        "emulator_verified": false,
+        "notes": "7 hàm: Normal PD/CD, Inverse Normal, Binomial PD/CD, Poisson PD/CD."
+      }
+    },
+    {
+      "mode_id": "MODE_8_TABLE",
+      "menu_code": "8",
+      "shortcut_key_id": "KEY_8",
+      "grid_row": 2,
+      "grid_col": 4,
+      "name_en": "Table",
+      "name_vi": "Bảng giá trị",
+      "spec_file": "03-specs/modes/08-table.md",
+      "status_indicator": null,
+      "core_limits": {
+        "max_rows_1_func": 45,
+        "max_rows_2_funcs": 30,
+        "functions": ["f(x)", "g(x)"]
+      },
+      "clears_on_exit": ["table_functions", "table_range", "table_rows"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Tạo một bảng số & Range ERROR",
+        "emulator_verified": false,
+        "notes": "KHÔNG phải Spreadsheet. Tối đa 45 dòng (f(x)) hoặc 30 dòng (f(x), g(x))."
+      }
+    },
+    {
+      "mode_id": "MODE_9_EQUATION_FUNC",
+      "menu_code": "9",
+      "shortcut_key_id": "KEY_9",
+      "grid_row": 3,
+      "grid_col": 1,
+      "name_en": "Equation/Func",
+      "name_vi": "Phương trình/Hệ PT",
+      "spec_file": "03-specs/modes/09-equation-func.md",
+      "status_indicator": null,
+      "core_limits": {
+        "simul_unknowns": [2, 3, 4],
+        "polynomial_degrees": [2, 3, 4],
+        "extrema_degrees": [2, 3]
+      },
+      "clears_on_exit": ["equation_coefficients"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Tính toán phương trình",
+        "emulator_verified": false,
+        "notes": "Hệ PT bậc nhất 2–4 ẩn và PT đa thức bậc 2–4 (kèm cực trị bậc 2 và bậc 3)."
+      }
+    },
+    {
+      "mode_id": "MODE_A_INEQUALITY",
+      "menu_code": "A",
+      "shortcut_key_id": "KEY_NEG",
+      "grid_row": 3,
+      "grid_col": 2,
+      "name_en": "Inequality",
+      "name_vi": "Bất phương trình",
+      "spec_file": "03-specs/modes/10-inequality.md",
+      "status_indicator": null,
+      "core_limits": {
+        "polynomial_degrees": [2, 3, 4],
+        "operators": [">", "<", ">=", "<="]
+      },
+      "clears_on_exit": ["inequality_coefficients"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Tính toán bất phương trình",
+        "emulator_verified": false,
+        "notes": "Bất phương trình đa thức bậc 2–4; hỗ trợ All Real Numbers và No Solution."
+      }
+    },
+    {
+      "mode_id": "MODE_B_VERIFY",
+      "menu_code": "B",
+      "shortcut_key_id": "KEY_DMS",
+      "grid_row": 3,
+      "grid_col": 3,
+      "name_en": "Verify",
+      "name_vi": "Kiểm chứng Đúng/Sai",
+      "spec_file": "03-specs/modes/11-verify.md",
+      "status_indicator": "VERIFY",
+      "core_limits": {
+        "operators": ["=", "!=", ">", "<", ">=", "<="],
+        "chained_relations": true
+      },
+      "clears_on_exit": ["verify_expression"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Kiểm tra tính đúng đắn của biểu thức",
+        "emulator_verified": false,
+        "notes": "Chế độ có trên fx-580VN X (khác fx-991EX không có Verify)."
+      }
+    },
+    {
+      "mode_id": "MODE_C_RATIO",
+      "menu_code": "C",
+      "shortcut_key_id": "KEY_INV",
+      "grid_row": 3,
+      "grid_col": 4,
+      "name_en": "Ratio",
+      "name_vi": "Tỉ lệ thức",
+      "spec_file": "03-specs/modes/12-ratio.md",
+      "status_indicator": null,
+      "core_limits": {
+        "forms": ["A:B = X:D", "A:B = C:X"]
+      },
+      "clears_on_exit": ["ratio_coefficients"],
+      "verification": {
+        "status": "VERIFIED_OFFICIAL",
+        "manual_ref": "fx-580VNX_VI: Tính toán tỷ lệ",
+        "emulator_verified": false,
+        "notes": "Hỗ trợ hai dạng tỉ lệ thức A:B=X:D và A:B=C:X."
+      }
+    }
+  ]
+}

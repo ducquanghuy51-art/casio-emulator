@@ -1,0 +1,217 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "menu_kind": "setup_menu",
+  "access_keystrokes": ["KEY_SHIFT", "KEY_MENU"],
+  "pages": [
+    {
+      "page": 1,
+      "items": [
+        {
+          "index": 1,
+          "id": "SETUP_INPUT_OUTPUT",
+          "label_en": "Input/Output",
+          "label_vi": "Nhập/Xuất",
+          "options": [
+            { "index": 1, "label_en": "MathI/MathO", "label_vi": "ToánV/ToánR", "default": true },
+            { "index": 2, "label_en": "MathI/DecimalO", "label_vi": "ToánV/ThậpPhânR", "default": false },
+            { "index": 3, "label_en": "LineI/LineO", "label_vi": "DòngV/DòngR", "default": false },
+            { "index": 4, "label_en": "LineI/DecimalO", "label_vi": "DòngV/ThậpPhânR", "default": false }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Input/Output", "emulator_verified": false, "notes": "Mặc định MathI/MathO." }
+        },
+        {
+          "index": 2,
+          "id": "SETUP_ANGLE_UNIT",
+          "label_en": "Angle Unit",
+          "label_vi": "Đơn vị góc",
+          "options": [
+            { "index": 1, "label_en": "Degree", "label_vi": "Độ", "default": true },
+            { "index": 2, "label_en": "Radian", "label_vi": "Radian", "default": false },
+            { "index": 3, "label_en": "Gradian", "label_vi": "Gradian", "default": false }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Angle Unit", "emulator_verified": false, "notes": "" }
+        },
+        {
+          "index": 3,
+          "id": "SETUP_NUMBER_FORMAT",
+          "label_en": "Number Format",
+          "label_vi": "Định dạng số",
+          "options": [
+            { "index": 1, "label_en": "Fix", "label_vi": "Fix (0~9)", "default": false },
+            { "index": 2, "label_en": "Sci", "label_vi": "Sci (0~9)", "default": false },
+            {
+              "index": 3,
+              "label_en": "Norm",
+              "label_vi": "Norm",
+              "default": true,
+              "sub_options": [
+                { "index": 1, "label_en": "Norm 1", "label_vi": "Norm 1", "default": true },
+                { "index": 2, "label_en": "Norm 2", "label_vi": "Norm 2", "default": false }
+              ]
+            }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Number Format", "emulator_verified": false, "notes": "Norm 1: |x| < 10^-2 hoặc |x| >= 10^10; Norm 2: |x| < 10^-9 hoặc |x| >= 10^10." }
+        },
+        {
+          "index": 4,
+          "id": "SETUP_ENGINEER_SYMBOL",
+          "label_en": "Engineer Symbol",
+          "label_vi": "Ký hiệu kỹ thuật",
+          "options": [
+            { "index": 1, "label_en": "On", "label_vi": "Bật", "default": false },
+            { "index": 2, "label_en": "Off", "label_vi": "Tắt", "default": true }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Engineer Symbol", "emulator_verified": false, "notes": "Khi On hiển thị chỉ báo E trên thanh trạng thái." }
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "items": [
+        {
+          "index": 1,
+          "id": "SETUP_FRACTION_RESULT",
+          "label_en": "Fraction Result",
+          "label_vi": "Kết quả phân số",
+          "options": [
+            { "index": 1, "label_en": "ab/c", "label_vi": "ab/c (Hỗn số)", "default": false },
+            { "index": 2, "label_en": "d/c", "label_vi": "d/c (Phân số)", "default": true }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Fraction Result", "emulator_verified": false, "notes": "" }
+        },
+        {
+          "index": 2,
+          "id": "SETUP_COMPLEX",
+          "label_en": "Complex",
+          "label_vi": "Số phức",
+          "options": [
+            { "index": 1, "label_en": "a+bi", "label_vi": "a+bi", "default": true },
+            { "index": 2, "label_en": "r∠θ", "label_vi": "r∠θ", "default": false }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Complex", "emulator_verified": false, "notes": "Áp dụng cho cả Complex và nghiệm phức trong Equation/Func." }
+        },
+        {
+          "index": 3,
+          "id": "SETUP_STATISTICS",
+          "label_en": "Statistics",
+          "label_vi": "Thống kê",
+          "options": [
+            { "index": 1, "label_en": "On", "label_vi": "Bật (Hiện cột Freq)", "default": false },
+            { "index": 2, "label_en": "Off", "label_vi": "Tắt (Ẩn cột Freq)", "default": true }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Statistics", "emulator_verified": false, "notes": "" }
+        },
+        {
+          "index": 4,
+          "id": "SETUP_EQUATION_FUNC",
+          "label_en": "Equation/Func",
+          "label_vi": "Phương trình/Hàm số",
+          "options": [
+            { "index": 1, "label_en": "On", "label_vi": "Bật (Dùng nghiệm phức)", "default": true },
+            { "index": 2, "label_en": "Off", "label_vi": "Tắt (Không dùng nghiệm phức)", "default": false }
+          ],
+          "verification": {
+            "status": "NEEDS_HARDWARE_CHECK",
+            "manual_ref": "fx-580VNX_VI: Equation/Func setup",
+            "emulator_verified": false,
+            "notes": "Xác nhận vị trí trang (Trang 2 mục 4 hay Trang 3 mục 1) trên máy thật.",
+            "todo_check": "Mở SHIFT+MENU trên fx-580VN X, cuộn qua cả 4 trang để xác nhận chính xác thứ tự phân trang của Equation/Func và Table."
+          }
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "items": [
+        {
+          "index": 1,
+          "id": "SETUP_TABLE",
+          "label_en": "Table",
+          "label_vi": "Bảng giá trị",
+          "options": [
+            { "index": 1, "label_en": "f(x)", "label_vi": "f(x)", "default": false },
+            { "index": 2, "label_en": "f(x),g(x)", "label_vi": "f(x),g(x)", "default": true }
+          ],
+          "verification": {
+            "status": "NEEDS_HARDWARE_CHECK",
+            "manual_ref": "fx-580VNX_VI: Table setup",
+            "emulator_verified": false,
+            "notes": "Xác nhận thứ tự trang phân chia giữa trang 2 và trang 3.",
+            "todo_check": "Xác nhận vị trí mục Table trong SHIFT+MENU trên máy thật."
+          }
+        },
+        {
+          "index": 2,
+          "id": "SETUP_RECURRING_DEC",
+          "label_en": "Recurring Dec",
+          "label_vi": "Thập phân tuần hoàn",
+          "options": [
+            { "index": 1, "label_en": "On", "label_vi": "Bật", "default": true },
+            { "index": 2, "label_en": "Off", "label_vi": "Tắt", "default": false }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Recurring Dec", "emulator_verified": false, "notes": "" }
+        },
+        {
+          "index": 3,
+          "id": "SETUP_DECIMAL_MARK",
+          "label_en": "Decimal Mark",
+          "label_vi": "Dấu thập phân",
+          "options": [
+            { "index": 1, "label_en": "Dot", "label_vi": "Dấu chấm (.)", "default": true },
+            { "index": 2, "label_en": "Comma", "label_vi": "Dấu phẩy (,)", "default": false }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Decimal Mark", "emulator_verified": false, "notes": "Khi nhập luôn hiện dấu chấm; khi Comma được chọn, dấu tách đa kết quả chuyển từ ',' sang ';'." }
+        },
+        {
+          "index": 4,
+          "id": "SETUP_DIGIT_SEPARATOR",
+          "label_en": "Digit Separator",
+          "label_vi": "Tách chữ số",
+          "options": [
+            { "index": 1, "label_en": "On", "label_vi": "Bật", "default": false },
+            { "index": 2, "label_en": "Off", "label_vi": "Tắt", "default": true }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Digit Separator", "emulator_verified": false, "notes": "" }
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "items": [
+        {
+          "index": 1,
+          "id": "SETUP_MULTILINE_FONT",
+          "label_en": "MultiLine Font",
+          "label_vi": "Phông nhiều dòng",
+          "options": [
+            { "index": 1, "label_en": "Normal Font", "label_vi": "Cỡ thường (4 dòng)", "default": true },
+            { "index": 2, "label_en": "Small Font", "label_vi": "Cỡ nhỏ (6 dòng)", "default": false }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: MultiLine Font", "emulator_verified": false, "notes": "Chỉ áp dụng cho LineI/LineO và LineI/DecimalO." }
+        },
+        {
+          "index": 2,
+          "id": "SETUP_LANGUAGE",
+          "label_en": "Language",
+          "label_vi": "Ngôn ngữ",
+          "options": [
+            { "index": 1, "label_en": "English", "label_vi": "English", "default": false },
+            { "index": 2, "label_en": "Tiếng Việt", "label_vi": "Tiếng Việt", "default": true }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Language", "emulator_verified": false, "notes": "" }
+        },
+        {
+          "index": 3,
+          "id": "SETUP_CONTRAST",
+          "label_en": "Contrast",
+          "label_vi": "Độ tương phản",
+          "options": [
+            { "index": 1, "label_en": "Adjust via ◀ / ▶", "label_vi": "Điều chỉnh bằng ◀ (Nhạt) / ▶ (Đậm)", "default": true }
+          ],
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Điều chỉnh độ tương phản", "emulator_verified": false, "notes": "" }
+        }
+      ]
+    }
+  ]
+}

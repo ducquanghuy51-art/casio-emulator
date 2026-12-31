@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casio-fx580vnx-kb/schemas/optn-setup.schema.json",
+  "title": "Casio fx-580VN X SETUP and OPTN Menus Schema",
+  "type": "object",
+  "required": ["model", "schema_version", "menu_kind"],
+  "properties": {
+    "model": { "const": "Casio fx-580VN X" },
+    "schema_version": { "type": "string" },
+    "menu_kind": { "type": "string", "enum": ["setup_menu", "optn_menus"] },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["page", "items"],
+        "properties": {
+          "page": { "type": "integer", "minimum": 1 },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["index", "id", "label_en", "label_vi", "verification"],
+              "properties": {
+                "index": { "type": "integer", "minimum": 1, "maximum": 9 },
+                "id": { "type": "string" },
+                "label_en": { "type": "string" },
+                "label_vi": { "type": "string" },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["index", "label_en", "label_vi"],
+                    "properties": {
+                      "index": { "type": "integer", "minimum": 1 },
+                      "label_en": { "type": "string" },
+                      "label_vi": { "type": "string" },
+                      "default": { "type": "boolean" },
+                      "sub_options": { "type": "array" }
+                    }
+                  }
+                },
+                "verification": { "$ref": "#/$defs/verificationMeta" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "by_mode": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["mode_id", "contexts"],
+        "properties": {
+          "mode_id": { "type": "string", "pattern": "^MODE_[1-9ABC]_[A-Z0-9_]+$" },
+          "contexts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["context_name", "pages", "verification"],
+              "properties": {
+                "context_name": { "type": "string" },
+                "pages": { "type": "array" },
+                "verification": { "$ref": "#/$defs/verificationMeta" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "verificationMeta": {
+      "type": "object",
+      "required": ["status", "manual_ref", "emulator_verified", "notes"],
+      "properties": {
+        "status": { "type": "string", "enum": ["VERIFIED_OFFICIAL", "NEEDS_HARDWARE_CHECK"] },
+        "manual_ref": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "emulator_verified": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "todo_check": { "type": "string" }
+      }
+    }
+  }
+}

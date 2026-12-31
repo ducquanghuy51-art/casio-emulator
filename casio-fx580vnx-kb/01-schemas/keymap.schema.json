@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casio-fx580vnx-kb/schemas/keymap.schema.json",
+  "title": "Casio fx-580VN X Physical Keymap Schema",
+  "type": "object",
+  "required": ["model", "schema_version", "total_keys", "keys"],
+  "additionalProperties": false,
+  "properties": {
+    "model": { "const": "Casio fx-580VN X" },
+    "schema_version": { "type": "string" },
+    "total_keys": { "type": "integer", "const": 50 },
+    "keys": {
+      "type": "array",
+      "minItems": 50,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["key_id", "row", "col", "zone", "label_primary", "layers", "verification"],
+        "additionalProperties": false,
+        "properties": {
+          "key_id": { "type": "string", "pattern": "^KEY_[A-Z0-9_]+$" },
+          "row": { "type": "integer", "minimum": 1, "maximum": 10 },
+          "col": { "type": "integer", "minimum": 1, "maximum": 6 },
+          "zone": { "type": "string", "enum": ["control_pad", "dpad", "function_pad", "numpad"] },
+          "label_primary": { "type": "string", "minLength": 1 },
+          "layers": {
+            "type": "object",
+            "required": ["main", "shift_yellow", "alpha_red", "complex_purple", "base_n_blue"],
+            "additionalProperties": false,
+            "properties": {
+              "main": { "$ref": "#/$defs/layerAction" },
+              "shift_yellow": { "anyOf": [{ "$ref": "#/$defs/layerAction" }, { "type": "null" }] },
+              "alpha_red": { "anyOf": [{ "$ref": "#/$defs/layerAction" }, { "type": "null" }] },
+              "complex_purple": { "anyOf": [{ "$ref": "#/$defs/layerAction" }, { "type": "null" }] },
+              "base_n_blue": { "anyOf": [{ "$ref": "#/$defs/layerAction" }, { "type": "null" }] }
+            }
+          },
+          "menu_shortcut": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "verification": { "$ref": "#/$defs/verificationMeta" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "layerAction": {
+      "type": "object",
+      "required": ["action", "vi"],
+      "additionalProperties": true,
+      "properties": {
+        "action": { "type": "string", "minLength": 1 },
+        "vi": { "type": "string", "minLength": 1 },
+        "symbol": { "type": "string" }
+      }
+    },
+    "verificationMeta": {
+      "type": "object",
+      "required": ["status", "manual_ref", "emulator_verified", "notes"],
+      "additionalProperties": true,
+      "properties": {
+        "status": { "type": "string", "enum": ["VERIFIED_OFFICIAL", "NEEDS_HARDWARE_CHECK"] },
+        "manual_ref": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "emulator_verified": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "todo_check": { "type": "string" }
+      }
+    }
+  }
+}
