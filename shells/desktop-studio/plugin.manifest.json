@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "shell/desktop-studio",
+  "kind": "shell",
+  "modelId": "*",
+  "displayName": "Desktop Studio (Calculator + Presenter LCD + Keylog)",
+  "description": "Model-agnostic Laptop/Desktop studio layout with full-size calculator stage, enlarged Presenter LCD mirror, keystroke tape, and conditional 4-axis switchers governed by PublishTargetConfig.ui.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["presenter-lcd", "keylog", "frame-inspector", "adaptive-switchers"]
+}

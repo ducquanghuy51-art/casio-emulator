@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "casio-fx580vnx/lcd/high-contrast-oled",
+  "kind": "lcd",
+  "modelId": "casio-fx580vnx",
+  "displayName": "High-Contrast OLED (Dark Night Mode · Luminous Cyan)",
+  "description": "High-contrast dark OLED display (#060A10 background, crisp #F0F9FF input & luminous #38BDF8 results, #FB7185 error alerts) built for night study and low-vision accessibility. 100% standalone.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["high-contrast", "dark-oled", "accessibility-aaa", "192x63", "presenter-ready"]
+}

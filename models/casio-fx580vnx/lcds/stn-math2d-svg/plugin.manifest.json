@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "casio-fx580vnx/lcd/stn-math2d-svg",
+  "kind": "lcd",
+  "modelId": "casio-fx580vnx",
+  "displayName": "STN Math2D SVG (Phân số xếp tầng · Căn thức · Lũy thừa 2D)",
+  "description": "True 2D Natural-V.P.A.M. SVG typesetter on 192×63 STN LCD: draws stacked fractions with horizontal vinculum, square-root overbars, and raised superscripts. 100% standalone.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["stn-monochrome", "math2d-fractions", "math2d-radicals", "math2d-powers", "192x63", "presenter-ready"]
+}

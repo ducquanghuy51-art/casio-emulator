@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "casio-fx580vnx/faceplate/emulator-clean",
+  "kind": "faceplate",
+  "modelId": "casio-fx580vnx",
+  "displayName": "Emulator Clean (Flat Matte #4B4D4A · Official PC Style)",
+  "description": "Clean flat matte-slate faceplate inspired by the official Casio fx-580VN X PC Emulator screenshot (#4B4D4A matte face, flat satin-silver #9C9A9D top-4 & D-Pad, 64 OS-independent vector glyphs, Gate V6 collision-free). Strictly decoupled from LCD via <lcd-slot>.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["svg-vector", "flat-matte", "gate-v6-verified", "decoupled-lcd-slot", "50-keys-ssot"]
+}

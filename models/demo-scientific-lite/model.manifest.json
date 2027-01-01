@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "modelId": "demo-scientific-lite",
+  "displayName": "Demo Scientific Lite (Sample Model #2)",
+  "vendor": "OpenCalc Demo",
+  "edition": "Multi-Model Isolation Proof",
+  "contractVersion": "1.0.0",
+  "lcdLogicalSize": {
+    "width": 160,
+    "height": 48
+  },
+  "keyCount": 24,
+  "defaultPlugins": {
+    "backend": "demo-scientific-lite/backend/js-lite-v1",
+    "faceplate": "demo-scientific-lite/faceplate/nordic-minimal",
+    "lcd": "demo-scientific-lite/lcd/mono-amber-160x48"
+  },
+  "plugins": {
+    "backends": [
+      "demo-scientific-lite/backend/js-lite-v1"
+    ],
+    "faceplates": [
+      "demo-scientific-lite/faceplate/nordic-minimal"
+    ],
+    "lcds": [
+      "demo-scientific-lite/lcd/mono-amber-160x48"
+    ]
+  }
+}

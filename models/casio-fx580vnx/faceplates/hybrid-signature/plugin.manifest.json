@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "casio-fx580vnx/faceplate/hybrid-signature",
+  "kind": "faceplate",
+  "modelId": "casio-fx580vnx",
+  "displayName": "Hybrid Signature (Carbon + Chrome + 64 Vector)",
+  "description": "Authentic Casio fx-580VN X Hybrid Signature faceplate: embossed Y-hex carbon body, metallic chrome 4-petal D-Pad & top-4 keys, 64 OS-independent SVG glyphs, Gate V6 collision-free. Decoupled from LCD via <lcd-slot>.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["svg-vector", "gate-v6-verified", "decoupled-lcd-slot", "50-keys-ssot"]
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "casio-fx580vnx/backend/js-preview-v1",
+  "kind": "backend",
+  "modelId": "casio-fx580vnx",
+  "displayName": "JS Preview Engine v1 (CSP-Safe Zero-WASM)",
+  "description": "100% pure JavaScript recursive-descent calculator engine (zero eval/Function/WASM) for strict-CSP preview iframes and instant lightweight testing.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["csp-safe", "zero-wasm", "pure-js", "recursive-descent"]
+}

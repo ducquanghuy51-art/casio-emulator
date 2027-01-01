@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "shell/compact-widget",
+  "kind": "shell",
+  "modelId": "*",
+  "displayName": "Compact Widget (Embeddable Floating Frame)",
+  "description": "Minimal embeddable calculator shell for floating overlays, LMS sidebars, or single-config micro-widgets.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["compact-embed", "floating-widget", "zero-chrome-single-config"]
+}

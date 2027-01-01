@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "targetId": "casio-super-app",
+  "appName": "Multi-Model Calculator Super-App",
+  "description": "Mode C (super-app): Unified multi-model calculator platform switching seamlessly between Casio fx-580VN X and Demo Scientific Lite across 4 device shells.",
+  "mode": "super-app",
+  "defaultSelection": {
+    "model": "casio-fx580vnx",
+    "backend": "casio-fx580vnx/backend/rust-wasm-v1",
+    "faceplate": "casio-fx580vnx/faceplate/hybrid-signature",
+    "lcd": "casio-fx580vnx/lcd/stn-math2d-svg",
+    "shell": "shell/desktop-studio"
+  },
+  "include": {
+    "models": [
+      "casio-fx580vnx",
+      "demo-scientific-lite"
+    ],
+    "backends": [
+      "casio-fx580vnx/backend/rust-wasm-v1",
+      "casio-fx580vnx/backend/js-preview-v1",
+      "demo-scientific-lite/backend/js-lite-v1"
+    ],
+    "faceplates": [
+      "casio-fx580vnx/faceplate/hybrid-signature",
+      "casio-fx580vnx/faceplate/emulator-clean",
+      "demo-scientific-lite/faceplate/nordic-minimal"
+    ],
+    "lcds": [
+      "casio-fx580vnx/lcd/stn-classic-192x63",
+      "casio-fx580vnx/lcd/stn-math2d-svg",
+      "casio-fx580vnx/lcd/high-contrast-oled",
+      "demo-scientific-lite/lcd/mono-amber-160x48"
+    ],
+    "shells": [
+      "shell/desktop-studio",
+      "shell/tablet-split",
+      "shell/mobile-onehand",
+      "shell/compact-widget"
+    ]
+  },
+  "ui": {
+    "showModelSwitcher": true,
+    "showFaceplateSwitcher": true,
+    "showLcdSwitcher": true,
+    "showShellSwitcher": true,
+    "showBackendSwitcher": true
+  },
+  "runtime": {
+    "allowCspFallback": true,
+    "worker": false
+  }
+}

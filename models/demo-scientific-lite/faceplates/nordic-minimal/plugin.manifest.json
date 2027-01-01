@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "demo-scientific-lite/faceplate/nordic-minimal",
+  "kind": "faceplate",
+  "modelId": "demo-scientific-lite",
+  "displayName": "Nordic Minimal (24-Key Compact Slate)",
+  "description": "Compact 24-key Nordic slate-blue faceplate for demo-scientific-lite exposing a decoupled 160×48 <lcd-slot>.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["svg-vector", "decoupled-lcd-slot", "24-keys"]
+}

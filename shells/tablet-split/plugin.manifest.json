@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "shell/tablet-split",
+  "kind": "shell",
+  "modelId": "*",
+  "displayName": "Tablet Split (Side-by-Side Calculator + Live LCD)",
+  "description": "Model-agnostic Tablet split-screen shell pairing the full calculator with a wide Presenter LCD and compact session history.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["presenter-lcd", "tablet-split", "adaptive-switchers"]
+}

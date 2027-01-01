@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "targetId": "fx580vnx-single-mobile",
+  "appName": "Casio fx-580VN X Mobile",
+  "description": "Mode A (single-config): Lean standalone mobile app for Casio fx-580VN X with Hybrid Signature faceplate, STN Classic LCD, Rust WASM backend, and Mobile One-Hand shell. 0 switchers, 100% tree-shaken.",
+  "mode": "single-config",
+  "defaultSelection": {
+    "model": "casio-fx580vnx",
+    "backend": "casio-fx580vnx/backend/rust-wasm-v1",
+    "faceplate": "casio-fx580vnx/faceplate/hybrid-signature",
+    "lcd": "casio-fx580vnx/lcd/stn-classic-192x63",
+    "shell": "shell/mobile-onehand"
+  },
+  "include": {
+    "models": ["casio-fx580vnx"],
+    "backends": ["casio-fx580vnx/backend/rust-wasm-v1"],
+    "faceplates": ["casio-fx580vnx/faceplate/hybrid-signature"],
+    "lcds": ["casio-fx580vnx/lcd/stn-classic-192x63"],
+    "shells": ["shell/mobile-onehand"]
+  },
+  "ui": {
+    "showModelSwitcher": false,
+    "showFaceplateSwitcher": false,
+    "showLcdSwitcher": false,
+    "showShellSwitcher": false,
+    "showBackendSwitcher": false
+  },
+  "runtime": {
+    "allowCspFallback": false,
+    "worker": false
+  }
+}

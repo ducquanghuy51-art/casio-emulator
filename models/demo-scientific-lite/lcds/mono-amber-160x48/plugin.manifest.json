@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "demo-scientific-lite/lcd/mono-amber-160x48",
+  "kind": "lcd",
+  "modelId": "demo-scientific-lite",
+  "displayName": "Retro Amber 160×48 LCD",
+  "description": "Warm retro amber monochrome LCD renderer (160×48) for demo-scientific-lite.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["retro-amber", "160x48", "presenter-ready"]
+}

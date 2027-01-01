@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casio-emulator.local/schemas/display-frame.schema.json",
+  "title": "DisplayFrame",
+  "description": "Model-agnostic logical LCD display frame exchanged between CalcBackend, LcdPlugin, and ShellPlugin.",
+  "type": "object",
+  "required": ["screen", "mode"],
+  "properties": {
+    "screen": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Active LCD screen template (e.g. NormalInput, MainMenu, SetupMenu, ErrorOverlay, ListMenu, MatrixEdit, TableResult)."
+    },
+    "mode": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable active calculator mode name (e.g. Calculate, Complex, Base-N)."
+    },
+    "modeCode": {
+      "type": "string",
+      "description": "Short mode code (e.g. '1'..'9', 'A'..'C')."
+    },
+    "inputLine": {
+      "type": "string",
+      "description": "Current editable input expression or screen title."
+    },
+    "cursorIndex": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "overwrite": {
+      "type": "boolean"
+    },
+    "showingResult": {
+      "type": "boolean"
+    },
+    "display": {
+      "type": ["string", "null"],
+      "description": "Formatted primary result string."
+    },
+    "outputLines": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "indicators": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Active LCD status bar indicator IDs (e.g. IND_MATH, IND_DEG, IND_SHIFT)."
+    },
+    "scroll": {
+      "type": "object",
+      "properties": {
+        "up": { "type": "boolean" },
+        "down": { "type": "boolean" },
+        "left": { "type": "boolean" },
+        "right": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "error": {
+      "type": ["object", "null"],
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "actions": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "selectedIndex": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "baseNRadix": {
+      "type": ["string", "null"]
+    },
+    "math2d": {
+      "type": ["object", "null"],
+      "description": "Optional structured 2D mathematical expression AST for rich MathI/MathO LCD plugins."
+    }
+  },
+  "additionalProperties": true
+}

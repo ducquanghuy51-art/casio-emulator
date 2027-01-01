@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "demo-scientific-lite/backend/js-lite-v1",
+  "kind": "backend",
+  "modelId": "demo-scientific-lite",
+  "displayName": "Lite Pure-JS Backend v1",
+  "description": "Compact CSP-safe scientific backend for demo-scientific-lite (0 coupling with casio-fx580vnx).",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["csp-safe", "pure-js", "stateful-snapshot"]
+}

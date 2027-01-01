@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "casio-fx580vnx/lcd/stn-classic-192x63",
+  "kind": "lcd",
+  "modelId": "casio-fx580vnx",
+  "displayName": "STN Classic 192×63 (Authentic ClassWiz Monochrome)",
+  "description": "Authentic 192×63 STN monochrome dot-matrix LCD renderer with 17 status indicators, √□✎ MathI glyph, and 12-mode ClassWiz MENU icons. 100% standalone — works in faceplate <lcd-slot>, Presenter panel, or Component Workbench.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["stn-monochrome", "192x63", "17-indicators", "12-mode-icons", "presenter-ready"]
+}

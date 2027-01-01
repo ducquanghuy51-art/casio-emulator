@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://casio-emulator.local/schemas/model-manifest.schema.json",
+  "title": "ModelManifest",
+  "description": "Manifest describing a self-contained calculator model under models/<model-id>/.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "modelId",
+    "displayName",
+    "vendor",
+    "contractVersion",
+    "lcdLogicalSize",
+    "defaultPlugins",
+    "plugins"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "modelId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "vendor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "edition": {
+      "type": "string"
+    },
+    "contractVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "lcdLogicalSize": {
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "keyCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "defaultPlugins": {
+      "type": "object",
+      "required": ["backend", "faceplate", "lcd"],
+      "properties": {
+        "backend": { "type": "string", "minLength": 1 },
+        "faceplate": { "type": "string", "minLength": 1 },
+        "lcd": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "plugins": {
+      "type": "object",
+      "required": ["backends", "faceplates", "lcds"],
+      "properties": {
+        "backends": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "faceplates": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "lcds": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "kbPath": { "type": "string" },
+    "uiSpecPath": { "type": "string" }
+  },
+  "additionalProperties": false
+}

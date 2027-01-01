@@ -36,6 +36,15 @@
     "test:ui:integrity": "node casio-fx580vnx-ui-spec/04-verification/scripts/verify-ui-spec.mjs",
     "test:ui:collision": "node casio-fx580vnx-ui-spec/04-verification/scripts/collision-audit.mjs",
     "test:ui:visual": "node casio-fx580vnx-ui-spec/04-verification/scripts/visual-diff.mjs && npm run test:ui:integrity && npm run test:ui:collision",
-    "test:all": "npm run test:m6"
+    "build:target": "node tools/build-target.mjs",
+    "build:targets:all": "node tools/build-target.mjs --all",
+    "test:platform:p1": "node scripts/audit-platform-manifests.mjs --require-non-empty",
+    "test:platform:p2": "node scripts/audit-plugin-boundaries.mjs",
+    "test:platform:p3": "node scripts/audit-workbench-smoke.mjs",
+    "test:platform:p4": "node scripts/audit-publish-targets.mjs",
+    "test:platform:contracts": "node --test packages/composer/test/*.test.mjs && npm run test:platform:p1 && npm run test:platform:p2",
+    "test:platform": "npm run test:platform:contracts && npm run test:platform:p3 && npm run test:platform:p4",
+    "test:all": "npm run test:m6",
+    "test:everything": "npm run test:all && npm run test:ui:visual && npm run test:platform"
   }
 }

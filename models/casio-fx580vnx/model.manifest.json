@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "modelId": "casio-fx580vnx",
+  "displayName": "Casio fx-580VN X (ClassWiz)",
+  "vendor": "CASIO",
+  "edition": "Vietnam ClassWiz Edition",
+  "contractVersion": "1.0.0",
+  "lcdLogicalSize": {
+    "width": 192,
+    "height": 63
+  },
+  "keyCount": 50,
+  "defaultPlugins": {
+    "backend": "casio-fx580vnx/backend/rust-wasm-v1",
+    "faceplate": "casio-fx580vnx/faceplate/hybrid-signature",
+    "lcd": "casio-fx580vnx/lcd/stn-classic-192x63"
+  },
+  "plugins": {
+    "backends": [
+      "casio-fx580vnx/backend/rust-wasm-v1",
+      "casio-fx580vnx/backend/js-preview-v1"
+    ],
+    "faceplates": [
+      "casio-fx580vnx/faceplate/hybrid-signature",
+      "casio-fx580vnx/faceplate/emulator-clean"
+    ],
+    "lcds": [
+      "casio-fx580vnx/lcd/stn-classic-192x63",
+      "casio-fx580vnx/lcd/stn-math2d-svg",
+      "casio-fx580vnx/lcd/high-contrast-oled"
+    ]
+  },
+  "kbPath": "casio-fx580vnx-kb",
+  "uiSpecPath": "casio-fx580vnx-ui-spec"
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "casio-fx580vnx/backend/rust-wasm-v1",
+  "kind": "backend",
+  "modelId": "casio-fx580vnx",
+  "displayName": "Rust WASM Engine v1 (casio-core 24-digit Dec24)",
+  "description": "Full SSOT-verified Rust backend compiled to WebAssembly (12 modes, 24-digit decimal arithmetic, 36/36 golden tests).",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["wasm", "dec24", "12-modes", "ssot-g1-g7-verified", "worker-capable"]
+}

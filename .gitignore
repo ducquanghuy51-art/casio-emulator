@@ -1,4 +1,5 @@
 casio-fx580vnx-kb/dist/
 packages/web-sdk/dist/
 /target/
+dist/
 node_modules/

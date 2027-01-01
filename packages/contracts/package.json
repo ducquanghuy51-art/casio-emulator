@@ -1,0 +1,15 @@
+{
+  "name": "@casio/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Immutable 4-axis plugin contracts and JSON schemas for the Modular Multi-Model Calculator Platform (DES-004).",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./types": "./src/types.mjs",
+    "./schemas/display-frame": "./src/display-frame.schema.json",
+    "./schemas/plugin-manifest": "./src/plugin-manifest.schema.json",
+    "./schemas/model-manifest": "./src/model-manifest.schema.json",
+    "./schemas/publish-target": "./src/publish-target.schema.json"
+  }
+}

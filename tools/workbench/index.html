@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Component Workbench — Isolated Plugin Dev &amp; Test (DES-004)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #020617;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    #wb-tabs {
+      display: inline-flex;
+      gap: 6px;
+    }
+    #wb-tabs button, .wb-pill {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #wb-tabs button.active, .wb-pill.primary {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    #wb-plugin-select {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    #wb-status {
+      margin-left: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #34d399;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.25fr) minmax(300px, 1fr);
+      gap: 18px;
+      padding: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+    }
+    #wb-stage {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 18px;
+      min-height: 420px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+    }
+    #wb-inspector {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .wb-lcd-frame {
+      width: 100%;
+      max-width: 576px;
+      aspect-ratio: 192 / 63;
+      border: 4px solid #334155;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .wb-fp-frame {
+      width: 100%;
+      max-width: 360px;
+    }
+    .wb-shell-frame {
+      width: 100%;
+      min-height: 480px;
+      border: 2px dashed #475569;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: max-width 180ms ease;
+    }
+    .wb-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .wb-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .wb-json {
+      width: 100%;
+      min-height: 220px;
+      background: #020617;
+      color: #a7f3d0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+    }
+    .wb-keylog {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 280px;
+      overflow: auto;
+    }
+    .wb-chip {
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 11.5px;
+    }
+    .wb-note {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Component Workbench (DES-004)</h1>
+    <nav id="wb-tabs">
+      <button data-part="lcd" class="active">1. LCD Độc Lập</button>
+      <button data-part="faceplate">2. Faceplate Độc Lập</button>
+      <button data-part="shell">3. Shell Độc Lập</button>
+    </nav>
+    <select id="wb-plugin-select" aria-label="Select plugin"></select>
+    <div id="wb-status">Initializing...</div>
+  </header>
+  <main>
+    <section id="wb-stage"></section>
+    <aside id="wb-inspector"></aside>
+  </main>
+  <script type="module" src="./workbench.mjs"></script>
+</body>
+</html>

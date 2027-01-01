@@ -1,0 +1,13 @@
+{
+  "name": "@casio/composer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "4-axis dynamic calculator composer & plugin registry supporting stateful hot-swap and 3-mode publish targets (DES-004).",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./registry": "./src/registry.mjs",
+    "./preset-loader": "./src/preset-loader.mjs",
+    "./composer": "./src/composer.mjs"
+  }
+}

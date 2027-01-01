@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "shell/mobile-onehand",
+  "kind": "shell",
+  "modelId": "*",
+  "displayName": "Mobile One-Hand (Full-Viewport Portrait)",
+  "description": "Model-agnostic Mobile one-handed shell. Renders zero chrome in single-config mode and an optional collapsible drawer when switchers are enabled.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["mobile-portrait", "zero-chrome-single-config", "collapsible-drawer"]
+}
