@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Casio fx-580VN X — Minimal WASM Debug Harness</title>
+  <style>
+    body { font: 14px/1.4 monospace; max-width: 720px; margin: 20px auto; padding: 0 12px; background: #111; color: #eee; }
+    h1 { font-size: 16px; margin: 0 0 10px; }
+    .lcd { background: #c9d4be; color: #162014; padding: 10px 12px; border: 2px solid #444; border-radius: 4px; margin-bottom: 10px; }
+    .ind { font-size: 11px; min-height: 16px; letter-spacing: 0.5px; opacity: 0.85; }
+    .disp { font-size: 22px; text-align: right; font-weight: bold; min-height: 30px; }
+    .row { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+    input, select, button { font: inherit; padding: 6px 8px; background: #222; color: #eee; border: 1px solid #555; border-radius: 3px; }
+    input { flex: 1; min-width: 200px; }
+    button { cursor: pointer; }
+    button:hover { background: #333; }
+    pre { background: #1a1a1a; padding: 8px; border: 1px solid #333; overflow: auto; max-height: 220px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Casio fx-580VN X — Backend WASM Debug Harness (&lt;200 lines, zero-framework)</h1>
+  <div class="lcd">
+    <div id="ind" class="ind">Loading WASM...</div>
+    <div id="inp" style="font-size:13px;min-height:18px;"></div>
+    <div id="disp" class="disp">0</div>
+  </div>
+
+  <div class="row">
+    <label><input type="checkbox" id="useWorker" /> Web Worker</label>
+    <select id="modeSel">
+      <option value="Calculate">1: Calculate</option>
+      <option value="Complex">2: Complex</option>
+      <option value="Base-N">3: Base-N</option>
+      <option value="Verify">B: Verify</option>
+    </select>
+    <select id="angleSel">
+      <option value="Degree">Deg</option>
+      <option value="Radian">Rad</option>
+      <option value="Gradian">Gra</option>
+    </select>
+    <button id="btnReset">SHIFT+9 Init All</button>
+  </div>
+
+  <div class="row">
+    <input id="expr" value="√(2)+√(8)" placeholder="Expression (e.g. 6÷2(1+2), integrate(ln(x),1,e))" />
+    <button id="btnEval">Eval</button>
+  </div>
+
+  <div class="row" id="keyRow">
+    <button data-k="KEY_7">7</button><button data-k="KEY_8">8</button><button data-k="KEY_9">9</button>
+    <button data-k="KEY_DEL">DEL</button><button data-k="KEY_AC">AC</button>
+    <button data-k="KEY_4">4</button><button data-k="KEY_5">5</button><button data-k="KEY_6">6</button>
+    <button data-k="KEY_MUL">×</button><button data-k="KEY_DIV">÷</button>
+    <button data-k="KEY_1">1</button><button data-k="KEY_2">2</button><button data-k="KEY_3">3</button>
+    <button data-k="KEY_PLUS">+</button><button data-k="KEY_MINUS">−</button>
+    <button data-k="KEY_0">0</button><button data-k="KEY_DOT">.</button><button data-k="KEY_SQRT">√■</button>
+    <button data-k="KEY_SD">S⇔D</button><button data-k="KEY_EQ">=</button>
+  </div>
+
+  <pre id="log">Serve repository root via any static HTTP server (e.g. python3 -m http.server) and open /tools/debug-shell/mini-harness.html</pre>
+
+  <script type="module">
+    import { CasioEmulator } from "../../packages/web-sdk/src/index.mjs";
+
+    const $ = (id) => document.getElementById(id);
+    let emu = null;
+
+    function render(res) {
+      $("ind").textContent = `[${res.mode || $("modeSel").value}] ${(res.indicators || []).join(" ")}`;
+      $("inp").textContent = res.inputLine || "";
+      $("disp").textContent = res.errorCode || res.display || "0";
+      $("log").textContent = JSON.stringify(res, null, 2);
+    }
+
+    async function init() {
+      if (emu) emu.dispose();
+      const worker = $("useWorker").checked;
+      const t0 = performance.now();
+      emu = await CasioEmulator.create({ worker });
+      const summary = await emu.dispatch({ cmd: "ssot_summary" });
+      $("ind").textContent = `Ready (${worker ? "Worker" : "Main"}, ${(performance.now() - t0).toFixed(1)} ms)`;
+      $("log").textContent = JSON.stringify(summary, null, 2);
+    }
+
+    $("useWorker").onchange = init;
+    $("modeSel").onchange = async () => render(await emu.setMode($("modeSel").value));
+    $("angleSel").onchange = async () => render(await emu.applySetup({ angleUnit: $("angleSel").value }));
+    $("btnReset").onclick = async () => { await emu.resetAll(); render(await emu.getState()); };
+    $("btnEval").onclick = async () => render(await emu.evaluateExpression($("expr").value));
+    $("expr").onkeydown = (e) => { if (e.key === "Enter") $("btnEval").click(); };
+    $("keyRow").onclick = async (e) => {
+      const k = e.target?.dataset?.k;
+      if (k && emu) render(await emu.pressKey(k));
+    };
+
+    init().catch((err) => { $("log").textContent = String(err); });
+  </script>
+</body>
+</html>
