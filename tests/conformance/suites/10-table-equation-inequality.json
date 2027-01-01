@@ -479,6 +479,163 @@
         "inequality",
         "quartic"
       ]
+    },
+    {
+      "id": "TBL-004",
+      "mode": "Table",
+      "description": "Dual-function table f(x)=x^2 and g(x)=2x on [0, 2] step 1",
+      "setup": {
+        "tableMode": "f(x),g(x)"
+      },
+      "input": {
+        "f": "x^2",
+        "g": "2x",
+        "start": 0,
+        "end": 2,
+        "step": 1
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "rows": [
+            {
+              "x": 0,
+              "fx": 0,
+              "gx": 0
+            },
+            {
+              "x": 1,
+              "fx": 1,
+              "gx": 2
+            },
+            {
+              "x": 2,
+              "fx": 4,
+              "gx": 4
+            }
+          ]
+        }
+      },
+      "tags": [
+        "table",
+        "dual-function",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "EQN-008",
+      "mode": "Equation",
+      "description": "2-unknown linear system unique solution: 2x+y=5, x-y=1 -> (2, 1)",
+      "input": {
+        "eqnType": "Simul",
+        "unknowns": 2,
+        "matrix": [
+          [
+            2,
+            1,
+            5
+          ],
+          [
+            1,
+            -1,
+            1
+          ]
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "solutionType": "Unique",
+          "x": 2,
+          "y": 1
+        },
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "equation",
+        "simul",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "EQN-009",
+      "mode": "Equation",
+      "description": "Quadratic with negative discriminant and Complex Roots Off returns no real roots",
+      "setup": {
+        "eqnComplexRoots": "Off"
+      },
+      "input": {
+        "eqnType": "Polynomial",
+        "degree": 2,
+        "coeffs": [
+          1,
+          0,
+          1
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "roots": []
+        }
+      },
+      "tags": [
+        "equation",
+        "polynomial",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "INEQ-007",
+      "mode": "Inequality",
+      "description": "Cubic inequality x^3 - x > 0 -> -1<x<0,1<x",
+      "input": {
+        "degree": 3,
+        "op": ">",
+        "coeffs": [
+          1,
+          0,
+          -1,
+          0
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "display": "-1<x<0,1<x"
+      },
+      "tags": [
+        "inequality",
+        "cubic",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "INEQ-008",
+      "mode": "Inequality",
+      "description": "Always positive quadratic non-strict inequality x^2 + 4 <= 0 -> No Solution",
+      "input": {
+        "degree": 2,
+        "op": "<=",
+        "coeffs": [
+          1,
+          0,
+          4
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "display": "No Solution"
+      },
+      "tags": [
+        "inequality",
+        "no-solution",
+        "m6-edge",
+        "ssot-verified"
+      ]
     }
   ]
 }

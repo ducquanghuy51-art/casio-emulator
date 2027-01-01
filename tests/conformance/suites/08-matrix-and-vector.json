@@ -414,6 +414,202 @@
         "vector",
         "error"
       ]
+    },
+    {
+      "id": "MAT-007",
+      "mode": "Matrix",
+      "description": "Identity(3) generates exact 3×3 identity matrix",
+      "input": {
+        "matrices": {},
+        "expression": "Identity(3)"
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "matrix": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      "tags": [
+        "matrix",
+        "identity",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "MAT-008",
+      "mode": "Matrix",
+      "description": "Identity(5) exceeds max 4×4 matrix size and raises Argument ERROR (SSOT 04-matrix.md)",
+      "input": {
+        "matrices": {},
+        "expression": "Identity(5)"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Argument ERROR"
+      },
+      "tags": [
+        "matrix",
+        "error",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "MAT-009",
+      "mode": "Matrix",
+      "description": "Singular matrix inverse (det = 0) raises Math ERROR",
+      "input": {
+        "matrices": {
+          "MatA": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        "expression": "MatA^-1"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "matrix",
+        "singular",
+        "error",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "MAT-010",
+      "mode": "Matrix",
+      "description": "Matrix transpose Trn of 2×3 matrix produces 3×2 matrix",
+      "input": {
+        "matrices": {
+          "MatA": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "expression": "Trn(MatA)"
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "matrix": [
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              6
+            ]
+          ]
+        }
+      },
+      "tags": [
+        "matrix",
+        "transpose",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "VCT-006",
+      "mode": "Vector",
+      "description": "2D unit vector normalization: UnitV([3, 4]) = [0.6, 0.8]",
+      "input": {
+        "vectors": {
+          "VctA": [
+            3,
+            4
+          ]
+        },
+        "expression": "UnitV(VctA)"
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "vector": [
+            0.6,
+            0.8
+          ]
+        },
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "vector",
+        "unit",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "VCT-007",
+      "mode": "Vector",
+      "description": "Angle between orthogonal vectors [1, 0] and [0, 1] is 90°",
+      "setup": {
+        "angleUnit": "Degree"
+      },
+      "input": {
+        "vectors": {
+          "VctA": [
+            1,
+            0
+          ],
+          "VctB": [
+            0,
+            1
+          ]
+        },
+        "expression": "Angle(VctA,VctB)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 90,
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "vector",
+        "angle",
+        "m6-edge",
+        "ssot-verified"
+      ]
     }
   ]
 }

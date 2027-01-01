@@ -219,6 +219,125 @@
         "quirk",
         "error"
       ]
+    },
+    {
+      "id": "CPLX-011",
+      "mode": "Complex",
+      "description": "Imaginary unit cube: i^3 = -i",
+      "setup": {
+        "complexFormat": "a+bi"
+      },
+      "input": {
+        "expression": "i^3"
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "re": 0,
+          "im": -1
+        },
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "complex",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "CPLX-012",
+      "mode": "Complex",
+      "description": "Complex conjugate Conjg(3-4i) = 3+4i",
+      "setup": {
+        "complexFormat": "a+bi"
+      },
+      "input": {
+        "expression": "Conjg(3-4i)"
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "re": 3,
+          "im": 4
+        },
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "complex",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "CPLX-013",
+      "mode": "Complex",
+      "description": "Real & imaginary part extraction: ReP(3-4i) + ImP(3-4i) = -1",
+      "setup": {
+        "complexFormat": "a+bi"
+      },
+      "input": {
+        "expression": "ReP(3-4i)+ImP(3-4i)"
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "re": -1,
+          "im": 0
+        },
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "complex",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "CPLX-014",
+      "mode": "Complex",
+      "description": "Argument of negative real number in Degree: Arg(-1) = 180",
+      "setup": {
+        "angleUnit": "Degree",
+        "complexFormat": "a+bi"
+      },
+      "input": {
+        "expression": "Arg(-1)"
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "re": 180,
+          "im": 0
+        },
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "complex",
+        "arg",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "CPLX-015",
+      "mode": "Complex",
+      "description": "Division by zero complex number raises Math ERROR",
+      "setup": {
+        "complexFormat": "a+bi"
+      },
+      "input": {
+        "expression": "(1+i)÷(0+0i)"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "complex",
+        "error",
+        "m6-edge",
+        "ssot-verified"
+      ]
     }
   ]
 }

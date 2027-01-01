@@ -92,6 +92,31 @@ pub unsafe extern "C" fn casio_wasm_dispatch(
 /// # Safety
 /// `handle` must be null or a valid pointer returned by `casio_wasm_new`.
 #[unsafe(no_mangle)]
+pub unsafe extern "C" fn casio_wasm_reset_all(handle: *mut WasmHandle) {
+    if let Some(h) = unsafe { handle.as_mut() } {
+        h.session.reset_all();
+        h.last_response.clear();
+    }
+}
+
+/// Hot-path keystroke entry point by SSOT enum code (`0..50`).
+/// Returns the byte length of the UTF-8 JSON response accessible via `casio_wasm_response_ptr`.
+///
+/// # Safety
+/// `handle` must be a valid pointer returned by `casio_wasm_new`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn casio_wasm_press_key(handle: *mut WasmHandle, key_code: u8) -> usize {
+    let Some(h) = (unsafe { handle.as_mut() }) else {
+        return 0;
+    };
+    let resp = h.session.press_key_code(key_code);
+    h.last_response = resp.into_bytes();
+    h.last_response.len()
+}
+
+/// # Safety
+/// `handle` must be null or a valid pointer returned by `casio_wasm_new`.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn casio_wasm_response_ptr(handle: *const WasmHandle) -> *const u8 {
     match unsafe { handle.as_ref() } {
         Some(h) => h.last_response.as_ptr(),
@@ -114,6 +139,23 @@ mod tests {
         let text = std::str::from_utf8(bytes).unwrap();
         assert!(text.contains("\"keys\":50"));
         assert!(text.contains("\"modes\":12"));
+
+        // Hot-path press_key by enum code (0 = KEY_SHIFT) & reset_all
+        let pk_len = unsafe { casio_wasm_press_key(h, 0) };
+        assert!(pk_len > 0);
+        let pk_ptr = unsafe { casio_wasm_response_ptr(h) };
+        let pk_bytes = unsafe { std::slice::from_raw_parts(pk_ptr, pk_len) };
+        let pk_text = std::str::from_utf8(pk_bytes).unwrap();
+        assert!(pk_text.contains("\"status\":\"ok\""));
+
+        // Out-of-range key code returns Argument ERROR without panic
+        let bad_len = unsafe { casio_wasm_press_key(h, 255) };
+        let bad_ptr = unsafe { casio_wasm_response_ptr(h) };
+        let bad_bytes = unsafe { std::slice::from_raw_parts(bad_ptr, bad_len) };
+        let bad_text = std::str::from_utf8(bad_bytes).unwrap();
+        assert!(bad_text.contains("Argument ERROR"));
+
+        unsafe { casio_wasm_reset_all(h) };
         unsafe { casio_wasm_free(h) };
     }
 }

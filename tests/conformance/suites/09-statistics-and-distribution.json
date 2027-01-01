@@ -362,6 +362,146 @@
         "distribution",
         "error"
       ]
+    },
+    {
+      "id": "STAT-007",
+      "mode": "Statistics",
+      "description": "1-Variable statistics with even sample size n=6 (Moore & McCabe quartiles)",
+      "setup": {
+        "statFreq": "Off"
+      },
+      "input": {
+        "statType": "1-Variable",
+        "x": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "n": 6,
+          "meanX": 7,
+          "minX": 2,
+          "Q1": 4,
+          "Med": 7,
+          "Q3": 10,
+          "maxX": 12
+        },
+        "tolerance": 1e-8
+      },
+      "tags": [
+        "statistics",
+        "quartiles",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "STAT-008",
+      "mode": "Statistics",
+      "description": "Quadratic regression y = 1 + 2x + 3x^2 recovers exact coefficients a=1, b=2, c=3",
+      "setup": {
+        "statFreq": "Off"
+      },
+      "input": {
+        "statType": "Quadratic",
+        "x": [
+          -1,
+          0,
+          1,
+          2
+        ],
+        "y": [
+          2,
+          1,
+          6,
+          17
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "outputs": {
+          "a": 1,
+          "b": 2,
+          "c": 3
+        },
+        "tolerance": 1e-8
+      },
+      "tags": [
+        "statistics",
+        "regression",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "DIST-007",
+      "mode": "Distribution",
+      "description": "Normal PD with sigma <= 0 raises Math ERROR",
+      "input": {
+        "distType": "Normal PD",
+        "x": 0,
+        "sigma": 0,
+        "mu": 0
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "distribution",
+        "error",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "DIST-008",
+      "mode": "Distribution",
+      "description": "Binomial CD symmetric midpoint: x=2, N=5, p=0.5 equals 0.5",
+      "input": {
+        "distType": "Binomial CD",
+        "x": 2,
+        "N": 5,
+        "p": 0.5
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.5,
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "distribution",
+        "binomial",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "DIST-009",
+      "mode": "Distribution",
+      "description": "Poisson CD at x=0, lambda=1 equals e^-1 ≈ 0.3678794412",
+      "input": {
+        "distType": "Poisson CD",
+        "x": 0,
+        "lambda": 1
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.3678794412,
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "distribution",
+        "poisson",
+        "m6-edge",
+        "ssot-verified"
+      ]
     }
   ]
 }

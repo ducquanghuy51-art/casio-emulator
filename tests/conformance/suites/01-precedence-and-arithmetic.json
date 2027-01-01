@@ -457,6 +457,161 @@
         "random",
         "error"
       ]
+    },
+    {
+      "id": "PREC-009",
+      "mode": "Calculate",
+      "description": "Nested negative power: (-2)^3 = -8 vs -2^3 = -8 (SSOT 01-calculate)",
+      "input": {
+        "expression": "(-2)^3"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "-8",
+        "decimal": -8
+      },
+      "tags": [
+        "precedence",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "PREC-010",
+      "mode": "Calculate",
+      "description": "Scientific literal ×10^x binds tighter than division: 1÷2×10^3 = 0.0005",
+      "setup": {
+        "inputOutput": "MathI/DecimalO",
+        "numberFormat": {
+          "kind": "Norm",
+          "variant": 2
+        }
+      },
+      "input": {
+        "expression": "1÷2E3"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.0005,
+        "tolerance": 1e-12
+      },
+      "tags": [
+        "precedence",
+        "sci-literal",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "FACT-005",
+      "mode": "Calculate",
+      "description": "Zero factorial identity: 0! = 1 (SSOT 01-calculate)",
+      "input": {
+        "expression": "0!"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "1",
+        "decimal": 1
+      },
+      "tags": [
+        "factorial",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "FACT-006",
+      "mode": "Calculate",
+      "description": "Maximum valid factorial on fx-580VN X: 69! ≈ 1.711224524e98",
+      "input": {
+        "expression": "69!"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 1.711224524281413e+98,
+        "tolerance": 1e+89
+      },
+      "tags": [
+        "factorial",
+        "boundary",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "FACT-007",
+      "mode": "Calculate",
+      "description": "Negative factorial (-1)! raises Math ERROR",
+      "input": {
+        "expression": "(-1)!"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "factorial",
+        "error",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "COMB-004",
+      "mode": "Calculate",
+      "description": "Combinatorics boundary: 5C0 = 1 and 5P0 = 1",
+      "input": {
+        "expression": "5C0+5P0"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "2",
+        "decimal": 2
+      },
+      "tags": [
+        "combinatorics",
+        "boundary",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "COMB-005",
+      "mode": "Calculate",
+      "description": "Combinatorics domain guard: 5C6 with r > n raises Math ERROR",
+      "input": {
+        "expression": "5C6"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "combinatorics",
+        "error",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "DISC-008",
+      "mode": "Calculate",
+      "description": "Int(-3.7) truncates toward zero (-3) while Intg(-3.7) floors to -4",
+      "input": {
+        "expression": "Int(-3.7)-Intg(-3.7)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "1",
+        "decimal": 1
+      },
+      "tags": [
+        "discrete",
+        "int-intg",
+        "m6-edge",
+        "ssot-verified"
+      ]
     }
   ]
 }

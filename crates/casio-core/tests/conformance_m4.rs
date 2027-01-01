@@ -130,9 +130,9 @@ fn native_conformance_all_12_suites_161_cases() {
             }
         }
     }
-    assert_eq!(
-        total, 161,
-        "Expected 100% pass across all 161 cases in all 12 Conformance Suites"
+    assert!(
+        total >= 220,
+        "Expected 100% pass across >= 220 cases in all 12 Conformance Suites (M6 Gate G3), got {total}"
     );
 }
 

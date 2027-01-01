@@ -177,6 +177,88 @@
         "ratio",
         "edge-case"
       ]
+    },
+    {
+      "id": "VER-006",
+      "mode": "Verify",
+      "description": "Not-equal relational operator: 2 ≠ 3 -> TRUE",
+      "input": {
+        "expression": "2≠3"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "TRUE",
+        "outputs": {
+          "result": true
+        }
+      },
+      "tags": [
+        "verify",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "VER-007",
+      "mode": "Verify",
+      "description": "Boundary inclusive inequality: 3 ≥ 3 -> TRUE",
+      "input": {
+        "expression": "3≥3"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "TRUE",
+        "outputs": {
+          "result": true
+        }
+      },
+      "tags": [
+        "verify",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "RAT-005",
+      "mode": "Ratio",
+      "description": "Ratio Type 2 (A:B = C:X) with A = 0 raises Math ERROR",
+      "input": {
+        "ratioType": "A:B=C:X",
+        "A": 0,
+        "B": 4,
+        "C": 5
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "ratio",
+        "error",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "RAT-006",
+      "mode": "Ratio",
+      "description": "Ratio Type 1 with negative proportion: -3:6 = X:4 -> X = -2",
+      "input": {
+        "ratioType": "A:B=X:D",
+        "A": -3,
+        "B": 6,
+        "D": 4
+      },
+      "expect": {
+        "status": "ok",
+        "display": "-2",
+        "decimal": -2
+      },
+      "tags": [
+        "ratio",
+        "m6-edge",
+        "ssot-verified"
+      ]
     }
   ]
 }

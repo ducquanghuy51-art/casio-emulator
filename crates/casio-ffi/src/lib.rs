@@ -71,8 +71,27 @@ pub unsafe extern "C" fn casio_dispatch_json(
     to_c_string(&resp)
 }
 
+/// Hot-path keystroke execution by SSOT key enum code (`0..50`).
+/// Returns a UTF-8 JSON display frame string; caller must release with `casio_string_free`.
+///
 /// # Safety
-/// `ptr` must be either null or a string pointer returned by `casio_dispatch_json` / `casio_version`.
+/// `handle` must be either null or a valid pointer from `casio_new`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn casio_press_key(
+    handle: *mut CasioHandle,
+    key_enum: u8,
+) -> *mut c_char {
+    let Some(h) = (unsafe { handle.as_mut() }) else {
+        return to_c_string(
+            r#"{"status":"error","errorCode":"Argument ERROR","detail":"null handle"}"#,
+        );
+    };
+    let resp = h.session.press_key_code(key_enum);
+    to_c_string(&resp)
+}
+
+/// # Safety
+/// `ptr` must be either null or a string pointer returned by `casio_dispatch_json` / `casio_press_key` / `casio_version`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn casio_string_free(ptr: *mut c_char) {
     if !ptr.is_null() {
@@ -115,11 +134,27 @@ mod tests {
         assert!(resp.contains("Casio fx-580VN X"));
         unsafe { casio_string_free(resp_ptr) };
 
+        // Hot-path casio_press_key (0 = KEY_SHIFT) and invalid code (255)
+        let pk_ptr = unsafe { casio_press_key(handle, 0) };
+        let pk_str = unsafe { CStr::from_ptr(pk_ptr) }.to_str().unwrap();
+        assert!(pk_str.contains("\"status\":\"ok\""));
+        unsafe { casio_string_free(pk_ptr) };
+
+        let bad_pk = unsafe { casio_press_key(handle, 255) };
+        let bad_str = unsafe { CStr::from_ptr(bad_pk) }.to_str().unwrap();
+        assert!(bad_str.contains("Argument ERROR"));
+        unsafe { casio_string_free(bad_pk) };
+
         // Null pointer resilience
         let null_resp = unsafe { casio_dispatch_json(ptr::null_mut(), req.as_ptr()) };
         let null_str = unsafe { CStr::from_ptr(null_resp) }.to_str().unwrap();
         assert!(null_str.contains("Argument ERROR"));
         unsafe { casio_string_free(null_resp) };
+
+        let null_pk = unsafe { casio_press_key(ptr::null_mut(), 0) };
+        let null_pk_str = unsafe { CStr::from_ptr(null_pk) }.to_str().unwrap();
+        assert!(null_pk_str.contains("Argument ERROR"));
+        unsafe { casio_string_free(null_pk) };
 
         unsafe { casio_reset_all(handle) };
         unsafe { casio_free(handle) };

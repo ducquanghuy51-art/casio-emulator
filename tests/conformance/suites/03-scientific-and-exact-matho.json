@@ -395,6 +395,128 @@
         "pol-rec",
         "quirk"
       ]
+    },
+    {
+      "id": "TRIG-007",
+      "mode": "Calculate",
+      "description": "Exact trig at 15° special angle in MathO: sin(15°) = (√6-√2)/4",
+      "setup": {
+        "inputOutput": "MathI/MathO",
+        "angleUnit": "Degree"
+      },
+      "input": {
+        "expression": "sin(15)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.2588190451,
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "trig",
+        "matho",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "TRIG-008",
+      "mode": "Calculate",
+      "description": "Tangent singularity at 90° raises Math ERROR",
+      "setup": {
+        "angleUnit": "Degree"
+      },
+      "input": {
+        "expression": "tan(90)"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "trig",
+        "error",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "TRIG-009",
+      "mode": "Calculate",
+      "description": "Gradian angle unit exact evaluation: sin(50 Gra) = √2/2",
+      "setup": {
+        "inputOutput": "MathI/MathO",
+        "angleUnit": "Gradian"
+      },
+      "input": {
+        "expression": "sin(50)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0.7071067812,
+        "tolerance": 1e-9
+      },
+      "tags": [
+        "trig",
+        "gradian",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "LOG-003",
+      "mode": "Calculate",
+      "description": "Natural log of zero raises Math ERROR",
+      "input": {
+        "expression": "ln(0)"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "log",
+        "error",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "HYP-004",
+      "mode": "Calculate",
+      "description": "Inverse hyperbolic atanh(1) pole raises Math ERROR",
+      "input": {
+        "expression": "atanh(1)"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "hyperbolic",
+        "error",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "POW-005",
+      "mode": "Calculate",
+      "description": "Negative base with even-numerator odd-denominator rational exponent: (-8)^(2/3) = 4",
+      "input": {
+        "expression": "(-8)^(2/3)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "4",
+        "decimal": 4
+      },
+      "tags": [
+        "power",
+        "negative-base",
+        "m6-edge",
+        "ssot-verified"
+      ]
     }
   ]
 }

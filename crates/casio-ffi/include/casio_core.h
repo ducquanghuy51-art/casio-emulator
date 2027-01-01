@@ -21,7 +21,10 @@ void casio_reset_all(CasioHandle* handle);
 /** Dispatches a UTF-8 JSON command; caller must release returned string with casio_string_free. */
 char* casio_dispatch_json(CasioHandle* handle, const char* req_json);
 
-/** Releases any string allocated by casio_dispatch_json or casio_version (no-op on NULL). */
+/** Hot-path keystroke by SSOT enum code (0..50); caller must release returned string with casio_string_free. */
+char* casio_press_key(CasioHandle* handle, uint8_t key_enum);
+
+/** Releases any string allocated by casio_dispatch_json, casio_press_key, or casio_version (no-op on NULL). */
 void casio_string_free(char* ptr);
 
 /** Returns engine SemVer string; caller must release with casio_string_free. */

@@ -213,6 +213,120 @@
         "conversion",
         "pressure"
       ]
+    },
+    {
+      "id": "CONST-006",
+      "mode": "Calculate",
+      "description": "CODATA 2014 Avogadro constant NA = 6.022140857e23",
+      "input": {
+        "expression": "CONST(NA)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 6.022140857e+23,
+        "tolerance": 1000000000000000
+      },
+      "tags": [
+        "constant",
+        "codata2014",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "CONST-007",
+      "mode": "Calculate",
+      "description": "CODATA 2014 Boltzmann constant k = 1.38064852e-23",
+      "input": {
+        "expression": "CONST(k)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 1.38064852e-23,
+        "tolerance": 1e-31
+      },
+      "tags": [
+        "constant",
+        "codata2014",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "CONST-008",
+      "mode": "Calculate",
+      "description": "CODATA 2014 Molar gas constant R = 8.3144598",
+      "input": {
+        "expression": "CONST(R)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 8.3144598,
+        "tolerance": 1e-7
+      },
+      "tags": [
+        "constant",
+        "codata2014",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "CONV-008",
+      "mode": "Calculate",
+      "description": "Affine temperature conversion: 0 °C▸°F = 32",
+      "input": {
+        "expression": "0 CONV(C>F)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "32",
+        "decimal": 32
+      },
+      "tags": [
+        "conversion",
+        "temperature",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "CONV-009",
+      "mode": "Calculate",
+      "description": "Affine temperature conversion: 100 °C▸°F = 212",
+      "input": {
+        "expression": "100 CONV(C>F)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "212",
+        "decimal": 212
+      },
+      "tags": [
+        "conversion",
+        "temperature",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "CONV-010",
+      "mode": "Calculate",
+      "description": "Length conversion: 1 in▸cm = 2.54 exact",
+      "input": {
+        "expression": "1 CONV(in>cm)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 2.54,
+        "tolerance": 1e-12
+      },
+      "tags": [
+        "conversion",
+        "length",
+        "m6-edge",
+        "ssot-verified"
+      ]
     }
   ]
 }

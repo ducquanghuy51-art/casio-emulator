@@ -122,9 +122,9 @@ fn native_conformance_m3_nine_suites_124_cases() {
             }
         }
     }
-    assert_eq!(
-        total, 124,
-        "Expected all 124 cases across the 9 cumulative M3 suites (95 M2 + 10 Complex + 8 Base-N + 11 Mat/Vct)"
+    assert!(
+        total >= 124,
+        "Expected at least 124 cases across the 9 cumulative M3 suites, got {total}"
     );
 }
 

@@ -115,7 +115,10 @@ fn native_conformance_m2_six_suites_95_cases() {
             }
         }
     }
-    assert_eq!(total, 95, "Expected all 95 cases across the 6 M2 suites");
+    assert!(
+        total >= 95,
+        "Expected at least 95 cases across the 6 M2 suites, got {total}"
+    );
 }
 
 #[test]

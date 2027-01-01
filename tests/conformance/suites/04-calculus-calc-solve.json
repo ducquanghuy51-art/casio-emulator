@@ -280,6 +280,96 @@
         "solve",
         "error"
       ]
+    },
+    {
+      "id": "INT-005",
+      "mode": "Calculate",
+      "description": "Definite integral of odd function on symmetric interval: ∫_{-1}^1 x^3 dx = 0",
+      "input": {
+        "expression": "integrate(x^3,-1,1)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 0,
+        "tolerance": 1e-10
+      },
+      "tags": [
+        "integral",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "INT-006",
+      "mode": "Calculate",
+      "description": "Definite integral of 1/x from 1 to e equals 1",
+      "input": {
+        "expression": "integrate(1/x,1,e)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 1,
+        "tolerance": 1e-7
+      },
+      "tags": [
+        "integral",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "DIFF-003",
+      "mode": "Calculate",
+      "description": "Numerical derivative of e^x at x = 0 equals 1",
+      "input": {
+        "expression": "diff(e^x,0)"
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 1,
+        "tolerance": 1e-8
+      },
+      "tags": [
+        "derivative",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "SUM-003",
+      "mode": "Calculate",
+      "description": "Sum of squares Σ_{x=1}^{10} x^2 = 385",
+      "input": {
+        "expression": "sum(x^2,1,10)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "385",
+        "decimal": 385
+      },
+      "tags": [
+        "summation",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "PROD-002",
+      "mode": "Calculate",
+      "description": "Product ∏_{x=1}^6 x = 720 (6!)",
+      "input": {
+        "expression": "prod(x,1,6)"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "720",
+        "decimal": 720
+      },
+      "tags": [
+        "product",
+        "m6-edge",
+        "ssot-verified"
+      ]
     }
   ]
 }

@@ -161,6 +161,109 @@
         "base-n",
         "error"
       ]
+    },
+    {
+      "id": "BASE-009",
+      "mode": "Base-N",
+      "description": "32-bit signed positive overflow: 2147483647 + 1 raises Math ERROR",
+      "input": {
+        "base": "DEC",
+        "expression": "2147483647+1"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "base-n",
+        "overflow",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "BASE-010",
+      "mode": "Base-N",
+      "description": "32-bit signed negative overflow: -2147483648 - 1 raises Math ERROR",
+      "input": {
+        "base": "DEC",
+        "expression": "-2147483648-1"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "base-n",
+        "overflow",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "BASE-011",
+      "mode": "Base-N",
+      "description": "Base-N integer division truncates toward zero: -7 ÷ 2 = -3",
+      "input": {
+        "base": "DEC",
+        "expression": "-7÷2"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "-3",
+        "outputs": {
+          "DEC": -3
+        }
+      },
+      "tags": [
+        "base-n",
+        "division",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "BASE-012",
+      "mode": "Base-N",
+      "description": "Base-N division by zero raises Math ERROR",
+      "input": {
+        "base": "DEC",
+        "expression": "10÷0"
+      },
+      "expect": {
+        "status": "error",
+        "errorCode": "Math ERROR"
+      },
+      "tags": [
+        "base-n",
+        "error",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "BASE-013",
+      "mode": "Base-N",
+      "description": "Bitwise Not(0) equals -1 (HEX FFFFFFFF)",
+      "input": {
+        "base": "DEC",
+        "expression": "Not(0)",
+        "convertTo": "HEX"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "FFFFFFFF",
+        "outputs": {
+          "DEC": -1,
+          "HEX": "FFFFFFFF"
+        }
+      },
+      "tags": [
+        "base-n",
+        "bitwise",
+        "m6-edge",
+        "ssot-verified"
+      ]
     }
   ]
 }

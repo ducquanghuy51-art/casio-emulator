@@ -276,6 +276,107 @@
         "complex",
         "error"
       ]
+    },
+    {
+      "id": "FMT-008",
+      "mode": "Calculate",
+      "description": "Sci 3 formatting: 12345 displays 1.23×10^4",
+      "setup": {
+        "inputOutput": "MathI/DecimalO",
+        "numberFormat": {
+          "kind": "Sci",
+          "digits": 3
+        }
+      },
+      "input": {
+        "expression": "12345"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "1.23×10^4",
+        "decimal": 12345
+      },
+      "tags": [
+        "format",
+        "sci",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "FMT-009",
+      "mode": "Calculate",
+      "description": "Decimal Mark Comma formats 1.5 as 1,5",
+      "setup": {
+        "inputOutput": "MathI/DecimalO",
+        "decimalMark": "Comma"
+      },
+      "input": {
+        "expression": "3÷2"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "1,5",
+        "decimal": 1.5
+      },
+      "tags": [
+        "format",
+        "decimal-mark",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "MEM-004",
+      "mode": "Calculate",
+      "description": "Variable store via sequence sto -> recall in expression: STO A = 7, 2A+1 = 15",
+      "input": {
+        "action": "sequence",
+        "steps": [
+          {
+            "op": "sto",
+            "var": "A",
+            "expression": "3+4"
+          },
+          {
+            "op": "eval",
+            "expression": "2A+1"
+          }
+        ]
+      },
+      "expect": {
+        "status": "ok",
+        "decimal": 15,
+        "memory": {
+          "A": 7,
+          "Ans": 15
+        }
+      },
+      "tags": [
+        "memory",
+        "sto",
+        "m6-edge",
+        "ssot-verified"
+      ]
+    },
+    {
+      "id": "STK-003",
+      "mode": "Calculate",
+      "description": "Valid 10-level nested parentheses succeeds without Stack ERROR",
+      "input": {
+        "expression": "((((((((((1+1))))))))))"
+      },
+      "expect": {
+        "status": "ok",
+        "display": "2",
+        "decimal": 2
+      },
+      "tags": [
+        "stack",
+        "boundary",
+        "m6-edge",
+        "ssot-verified"
+      ]
     }
   ]
 }

@@ -1130,12 +1130,33 @@ impl ConformanceSession {
                 None => error_value(CasioErrorCode::ArgumentError, "missing 'testCase' object")
                     .to_json_string(),
             },
+            "evaluate" => match parsed.get("expression").and_then(JsonValue::as_str) {
+                Some(expr) => {
+                    let mut input_map = BTreeMap::new();
+                    input_map.insert("expression".to_string(), JsonValue::String(expr.to_string()));
+                    let mut tc_map = BTreeMap::new();
+                    tc_map.insert("input".to_string(), JsonValue::Object(input_map));
+                    self.execute_conformance_case(&JsonValue::Object(tc_map))
+                        .to_json_string()
+                }
+                None => error_value(CasioErrorCode::ArgumentError, "missing 'expression' string")
+                    .to_json_string(),
+            },
             "press_key" => match parsed.get("key").and_then(JsonValue::as_str) {
                 Some(key_id) => match self.engine.press_key(key_id) {
                     Ok(_) => self.engine_frame_json(),
                     Err(e) => error_value(e.code, &e.to_string()).to_json_string(),
                 },
                 None => error_value(CasioErrorCode::ArgumentError, "missing 'key' string")
+                    .to_json_string(),
+            },
+            "press_key_code" => match parsed.get("code").and_then(JsonValue::as_i64) {
+                Some(raw) => match u8::try_from(raw) {
+                    Ok(code) => self.press_key_code(code),
+                    Err(_) => error_value(CasioErrorCode::ArgumentError, "key code out of u8 range")
+                        .to_json_string(),
+                },
+                None => error_value(CasioErrorCode::ArgumentError, "missing integer 'code'")
                     .to_json_string(),
             },
             "run_keystrokes" => match parsed.get("keystrokes").and_then(JsonValue::as_array) {
@@ -1162,6 +1183,15 @@ impl ConformanceSession {
                 &format!("unknown command '{other}'"),
             )
             .to_json_string(),
+        }
+    }
+
+    /// Hot-path keystroke execution by SSOT enum code (`0..50`), returning the
+    /// serialized display frame JSON (shared by C ABI `casio_press_key` and WASM).
+    pub fn press_key_code(&mut self, code: u8) -> String {
+        match self.engine.press_key_code(code) {
+            Ok(_) => self.engine_frame_json(),
+            Err(e) => error_value(e.code, &e.to_string()).to_json_string(),
         }
     }
 
