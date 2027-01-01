@@ -279,18 +279,34 @@ pub fn eval_complex_expression(
     })
 }
 
+fn format_complex_component(
+    v: Dec24,
+    setup: &crate::state::SetupState,
+) -> Result<String, CasioError> {
+    if setup.input_output.is_math_output() {
+        let plain = v.to_plain_string(15);
+        if let Some(rat) = ExactRational::from_decimal_str(&plain)
+            && rat.den() > 1
+            && rat.den() <= 10_000
+        {
+            return format_real(&RealValue::from_rational(rat)?, setup);
+        }
+    }
+    format_real(&RealValue::from_dec(v), setup)
+}
+
 fn format_rect_display(
     val: ComplexVal,
     setup: &crate::state::SetupState,
 ) -> Result<String, CasioError> {
     if val.im.is_zero() {
-        return format_real(&RealValue::from_dec(val.re), setup);
+        return format_complex_component(val.re, setup);
     }
     let im_abs = val.im.abs();
     let im_part = if im_abs == Dec24::ONE {
         "i".to_string()
     } else {
-        format!("{}i", format_real(&RealValue::from_dec(im_abs), setup)?)
+        format!("{}i", format_complex_component(im_abs, setup)?)
     };
     if val.re.is_zero() {
         if val.im.is_negative() {
@@ -299,7 +315,7 @@ fn format_rect_display(
             Ok(im_part)
         }
     } else {
-        let re_str = format_real(&RealValue::from_dec(val.re), setup)?;
+        let re_str = format_complex_component(val.re, setup)?;
         let sign = if val.im.is_negative() { "-" } else { "+" };
         Ok(format!("{re_str}{sign}{im_part}"))
     }

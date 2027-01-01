@@ -11,6 +11,7 @@
 //! is compiled directly from `casio-fx580vnx-kb/02-core-data/` via `build.rs`.
 
 pub mod conformance;
+pub mod controller;
 pub mod formatter;
 pub mod json;
 pub mod kernel;

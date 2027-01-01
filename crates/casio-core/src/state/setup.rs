@@ -194,10 +194,10 @@ impl SetupState {
                         }
                     };
                 }
-                "statFreq" | "stat_freq" => {
+                "statFreq" | "stat_freq" | "statistics_freq" => {
                     self.stat_freq = parse_on_off(val, "statFreq")?;
                 }
-                "eqnComplexRoots" | "eqn_complex_roots" => {
+                "eqnComplexRoots" | "eqn_complex_roots" | "equation_complex" => {
                     self.eqn_complex_roots = parse_on_off(val, "eqnComplexRoots")?;
                 }
                 "tableMode" | "table_mode" => {

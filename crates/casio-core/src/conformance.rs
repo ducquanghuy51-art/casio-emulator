@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::controller::CalcEngine;
 use crate::json::{JsonValue, parse_json};
 use crate::kernel::arithmetic_ext::{dec_to_dms, format_prime_factors, prime_factorize};
 use crate::kernel::dec24::Dec24;
@@ -33,21 +34,25 @@ use crate::types::{BaseNRadix, CalcMode, CasioError, CasioErrorCode, MatSlot, Va
 #[derive(Debug, Default)]
 pub struct ConformanceSession {
     pub state: MachineState,
+    pub engine: CalcEngine,
 }
 
 impl ConformanceSession {
     pub fn new() -> Self {
         Self {
             state: MachineState::new(),
+            engine: CalcEngine::new(),
         }
     }
 
     pub fn reset_all(&mut self) {
         self.state.reset(ResetKind::InitializeAll);
+        self.engine.reset_all();
     }
 
     pub fn apply_setup(&mut self, setup: &JsonValue) -> Result<(), CasioError> {
-        self.state.setup.apply_json(setup)
+        self.state.setup.apply_json(setup)?;
+        self.engine.apply_setup(setup)
     }
 
     pub fn set_mode(&mut self, mode_name: &str) -> Result<(), CasioError> {
@@ -58,6 +63,7 @@ impl ConformanceSession {
             )
         })?;
         self.state.switch_mode(mode);
+        self.engine.set_mode_direct(mode);
         Ok(())
     }
 
@@ -1124,12 +1130,87 @@ impl ConformanceSession {
                 None => error_value(CasioErrorCode::ArgumentError, "missing 'testCase' object")
                     .to_json_string(),
             },
+            "press_key" => match parsed.get("key").and_then(JsonValue::as_str) {
+                Some(key_id) => match self.engine.press_key(key_id) {
+                    Ok(_) => self.engine_frame_json(),
+                    Err(e) => error_value(e.code, &e.to_string()).to_json_string(),
+                },
+                None => error_value(CasioErrorCode::ArgumentError, "missing 'key' string")
+                    .to_json_string(),
+            },
+            "run_keystrokes" => match parsed.get("keystrokes").and_then(JsonValue::as_array) {
+                Some(arr) => {
+                    for k in arr {
+                        let Some(kid) = k.as_str() else {
+                            return error_value(
+                                CasioErrorCode::ArgumentError,
+                                "keystrokes must be strings",
+                            )
+                            .to_json_string();
+                        };
+                        if let Err(e) = self.engine.press_key(kid) {
+                            return error_value(e.code, &e.to_string()).to_json_string();
+                        }
+                    }
+                    self.engine_frame_json()
+                }
+                None => error_value(CasioErrorCode::ArgumentError, "missing 'keystrokes' array")
+                    .to_json_string(),
+            },
             other => error_value(
                 CasioErrorCode::ArgumentError,
                 &format!("unknown command '{other}'"),
             )
             .to_json_string(),
         }
+    }
+
+    fn engine_frame_json(&self) -> String {
+        let frame = self.engine.display_frame();
+        let mut map = BTreeMap::new();
+        map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+        map.insert(
+            "mode".to_string(),
+            JsonValue::String(frame.mode.conformance_name().to_string()),
+        );
+        map.insert(
+            "inputLine".to_string(),
+            JsonValue::String(frame.input_line),
+        );
+        map.insert(
+            "display".to_string(),
+            JsonValue::String(self.engine.last_display.clone()),
+        );
+        if let Some(d) = self.engine.last_decimal {
+            map.insert("decimal".to_string(), JsonValue::Number(d));
+        }
+        map.insert(
+            "screens".to_string(),
+            JsonValue::Array(
+                self.engine
+                    .all_result_screens()
+                    .into_iter()
+                    .map(JsonValue::String)
+                    .collect(),
+            ),
+        );
+        if let Some(code) = frame.error_code {
+            map.insert(
+                "errorCode".to_string(),
+                JsonValue::String(code.as_str().to_string()),
+            );
+        }
+        map.insert(
+            "indicators".to_string(),
+            JsonValue::Array(
+                frame
+                    .indicators
+                    .into_iter()
+                    .map(|id| JsonValue::String(id.ssot_id().to_string()))
+                    .collect(),
+            ),
+        );
+        JsonValue::Object(map).to_json_string()
     }
 
     fn state_snapshot_json(&self) -> String {

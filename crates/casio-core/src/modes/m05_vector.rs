@@ -270,7 +270,7 @@ fn format_vector_display(
     for &val in &v.data[..(v.dim as usize)] {
         parts.push(format_real(&RealValue::from_dec(val), setup)?);
     }
-    Ok(format!("[{}]", parts.join(",")))
+    Ok(format!("[{}]", parts.join(", ")))
 }
 
 fn eval_node(
