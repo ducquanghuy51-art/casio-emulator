@@ -28,8 +28,8 @@
       "material": "Glossy piano-black recessed bevel frame"
     },
     "lcd_stn": {
-      "background_hex": "#D6E5DA",
-      "background_edge_shadow_hex": "#C3D3C7",
+      "background_hex": "#D7E3D7",
+      "background_edge_shadow_hex": "#CBD9CB",
       "pixel_ink_hex": "#000100",
       "pixel_ghost_rgba": "rgba(0, 1, 0, 0.05)"
     }
@@ -51,36 +51,36 @@
       "material": "Sculpted elliptical 4-petal chrome ring with matte black oval dish"
     },
     "scientific_dark": {
-      "fill_hex": "#343838",
-      "top_bevel_hex": "#4A4E52",
-      "bottom_bevel_hex": "#1B1D20",
-      "recess_hex": "#121316"
+      "fill_hex": "#101010",
+      "top_bevel_hex": "#25272A",
+      "bottom_bevel_hex": "#090A0B",
+      "recess_hex": "#0D0E10"
     },
     "numeric_silver_white": {
-      "fill_top_hex": "#F0EFF2",
-      "fill_mid_hex": "#DBDADD",
-      "fill_bottom_hex": "#C4C3C7",
-      "legend_ink_hex": "#141518"
+      "fill_top_hex": "#F5F3F6",
+      "fill_mid_hex": "#F0EBEF",
+      "fill_bottom_hex": "#E2DFE3",
+      "legend_ink_hex": "#1C1D20"
     },
     "del_ac_royal_blue": {
-      "fill_top_hex": "#3459BE",
-      "fill_mid_hex": "#2245A3",
-      "fill_bottom_hex": "#1A3582",
+      "fill_top_hex": "#5283FF",
+      "fill_mid_hex": "#4275FF",
+      "fill_bottom_hex": "#3366EE",
       "legend_ink_hex": "#FFFFFF"
     }
   },
   "branding_and_ink_layers": {
-    "brand_casio_white": { "hex": "#F5F6F8", "raw_sampled_hex": "#FFFFFF" },
-    "brand_fx580vnx_white": { "hex": "#E8EAEE", "raw_sampled_hex": "#EBECEF" },
+    "brand_casio_white": { "hex": "#FFFFFF", "raw_sampled_hex": "#FFFFFF" },
+    "brand_fx580vnx_white": { "hex": "#F2F4F7", "raw_sampled_hex": "#EBECEF" },
     "brand_classwiz_pink": {
-      "hex": "#B6667E",
-      "raw_sampled_hex": "#8E6573",
-      "note": "Raw 1px stroke on dark carbon blends with #313131 in JPEG; #B6667E reproduces the visible muted rose-magenta print on real hardware and matches z1-header-bezel.png"
+      "hex": "#F9758A",
+      "raw_sampled_hex": "#F9758A",
+      "note": "Sampled directly from faceplate-emulator-hires.png (DES-003 R1); crisp coral-pink ClassWiz brand print"
     },
     "ink_main_white": { "hex": "#FFFFFF", "raw_sampled_hex": "#FFFFFF" },
-    "ink_shift_yellow": { "hex": "#D5C38A", "raw_sampled_hex": "#B8B195", "note": "Warm champagne-gold Casio ClassWiz SHIFT print" },
-    "ink_alpha_pink_red": { "hex": "#C66C85", "raw_sampled_hex": "#8A6171", "note": "ClassWiz rose-pink ALPHA print" },
-    "ink_complex_purple": { "hex": "#8771D6", "raw_sampled_hex": "#594987", "note": "Complex mode violet ink (i, angle brackets)" },
-    "ink_basen_blue": { "hex": "#6BA3D6", "raw_sampled_hex": "#5C7F9D", "note": "Base-N cyan-blue ink (DEC/HEX/BIN/OCT, [A]-[F] brackets)" }
+    "ink_shift_yellow": { "hex": "#F4DF6A", "raw_sampled_hex": "#F4DF6A", "note": "Sampled directly from faceplate-emulator-hires.png (DES-003 R1); crisp golden-yellow SHIFT print" },
+    "ink_alpha_pink_red": { "hex": "#EB838C", "raw_sampled_hex": "#EB838C", "note": "Sampled directly from faceplate-emulator-hires.png (DES-003 R1); crisp coral-pink ALPHA print" },
+    "ink_complex_purple": { "hex": "#9A86E9", "raw_sampled_hex": "#9A86E9", "note": "Sampled directly from faceplate-emulator-hires.png (DES-003 R1); crisp lavender-violet Complex ink" },
+    "ink_basen_blue": { "hex": "#589CE3", "raw_sampled_hex": "#589CE3", "note": "Sampled directly from faceplate-emulator-hires.png (DES-003 R1); crisp sky-blue Base-N ink" }
   }
 }

@@ -54,8 +54,8 @@
       });
 
       if (verifyMode) {
-        // Pure orthographic reference render (8:Table MENU matching faceplate-ortho-raw.png)
-        ui.renderLcd(null, { verifyRefScreen: true });
+        const verifyScreen = params.get("screen") === "calc" ? "calc" : true;
+        ui.renderLcd(null, { verifyRefScreen: verifyScreen });
         window.__CASIO_VERIFY_READY__ = true;
         return;
       }

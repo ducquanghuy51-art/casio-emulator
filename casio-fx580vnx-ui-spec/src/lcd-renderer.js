@@ -44,19 +44,18 @@ function renderStatusBar(container, indicators, scroll, ink, bg) {
   if (active.has("IND_STO")) {
     g.append(el("text", { x: 42, y: 7.8, "text-anchor": "middle", fill: ink, "font-family": "Arial, sans-serif", "font-size": "6.8", "font-weight": "700" }, "STO"));
   }
-  // Slot 5: MathI radical icon √□ (authentic ClassWiz pixel glyph)
+  // Slot 5: MathI radical + square + diagonal pencil icon √□✎ (authentic ClassWiz glyph from faceplate-emulator-hires.png)
   if (active.has("IND_MATH")) {
     g.append(
-      el("path", { d: "M 54,6.1 L 55.6,6.1 L 57.1,8.5 L 59.3,1.8 L 66.2,1.8", fill: "none", stroke: ink, "stroke-width": "1.1", "stroke-linejoin": "round" }),
-      el("rect", { x: 60.4, y: 3.4, width: 4.8, height: 4.8, fill: "none", stroke: ink, "stroke-width": "0.95" })
+      el("use", { href: "#lcd-ind-math", x: 52.5, y: 0.4, width: 17.5, height: 9.6, color: ink })
     );
   }
-  // Slot 6: Angle unit [D] / [R] / [G] outlined box
+  // Slot 6: Angle unit [D] / [R] / [G] crisp outlined box
   const angleGlyph = active.has("IND_DEG") ? "D" : (active.has("IND_RAD") ? "R" : (active.has("IND_GRA") ? "G" : null));
   if (angleGlyph) {
     g.append(
-      el("rect", { x: 70.5, y: 1.0, width: 9.2, height: 8.2, fill: "none", stroke: ink, "stroke-width": "1.0", rx: 0.7 }),
-      el("text", { x: 75.1, y: 7.7, "text-anchor": "middle", fill: ink, "font-family": "Arial, sans-serif", "font-size": "7.3", "font-weight": "700" }, angleGlyph)
+      el("rect", { x: 72.5, y: 1.0, width: 8.8, height: 8.2, fill: "none", stroke: ink, "stroke-width": "1.2", rx: 0.4, "shape-rendering": "crispEdges" }),
+      el("text", { x: 76.9, y: 7.75, "text-anchor": "middle", fill: ink, "font-family": "Arial, Helvetica, sans-serif", "font-size": "7.3", "font-weight": "800" }, angleGlyph)
     );
   }
   // Slot 7: FIX / SCI
@@ -183,7 +182,13 @@ export function renderDisplayFrame(svgContainer, frame, lcdTokens, options = {})
   const ink = lcdTokens.hardware_matrix.pixel_ink_hex;
   const bg = lcdTokens.hardware_matrix.background_hex;
 
-  // Verification reference mode (B8 full-chassis diff against faceplate-ortho-raw.png)
+  // Verification reference mode:
+  //   - true   -> 8:Table MENU matching faceplate-ortho-raw.png (Gate V4)
+  //   - "calc" -> idle Calculate status bar (IND_MATH + IND_DEG) matching faceplate-emulator-hires.png
+  if (options.verifyRefScreen === "calc") {
+    renderStatusBar(svgContainer, ["IND_MATH", "IND_DEG"], { up: false, down: false }, ink, bg);
+    return;
+  }
   if (options.verifyRefScreen) {
     renderMainMenuGrid(svgContainer, lcdTokens, "8", [], ink, bg);
     return;

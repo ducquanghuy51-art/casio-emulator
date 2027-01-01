@@ -47,38 +47,38 @@ function cornerBracketsPath(cx, yTop, halfW, h) {
   const xl = cx - halfW;
   const xr = cx + halfW;
   const yb = yTop + h;
-  return `M ${(xl + 1.6).toFixed(1)},${yTop.toFixed(1)} H ${xl.toFixed(1)} V ${yb.toFixed(1)} M ${(xr - 1.6).toFixed(1)},${yTop.toFixed(1)} H ${xr.toFixed(1)} V ${yb.toFixed(1)}`;
+  return `M ${(xl + 1.65).toFixed(1)},${yTop.toFixed(1)} H ${xl.toFixed(1)} V ${yb.toFixed(1)} M ${(xr - 1.65).toFixed(1)},${yTop.toFixed(1)} H ${xr.toFixed(1)} V ${yb.toFixed(1)}`;
 }
 
 // Per-symbol natural bounding layout inside standard keycap & legend zones (in 268x569 ref units)
 const FACE_GLYPH_BOX = {
-  "glyph-integral": [23.5, 14.2, 4.5, 1.8],
-  "glyph-math-x":   [16.8, 13.6, 8.0, 1.8],
-  "glyph-frac":     [22.0, 15.2, 5.1, 1.5],
-  "glyph-sqrt":     [24.0, 14.8, 4.1, 1.5],
-  "glyph-x2":       [22.0, 15.2, 5.1, 1.5],
-  "glyph-xpow":     [23.2, 15.2, 4.5, 1.5],
-  "glyph-logbase":  [28.0, 14.8, 2.2, 1.7],
-  "glyph-dms":      [26.0, 15.0, 3.1, 1.6],
-  "glyph-xinv":     [24.0, 15.0, 4.1, 1.6],
-  "glyph-sd":       [28.0, 14.8, 2.1, 1.7],
+  "glyph-integral": [25.6, 15.6, 3.6, 1.3],
+  "glyph-math-x":   [18.8, 15.0, 7.0, 1.4],
+  "glyph-frac":     [24.4, 16.4, 3.9, 0.9],
+  "glyph-sqrt":     [26.2, 16.0, 3.0, 1.0],
+  "glyph-x2":       [24.4, 16.4, 3.9, 0.9],
+  "glyph-xpow":     [25.6, 16.4, 3.3, 0.9],
+  "glyph-logbase":  [29.8, 15.8, 1.2, 1.2],
+  "glyph-dms":      [27.8, 16.0, 2.2, 1.1],
+  "glyph-xinv":     [26.2, 16.2, 3.0, 1.0],
+  "glyph-sd":       [29.6, 15.8, 1.3, 1.2],
 };
 
 const LEGEND_GLYPH_BOX = {
-  "glyph-deriv":        [18.0, 10.5, 2.0, -13.3],
-  "glyph-sum":          [13.5, 10.8, 2.0, -13.6],
-  "glyph-prod":         [13.5, 10.8, 17.0, -13.6],
-  "glyph-mixed-frac":   [15.5, 10.6, 0.8, -11.8],
-  "glyph-cbrt":         [16.0, 10.4, 0.5, -11.6],
-  "glyph-recur":        [13.0, 9.0, 18.6, -10.6],
-  "glyph-x3":           [13.0, 9.2, 1.4, -10.8],
-  "glyph-nthroot":      [16.0, 10.2, 0.4, -11.5],
-  "glyph-10pow":        [14.5, 9.4, 0.6, -10.8],
-  "glyph-epow":         [12.2, 9.4, 1.0, -10.8],
-  "glyph-xfact":        [13.2, 9.2, 2.2, -10.8],
-  "glyph-angle":        [9.2,  8.2, 3.2, -10.2],
-  "glyph-eng-left":     [9.2,  8.2, 14.4, -10.2],
-  "glyph-mixed-toggle": [21.2, 9.8, 0.0, -11.4],
+  "glyph-deriv":        [19.8, 12.2, 1.4, -14.6],
+  "glyph-sum":          [15.4, 13.6, 1.2, -15.6],
+  "glyph-prod":         [15.4, 13.6, 17.2, -15.6],
+  "glyph-mixed-frac":   [17.4, 11.8, 0.2, -12.6],
+  "glyph-cbrt":         [17.6, 11.4, 0.0, -12.4],
+  "glyph-recur":        [14.2, 10.0, 18.2, -11.4],
+  "glyph-x3":           [14.4, 10.2, 0.6, -11.6],
+  "glyph-nthroot":      [17.6, 11.2, 0.0, -12.2],
+  "glyph-10pow":        [16.0, 10.4, 0.0, -11.6],
+  "glyph-epow":         [13.6, 10.4, 0.4, -11.6],
+  "glyph-xfact":        [14.6, 10.2, 1.4, -11.6],
+  "glyph-angle":        [9.8,  8.8,  2.8, -11.0],
+  "glyph-eng-left":     [10.2, 9.0,  14.0, -11.0],
+  "glyph-mixed-toggle": [23.0, 10.8, -0.8, -12.0],
 };
 
 function parseDefsFromSvgText(svgText) {
@@ -132,9 +132,9 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
     </linearGradient>
     <linearGradient id="lcdGlassGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="${palette.surfaces.lcd_stn.background_edge_shadow_hex}"/>
-      <stop offset="8%" stop-color="${palette.surfaces.lcd_stn.background_hex}"/>
-      <stop offset="92%" stop-color="${palette.surfaces.lcd_stn.background_hex}"/>
-      <stop offset="100%" stop-color="#C8D7CC"/>
+      <stop offset="7%" stop-color="${palette.surfaces.lcd_stn.background_hex}"/>
+      <stop offset="93%" stop-color="${palette.surfaces.lcd_stn.background_hex}"/>
+      <stop offset="100%" stop-color="#CDDACE"/>
     </linearGradient>
     <linearGradient id="dpTopGrad" x1="0.1" y1="0.1" x2="0.85" y2="0.95">
       <stop offset="0%" stop-color="#F2F4F7"/><stop offset="35%" stop-color="#B6BCC4"/>
@@ -156,21 +156,22 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
       <stop offset="0%" stop-color="#1E2024"/><stop offset="100%" stop-color="#0E1013"/>
     </radialGradient>
     <linearGradient id="sciKeyGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#3E4147"/>
-      <stop offset="48%" stop-color="#2D3035"/>
-      <stop offset="100%" stop-color="#1F2125"/>
+      <stop offset="0%" stop-color="${palette.keycaps.scientific_dark.top_bevel_hex}"/>
+      <stop offset="22%" stop-color="${palette.keycaps.scientific_dark.fill_hex}"/>
+      <stop offset="86%" stop-color="${palette.keycaps.scientific_dark.fill_hex}"/>
+      <stop offset="100%" stop-color="${palette.keycaps.scientific_dark.bottom_bevel_hex}"/>
     </linearGradient>
     <linearGradient id="silverKeyGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F6F6F8"/>
-      <stop offset="18%" stop-color="#E6E5E8"/>
-      <stop offset="82%" stop-color="#DCDCE0"/>
-      <stop offset="100%" stop-color="#C8C7CC"/>
+      <stop offset="0%" stop-color="${palette.keycaps.numeric_silver_white.fill_top_hex}"/>
+      <stop offset="22%" stop-color="${palette.keycaps.numeric_silver_white.fill_mid_hex}"/>
+      <stop offset="84%" stop-color="${palette.keycaps.numeric_silver_white.fill_mid_hex}"/>
+      <stop offset="100%" stop-color="${palette.keycaps.numeric_silver_white.fill_bottom_hex}"/>
     </linearGradient>
     <linearGradient id="blueKeyGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#365DC2"/>
-      <stop offset="22%" stop-color="#274CB0"/>
-      <stop offset="82%" stop-color="#20429C"/>
-      <stop offset="100%" stop-color="#193582"/>
+      <stop offset="0%" stop-color="${palette.keycaps.del_ac_royal_blue.fill_top_hex}"/>
+      <stop offset="20%" stop-color="${palette.keycaps.del_ac_royal_blue.fill_mid_hex}"/>
+      <stop offset="84%" stop-color="${palette.keycaps.del_ac_royal_blue.fill_mid_hex}"/>
+      <stop offset="100%" stop-color="${palette.keycaps.del_ac_royal_blue.fill_bottom_hex}"/>
     </linearGradient>
     <clipPath id="clipInnerFace"><path d="${geometry.chassis.inner_faceplate_dark_path}"/></clipPath>
     `
@@ -287,12 +288,12 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
     const meta = keyMetaById.get(kid);
     const { cx, cy } = pos;
 
-    // Top printed label(s)
+    // Top printed label(s) — DES-003 R2 crisper sizing (4 metallic round buttons below stay 100% unchanged)
     if (kid === "KEY_MENU") {
-      const txt = el("text", { x: cx + 0.4, y: labelY, "text-anchor": "middle", "font-family": "Arial, Helvetica, sans-serif", "font-size": "6.1", "font-weight": "700" });
+      const txt = el("text", { x: cx + 0.4, y: labelY, "text-anchor": "middle", "font-family": "Arial, Helvetica, sans-serif", "font-size": "6.6", "font-weight": "800", "letter-spacing": "0.1" });
       txt.append(
         el("tspan", { fill: inks.ink_main_white }, "MENU"),
-        el("tspan", { dx: "1.1", fill: inks.ink_shift_yellow }, "SETUP")
+        el("tspan", { dx: "1.2", fill: inks.ink_shift_yellow }, "SETUP")
       );
       z3Group.append(txt);
     } else if (meta?.top_legends?.[0]) {
@@ -304,9 +305,9 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
           "text-anchor": "middle",
           fill: inks[leg.ink],
           "font-family": "Arial, Helvetica, sans-serif",
-          "font-size": "6.4",
-          "font-weight": "700",
-          "letter-spacing": "0.15",
+          "font-size": "7.0",
+          "font-weight": "800",
+          "letter-spacing": leg.text === "ON" ? "0.6" : "0.18",
         }, leg.text)
       );
     }
@@ -402,7 +403,7 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
         const [gw, gh, dx, dy] = LEGEND_GLYPH_BOX[leg.svg_glyph_id];
         legGroup.append(el("use", { href: `#${leg.svg_glyph_id}`, x: x + dx, y: y + dy, width: gw, height: gh, color }));
         if (leg.bracket_ink) {
-          legGroup.append(el("path", { d: cornerBracketsPath(x + dx + gw / 2, y - 5.6, 5.1, 4.1), fill: "none", stroke: inks[leg.bracket_ink], "stroke-width": "1.15", "stroke-linecap": "square" }));
+          legGroup.append(el("path", { d: cornerBracketsPath(x + dx + gw / 2, y - 6.1, 6.0, 4.9), fill: "none", stroke: inks[leg.bracket_ink], "stroke-width": "1.35", "stroke-linecap": "square" }));
         }
       } else {
         const txt = leg.text;
@@ -413,43 +414,44 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
           anchor = "middle";
         } else if (leg.align === "left") {
           if (txt === ",") { tx = x + 5.8; anchor = "middle"; }
-          else if (txt === "log") { tx = x + 3.0; anchor = "start"; }
+          else if (txt === "log") { tx = x + 2.4; anchor = "start"; }
           else if (txt === "SOLVE") { tx = x + 1.9; anchor = "start"; }
-          else { tx = x + 1.4; anchor = "start"; }
+          else { tx = x + 0.8; anchor = "start"; }
         } else {
-          if (leg.bracket_ink) { tx = x + w - 6.6; anchor = "middle"; }
-          else if (["DEC", "HEX", "BIN", "OCT"].includes(txt)) { tx = x + w - 0.6; anchor = "end"; }
+          if (leg.bracket_ink) { tx = x + w - 6.0; anchor = "middle"; }
+          else if (["DEC", "HEX", "BIN", "OCT"].includes(txt)) { tx = x + w - 0.3; anchor = "end"; }
           else if (["x", "y", "z", "M", "i"].includes(txt)) { tx = x + w - 4.0; anchor = "middle"; }
           else if (txt === ":") { tx = x + 27.3; anchor = "middle"; }
           else if (txt === "=") { tx = x + w - 2.5; anchor = "end"; }
-          else { tx = x + w - 1.2; anchor = "end"; }
+          else { tx = x + w - 0.8; anchor = "end"; }
         }
 
         if (txt.endsWith("⁻¹")) {
           const stem = txt.slice(0, -2);
-          const tNode = el("text", { x: tx, y: y - 3.4, "text-anchor": anchor, fill: color, "font-family": "Arial, sans-serif", "font-size": "6.4", "font-weight": "700" }, stem);
-          tNode.append(el("tspan", { dy: "-2.2", "font-size": "4.6" }, "−1"));
+          const tNode = el("text", { x: tx, y: y - 3.6, "text-anchor": anchor, fill: color, "font-family": "Arial, Helvetica, sans-serif", "font-size": "7.0", "font-weight": "800" }, stem);
+          tNode.append(el("tspan", { dy: "-2.3", "font-size": "5.0" }, "−1"));
           legGroup.append(tNode);
         } else if (italic) {
           legGroup.append(el("text", {
-            x: tx, y: y - 3.2, "text-anchor": anchor, fill: color,
-            "font-family": "Georgia, Times New Roman, serif", "font-style": "italic", "font-weight": "700",
-            "font-size": txt === "i" ? "8.8" : "8.4",
+            x: tx, y: y - 3.4, "text-anchor": anchor, fill: color,
+            "font-family": "Georgia, 'Times New Roman', serif", "font-style": "italic", "font-weight": "700",
+            "font-size": txt === "i" ? "9.8" : "9.4",
           }, txt));
         } else {
-          const fsize = ["RECALL", "FACT", "Abs", "log", "M−", "SOLVE"].includes(txt) ? "6.4"
-            : (["DEC", "HEX", "BIN", "OCT"].includes(txt) ? "6.3"
-              : (["A", "B", "C", "D", "E", "F", "M", "÷R"].includes(txt) ? "7.2"
-                : (txt === "=" ? "7.5" : "8.4")));
-          const yLeg = txt === ":" ? y - 4.5 : (txt === "," ? y - 3.6 : y - 3.4);
+          const fsize = txt === "SOLVE" ? "7.0"
+            : (["RECALL", "FACT", "Abs", "log", "M−"].includes(txt) ? "7.0"
+              : (["DEC", "HEX", "BIN", "OCT"].includes(txt) ? "6.9"
+                : (["A", "B", "C", "D", "E", "F", "M", "÷R"].includes(txt) ? "7.8"
+                  : (txt === "=" ? "8.6" : (txt === ":" ? "9.4" : "9.0")))));
+          const yLeg = txt === ":" ? y - 4.4 : (txt === "," ? y - 3.8 : (leg.bracket_ink ? y - 4.4 : y - 3.6));
           legGroup.append(el("text", {
             x: tx, y: yLeg, "text-anchor": anchor, fill: color,
-            "font-family": "Arial, Helvetica, sans-serif", "font-size": fsize, "font-weight": "700",
+            "font-family": "Arial, Helvetica, sans-serif", "font-size": fsize, "font-weight": "800",
           }, txt));
         }
 
         if (leg.bracket_ink) {
-          legGroup.append(el("path", { d: cornerBracketsPath(tx, y - 5.1, 4.7, 3.6), fill: "none", stroke: inks[leg.bracket_ink], "stroke-width": "1.15", "stroke-linecap": "square" }));
+          legGroup.append(el("path", { d: cornerBracketsPath(tx, y - 6.0, 5.7, 4.8), fill: "none", stroke: inks[leg.bracket_ink], "stroke-width": "1.35", "stroke-linecap": "square" }));
         }
       }
     }
@@ -457,10 +459,10 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
 
     // Interactive key well + cap
     const gKey = el("g", { class: "casio-key" });
-    gKey.append(el("path", { class: "key-well", d: roundedRectPath(x - 1.2, y - 1.2, w + 2.4, h + 2.4, ...rw), fill: "#121316", stroke: "#3F4248", "stroke-width": "0.5" }));
+    gKey.append(el("path", { class: "key-well", d: roundedRectPath(x - 1.2, y - 1.2, w + 2.4, h + 2.4, ...rw), fill: "#0D0E10", stroke: "#383B40", "stroke-width": "0.5" }));
 
     const capGroup = el("g", { class: "key-cap-group" });
-    capGroup.append(el("path", { d: roundedRectPath(x, y, w, h, ...r), fill: "url(#sciKeyGrad)", stroke: "#4C5057", "stroke-width": "0.7" }));
+    capGroup.append(el("path", { d: roundedRectPath(x, y, w, h, ...r), fill: "url(#sciKeyGrad)", stroke: "#34373D", "stroke-width": "0.65" }));
 
     if (meta.face_svg_glyph_id) {
       const [gw, gh, dx, dy] = FACE_GLYPH_BOX[meta.face_svg_glyph_id];
@@ -468,7 +470,7 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
     } else if (meta.face_label) {
       const lbl = meta.face_label;
       if (lbl === "(−)") {
-        const negT = el("text", { x: x + w / 2, y: y + 12.3, "text-anchor": "middle", fill: "#FFFFFF", "font-family": "Arial, Helvetica, sans-serif", "font-size": "10.2", "font-weight": "700" });
+        const negT = el("text", { x: x + w / 2, y: y + 12.8, "text-anchor": "middle", fill: "#FFFFFF", "font-family": "Arial, Helvetica, sans-serif", "font-size": "11.2", "font-weight": "800" });
         negT.append(
           el("tspan", {}, "("),
           el("tspan", { dx: "1.3" }, "−"),
@@ -476,11 +478,11 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
         );
         capGroup.append(negT);
       } else {
-        const fsize = ["OPTN", "CALC"].includes(lbl) ? "8.9"
-          : (["sin", "cos", "tan", "ln"].includes(lbl) ? "9.8"
-            : (["STO", "ENG", "M+"].includes(lbl) ? "9.2" : "11.2"));
-        const yOff = ["(", ")"].includes(lbl) ? 12.6 : 12.4;
-        capGroup.append(el("text", { x: x + w / 2, y: y + yOff, "text-anchor": "middle", fill: "#FFFFFF", "font-family": "Arial, Helvetica, sans-serif", "font-size": fsize, "font-weight": "700", "letter-spacing": "0.1" }, lbl));
+        const fsize = ["OPTN", "CALC"].includes(lbl) ? "9.8"
+          : (["sin", "cos", "tan", "ln"].includes(lbl) ? "10.6"
+            : (["STO", "ENG", "M+"].includes(lbl) ? "10.0" : "12.2"));
+        const yOff = ["(", ")"].includes(lbl) ? 13.0 : (["OPTN", "CALC"].includes(lbl) ? 12.7 : 12.8);
+        capGroup.append(el("text", { x: x + w / 2, y: y + yOff, "text-anchor": "middle", fill: "#FFFFFF", "font-family": "Arial, Helvetica, sans-serif", "font-size": fsize, "font-weight": "800", "letter-spacing": "0.08" }, lbl));
       }
     }
 
@@ -524,74 +526,74 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
     const rw = r.map((v) => v + 1.1);
     const ri = r.map((v) => Math.max(1.5, v - 1.2));
 
-    // Top legends
+    // Top legends (DES-003 R4 crisper sizing & high-contrast inks)
     const legGroup = el("g", { class: "key-legends" });
     for (const leg of meta.top_legends || []) {
       const color = inks[leg.ink];
       if (leg.svg_glyph_id) {
-        const gw = 11.4, gh = 7.2;
-        legGroup.append(el("use", { href: `#${leg.svg_glyph_id}`, x: x + (w - gw) / 2, y: y - 8.9, width: gw, height: gh, color }));
+        const gw = 12.8, gh = 8.0;
+        legGroup.append(el("use", { href: `#${leg.svg_glyph_id}`, x: x + (w - gw) / 2, y: y - 9.6, width: gw, height: gh, color }));
       } else {
         const txt = leg.text;
         let tx, anchor;
         if (leg.align === "center") { tx = x + w / 2; anchor = "middle"; }
         else if (leg.align === "left") {
           if (txt === "π") { tx = x + 6.5; anchor = "middle"; }
-          else if (txt === "%") { tx = x + 5.5; anchor = "middle"; }
-          else if (txt === "Ran#") { tx = x - 0.2; anchor = "start"; }
-          else { tx = x + 1.4; anchor = "start"; }
+          else if (txt === "%") { tx = x + 5.8; anchor = "middle"; }
+          else if (txt === "Ran#") { tx = x - 0.5; anchor = "start"; }
+          else { tx = x + 1.0; anchor = "start"; }
         } else {
           if (txt === "e") { tx = x + w - 6.5; anchor = "middle"; }
-          else if (["RanInt", "PreAns"].includes(txt)) { tx = x + w + 0.4; anchor = "end"; }
-          else { tx = x + w - 1.2; anchor = "end"; }
+          else if (["RanInt", "PreAns"].includes(txt)) { tx = x + w + 0.6; anchor = "end"; }
+          else { tx = x + w - 0.8; anchor = "end"; }
         }
 
         if (leg.italic_serif) {
-          legGroup.append(el("text", { x: tx, y: y - 2.9, "text-anchor": anchor, fill: color, "font-family": "Georgia, Times New Roman, serif", "font-style": "italic", "font-weight": "700", "font-size": "7.6" }, txt));
+          legGroup.append(el("text", { x: tx, y: y - 3.1, "text-anchor": anchor, fill: color, "font-family": "Georgia, 'Times New Roman', serif", "font-style": "italic", "font-weight": "700", "font-size": "8.6" }, txt));
         } else {
-          const fsize = ["Ran#", "RanInt", "PreAns"].includes(txt) ? "6.1"
-            : (["CONST", "CONV", "RESET", "INS", "UNDO", "OFF", "nPr", "GCD", "nCr", "LCM", "Pol", "Int", "Rec", "Intg", "Rnd"].includes(txt) ? "6.5" : "7.2");
-          legGroup.append(el("text", { x: tx, y: y - 2.9, "text-anchor": anchor, fill: color, "font-family": "Arial, Helvetica, sans-serif", "font-size": fsize, "font-weight": "700", "letter-spacing": "-0.1" }, txt));
+          const fsize = ["Ran#", "RanInt", "PreAns"].includes(txt) ? "6.6"
+            : (["CONST", "CONV", "RESET", "INS", "UNDO", "OFF", "nPr", "GCD", "nCr", "LCM", "Pol", "Int", "Rec", "Intg", "Rnd"].includes(txt) ? "7.1" : "8.0");
+          legGroup.append(el("text", { x: tx, y: y - 3.1, "text-anchor": anchor, fill: color, "font-family": "Arial, Helvetica, sans-serif", "font-size": fsize, "font-weight": "800", "letter-spacing": "-0.12" }, txt));
         }
       }
     }
     z5Group.append(legGroup);
 
-    // Interactive key well + metallic silver or royal-blue cap
+    // Interactive key well + bright off-white or cobalt-blue cap
     const gKey = el("g", { class: "casio-key" });
     gKey.append(el("path", { class: "key-well", d: roundedRectPath(x - 1.3, y - 1.3, w + 2.6, h + 2.6, ...rw), fill: "#0E1014", stroke: "#363940", "stroke-width": "0.5" }));
 
     const capGroup = el("g", { class: "key-cap-group" });
     const isBlue = style === "del_ac_royal_blue";
     capGroup.append(
-      el("path", { d: roundedRectPath(x, y, w, h, ...r), fill: isBlue ? "url(#blueKeyGrad)" : "url(#silverKeyGrad)", stroke: isBlue ? "#5579D6" : "#FFFFFF", "stroke-width": "0.7" }),
-      el("path", { d: roundedRectPath(x + 1.3, y + 1.3, w - 2.6, h - 2.6, ...ri), fill: "none", stroke: isBlue ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.55)", "stroke-width": "0.6" })
+      el("path", { d: roundedRectPath(x, y, w, h, ...r), fill: isBlue ? "url(#blueKeyGrad)" : "url(#silverKeyGrad)", stroke: isBlue ? "#6B97FF" : "#FFFFFF", "stroke-width": "0.7" }),
+      el("path", { d: roundedRectPath(x + 1.3, y + 1.3, w - 2.6, h - 2.6, ...ri), fill: "none", stroke: isBlue ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.55)", "stroke-width": "0.6" })
     );
 
-    const faceColor = isBlue ? "#FFFFFF" : "#101216";
+    const faceColor = isBlue ? palette.keycaps.del_ac_royal_blue.legend_ink_hex : palette.keycaps.numeric_silver_white.legend_ink_hex;
     if (meta.face_svg_glyph_id) {
       const gid = meta.face_svg_glyph_id;
       if (gid === "glyph-x10x") {
-        const gw = 35.0, gh = 20.2;
-        capGroup.append(el("use", { href: `#${gid}`, x: x + (w - gw) / 2, y: y + 2.6, width: gw, height: gh, color: faceColor }));
+        const gw = 36.2, gh = 21.0;
+        capGroup.append(el("use", { href: `#${gid}`, x: x + (w - gw) / 2, y: y + 2.4, width: gw, height: gh, color: faceColor }));
       } else if (["glyph-mul", "glyph-div", "glyph-plus", "glyph-minus", "glyph-eq", "glyph-dot"].includes(gid)) {
-        const gw = 20.4, gh = 20.4;
+        const gw = 21.4, gh = 21.4;
         capGroup.append(el("use", { href: `#${gid}`, x: x + (w - gw) / 2, y: y + (h - gh) / 2, width: gw, height: gh, color: faceColor }));
       } else {
-        const gw = 18.6, gh = 18.6;
+        const gw = 20.0, gh = 20.0;
         capGroup.append(el("use", { href: `#${gid}`, x: x + (w - gw) / 2, y: y + (h - gh) / 2, width: gw, height: gh, color: faceColor }));
       }
     } else if (meta.face_label) {
       const lbl = meta.face_label;
       capGroup.append(el("text", {
         x: x + w / 2,
-        y: y + 18.8,
+        y: y + 19.0,
         "text-anchor": "middle",
         fill: faceColor,
         "font-family": "Arial, Helvetica, sans-serif",
-        "font-size": isBlue ? "14.5" : "14.4",
-        "font-weight": "600",
-        "letter-spacing": isBlue ? "0.1" : "-0.2",
+        "font-size": "14.8",
+        "font-weight": "800",
+        "letter-spacing": isBlue ? "0.2" : "-0.25",
       }, lbl));
     }
 

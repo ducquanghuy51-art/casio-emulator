@@ -31,6 +31,36 @@
       "verified_model": "fx-580VN X"
     },
     {
+      "category": "faceplate_official_emulator_hires_png",
+      "path": "00-official-sources/faceplate/faceplate-emulator-hires.png",
+      "derived_from": "00-official-sources/faceplate/emulator-screenshot-raw.png",
+      "crop_bbox_px": {
+        "x": 10,
+        "y": 15,
+        "width": 418,
+        "height": 896
+      },
+      "aspect_ratio_h_over_w": 2.1435,
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-desktop",
+      "downloaded_at": "2027-01-01T13:09:40.870368+00:00",
+      "sha256": "fb3d056569d88b627746d4bcb2ce8204ed48ca24c608827418a419ee06383547",
+      "size_bytes": 278490,
+      "dimensions": "418x896",
+      "verified_model": "fx-580VN X",
+      "note": "Tight-cropped official Casio fx-580VN X Emulator faceplate (gray #ACAAAD window border removed); ground truth for DES-003 Emulator Clean fidelity upgrade"
+    },
+    {
+      "category": "faceplate_official_emulator_raw_png",
+      "path": "00-official-sources/faceplate/emulator-screenshot-raw.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-desktop",
+      "downloaded_at": "2027-01-01T13:09:40.870368+00:00",
+      "sha256": "44a09478ad16beac8892102fb805297f403005749e45796993a9de83a9647ee2",
+      "size_bytes": 73991,
+      "dimensions": "440x918",
+      "verified_model": "fx-580VN X",
+      "note": "User-captured sharp screenshot of official Casio fx-580VN X ClassWiz Emulator desktop software (includes #ACAAAD outer window border)"
+    },
+    {
       "category": "manual_vi_pdf",
       "path": "00-official-sources/manuals/fx-580VNX_VI.pdf",
       "url": "https://www.casio.com/content/dam/casio/global/support/manuals/calculators/pdf/004-vi/f/fx-580VNX_VI.pdf",
