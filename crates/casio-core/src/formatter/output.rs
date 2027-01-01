@@ -4,7 +4,7 @@
 use crate::kernel::dec24::{CASIO_DISPLAY_DIGITS, Dec24};
 use crate::kernel::exact_surd::{ExactValue, RealValue};
 use crate::state::SetupState;
-use crate::types::{CasioError, DecimalMark, NumberFormat};
+use crate::types::{CasioError, DecimalMark, InputOutputFormat, NumberFormat};
 
 /// Implements Casio `Rnd(x)`: rounds the internal numeric value directly according to
 /// active `NumberFormat` (`Fix n`, `Sci n`, or 10 significant digits in `Norm 1/2`).
@@ -20,21 +20,26 @@ pub fn rnd_value(x: Dec24, setup: &SetupState) -> Result<Dec24, CasioError> {
     }
 }
 
-/// Formats a `RealValue` according to active `SetupState` (`MathO` exact when eligible, else decimal).
+/// Formats a `RealValue` according to active `SetupState` (`MathO` exact when eligible,
+/// `LineO` rational fractions when eligible, else decimal).
 pub fn format_real(val: &RealValue, setup: &SetupState) -> Result<String, CasioError> {
     let checked = val.dec.round_casio_15()?;
-    let allow_exact = setup.input_output.is_math_output()
-        && matches!(
-            setup.number_format,
-            NumberFormat::Norm1 | NumberFormat::Norm2
-        )
-        && !setup.engineer_symbol;
+    let norm_no_eng = matches!(
+        setup.number_format,
+        NumberFormat::Norm1 | NumberFormat::Norm2
+    ) && !setup.engineer_symbol;
 
-    if allow_exact
-        && let Some(exact) = &val.exact
-        && let Some(exact_str) = exact.format_matho(setup.fraction_result)
-    {
-        return Ok(exact_str);
+    if norm_no_eng && let Some(exact) = &val.exact {
+        if setup.input_output.is_math_output() {
+            if let Some(exact_str) = exact.format_matho(setup.fraction_result) {
+                return Ok(exact_str);
+            }
+        } else if setup.input_output == InputOutputFormat::LineILineO
+            && let ExactValue::Rational(r) = exact
+            && let Some(frac_str) = r.format_casio(setup.fraction_result)
+        {
+            return Ok(frac_str);
+        }
     }
 
     format_decimal(checked, setup)

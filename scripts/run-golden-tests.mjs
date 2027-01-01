@@ -30,30 +30,57 @@ function approxEq(a, b, tol = 1e-7) {
   return Math.abs(a - b) <= tol * scale || Math.abs(a - b) <= tol;
 }
 
-function extractLastNumber(s) {
-  const m = s.match(/[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?(?!.*\d)/);
-  return m ? Number(m[0]) : null;
-}
-
-function norm(s) {
-  return s
-    .replace(/\s+/g, "")
-    .replace(/≈/g, "=")
-    .replace(/Cựcđại/g, "LocalMax")
-    .replace(/Cựctiểu/g, "LocalMin");
-}
-
-function screenMatches(actual, expected, tol) {
-  if (actual === expected) return true;
-  if (norm(actual) === norm(expected)) return true;
-  const aNum = extractLastNumber(actual);
-  const eNum = extractLastNumber(expected);
-  if (aNum !== null && eNum !== null && approxEq(aNum, eNum, tol)) {
-    const aKey = norm(actual).split("=")[0];
-    const eKey = norm(expected).split("=")[0];
-    if (aKey === eKey || (aKey.startsWith("x") && eKey.startsWith("x"))) return true;
+function extractAllNumbers(s) {
+  const re = /[-+]?(?:\d+\.\d+|\d+|\.\d+)(?:[eE][-+]?\d+)?/g;
+  const nums = [];
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    nums.push(Number(m[0]));
   }
-  return false;
+  return nums;
+}
+
+function normTemplate(s, allowViLabels = false) {
+  let out = s.replace(/\s+/g, "").replace(/≈/g, "=");
+  if (allowViLabels) {
+    out = out.replace(/Cựcđại/g, "LocalMax").replace(/Cựctiểu/g, "LocalMin");
+  }
+  return out.replace(/[-+]?(?:\d+\.\d+|\d+|\.\d+)(?:[eE][-+]?\d+)?/g, "#");
+}
+
+function assertCleanString(s, ctx, diffs) {
+  if (typeof s !== "string") return;
+  if (/(?:^|[^A-Za-z])(?:NaN|nan|Infinity|inf)(?:[^A-Za-z]|$)/.test(s)) {
+    diffs.push(`${ctx}: forbidden NaN/Infinity in "${s}"`);
+  }
+  if (s.trim() === "-0") {
+    diffs.push(`${ctx}: forbidden "-0" output`);
+  }
+}
+
+function screenMatchesStrict(actual, expected, tol, isExtremaHwCheck = false) {
+  if (actual === expected) return true;
+  const aClean = actual.replace(/\s+/g, "");
+  const eClean = expected.replace(/\s+/g, "");
+  if (aClean === eClean) return true;
+
+  const aTpl = normTemplate(actual, isExtremaHwCheck);
+  const eTpl = normTemplate(expected, isExtremaHwCheck);
+  const tplMatch =
+    aTpl === eTpl ||
+    (isExtremaHwCheck && aTpl.startsWith("x#=") && eTpl.startsWith("x#="));
+  if (!tplMatch) return false;
+
+  const aNums = extractAllNumbers(actual);
+  const eNums = extractAllNumbers(expected);
+  if (aNums.length !== eNums.length) return false;
+
+  // For x1=, x2=, x3= in EQN_POLY3_EXTREMA_01, skip index #0 (root label number) when comparing unordered roots
+  const startIdx = isExtremaHwCheck && aTpl.startsWith("x#=") ? 1 : 0;
+  for (let i = startIdx; i < aNums.length; i++) {
+    if (!approxEq(aNums[i], eNums[i], tol)) return false;
+  }
+  return true;
 }
 
 async function createDefaultCliGoldenAdapter() {
@@ -121,7 +148,23 @@ async function main() {
         const res = await adapter.runKeystrokes(tc.keystrokes);
         const exp = tc.expected_output;
         const tol = exp.tolerance ?? 1e-7;
+        const isExtremaHwCheck = tc.test_id === "EQN_POLY3_EXTREMA_01";
         const diffs = [];
+
+        // Global output & display-frame hygiene assertions
+        assertCleanString(res.display, "display", diffs);
+        assertCleanString(res.inputLine, "inputLine", diffs);
+        if (Array.isArray(res.screens)) {
+          res.screens.forEach((s, idx) => assertCleanString(s, `screens[${idx}]`, diffs));
+        }
+        if (res.decimal !== undefined) {
+          if (!Number.isFinite(res.decimal) || Object.is(res.decimal, -0)) {
+            diffs.push(`decimal: non-finite or -0 (${res.decimal})`);
+          }
+        }
+        if (!Array.isArray(res.indicators) || res.indicators.length === 0) {
+          diffs.push(`indicators: expected non-empty array, got ${JSON.stringify(res.indicators)}`);
+        }
 
         if (exp.type === "error") {
           if (res.errorCode !== exp.expected_error) {
@@ -131,7 +174,7 @@ async function main() {
           if (res.errorCode) {
             diffs.push(`unexpected error "${res.errorCode}"`);
           }
-          if (exp.display !== undefined && !screenMatches(res.display ?? "", exp.display, tol)) {
+          if (exp.display !== undefined && !screenMatchesStrict(res.display ?? "", exp.display, tol, isExtremaHwCheck)) {
             diffs.push(`display: expected "${exp.display}", got "${res.display}"`);
           }
           if (exp.decimal !== undefined && !approxEq(res.decimal, exp.decimal, tol)) {
@@ -141,14 +184,25 @@ async function main() {
             const actualScreens = res.screens ?? [];
             if (actualScreens.length !== exp.screens.length) {
               diffs.push(`screens len: expected ${exp.screens.length}, got ${actualScreens.length} (${JSON.stringify(actualScreens)})`);
+            } else if (!isExtremaHwCheck) {
+              // Strict positional matching for all verified golden scenarios
+              for (let i = 0; i < exp.screens.length; i++) {
+                if (!screenMatchesStrict(actualScreens[i], exp.screens[i], tol, false)) {
+                  diffs.push(`screens[${i}]: expected "${exp.screens[i]}", got "${actualScreens[i]}"`);
+                }
+              }
             } else {
+              // Strict 1-to-1 bijective matching for EQN_POLY3_EXTREMA_01 (order NEEDS_HARDWARE_CHECK)
+              const used = new Set();
               for (let i = 0; i < exp.screens.length; i++) {
                 const e = exp.screens[i];
-                const ok =
-                  screenMatches(actualScreens[i], e, tol) ||
-                  actualScreens.some((a) => screenMatches(a, e, tol));
-                if (!ok) {
-                  diffs.push(`screens[${i}]: expected "${e}", got ${JSON.stringify(actualScreens)}`);
+                const matchIdx = actualScreens.findIndex(
+                  (a, j) => !used.has(j) && screenMatchesStrict(a, e, tol, true)
+                );
+                if (matchIdx === -1) {
+                  diffs.push(`screens[${i}]: no unmatched screen matches "${e}" in ${JSON.stringify(actualScreens)}`);
+                } else {
+                  used.add(matchIdx);
                 }
               }
             }

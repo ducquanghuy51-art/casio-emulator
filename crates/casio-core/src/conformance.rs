@@ -1120,6 +1120,7 @@ impl ConformanceSession {
                 }
             },
             "get_state" => self.state_snapshot_json(),
+            "get_frame" => self.engine_frame_json(),
             "execute_conformance" => match parsed.get("testCase") {
                 Some(tc) => self.execute_conformance_case(tc).to_json_string(),
                 None => error_value(CasioErrorCode::ArgumentError, "missing 'testCase' object")
@@ -1199,9 +1200,57 @@ impl ConformanceSession {
             JsonValue::String(frame.mode.conformance_name().to_string()),
         );
         map.insert(
+            "modeCode".to_string(),
+            JsonValue::String(frame.mode.menu_code().to_string()),
+        );
+        map.insert(
+            "screen".to_string(),
+            JsonValue::String(self.engine.screen.screen_name().to_string()),
+        );
+        map.insert(
             "inputLine".to_string(),
             JsonValue::String(frame.input_line),
         );
+        map.insert(
+            "outputLines".to_string(),
+            JsonValue::Array(
+                frame
+                    .output_lines
+                    .into_iter()
+                    .map(JsonValue::String)
+                    .collect(),
+            ),
+        );
+        map.insert(
+            "cursorIndex".to_string(),
+            JsonValue::Number(frame.cursor_index as f64),
+        );
+        map.insert(
+            "overwrite".to_string(),
+            JsonValue::Bool(self.engine.editor.is_overwrite()),
+        );
+        map.insert(
+            "showingResult".to_string(),
+            JsonValue::Bool(self.engine.showing_result),
+        );
+        map.insert(
+            "angleUnit".to_string(),
+            JsonValue::String(self.engine.state.setup.angle_unit.as_str().to_string()),
+        );
+        map.insert(
+            "ioFormat".to_string(),
+            JsonValue::String(self.engine.state.setup.input_output.as_str().to_string()),
+        );
+        map.insert(
+            "baseNRadix".to_string(),
+            JsonValue::String(self.engine.state.memory.base_n_radix.as_str().to_string()),
+        );
+        let mut scroll_map = BTreeMap::new();
+        scroll_map.insert("up".to_string(), JsonValue::Bool(frame.scroll.up));
+        scroll_map.insert("down".to_string(), JsonValue::Bool(frame.scroll.down));
+        scroll_map.insert("left".to_string(), JsonValue::Bool(frame.scroll.left));
+        scroll_map.insert("right".to_string(), JsonValue::Bool(frame.scroll.right));
+        map.insert("scroll".to_string(), JsonValue::Object(scroll_map));
         map.insert(
             "display".to_string(),
             JsonValue::String(self.engine.last_display.clone()),

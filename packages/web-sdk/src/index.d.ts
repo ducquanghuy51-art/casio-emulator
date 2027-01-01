@@ -32,10 +32,27 @@ export interface SetupConfig {
   [key: string]: unknown;
 }
 
+export interface ScrollFlags {
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
+}
+
 export interface VirtualDisplayFrame {
   status: "ok" | "error";
   mode?: CalcMode;
+  modeCode?: string;
+  screen?: string;
   inputLine?: string;
+  outputLines?: string[];
+  cursorIndex?: number;
+  overwrite?: boolean;
+  showingResult?: boolean;
+  angleUnit?: "Degree" | "Radian" | "Gradian";
+  ioFormat?: "MathI/MathO" | "MathI/DecimalO" | "LineI/LineO" | "LineI/DecimalO";
+  baseNRadix?: "DEC" | "HEX" | "BIN" | "OCT";
+  scroll?: ScrollFlags;
   display?: string;
   decimal?: number;
   screens?: string[];
@@ -79,6 +96,7 @@ export class WasmCasioInstance {
   applySetup(setup: Partial<SetupConfig>): Record<string, unknown>;
   setMode(mode: CalcMode): Record<string, unknown>;
   getState(): Record<string, unknown>;
+  getFrame(): VirtualDisplayFrame;
   pressKey(keyId: KeyId): VirtualDisplayFrame;
   pressKeyCode(code: number): VirtualDisplayFrame;
   pressSequence(keyIds: KeyId[]): VirtualDisplayFrame;
@@ -93,6 +111,7 @@ export class CasioWorkerClient {
   applySetup(setup: Partial<SetupConfig>): Promise<Record<string, unknown>>;
   setMode(mode: CalcMode): Promise<Record<string, unknown>>;
   getState(): Promise<Record<string, unknown>>;
+  getFrame(): Promise<VirtualDisplayFrame>;
   pressKey(keyId: KeyId): Promise<VirtualDisplayFrame>;
   pressKeyCode(code: number): Promise<VirtualDisplayFrame>;
   pressSequence(keyIds: KeyId[]): Promise<VirtualDisplayFrame>;

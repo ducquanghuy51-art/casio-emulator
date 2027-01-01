@@ -11,8 +11,10 @@ struct ActiveTemplate {
     kind: TemplateKind,
     slots: Vec<String>,
     current_slot: usize,
-    /// Expression prefix accumulated before this template was opened.
+    /// Expression prefix before this template was opened.
     prefix: String,
+    /// Expression suffix after the cursor when this template was opened mid-expression.
+    suffix: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -56,12 +58,25 @@ impl ExprEditor {
         self.undo_stack.clear();
     }
 
+    pub fn set_text(&mut self, text: &str) {
+        self.buf = text.to_string();
+        self.cursor = self.buf.len();
+        self.templates.clear();
+        self.undo_stack.clear();
+    }
+
     pub fn is_empty(&self) -> bool {
         self.buf.is_empty() && self.templates.is_empty()
     }
 
+    /// Exact UTF-8 byte offset of the cursor inside `to_expression_string()` (even when inside
+    /// nested 2D `MathI` templates). Guaranteed `<= input.len()` and on a UTF-8 char boundary.
     pub fn cursor_index(&self) -> usize {
-        self.cursor
+        self.flatten_with_cursor().1
+    }
+
+    pub fn has_open_template(&self) -> bool {
+        !self.templates.is_empty()
     }
 
     pub fn toggle_overwrite(&mut self) {
@@ -73,6 +88,12 @@ impl ExprEditor {
     }
 
     pub fn set_cursor_clamped(&mut self, byte_pos: usize) {
+        if !self.templates.is_empty() {
+            // Flatten templates before jumping to a flattened parser error offset
+            let flat = self.to_expression_string();
+            self.templates.clear();
+            self.buf = flat;
+        }
         let mut pos = byte_pos.min(self.buf.len());
         while pos > 0 && !self.buf.is_char_boundary(pos) {
             pos -= 1;
@@ -137,10 +158,17 @@ impl ExprEditor {
             return;
         }
 
-        // In MathI, `KEY_FRAC` after a token acts as exact fraction bar `/` directly
+        // In MathI, `KEY_FRAC` after a value token acts as infix `/` (`1 [a/b] 2` -> `1/2`),
+        // whereas at start or after an operator/open-paren it opens a 2-slot fraction box `■/□`.
         if kind == TemplateKind::Frac {
-            self.insert_text("/");
-            return;
+            let prev_ch = self.buf[..self.cursor].chars().next_back();
+            let after_value = prev_ch.is_some_and(|c| {
+                c.is_ascii_alphanumeric() || matches!(c, ')' | '²' | '³' | '¹' | 'π' | '!' | '%')
+            });
+            if after_value {
+                self.insert_text("/");
+                return;
+            }
         }
 
         self.save_undo();
@@ -155,6 +183,7 @@ impl ExprEditor {
             TemplateKind::Integrate | TemplateKind::Sum | TemplateKind::Prod => 3,
         };
 
+        let suffix = self.buf.split_off(self.cursor);
         let prefix = std::mem::take(&mut self.buf);
         self.cursor = 0;
         self.templates.push(ActiveTemplate {
@@ -162,7 +191,38 @@ impl ExprEditor {
             slots: vec![String::new(); slot_count],
             current_slot: 0,
             prefix,
+            suffix,
         });
+    }
+
+    /// Moves down to denominator slot if inside a 2D fraction template (returns `true` if handled).
+    pub fn move_down_slot(&mut self) -> bool {
+        if let Some(top) = self.templates.last_mut()
+            && top.kind == TemplateKind::Frac
+            && top.current_slot == 0
+        {
+            top.slots[0] = std::mem::take(&mut self.buf);
+            top.current_slot = 1;
+            self.buf = std::mem::take(&mut top.slots[1]);
+            self.cursor = self.buf.len();
+            return true;
+        }
+        false
+    }
+
+    /// Moves up to numerator slot if inside a 2D fraction template (returns `true` if handled).
+    pub fn move_up_slot(&mut self) -> bool {
+        if let Some(top) = self.templates.last_mut()
+            && top.kind == TemplateKind::Frac
+            && top.current_slot == 1
+        {
+            top.slots[1] = std::mem::take(&mut self.buf);
+            top.current_slot = 0;
+            self.buf = std::mem::take(&mut top.slots[0]);
+            self.cursor = self.buf.len();
+            return true;
+        }
+        false
     }
 
     /// Moves cursor right or advances to the next slot / exits the active 2D template!
@@ -183,8 +243,9 @@ impl ExprEditor {
                 self.cursor = self.buf.len();
             } else if let Some(done) = self.templates.pop() {
                 let rendered = render_template(done.kind, &done.slots);
-                self.buf = format!("{}{rendered}", done.prefix);
-                self.cursor = self.buf.len();
+                let new_cursor = done.prefix.len() + rendered.len();
+                self.buf = format!("{}{rendered}{}", done.prefix, done.suffix);
+                self.cursor = new_cursor;
             }
         }
     }
@@ -226,43 +287,121 @@ impl ExprEditor {
                 self.cursor = start;
             }
         } else if let Some(top) = self.templates.pop() {
-            self.buf = top.prefix;
-            self.cursor = self.buf.len();
+            let new_cursor = top.prefix.len();
+            self.buf = format!("{}{}", top.prefix, top.suffix);
+            self.cursor = new_cursor;
         }
     }
 
     /// Flattens the entire editor state (including any still-open 2D templates) into a
     /// canonical Casio expression string ready for `casio-core`'s parser & mode evaluators.
     pub fn to_expression_string(&self) -> String {
+        self.flatten_with_cursor().0
+    }
+
+    /// Returns `(flattened_expression, exact_cursor_byte_offset)` in one pass.
+    pub fn flatten_with_cursor(&self) -> (String, usize) {
         let mut current = self.buf.clone();
+        let mut cur_offset = self.cursor.min(current.len());
         for tmpl in self.templates.iter().rev() {
             let mut slots = tmpl.slots.clone();
             slots[tmpl.current_slot] = current;
-            let rendered = render_template(tmpl.kind, &slots);
-            current = format!("{}{rendered}", tmpl.prefix);
+            let (rendered, rel_cursor) =
+                render_template_with_cursor(tmpl.kind, &slots, tmpl.current_slot, cur_offset);
+            cur_offset = tmpl.prefix.len() + rel_cursor;
+            current = format!("{}{rendered}{}", tmpl.prefix, tmpl.suffix);
         }
-        current
+        (current, cur_offset)
     }
 }
 
 fn render_template(kind: TemplateKind, slots: &[String]) -> String {
+    render_template_with_cursor(kind, slots, 0, 0).0
+}
+
+fn render_template_with_cursor(
+    kind: TemplateKind,
+    slots: &[String],
+    active_slot: usize,
+    inner_cursor: usize,
+) -> (String, usize) {
     let s0 = slots.first().map_or("", String::as_str);
     let s1 = slots.get(1).map_or("", String::as_str);
     let s2 = slots.get(2).map_or("", String::as_str);
     match kind {
-        TemplateKind::Sqrt => format!("√({s0})"),
-        TemplateKind::Cbrt => format!("∛({s0})"),
-        TemplateKind::Pow => format!("^({s0})"),
-        TemplateKind::ExpE => format!("e^({s0})"),
-        TemplateKind::Exp10 => format!("10^({s0})"),
-        TemplateKind::Frac => format!("({s0})/({s1})"),
-        TemplateKind::LogBase => format!("log_base({s0},{s1})"),
-        TemplateKind::NthRoot => format!("({s1})^(1/({s0}))"),
-        TemplateKind::Integrate => format!("integrate({s0},{s1},{s2})"),
-        TemplateKind::Diff => format!("diff({s0},{s1})"),
-        TemplateKind::Sum => format!("sum({s0},{s1},{s2})"),
-        TemplateKind::Prod => format!("prod({s0},{s1},{s2})"),
-        TemplateKind::Abs => format!("Abs({s0})"),
+        TemplateKind::Sqrt => (format!("√({s0})"), "√(".len() + inner_cursor),
+        TemplateKind::Cbrt => (format!("∛({s0})"), "∛(".len() + inner_cursor),
+        TemplateKind::Pow => (format!("^({s0})"), "^(".len() + inner_cursor),
+        TemplateKind::ExpE => (format!("e^({s0})"), "e^(".len() + inner_cursor),
+        TemplateKind::Exp10 => (format!("10^({s0})"), "10^(".len() + inner_cursor),
+        TemplateKind::Abs => (format!("Abs({s0})"), "Abs(".len() + inner_cursor),
+        TemplateKind::Frac => {
+            let text = format!("({s0})/({s1})");
+            let off = if active_slot == 0 {
+                1 + inner_cursor
+            } else {
+                1 + s0.len() + ")/(".len() + inner_cursor
+            };
+            (text, off)
+        }
+        TemplateKind::LogBase => {
+            let text = format!("log_base({s0},{s1})");
+            let off = if active_slot == 0 {
+                "log_base(".len() + inner_cursor
+            } else {
+                "log_base(".len() + s0.len() + 1 + inner_cursor
+            };
+            (text, off)
+        }
+        TemplateKind::NthRoot => {
+            // Display order in parser is `({s1})^(1/({s0}))`
+            let text = format!("({s1})^(1/({s0}))");
+            let off = if active_slot == 1 {
+                1 + inner_cursor
+            } else {
+                1 + s1.len() + ")^(1/(".len() + inner_cursor
+            };
+            (text, off)
+        }
+        TemplateKind::Diff => {
+            let text = format!("diff({s0},{s1})");
+            let off = if active_slot == 0 {
+                "diff(".len() + inner_cursor
+            } else {
+                "diff(".len() + s0.len() + 1 + inner_cursor
+            };
+            (text, off)
+        }
+        TemplateKind::Integrate => {
+            let text = format!("integrate({s0},{s1},{s2})");
+            let base = "integrate(".len();
+            let off = match active_slot {
+                0 => base + inner_cursor,
+                1 => base + s0.len() + 1 + inner_cursor,
+                _ => base + s0.len() + 1 + s1.len() + 1 + inner_cursor,
+            };
+            (text, off)
+        }
+        TemplateKind::Sum => {
+            let text = format!("sum({s0},{s1},{s2})");
+            let base = "sum(".len();
+            let off = match active_slot {
+                0 => base + inner_cursor,
+                1 => base + s0.len() + 1 + inner_cursor,
+                _ => base + s0.len() + 1 + s1.len() + 1 + inner_cursor,
+            };
+            (text, off)
+        }
+        TemplateKind::Prod => {
+            let text = format!("prod({s0},{s1},{s2})");
+            let base = "prod(".len();
+            let off = match active_slot {
+                0 => base + inner_cursor,
+                1 => base + s0.len() + 1 + inner_cursor,
+                _ => base + s0.len() + 1 + s1.len() + 1 + inner_cursor,
+            };
+            (text, off)
+        }
     }
 }
 

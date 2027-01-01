@@ -120,8 +120,30 @@ Tất cả **17 mục** trong SSOT đều được **giữ nguyên trạng thái
 
 ## 7. Kết luận Chính thức (`GO / NO-GO`) & Khuyến nghị Giai đoạn Tiếp theo
 
-- **Verdict:** **`GO` — Hoàn thành 100% kế hoạch `PLAN-001` (`M0 → M7`).**
+- **Verdict:** **`GO` — Hoàn thành 100% kế hoạch `PLAN-001` (`M0 → M7`) + Vòng Kiểm toán Khắt khe Tiền-UI.**
 - **Lõi Backend `casio-core` đã sẵn sàng sản xuất đa nền tảng:**
-  - **Web / LMS / SPA:** Nhúng trực tiếp `@casio/web-sdk` (`packages/web-sdk/`, `167.25 KB` brotli / `203.77 KB` gzip, hỗ trợ Main Thread + Web Worker).
+  - **Web / LMS / SPA:** Nhúng trực tiếp `@casio/web-sdk` (`packages/web-sdk/`, `175.74 KB` brotli / `214.49 KB` gzip `< 250 KB`, hỗ trợ Main Thread + Web Worker + `getFrame()`).
   - **Android / iOS / Windows / macOS / Linux:** Liên kết trực tiếp `crates/casio-ffi` (`libcasio_ffi.so`/`.a`/`.dylib`/`.dll` + `include/casio_core.h`) qua `dart:ffi` (**Flutter**), **Tauri v2**, Swift/Kotlin JNI hoặc C/C++.
 - **Bước kế tiếp theo quy trình `AGENTS.md`:** Lập tài liệu thiết kế mới `docs/design/DES-002-<YYYY-MM-DD>-<ui-shell-architecture>.md` chọn kiến trúc vỏ giao diện (khuyến nghị **Flutter** cho 1 codebase chạy cả Android/iOS/Desktop + `@casio/web-sdk` cho Web Embed, hoặc **Tauri v2** + Web UI dùng chung 100% giao diện Web/Desktop/Mobile), đi kèm `PLAN-002` trước khi viết mã Frontend.
+
+---
+
+## 8. Phụ lục: Vòng Kiểm toán Đối kháng Khắt khe & Hoàn thiện Hợp đồng UI (Pre-UI Hardening)
+
+Trước khi bước sang thiết kế UI (`DES-002`), toàn bộ bộ kiểm thử và lõi `casio-core` đã trải qua một vòng kiểm toán đối kháng bổ sung, siết chặt điều kiện PASS và vá triệt để 7 lỗ hổng/nợ ảnh hưởng trực tiếp tới giao diện người dùng:
+
+### 8.1. Nâng cấp độ khắt khe bộ kiểm định
+1. **Siết bộ so khớp Golden Keystroke (`scripts/run-golden-tests.mjs` & `crates/casio-core/tests/golden_native.rs`):** Thay thế cách so lỏng chỉ kiểm tra số cuối chuỗi bằng so khớp **toàn bộ danh sách số theo cặp** + **khuôn cấu trúc chuỗi**, cưỡng chế **đúng thứ tự màn hình** cho 35/36 ca và **song ánh 1-1** (không dùng lặp màn hình) cho ca duy nhất còn `NEEDS_HARDWARE_CHECK` (`EQN_POLY3_EXTREMA_01`), đồng thời kiểm tra sạch `NaN`/`Infinity`/`-0`, `indicators` không rỗng và `cursor_index` hợp lệ sau từng phím bấm.
+2. **Kiểm tra vệ sinh đệ quy trên 225 ca Conformance (`tests/conformance/runner.mjs`):** Tự động từ chối bất kỳ `NaN`, `Infinity`, `-0` nào trong mọi trường JSON lồng nhau của kết quả thực tế.
+3. **Bất biến `VirtualDisplayFrame` trong Fuzzer 50,000 lượt (`crates/casio-core/tests/fuzz_stress.rs`):** Kiểm định trên từng phím bấm trong 20,000 chuỗi ngẫu nhiên: `cursor_index <= input_line.len()` và luôn nằm trên biên UTF-8, `indicators` không rỗng và không trùng lặp, `error_code` khớp 1-1 với `ErrorScreen`, và mọi màn hình menu/wizard đều có `output_lines` khác rỗng.
+4. **Bộ kiểm định hợp đồng UI đối kháng (`crates/casio-core/tests/ui_contract_strict.rs`):** 6 nhóm test E2E phủ trọn 2D editor, cursor, `LineI/LineO`, 8 phím chức năng tương tác, đủ 4 trang `SETUP` và JSON-RPC `get_frame`.
+
+### 8.2. Các điểm yếu & nợ kỹ thuật đã sửa triệt để trong `casio-core`
+1. **`ExprEditor` chèn khuôn 2D giữa biểu thức & tọa độ con trỏ phẳng (`crates/casio-core/src/controller/editor.rs`):** Lưu `suffix` khi mở template giữa chuỗi (không còn đẩy phần sau ra sai vị trí), tính chính xác `cursor_index()` trên chuỗi đã làm phẳng (kể cả khuôn lồng nhau), và hỗ trợ cả phân số tiền tố `[■/□] 3 [▼] 4` lẫn trung tố `3 [■/□] 4`.
+2. **Hoàn thiện `VirtualDisplayFrame` cho toàn bộ 39 trạng thái `ScreenState` (`controller/engine.rs`, `controller/menu_fsm.rs`, `conformance.rs`, `packages/web-sdk/`):** Xóa bỏ toàn bộ nhánh stub trả về `output_lines` rỗng; xuất đầy đủ `modeCode`, `screen`, `outputLines`, `cursorIndex`, `overwrite`, `showingResult`, `angleUnit`, `ioFormat`, `baseNRadix`, `scroll` và lệnh `get_frame` (đồng bộ `index.d.ts` + `index.mjs` + `worker.mjs`).
+3. **Hoàn thiện 8 `KeyAction` từng bị bỏ qua trong `CalcEngine`:** Lịch sử phép tính `▲/▼` (`IND_SCROLL_V`), sửa tiếp sau kết quả bằng `◀/▶`, `RCL` (`SHIFT+STO`), `CALC` tương tác, `SHIFT+S⇔D` (`a b/c ⇔ d/c`), dịch mũ `ENG` / `SHIFT+ENG`, danh mục `SHIFT+7 CONST` (47 hằng số đúng ranh giới SSOT) & `SHIFT+8 CONV` (40 cặp đơn vị đúng ranh giới SSOT), và `OPTN` chế độ `Calculate` (`Hyperbolic`, `Angle Unit`, `Engineer Symbol`).
+4. **Hoàn thiện đủ 4 trang `SHIFT+MENU` (`SETUP`) bằng phím vật lý:** Thêm `SetupSubMenu` cho đủ 14 mục cài đặt (`Input/Output`, `Angle`, `Fix/Sci/Norm`, `Engineer`, `Fraction`, `Complex`, `Stat Freq`, `Complex Roots`, `Table`, `Recurring`, `Decimal Mark`, `Digit Sep`, `Font`, `Language`).
+5. **Sửa hiển thị phân số hữu tỷ ở `LineI/LineO` (`formatter/output.rs`):** Giữ phân số chính xác (`1/3 → "1/3"`) trong khi vẫn xuất thập phân cho căn thức/π (`√2 → 1.414213562`), đúng đặc tả Casio fx-580VN X.
+6. **Chuẩn hóa `-0` trong ô nhập wizard (`eval_cell_scalar`):** Loại trừ hoàn toàn rò rỉ `"-0"` khi người dùng gõ `-0` vào ô hệ số/tham số của wizard (được phát hiện trực tiếp bởi Fuzzer mới).
+7. **Độ phủ sau khi mở rộng mã UI-readiness (`npm run test:all` exit `0`):** `kernel/` **`96.90%` L / `90.49%` R**, `parser/` **`96.58%` L / `97.52%` R**, `formatter/` **`96.04%` L**, `state/` **`92.89%` L**, tổng `casio-core/src/` **`90.24%` L** (`--enforce` PASS).
+

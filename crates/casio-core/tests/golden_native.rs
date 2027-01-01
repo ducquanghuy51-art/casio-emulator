@@ -13,51 +13,92 @@ fn approx_eq(actual: f64, expected: f64, tol: f64) -> bool {
     (actual - expected).abs() <= tol * scale || (actual - expected).abs() <= tol
 }
 
-fn extract_last_number(s: &str) -> Option<f64> {
-    let bytes = s.as_bytes();
-    let mut end = bytes.len();
-    while end > 0 && !bytes[end - 1].is_ascii_digit() {
-        end -= 1;
+fn extract_all_numbers_and_template(s: &str, allow_vi_labels: bool) -> (String, Vec<f64>) {
+    let mut cleaned = s.replace(' ', "").replace('≈', "=");
+    if allow_vi_labels {
+        cleaned = cleaned
+            .replace("Cựcđại", "LocalMax")
+            .replace("Cựctiểu", "LocalMin");
     }
-    if end == 0 {
-        return None;
+    let bytes = cleaned.as_bytes();
+    let mut tpl = String::with_capacity(cleaned.len());
+    let mut nums = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        let starts_num = b.is_ascii_digit()
+            || ((b == b'-' || b == b'+')
+                && i + 1 < bytes.len()
+                && (bytes[i + 1].is_ascii_digit() || bytes[i + 1] == b'.'))
+            || (b == b'.' && i + 1 < bytes.len() && bytes[i + 1].is_ascii_digit());
+        if starts_num {
+            let start = i;
+            if bytes[i] == b'-' || bytes[i] == b'+' {
+                i += 1;
+            }
+            while i < bytes.len() && bytes[i].is_ascii_digit() {
+                i += 1;
+            }
+            if i < bytes.len() && bytes[i] == b'.' {
+                i += 1;
+                while i < bytes.len() && bytes[i].is_ascii_digit() {
+                    i += 1;
+                }
+            }
+            if i < bytes.len() && (bytes[i] == b'e' || bytes[i] == b'E') {
+                let exp_start = i;
+                i += 1;
+                if i < bytes.len() && (bytes[i] == b'-' || bytes[i] == b'+') {
+                    i += 1;
+                }
+                let digits_start = i;
+                while i < bytes.len() && bytes[i].is_ascii_digit() {
+                    i += 1;
+                }
+                if i == digits_start {
+                    i = exp_start;
+                }
+            }
+            if let Ok(v) = cleaned[start..i].parse::<f64>() {
+                nums.push(v);
+                tpl.push('#');
+                continue;
+            }
+        }
+        // Advance one UTF-8 char
+        let ch = cleaned[i..].chars().next().unwrap();
+        tpl.push(ch);
+        i += ch.len_utf8();
     }
-    let mut start = end;
-    while start > 0
-        && (bytes[start - 1].is_ascii_digit()
-            || matches!(bytes[start - 1], b'.' | b'-' | b'+' | b'e' | b'E'))
-    {
-        start -= 1;
-    }
-    s[start..end].parse::<f64>().ok()
+    (tpl, nums)
 }
 
-fn screen_matches(actual: &str, expected: &str, tol: f64) -> bool {
-    if actual == expected {
+fn screen_matches_strict(actual: &str, expected: &str, tol: f64, is_extrema_hw_check: bool) -> bool {
+    if actual == expected || actual.replace(' ', "") == expected.replace(' ', "") {
         return true;
     }
-    let norm = |s: &str| {
-        s.replace(' ', "")
-            .replace('≈', "=")
-            .replace("Cựcđại", "LocalMax")
-            .replace("Cựctiểu", "LocalMin")
-    };
-    if norm(actual) == norm(expected) {
-        return true;
+    let (a_tpl, a_nums) = extract_all_numbers_and_template(actual, is_extrema_hw_check);
+    let (e_tpl, e_nums) = extract_all_numbers_and_template(expected, is_extrema_hw_check);
+    let tpl_ok = a_tpl == e_tpl
+        || (is_extrema_hw_check && a_tpl.starts_with("x#=") && e_tpl.starts_with("x#="));
+    if !tpl_ok || a_nums.len() != e_nums.len() {
+        return false;
     }
-    // Compare numeric RHS when labels match (e.g. `x1 ≈ 1.532088886` vs `x1 = 1.532088886`)
-    if let (Some(a_num), Some(e_num)) = (extract_last_number(actual), extract_last_number(expected))
-        && approx_eq(a_num, e_num, tol)
-    {
-        let a_prefix = norm(actual);
-        let e_prefix = norm(expected);
-        let a_key = a_prefix.split('=').next().unwrap_or("");
-        let e_key = e_prefix.split('=').next().unwrap_or("");
-        if a_key == e_key || (a_key.starts_with('x') && e_key.starts_with('x')) {
-            return true;
+    let start_idx = usize::from(is_extrema_hw_check && a_tpl.starts_with("x#="));
+    for i in start_idx..a_nums.len() {
+        if !approx_eq(a_nums[i], e_nums[i], tol) {
+            return false;
         }
     }
-    false
+    true
+}
+
+fn assert_clean_golden_text(s: &str, ctx: &str) {
+    assert!(
+        !s.contains("NaN") && !s.contains("Infinity"),
+        "{ctx}: forbidden NaN/Infinity in '{s}'"
+    );
+    assert_ne!(s.trim(), "-0", "{ctx}: forbidden '-0'");
 }
 
 #[test]
@@ -85,6 +126,7 @@ fn gate_g4_all_36_golden_keystroke_tests_native() {
             let pre = tc.get("preconditions").unwrap();
             let keystrokes = tc.get("keystrokes").unwrap().as_array().unwrap();
             let exp = tc.get("expected_output").unwrap();
+            let is_extrema_hw = test_id == "EQN_POLY3_EXTREMA_01";
 
             engine.reset_all();
             if let Some(au) = pre.get("angle_unit").and_then(JsonValue::as_str) {
@@ -103,9 +145,23 @@ fn gate_g4_all_36_golden_keystroke_tests_native() {
 
             for k in keystrokes {
                 let kid = k.as_str().unwrap();
-                engine
+                let frame = engine
                     .press_key(kid)
                     .unwrap_or_else(|e| panic!("{file}/{test_id}: press_key({kid}) failed: {e}"));
+                assert!(
+                    frame.cursor_index <= frame.input_line.len()
+                        && frame.input_line.is_char_boundary(frame.cursor_index),
+                    "{file}/{test_id}: invalid cursor_index {} for '{}'",
+                    frame.cursor_index,
+                    frame.input_line
+                );
+            }
+
+            let frame = engine.display_frame();
+            assert!(!frame.indicators.is_empty(), "{file}/{test_id}: empty indicators");
+            assert_clean_golden_text(&engine.last_display, test_id);
+            if let Some(d) = engine.last_decimal {
+                assert!(d.is_finite() && !(d == 0.0 && d.is_sign_negative()), "{file}/{test_id}: bad decimal {d}");
             }
 
             let exp_type = exp.get("type").unwrap().as_str().unwrap();
@@ -134,7 +190,7 @@ fn gate_g4_all_36_golden_keystroke_tests_native() {
 
             if let Some(exp_disp) = exp.get("display").and_then(JsonValue::as_str) {
                 assert!(
-                    screen_matches(&engine.last_display, exp_disp, tol),
+                    screen_matches_strict(&engine.last_display, exp_disp, tol, is_extrema_hw),
                     "{file}/{test_id}: expected display '{exp_disp}', got '{}'",
                     engine.last_display
                 );
@@ -155,14 +211,29 @@ fn gate_g4_all_36_golden_keystroke_tests_native() {
                     exp_screens.len(),
                     "{file}/{test_id}: screen count mismatch: actual={actual_screens:?}, expected={exp_screens:?}"
                 );
-                for (idx, exp_s_val) in exp_screens.iter().enumerate() {
-                    let exp_s = exp_s_val.as_str().unwrap();
-                    let matched = screen_matches(&actual_screens[idx], exp_s, tol)
-                        || actual_screens.iter().any(|a| screen_matches(a, exp_s, tol));
-                    assert!(
-                        matched,
-                        "{file}/{test_id}: screen[{idx}] expected '{exp_s}', actual screens={actual_screens:?}"
-                    );
+                if !is_extrema_hw {
+                    for (idx, exp_s_val) in exp_screens.iter().enumerate() {
+                        let exp_s = exp_s_val.as_str().unwrap();
+                        assert!(
+                            screen_matches_strict(&actual_screens[idx], exp_s, tol, false),
+                            "{file}/{test_id}: screen[{idx}] expected '{exp_s}', got '{}' (all={actual_screens:?})",
+                            actual_screens[idx]
+                        );
+                    }
+                } else {
+                    let mut used = vec![false; actual_screens.len()];
+                    for (idx, exp_s_val) in exp_screens.iter().enumerate() {
+                        let exp_s = exp_s_val.as_str().unwrap();
+                        let pos = actual_screens.iter().enumerate().position(|(j, a)| {
+                            !used[j] && screen_matches_strict(a, exp_s, tol, true)
+                        });
+                        let j = pos.unwrap_or_else(|| {
+                            panic!(
+                                "{file}/{test_id}: screen[{idx}] '{exp_s}' had no unmatched screen in {actual_screens:?}"
+                            )
+                        });
+                        used[j] = true;
+                    }
                 }
             }
         }

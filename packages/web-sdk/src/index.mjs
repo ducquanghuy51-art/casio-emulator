@@ -118,6 +118,10 @@ export class WasmCasioInstance {
     return this.dispatch({ cmd: "get_state" });
   }
 
+  getFrame() {
+    return this.dispatch({ cmd: "get_frame" });
+  }
+
   pressKey(keyId) {
     return this.dispatch({ cmd: "press_key", key: keyId });
   }
@@ -214,6 +218,9 @@ export class CasioWorkerClient {
   }
   getState() {
     return this._call("getState");
+  }
+  getFrame() {
+    return this._call("getFrame");
   }
   pressKey(keyId) {
     return this._call("pressKey", { keyId });

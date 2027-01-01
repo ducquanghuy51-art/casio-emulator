@@ -268,6 +268,37 @@ function deepMatch(actual, expected, tol, pathPrefix = "") {
   return diffs;
 }
 
+function checkOutputHygiene(val, pathPrefix, diffs) {
+  if (val === null || val === undefined) return;
+  if (typeof val === "number") {
+    if (!Number.isFinite(val)) {
+      diffs.push(`${pathPrefix}: non-finite number ${val}`);
+    } else if (Object.is(val, -0)) {
+      diffs.push(`${pathPrefix}: negative zero (-0)`);
+    }
+    return;
+  }
+  if (typeof val === "string") {
+    if (/(?:^|[^A-Za-z])(?:NaN|nan|Infinity|inf)(?:[^A-Za-z]|$)/.test(val)) {
+      diffs.push(`${pathPrefix}: forbidden NaN/Infinity token in "${val}"`);
+    }
+    if (val.trim() === "-0") {
+      diffs.push(`${pathPrefix}: forbidden "-0" string`);
+    }
+    return;
+  }
+  if (Array.isArray(val)) {
+    val.forEach((v, i) => checkOutputHygiene(v, `${pathPrefix}[${i}]`, diffs));
+    return;
+  }
+  if (typeof val === "object") {
+    for (const [k, v] of Object.entries(val)) {
+      if (k === "detail") continue;
+      checkOutputHygiene(v, pathPrefix ? `${pathPrefix}.${k}` : k, diffs);
+    }
+  }
+}
+
 function compareResult(actual, expect) {
   const diffs = [];
   const tol = expect.tolerance ?? 1e-9;
@@ -275,6 +306,7 @@ function compareResult(actual, expect) {
   if (!actual || actual.status !== expect.status) {
     return [`status: expected "${expect.status}", got ${JSON.stringify(actual?.status)}`];
   }
+  checkOutputHygiene(actual, "actual", diffs);
   if (expect.status === "error") {
     if (actual.errorCode !== expect.errorCode) {
       diffs.push(`errorCode: expected "${expect.errorCode}", got "${actual.errorCode}"`);

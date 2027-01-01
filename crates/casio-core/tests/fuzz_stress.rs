@@ -35,12 +35,18 @@ impl SplitMix64 {
     }
 }
 
+fn has_forbidden_float_token(s: &str) -> bool {
+    for tok in s.split(|c: char| !c.is_ascii_alphabetic()) {
+        if matches!(tok, "NaN" | "nan" | "inf" | "Inf" | "Infinity" | "INFINITY") {
+            return true;
+        }
+    }
+    false
+}
+
 fn assert_clean_output(display: &str, decimal: Option<f64>, ctx: &str) {
     assert!(
-        !display.contains("NaN")
-            && !display.contains("nan")
-            && !display.contains("inf")
-            && !display.contains("Inf"),
+        !has_forbidden_float_token(display),
         "Forbidden NaN/Infinity leaked in display '{display}' for {ctx}"
     );
     assert_ne!(display.trim(), "-0", "Forbidden '-0' leaked for {ctx}");
@@ -182,8 +188,65 @@ fn fuzz_50k_expressions_and_keystrokes_zero_panic_clean_output() {
         }
     }
 
-    // 2. Fuzz physical 50-key hardware keystroke controller (`CalcEngine`)
+    // 2. Fuzz physical 50-key hardware keystroke controller (`CalcEngine`) + VirtualDisplayFrame invariants
     let mut engine = CalcEngine::new();
+    let assert_valid_frame = |eng: &CalcEngine, frame: &casio_core::types::VirtualDisplayFrame, ctx: &str| {
+        assert!(
+            frame.cursor_index <= frame.input_line.len()
+                && frame.input_line.is_char_boundary(frame.cursor_index),
+            "Invalid cursor_index={} for input_line='{}' (len={}) on {:?} ({ctx})",
+            frame.cursor_index,
+            frame.input_line,
+            frame.input_line.len(),
+            eng.screen
+        );
+        assert!(
+            !frame.indicators.is_empty(),
+            "Indicators must never be empty on {:?} ({ctx})",
+            eng.screen
+        );
+        // No duplicate indicators
+        for i in 0..frame.indicators.len() {
+            for j in (i + 1)..frame.indicators.len() {
+                assert_ne!(
+                    frame.indicators[i], frame.indicators[j],
+                    "Duplicate indicator {:?} on {:?} ({ctx})",
+                    frame.indicators[i], eng.screen
+                );
+            }
+        }
+        let is_err = matches!(
+            eng.screen,
+            casio_core::controller::menu_fsm::ScreenState::ErrorScreen { .. }
+        );
+        assert_eq!(
+            frame.error_code.is_some(),
+            is_err,
+            "error_code mismatch with ErrorScreen on {:?} ({ctx})",
+            eng.screen
+        );
+        // Every interactive menu/wizard screen must render non-empty output_lines for UI
+        if !matches!(
+            eng.screen,
+            casio_core::controller::menu_fsm::ScreenState::NormalInput
+        ) {
+            assert!(
+                !frame.output_lines.is_empty(),
+                "Blank output_lines on interactive screen {:?} ({ctx})",
+                eng.screen
+            );
+        }
+        assert!(
+            !frame.input_line.contains("NaN") && !frame.input_line.contains("Infinity"),
+            "Forbidden NaN/Infinity leaked in input_line '{}' ({ctx})",
+            frame.input_line
+        );
+        for line in &frame.output_lines {
+            assert_clean_output(line, eng.last_decimal, ctx);
+        }
+        assert_clean_output(&eng.last_display, eng.last_decimal, ctx);
+    };
+
     for seq in 0..keystroke_seqs {
         if seq % 25 == 0 {
             engine.reset_all();
@@ -194,17 +257,12 @@ fn fuzz_50k_expressions_and_keystrokes_zero_panic_clean_output() {
             let frame = engine
                 .press_key_code(code)
                 .expect("every valid SSOT key code 0..50 must execute without error");
-            for line in &frame.output_lines {
-                assert_clean_output(line, engine.last_decimal, "keystroke_fuzz");
-            }
-            assert_clean_output(&engine.last_display, engine.last_decimal, "keystroke_last_disp");
+            assert_valid_frame(&engine, &frame, "keystroke_fuzz");
         }
         // Finish sequence with `=` to stress execution paths across whatever wizard/mode was entered
         let _ = engine.press_key("KEY_EQ");
         let frame = engine.display_frame();
-        for line in &frame.output_lines {
-            assert_clean_output(line, engine.last_decimal, "keystroke_eq");
-        }
+        assert_valid_frame(&engine, &frame, "keystroke_eq");
     }
 
     let elapsed = start.elapsed();

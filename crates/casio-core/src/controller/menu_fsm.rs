@@ -9,6 +9,36 @@ use crate::modes::m10_inequality::IneqOp;
 use crate::modes::m12_ratio::RatioType;
 use crate::types::{CasioErrorCode, MatSlot, VarSlot, VctSlot};
 
+/// Sub-menu kinds opened from `SHIFT + MENU` (`SETUP`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SetupSubKind {
+    InputOutput,
+    AngleUnit,
+    NumberFormat,
+    NumberFormatFix,
+    NumberFormatSci,
+    NumberFormatNorm,
+    EngineerSymbol,
+    FractionResult,
+    ComplexFormat,
+    StatFreq,
+    EqnComplexRoots,
+    TableMode,
+    RecurringDec,
+    DecimalMark,
+    DigitSeparator,
+    MultiLineFont,
+    Language,
+}
+
+/// Sub-menu kinds opened from `OPTN` in `Calculate` mode (`1: Hyperbolic`, `2: Angle Unit`, `3: Engineer Symbol`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CalcOptnSubKind {
+    Hyperbolic,
+    AngleUnit,
+    EngineerSymbol { page: u8 },
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScreenState {
     /// Standard expression input & evaluation screen (`Calculate`, `Complex`, `Base-N`, `Matrix` calc, `Vector` calc, `Verify`).
@@ -17,10 +47,32 @@ pub enum ScreenState {
     MainMenu,
     /// `SHIFT + MENU` 4-page `SETUP` menu.
     SetupMenu { page: u8 },
+    /// `SHIFT + MENU` sub-menu selecting a concrete option.
+    SetupSubMenu { kind: SetupSubKind },
     /// `SHIFT + 9` `RESET` menu (`1: Setup`, `2: Memory`, `3: Init All`).
     ResetMenu { pending_confirm: Option<u8> },
     /// Context-sensitive `OPTN` menu returning to `return_to` screen if cancelled.
     OptnMenu { page: u8, return_to: Box<ScreenState> },
+    /// `Calculate` mode `OPTN` sub-menu (`Hyperbolic`, `Angle Unit`, `Engineer Symbol`).
+    CalcOptnSub {
+        kind: CalcOptnSubKind,
+        return_to: Box<ScreenState>,
+    },
+    /// `SHIFT + 7` (`CONST`) scientific constants menu (4 categories, 47 CODATA 2014 constants).
+    ConstMenu { category: Option<u8>, page: u8 },
+    /// `SHIFT + 8` (`CONV`) metric conversions menu (4 categories, 40 NIST SP 811 pairs).
+    ConvMenu { category: Option<u8>, page: u8 },
+    /// `SHIFT + STO` (`RCL`) variable memory recall overview screen.
+    RecallScreen,
+
+    /// `CALC` interactive variable evaluation prompt.
+    CalcPrompt {
+        expression: String,
+        vars: Vec<VarSlot>,
+        idx: usize,
+        values: Vec<String>,
+        cell_editor: ExprEditor,
+    },
 
     /// `SHIFT + CALC` (`SOLVE`) seed prompt for `equation` targeting `target`.
     SolvePrompt {
@@ -149,6 +201,54 @@ pub enum ScreenState {
         code: CasioErrorCode,
         span: Option<(usize, usize)>,
     },
+}
+
+impl ScreenState {
+    /// Stable symbolic screen identifier for UI shell rendering & JSON serialization.
+    pub const fn screen_name(&self) -> &'static str {
+        match self {
+            Self::NormalInput => "NormalInput",
+            Self::MainMenu => "MainMenu",
+            Self::SetupMenu { .. } => "SetupMenu",
+            Self::SetupSubMenu { .. } => "SetupSubMenu",
+            Self::ResetMenu { .. } => "ResetMenu",
+            Self::OptnMenu { .. } => "OptnMenu",
+            Self::CalcOptnSub { .. } => "CalcOptnSub",
+            Self::ConstMenu { .. } => "ConstMenu",
+            Self::ConvMenu { .. } => "ConvMenu",
+            Self::RecallScreen => "RecallScreen",
+            Self::CalcPrompt { .. } => "CalcPrompt",
+            Self::SolvePrompt { .. } => "SolvePrompt",
+            Self::MatrixSelectSlot { .. } => "MatrixSelectSlot",
+            Self::MatrixSelectRows { .. } => "MatrixSelectRows",
+            Self::MatrixSelectCols { .. } => "MatrixSelectCols",
+            Self::MatrixGrid { .. } => "MatrixGrid",
+            Self::VectorSelectSlot { .. } => "VectorSelectSlot",
+            Self::VectorSelectDim { .. } => "VectorSelectDim",
+            Self::VectorGrid { .. } => "VectorGrid",
+            Self::StatSelectType { .. } => "StatSelectType",
+            Self::StatTable { .. } => "StatTable",
+            Self::DistSelectType { .. } => "DistSelectType",
+            Self::DistListOrVar { .. } => "DistListOrVar",
+            Self::DistListEditor { .. } => "DistListEditor",
+            Self::DistParamForm { .. } => "DistParamForm",
+            Self::TableInputFx { .. } => "TableInputFx",
+            Self::TableInputGx { .. } => "TableInputGx",
+            Self::TableRangeForm { .. } => "TableRangeForm",
+            Self::EqnSelectType => "EqnSelectType",
+            Self::EqnSimulSelectN => "EqnSimulSelectN",
+            Self::EqnSimulGrid { .. } => "EqnSimulGrid",
+            Self::EqnPolySelectDeg => "EqnPolySelectDeg",
+            Self::EqnPolyGrid { .. } => "EqnPolyGrid",
+            Self::IneqSelectDeg => "IneqSelectDeg",
+            Self::IneqSelectOp { .. } => "IneqSelectOp",
+            Self::IneqGrid { .. } => "IneqGrid",
+            Self::RatioSelectType => "RatioSelectType",
+            Self::RatioGrid { .. } => "RatioGrid",
+            Self::MultiScreenResult { .. } => "MultiScreenResult",
+            Self::ErrorScreen { .. } => "ErrorScreen",
+        }
+    }
 }
 
 /// Returns the default entry screen when switching into `mode` via `KEY_MENU`.

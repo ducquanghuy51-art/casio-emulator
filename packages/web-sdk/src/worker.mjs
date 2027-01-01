@@ -41,6 +41,9 @@ self.onmessage = async (event) => {
       case "getState":
         result = engine.getState();
         break;
+      case "getFrame":
+        result = engine.getFrame();
+        break;
       case "pressKey":
         result = engine.pressKey(args.keyId);
         break;

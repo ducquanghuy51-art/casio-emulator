@@ -354,6 +354,15 @@ impl BaseNRadix {
             _ => None,
         }
     }
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Dec => "DEC",
+            Self::Hex => "HEX",
+            Self::Bin => "BIN",
+            Self::Oct => "OCT",
+        }
+    }
 }
 
 /// 9 general scalar variable slots on Casio fx-580VN X (`A..F, x, y, z`).
@@ -423,6 +432,15 @@ impl MatSlot {
             _ => None,
         }
     }
+
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::MatA => "MatA",
+            Self::MatB => "MatB",
+            Self::MatC => "MatC",
+            Self::MatD => "MatD",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -443,6 +461,15 @@ impl VctSlot {
             "VctC" => Some(Self::VctC),
             "VctD" => Some(Self::VctD),
             _ => None,
+        }
+    }
+
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::VctA => "VctA",
+            Self::VctB => "VctB",
+            Self::VctC => "VctC",
+            Self::VctD => "VctD",
         }
     }
 }
