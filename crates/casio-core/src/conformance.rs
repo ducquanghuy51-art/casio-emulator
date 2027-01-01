@@ -13,6 +13,16 @@ use crate::modes::m02_complex::{ComplexDisplayKind, ComplexEvalOutput, eval_comp
 use crate::modes::m03_base_n::eval_base_n_expression;
 use crate::modes::m04_matrix::{MatEvalValue, eval_matrix_expression};
 use crate::modes::m05_vector::{VctEvalValue, eval_vector_expression};
+use crate::modes::m06_statistics::{StatType, compute_one_var, compute_regression};
+use crate::modes::m07_distribution::{
+    DistType, MAX_DIST_LIST_LEN, binomial_cd, binomial_pd, inverse_normal, normal_cd, normal_pd,
+    poisson_cd, poisson_pd,
+};
+use crate::modes::m08_table::{TableCell, generate_table};
+use crate::modes::m09_equation_func::{SimulSolution, solve_polynomial, solve_simul};
+use crate::modes::m10_inequality::{IneqOp, solve_inequality};
+use crate::modes::m11_verify::eval_verify_expression;
+use crate::modes::m12_ratio::{RatioType, solve_ratio};
 use crate::ssot::{
     ERROR_SPECS, KEYS, METRIC_CONVERSIONS, MODES, OPTN_MODE_COUNT, SCIENTIFIC_CONSTANTS,
     SETUP_ITEM_COUNT, SETUP_PAGE_COUNT, SSOT_MODEL, STATUS_INDICATORS,
@@ -80,10 +90,13 @@ impl ConformanceSession {
             CalcMode::BaseN => self.execute_base_n_input(input),
             CalcMode::Matrix => self.execute_matrix_input(input),
             CalcMode::Vector => self.execute_vector_input(input),
-            other => Err(CasioError::with_detail(
-                CasioErrorCode::SyntaxError,
-                format!("mode '{}' arrives in M4", other.conformance_name()),
-            )),
+            CalcMode::Statistics => self.execute_statistics_input(input),
+            CalcMode::Distribution => self.execute_distribution_input(input),
+            CalcMode::Table => self.execute_table_input(input),
+            CalcMode::Equation => self.execute_equation_input(input),
+            CalcMode::Inequality => self.execute_inequality_input(input),
+            CalcMode::Verify => self.execute_verify_input(input),
+            CalcMode::Ratio => self.execute_ratio_input(input),
         };
 
         match res {
@@ -515,6 +528,437 @@ impl ConformanceSession {
         }
     }
 
+    fn execute_statistics_input(&mut self, input: &JsonValue) -> Result<JsonValue, CasioError> {
+        let stat_str = input
+            .get("statType")
+            .and_then(JsonValue::as_str)
+            .ok_or_else(|| CasioError::with_detail(CasioErrorCode::ArgumentError, "missing 'statType'"))?;
+        let stat_type = StatType::parse(stat_str).ok_or_else(|| {
+            CasioError::with_detail(
+                CasioErrorCode::ArgumentError,
+                format!("unknown statType '{stat_str}'"),
+            )
+        })?;
+        let xs = json_dec_array(input, "x")?;
+        let freqs = match input.get("freq") {
+            Some(v) => Some(json_value_to_dec_vec(v)?),
+            None => None,
+        };
+        let freq_on = self.state.setup.stat_freq || freqs.is_some();
+
+        let mut outputs = BTreeMap::new();
+        if stat_type == StatType::OneVar {
+            let st = compute_one_var(&xs, freqs.as_deref(), freq_on)?;
+            outputs.insert("n".to_string(), JsonValue::Number(st.n.to_f64()));
+            outputs.insert("sumX".to_string(), JsonValue::Number(st.sum_x.to_f64()));
+            outputs.insert("sumX2".to_string(), JsonValue::Number(st.sum_x2.to_f64()));
+            outputs.insert("meanX".to_string(), JsonValue::Number(st.mean_x.to_f64()));
+            outputs.insert("sigma2X".to_string(), JsonValue::Number(st.sigma2_x.to_f64()));
+            outputs.insert("sigmaX".to_string(), JsonValue::Number(st.sigma_x.to_f64()));
+            if let Some(s2) = st.s2_x {
+                outputs.insert("s2X".to_string(), JsonValue::Number(s2.to_f64()));
+            }
+            if let Some(s) = st.s_x {
+                outputs.insert("sX".to_string(), JsonValue::Number(s.to_f64()));
+            }
+            outputs.insert("minX".to_string(), JsonValue::Number(st.min_x.to_f64()));
+            if let Some(q1) = st.q1 {
+                outputs.insert("Q1".to_string(), JsonValue::Number(q1.to_f64()));
+            }
+            if let Some(med) = st.med {
+                outputs.insert("Med".to_string(), JsonValue::Number(med.to_f64()));
+            }
+            if let Some(q3) = st.q3 {
+                outputs.insert("Q3".to_string(), JsonValue::Number(q3.to_f64()));
+            }
+            outputs.insert("maxX".to_string(), JsonValue::Number(st.max_x.to_f64()));
+        } else {
+            let ys = json_dec_array(input, "y")?;
+            let est_y = json_opt_dec_field(input, "estimateYAt")?;
+            let est_x = json_opt_dec_field(input, "estimateXAt")?;
+            let reg = compute_regression(
+                stat_type,
+                &xs,
+                &ys,
+                freqs.as_deref(),
+                freq_on,
+                est_y,
+                est_x,
+            )?;
+            outputs.insert("a".to_string(), JsonValue::Number(reg.a.to_f64()));
+            outputs.insert("b".to_string(), JsonValue::Number(reg.b.to_f64()));
+            if let Some(c) = reg.c {
+                outputs.insert("c".to_string(), JsonValue::Number(c.to_f64()));
+            }
+            if let Some(r) = reg.r {
+                outputs.insert("r".to_string(), JsonValue::Number(r.to_f64()));
+            }
+            if let Some(yh) = reg.y_hat {
+                outputs.insert("yHat".to_string(), JsonValue::Number(yh.to_f64()));
+            }
+            if let Some(xh) = reg.x_hat {
+                outputs.insert("xHat".to_string(), JsonValue::Number(xh.to_f64()));
+            }
+            if let Some(xh2) = reg.x_hat2 {
+                outputs.insert("xHat2".to_string(), JsonValue::Number(xh2.to_f64()));
+            }
+        }
+
+        let mut map = BTreeMap::new();
+        map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+        map.insert("outputs".to_string(), JsonValue::Object(outputs));
+        Ok(JsonValue::Object(map))
+    }
+
+    fn execute_distribution_input(&mut self, input: &JsonValue) -> Result<JsonValue, CasioError> {
+        let dist_str = input
+            .get("distType")
+            .and_then(JsonValue::as_str)
+            .ok_or_else(|| CasioError::with_detail(CasioErrorCode::ArgumentError, "missing 'distType'"))?;
+        let dist_type = DistType::parse(dist_str).ok_or_else(|| {
+            CasioError::with_detail(
+                CasioErrorCode::ArgumentError,
+                format!("unknown distType '{dist_str}'"),
+            )
+        })?;
+
+        let mut map = BTreeMap::new();
+        map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+
+        match dist_type {
+            DistType::NormalPd => {
+                let x = json_dec_field(input, "x")?;
+                let sigma = json_dec_field(input, "sigma")?;
+                let mu = json_dec_field(input, "mu")?;
+                let p = normal_pd(x, sigma, mu)?;
+                self.state.memory.ans = StoredScalar::real(p.to_plain_string(15));
+                map.insert("decimal".to_string(), JsonValue::Number(p.to_f64()));
+            }
+            DistType::NormalCd => {
+                let lower = json_dec_field(input, "lower")?;
+                let upper = json_dec_field(input, "upper")?;
+                let sigma = json_dec_field(input, "sigma")?;
+                let mu = json_dec_field(input, "mu")?;
+                let p = normal_cd(lower, upper, sigma, mu)?;
+                self.state.memory.ans = StoredScalar::real(p.to_plain_string(15));
+                map.insert("decimal".to_string(), JsonValue::Number(p.to_f64()));
+            }
+            DistType::InverseNormal => {
+                let area = json_dec_field(input, "area")?;
+                let sigma = json_dec_field(input, "sigma")?;
+                let mu = json_dec_field(input, "mu")?;
+                let x = inverse_normal(area, sigma, mu)?;
+                self.state.memory.ans = StoredScalar::real(x.to_plain_string(15));
+                map.insert("decimal".to_string(), JsonValue::Number(x.to_f64()));
+            }
+            DistType::BinomialPd | DistType::BinomialCd => {
+                let n = json_dec_field(input, "N")?;
+                let p_param = json_dec_field(input, "p")?;
+                if let Some(xlist_val) = input.get("xList") {
+                    let xs = json_value_to_dec_vec(xlist_val)?;
+                    if xs.len() > MAX_DIST_LIST_LEN {
+                        return Err(CasioError::new(CasioErrorCode::RangeError));
+                    }
+                    let mut probs = Vec::with_capacity(xs.len());
+                    for x in xs {
+                        let pv = if dist_type == DistType::BinomialPd {
+                            binomial_pd(x, n, p_param)?
+                        } else {
+                            binomial_cd(x, n, p_param)?
+                        };
+                        probs.push(JsonValue::Number(pv.to_f64()));
+                    }
+                    let mut outputs = BTreeMap::new();
+                    outputs.insert("probabilities".to_string(), JsonValue::Array(probs));
+                    map.insert("outputs".to_string(), JsonValue::Object(outputs));
+                } else {
+                    let x = json_dec_field(input, "x")?;
+                    let pv = if dist_type == DistType::BinomialPd {
+                        binomial_pd(x, n, p_param)?
+                    } else {
+                        binomial_cd(x, n, p_param)?
+                    };
+                    self.state.memory.ans = StoredScalar::real(pv.to_plain_string(15));
+                    map.insert("decimal".to_string(), JsonValue::Number(pv.to_f64()));
+                }
+            }
+            DistType::PoissonPd | DistType::PoissonCd => {
+                let lambda = json_dec_field(input, "lambda")?;
+                if let Some(xlist_val) = input.get("xList") {
+                    let xs = json_value_to_dec_vec(xlist_val)?;
+                    if xs.len() > MAX_DIST_LIST_LEN {
+                        return Err(CasioError::new(CasioErrorCode::RangeError));
+                    }
+                    let mut probs = Vec::with_capacity(xs.len());
+                    for x in xs {
+                        let pv = if dist_type == DistType::PoissonPd {
+                            poisson_pd(x, lambda)?
+                        } else {
+                            poisson_cd(x, lambda)?
+                        };
+                        probs.push(JsonValue::Number(pv.to_f64()));
+                    }
+                    let mut outputs = BTreeMap::new();
+                    outputs.insert("probabilities".to_string(), JsonValue::Array(probs));
+                    map.insert("outputs".to_string(), JsonValue::Object(outputs));
+                } else {
+                    let x = json_dec_field(input, "x")?;
+                    let pv = if dist_type == DistType::PoissonPd {
+                        poisson_pd(x, lambda)?
+                    } else {
+                        poisson_cd(x, lambda)?
+                    };
+                    self.state.memory.ans = StoredScalar::real(pv.to_plain_string(15));
+                    map.insert("decimal".to_string(), JsonValue::Number(pv.to_f64()));
+                }
+            }
+        }
+
+        Ok(JsonValue::Object(map))
+    }
+
+    fn execute_table_input(&mut self, input: &JsonValue) -> Result<JsonValue, CasioError> {
+        let f_expr = input
+            .get("f")
+            .and_then(JsonValue::as_str)
+            .ok_or_else(|| CasioError::with_detail(CasioErrorCode::ArgumentError, "missing 'f'"))?;
+        let g_expr = input.get("g").and_then(JsonValue::as_str);
+        let start = json_dec_field(input, "start")?;
+        let end = json_dec_field(input, "end")?;
+        let step = json_dec_field(input, "step")?;
+
+        let tbl = generate_table(&mut self.state, f_expr, g_expr, start, end, step)?;
+        let rows_json: Vec<JsonValue> = tbl
+            .rows
+            .into_iter()
+            .map(|r| {
+                let mut row_obj = BTreeMap::new();
+                row_obj.insert("x".to_string(), JsonValue::Number(r.x.to_f64()));
+                row_obj.insert(
+                    "fx".to_string(),
+                    match r.fx {
+                        TableCell::Value(v) => JsonValue::Number(v.to_f64()),
+                        TableCell::Error => JsonValue::String("ERROR".to_string()),
+                    },
+                );
+                if let Some(gx_cell) = r.gx {
+                    row_obj.insert(
+                        "gx".to_string(),
+                        match gx_cell {
+                            TableCell::Value(v) => JsonValue::Number(v.to_f64()),
+                            TableCell::Error => JsonValue::String("ERROR".to_string()),
+                        },
+                    );
+                }
+                JsonValue::Object(row_obj)
+            })
+            .collect();
+
+        let mut outputs = BTreeMap::new();
+        outputs.insert("rows".to_string(), JsonValue::Array(rows_json));
+
+        let mut map = BTreeMap::new();
+        map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+        map.insert("outputs".to_string(), JsonValue::Object(outputs));
+        Ok(JsonValue::Object(map))
+    }
+
+    fn execute_equation_input(&mut self, input: &JsonValue) -> Result<JsonValue, CasioError> {
+        let eqn_type = input
+            .get("eqnType")
+            .and_then(JsonValue::as_str)
+            .ok_or_else(|| CasioError::with_detail(CasioErrorCode::ArgumentError, "missing 'eqnType'"))?;
+
+        let mut outputs = BTreeMap::new();
+        match eqn_type {
+            "Simul" => {
+                let unknowns = input
+                    .get("unknowns")
+                    .and_then(JsonValue::as_i64)
+                    .and_then(|v| usize::try_from(v).ok())
+                    .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+                let mat_arr = input
+                    .get("matrix")
+                    .and_then(JsonValue::as_array)
+                    .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+                let mut rows = Vec::with_capacity(mat_arr.len());
+                for r_val in mat_arr {
+                    rows.push(json_value_to_dec_vec(r_val)?);
+                }
+                match solve_simul(unknowns, &rows)? {
+                    SimulSolution::Unique(vals) => {
+                        outputs.insert(
+                            "solutionType".to_string(),
+                            JsonValue::String("Unique".to_string()),
+                        );
+                        let names = ["x", "y", "z", "t"];
+                        for (i, v) in vals.into_iter().enumerate() {
+                            if let Some(&name) = names.get(i) {
+                                outputs.insert(name.to_string(), JsonValue::Number(v.to_f64()));
+                            }
+                        }
+                    }
+                    SimulSolution::NoSolution => {
+                        outputs.insert(
+                            "solutionType".to_string(),
+                            JsonValue::String("No Solution".to_string()),
+                        );
+                    }
+                    SimulSolution::InfiniteSolutions => {
+                        outputs.insert(
+                            "solutionType".to_string(),
+                            JsonValue::String("Infinite Sol".to_string()),
+                        );
+                    }
+                }
+            }
+            "Polynomial" => {
+                let degree = input
+                    .get("degree")
+                    .and_then(JsonValue::as_i64)
+                    .and_then(|v| usize::try_from(v).ok())
+                    .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+                let coeffs = json_dec_array(input, "coeffs")?;
+                let sol = solve_polynomial(degree, &coeffs, self.state.setup.eqn_complex_roots)?;
+                let roots_json: Vec<JsonValue> = sol
+                    .roots
+                    .into_iter()
+                    .map(|z| {
+                        if z.is_real() {
+                            JsonValue::Number(z.re.to_f64())
+                        } else {
+                            let mut cobj = BTreeMap::new();
+                            cobj.insert("re".to_string(), JsonValue::Number(z.re.to_f64()));
+                            cobj.insert("im".to_string(), JsonValue::Number(z.im.to_f64()));
+                            JsonValue::Object(cobj)
+                        }
+                    })
+                    .collect();
+                outputs.insert("roots".to_string(), JsonValue::Array(roots_json));
+
+                if let Some(ext) = sol.quad_extremum {
+                    let mut eobj = BTreeMap::new();
+                    eobj.insert(
+                        "kind".to_string(),
+                        JsonValue::String(ext.kind.as_str().to_string()),
+                    );
+                    eobj.insert("x".to_string(), JsonValue::Number(ext.x.to_f64()));
+                    eobj.insert("y".to_string(), JsonValue::Number(ext.y.to_f64()));
+                    outputs.insert("extremum".to_string(), JsonValue::Object(eobj));
+                }
+                if let Some(lmax) = sol.local_max {
+                    let mut pobj = BTreeMap::new();
+                    pobj.insert("x".to_string(), JsonValue::Number(lmax.x.to_f64()));
+                    pobj.insert("y".to_string(), JsonValue::Number(lmax.y.to_f64()));
+                    outputs.insert("localMax".to_string(), JsonValue::Object(pobj));
+                }
+                if let Some(lmin) = sol.local_min {
+                    let mut pobj = BTreeMap::new();
+                    pobj.insert("x".to_string(), JsonValue::Number(lmin.x.to_f64()));
+                    pobj.insert("y".to_string(), JsonValue::Number(lmin.y.to_f64()));
+                    outputs.insert("localMin".to_string(), JsonValue::Object(pobj));
+                }
+            }
+            other => {
+                return Err(CasioError::with_detail(
+                    CasioErrorCode::ArgumentError,
+                    format!("unknown eqnType '{other}'"),
+                ));
+            }
+        }
+
+        let mut map = BTreeMap::new();
+        map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+        map.insert("outputs".to_string(), JsonValue::Object(outputs));
+        Ok(JsonValue::Object(map))
+    }
+
+    fn execute_inequality_input(&mut self, input: &JsonValue) -> Result<JsonValue, CasioError> {
+        let degree = input
+            .get("degree")
+            .and_then(JsonValue::as_i64)
+            .and_then(|v| usize::try_from(v).ok())
+            .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+        let op_str = input
+            .get("op")
+            .and_then(JsonValue::as_str)
+            .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+        let op = IneqOp::parse(op_str).ok_or_else(|| {
+            CasioError::with_detail(
+                CasioErrorCode::ArgumentError,
+                format!("unknown inequality op '{op_str}'"),
+            )
+        })?;
+        let coeffs = json_dec_array(input, "coeffs")?;
+        let sol = solve_inequality(degree, op, &coeffs, &self.state.setup)?;
+
+        let mut map = BTreeMap::new();
+        map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+        map.insert("display".to_string(), JsonValue::String(sol.display));
+        Ok(JsonValue::Object(map))
+    }
+
+    fn execute_verify_input(&mut self, input: &JsonValue) -> Result<JsonValue, CasioError> {
+        let expr = input
+            .get("expression")
+            .and_then(JsonValue::as_str)
+            .ok_or_else(|| CasioError::with_detail(CasioErrorCode::ArgumentError, "missing 'expression'"))?;
+        let out = eval_verify_expression(&mut self.state, expr)?;
+        let mut outputs = BTreeMap::new();
+        outputs.insert("result".to_string(), JsonValue::Bool(out.result));
+
+        let mut map = BTreeMap::new();
+        map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+        map.insert(
+            "display".to_string(),
+            JsonValue::String(out.display.to_string()),
+        );
+        map.insert("outputs".to_string(), JsonValue::Object(outputs));
+        Ok(JsonValue::Object(map))
+    }
+
+    fn execute_ratio_input(&mut self, input: &JsonValue) -> Result<JsonValue, CasioError> {
+        let rt_str = input
+            .get("ratioType")
+            .and_then(JsonValue::as_str)
+            .ok_or_else(|| CasioError::with_detail(CasioErrorCode::ArgumentError, "missing 'ratioType'"))?;
+        let rt = RatioType::parse(rt_str).ok_or_else(|| {
+            CasioError::with_detail(
+                CasioErrorCode::ArgumentError,
+                format!("unknown ratioType '{rt_str}'"),
+            )
+        })?;
+        let a_str = input
+            .get("A")
+            .and_then(json_scalar_to_string)
+            .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+        let b_str = input
+            .get("B")
+            .and_then(json_scalar_to_string)
+            .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+        let third_key = match rt {
+            RatioType::UnknownC => "D",
+            RatioType::UnknownD => "C",
+        };
+        let third_str = input
+            .get(third_key)
+            .and_then(json_scalar_to_string)
+            .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+
+        let out = solve_ratio(&mut self.state, rt, &a_str, &b_str, &third_str)?;
+        let mut map = BTreeMap::new();
+        map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+        map.insert("display".to_string(), JsonValue::String(out.display));
+        map.insert(
+            "decimal".to_string(),
+            JsonValue::Number(out.value.dec.to_f64()),
+        );
+        if let Some(ex) = out.exact {
+            map.insert("exact".to_string(), JsonValue::String(ex));
+        }
+        Ok(JsonValue::Object(map))
+    }
+
     fn calc_output_to_json(&self, out: CalcEvalOutput) -> JsonValue {
         let mut map = BTreeMap::new();
         map.insert("status".to_string(), JsonValue::String("ok".to_string()));
@@ -723,6 +1167,48 @@ fn json_scalar_to_string(v: &JsonValue) -> Option<String> {
         JsonValue::String(s) => Some(s.clone()),
         _ => None,
     }
+}
+
+fn json_dec_field(obj: &JsonValue, key: &str) -> Result<Dec24, CasioError> {
+    let raw = obj
+        .get(key)
+        .and_then(json_scalar_to_string)
+        .ok_or_else(|| {
+            CasioError::with_detail(CasioErrorCode::ArgumentError, format!("missing '{key}'"))
+        })?;
+    Dec24::parse_str(&raw)
+}
+
+fn json_opt_dec_field(obj: &JsonValue, key: &str) -> Result<Option<Dec24>, CasioError> {
+    match obj.get(key) {
+        Some(v) => {
+            let raw = json_scalar_to_string(v).ok_or_else(|| {
+                CasioError::with_detail(CasioErrorCode::ArgumentError, format!("invalid '{key}'"))
+            })?;
+            Ok(Some(Dec24::parse_str(&raw)?))
+        }
+        None => Ok(None),
+    }
+}
+
+fn json_dec_array(obj: &JsonValue, key: &str) -> Result<Vec<Dec24>, CasioError> {
+    let val = obj.get(key).ok_or_else(|| {
+        CasioError::with_detail(CasioErrorCode::ArgumentError, format!("missing '{key}'"))
+    })?;
+    json_value_to_dec_vec(val)
+}
+
+fn json_value_to_dec_vec(val: &JsonValue) -> Result<Vec<Dec24>, CasioError> {
+    let arr = val
+        .as_array()
+        .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+    let mut out = Vec::with_capacity(arr.len());
+    for item in arr {
+        let s = json_scalar_to_string(item)
+            .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+        out.push(Dec24::parse_str(&s)?);
+    }
+    Ok(out)
 }
 
 fn parse_json_matrix(val: &JsonValue) -> Result<MatrixData, CasioError> {

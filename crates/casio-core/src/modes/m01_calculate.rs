@@ -342,7 +342,7 @@ pub fn eval_solve(
 }
 
 /// Core recursive AST evaluator with explicit `StackTracker` enforcement and variable override.
-fn eval_single_expr(
+pub(crate) fn eval_single_expr(
     state: &mut MachineState,
     arena: &ExprArena,
     root: ExprId,

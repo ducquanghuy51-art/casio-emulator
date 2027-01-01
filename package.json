@@ -13,11 +13,14 @@
     "bench:m1": "cargo run --release -p casio-core --example bench_m1",
     "bench:m2": "cargo run --release -p casio-core --example bench_m2",
     "bench:m3": "cargo run --release -p casio-core --example bench_m3",
+    "bench:m4": "cargo run --release -p casio-core --example bench_m4",
     "test:conformance:m2": "cargo build --release -p casio-cli && for s in 01-precedence-and-arithmetic 02-fractions-recurring-sexagesimal 03-scientific-and-exact-matho 04-calculus-calc-solve 05-constants-and-conversions 12-memory-setup-errors-stacks; do node tests/conformance/runner.mjs --adapter ./scripts/cli-conformance-adapter.mjs --suite \"$s\" || exit 1; done",
     "test:conformance:m3": "cargo build --release -p casio-cli && for s in 01-precedence-and-arithmetic 02-fractions-recurring-sexagesimal 03-scientific-and-exact-matho 04-calculus-calc-solve 05-constants-and-conversions 06-complex-mode 07-base-n-mode 08-matrix-and-vector 12-memory-setup-errors-stacks; do node tests/conformance/runner.mjs --adapter ./scripts/cli-conformance-adapter.mjs --suite \"$s\" || exit 1; done",
+    "test:conformance:all": "cargo build --release -p casio-cli && node tests/conformance/runner.mjs --adapter ./scripts/cli-conformance-adapter.mjs",
     "test:m0": "npm run test:ssot && npm run test:conformance:validate && npm run clippy && npm run test:rust",
     "test:m1": "npm run test:m0 && npm run bench:m1",
     "test:m2": "npm run test:m1 && npm run test:conformance:m2 && npm run bench:m2",
-    "test:m3": "npm run test:m0 && npm run test:conformance:m3 && npm run bench:m3"
+    "test:m3": "npm run test:m0 && npm run test:conformance:m3 && npm run bench:m3",
+    "test:m4": "npm run test:m0 && npm run test:conformance:all && npm run bench:m4"
   }
 }
