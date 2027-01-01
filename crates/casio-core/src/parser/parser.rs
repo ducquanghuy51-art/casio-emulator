@@ -170,6 +170,8 @@ impl PrattParser {
                         TokenKind::Reciprocal => PostfixOp::Reciprocal,
                         TokenKind::AngleOverride(u) => PostfixOp::AngleOverride(u),
                         TokenKind::EngPrefix(e) => PostfixOp::EngPrefix(e),
+                        TokenKind::ToPolar => PostfixOp::ToPolar,
+                        TokenKind::ToRect => PostfixOp::ToRect,
                         _ => {
                             return Err(CasioError::with_span(
                                 CasioErrorCode::SyntaxError,
@@ -244,6 +246,9 @@ impl PrattParser {
             TokenKind::EulerE => Ok(self.arena.alloc(ExprNode::EulerE {
                 span: (tok.start, tok.end),
             })),
+            TokenKind::ImagI => Ok(self.arena.alloc(ExprNode::ImagI {
+                span: (tok.start, tok.end),
+            })),
             TokenKind::ConstRef(symbol) => Ok(self.arena.alloc(ExprNode::ConstRef {
                 symbol,
                 span: (tok.start, tok.end),
@@ -259,6 +264,20 @@ impl PrattParser {
                 span: (tok.start, tok.end),
             })),
             TokenKind::PreAns => Ok(self.arena.alloc(ExprNode::PreAns {
+                span: (tok.start, tok.end),
+            })),
+            TokenKind::Mat(slot) => Ok(self.arena.alloc(ExprNode::Mat {
+                slot,
+                span: (tok.start, tok.end),
+            })),
+            TokenKind::MatAns => Ok(self.arena.alloc(ExprNode::MatAns {
+                span: (tok.start, tok.end),
+            })),
+            TokenKind::Vct(slot) => Ok(self.arena.alloc(ExprNode::Vct {
+                slot,
+                span: (tok.start, tok.end),
+            })),
+            TokenKind::VctAns => Ok(self.arena.alloc(ExprNode::VctAns {
                 span: (tok.start, tok.end),
             })),
             TokenKind::Minus => {
@@ -391,6 +410,7 @@ fn postfix_binding_power(kind: &TokenKind) -> Option<(u8, bool)> {
         | TokenKind::AngleOverride(_)
         | TokenKind::EngPrefix(_) => Some((85, false)),
         TokenKind::ConvOp(_) => Some((50, true)),
+        TokenKind::ToPolar | TokenKind::ToRect => Some((5, false)),
         _ => None,
     }
 }
@@ -402,8 +422,10 @@ fn infix_binding_power(kind: &TokenKind) -> Option<(u8, u8, BinOp)> {
         TokenKind::Mul => Some((20, 21, BinOp::Mul)),
         TokenKind::Div => Some((20, 21, BinOp::Div)),
         TokenKind::DivRem => Some((20, 21, BinOp::DivRem)),
+        TokenKind::DotProd => Some((25, 26, BinOp::DotProd)),
         TokenKind::NPr => Some((30, 31, BinOp::NPr)),
         TokenKind::NCr => Some((30, 31, BinOp::NCr)),
+        TokenKind::PolarAngle => Some((30, 31, BinOp::PolarAngle)),
         TokenKind::ImplicitMul => Some((40, 41, BinOp::ImplicitMul)),
         TokenKind::FracSlash => Some((70, 71, BinOp::Frac)),
         TokenKind::Pow => Some((81, 80, BinOp::Pow)),

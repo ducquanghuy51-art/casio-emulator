@@ -426,6 +426,15 @@ fn eval_node(
             let exact = ExactRational::from_decimal_str(raw).map(ExactValue::Rational);
             Ok(RealValue { dec, exact })
         }
+        ExprNode::ImagI { span }
+        | ExprNode::Mat { span, .. }
+        | ExprNode::MatAns { span }
+        | ExprNode::Vct { span, .. }
+        | ExprNode::VctAns { span } => Err(CasioError::with_span(
+            CasioErrorCode::SyntaxError,
+            span.0,
+            span.1,
+        )),
         ExprNode::Unary { op, operand, span } => {
             stack.push_command(*span)?;
             let v = eval_node(state, arena, *operand, stack, in_calculus, bound_var)?;
@@ -452,6 +461,11 @@ fn eval_node(
                     let factor = Dec24::from_i128_exp(1, *exp10)?;
                     Ok(RealValue::from_dec(v.dec.mul(factor)?.check_casio_range()?))
                 }
+                PostfixOp::ToPolar | PostfixOp::ToRect => Err(CasioError::with_span(
+                    CasioErrorCode::SyntaxError,
+                    span.0,
+                    span.1,
+                )),
             }
         }
         ExprNode::Conv {
@@ -513,6 +527,13 @@ fn eval_node(
                 BinOp::Pow => pow_real(&lv, &rv)?,
                 BinOp::NPr => npr(lv.dec, rv.dec)?,
                 BinOp::NCr => ncr(lv.dec, rv.dec)?,
+                BinOp::PolarAngle | BinOp::DotProd => {
+                    return Err(CasioError::with_span(
+                        CasioErrorCode::SyntaxError,
+                        span.0,
+                        span.1,
+                    ));
+                }
             };
             Ok(RealValue {
                 dec: res.dec.check_casio_range()?,

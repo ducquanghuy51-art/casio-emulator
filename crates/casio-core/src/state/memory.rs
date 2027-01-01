@@ -34,12 +34,19 @@ impl StoredScalar {
         }
     }
 
+    pub fn complex(re: impl Into<String>, im: impl Into<String>) -> Self {
+        Self {
+            re: re.into(),
+            im: im.into(),
+        }
+    }
+
     pub fn is_zero(&self) -> bool {
-        self.re == "0" && self.im == "0"
+        (self.re == "0" || self.re == "-0") && (self.im == "0" || self.im == "-0")
     }
 
     pub fn is_complex(&self) -> bool {
-        self.im != "0"
+        self.im != "0" && self.im != "-0"
     }
 }
 
@@ -129,6 +136,22 @@ impl MemoryStore {
     pub fn push_ans_calculate(&mut self, new_ans: StoredScalar) {
         let prev = std::mem::replace(&mut self.ans, new_ans);
         self.pre_ans = prev;
+    }
+
+    pub fn get_matrix(&self, slot: MatSlot) -> Option<&MatrixData> {
+        self.matrices[slot as usize].as_ref()
+    }
+
+    pub fn set_matrix(&mut self, slot: MatSlot, data: MatrixData) {
+        self.matrices[slot as usize] = Some(data);
+    }
+
+    pub fn get_vector(&self, slot: VctSlot) -> Option<&VectorData> {
+        self.vectors[slot as usize].as_ref()
+    }
+
+    pub fn set_vector(&mut self, slot: VctSlot, data: VectorData) {
+        self.vectors[slot as usize] = Some(data);
     }
 
     pub fn clear_matrices(&mut self) {

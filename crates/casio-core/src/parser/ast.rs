@@ -1,6 +1,6 @@
 //! Flat Arena AST (zero recursive heap `Box`es — cache-friendly for Native & WASM).
 
-use crate::types::{AngleUnit, VarSlot};
+use crate::types::{AngleUnit, MatSlot, VarSlot, VctSlot};
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq, Hash)]
 pub struct ExprId(pub usize);
@@ -23,6 +23,8 @@ pub enum BinOp {
     Pow,
     NPr,
     NCr,
+    PolarAngle,
+    DotProd,
 }
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -34,6 +36,8 @@ pub enum PostfixOp {
     Reciprocal,
     AngleOverride(AngleUnit),
     EngPrefix(i32),
+    ToPolar,
+    ToRect,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,6 +65,9 @@ pub enum ExprNode {
     EulerE {
         span: (usize, usize),
     },
+    ImagI {
+        span: (usize, usize),
+    },
     ConstRef {
         symbol: String,
         span: (usize, usize),
@@ -76,6 +83,20 @@ pub enum ExprNode {
         span: (usize, usize),
     },
     PreAns {
+        span: (usize, usize),
+    },
+    Mat {
+        slot: MatSlot,
+        span: (usize, usize),
+    },
+    MatAns {
+        span: (usize, usize),
+    },
+    Vct {
+        slot: VctSlot,
+        span: (usize, usize),
+    },
+    VctAns {
         span: (usize, usize),
     },
     Unary {
@@ -114,11 +135,16 @@ impl ExprNode {
             | Self::Sexagesimal { span, .. }
             | Self::Pi { span }
             | Self::EulerE { span }
+            | Self::ImagI { span }
             | Self::ConstRef { span, .. }
             | Self::Var { span, .. }
             | Self::MemM { span }
             | Self::Ans { span }
             | Self::PreAns { span }
+            | Self::Mat { span, .. }
+            | Self::MatAns { span }
+            | Self::Vct { span, .. }
+            | Self::VctAns { span }
             | Self::Unary { span, .. }
             | Self::Binary { span, .. }
             | Self::Postfix { span, .. }

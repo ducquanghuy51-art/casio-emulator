@@ -1,6 +1,6 @@
 //! Token definitions for the Casio fx-580VN X expression lexer.
 
-use crate::types::{AngleUnit, VarSlot};
+use crate::types::{AngleUnit, MatSlot, VarSlot, VctSlot};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TokenKind {
@@ -20,9 +20,10 @@ pub enum TokenKind {
         min: String,
         sec: String,
     },
-    /// Built-in math constants `π` and Euler `e`.
+    /// Built-in math constants `π`, Euler `e`, and imaginary unit `i`.
     Pi,
     EulerE,
+    ImagI,
     /// SSOT scientific constant `CONST(symbol)` (47 CODATA 2014 constants).
     ConstRef(String),
     /// SSOT metric conversion postfix `CONV(code)` (Level 6).
@@ -32,29 +33,38 @@ pub enum TokenKind {
     MemM,
     Ans,
     PreAns,
+    /// Matrix & Vector slots (`MatA..MatD`, `MatAns`, `VctA..VctD`, `VctAns`).
+    Mat(MatSlot),
+    MatAns,
+    Vct(VctSlot),
+    VctAns,
     /// Prefix function name (followed by `(`): `sin`, `cos`, `√`, `ln`, `Pol`, `integrate`, etc.
     Func(String),
 
     // Binary / unary operators
     Plus,
     Minus,
-    Mul,        // explicit × or *
+    Mul,         // explicit × or *
     ImplicitMul, // auto-inserted at Level 7 (higher than ÷ Level 10!)
-    Div,        // ÷
-    FracSlash,  // / (fraction bar at Level 4 or division; exact rational preservation)
-    DivRem,     // ÷R (Euclidean division with remainder, Level 10)
-    Pow,        // ^ (Level 3)
-    NPr,        // P (Level 8)
-    NCr,        // C (Level 8)
+    Div,         // ÷
+    FracSlash,   // / (fraction bar at Level 4 or division; exact rational preservation)
+    DivRem,      // ÷R (Euclidean division with remainder, Level 10)
+    Pow,         // ^ (Level 3)
+    NPr,         // P (Level 8)
+    NCr,         // C (Level 8)
+    PolarAngle,  // ∠ (Level 8, Complex polar coordinate)
+    DotProd,     // • (Level 9, Vector dot product — higher than × Level 10!)
 
-    // Postfix operators (Level 3)
-    Bang,                  // !
-    Percent,               // %
-    Square,                // ²
-    Cube,                  // ³
-    Reciprocal,            // ⁻¹
-    AngleOverride(AngleUnit), // °, r, g
-    EngPrefix(i32),        // SI prefix power of 10: f(-15)..E(18)
+    // Postfix operators (Level 3 & output-format overrides)
+    Bang,                      // !
+    Percent,                   // %
+    Square,                    // ²
+    Cube,                      // ³
+    Reciprocal,                // ⁻¹
+    AngleOverride(AngleUnit),  // °, r, g
+    EngPrefix(i32),            // SI prefix power of 10: f(-15)..E(18)
+    ToPolar,                   // ▶r∠θ
+    ToRect,                    // ▶a+bi
 
     // Punctuation & statement separators
     LParen,

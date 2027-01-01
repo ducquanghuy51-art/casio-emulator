@@ -3,7 +3,7 @@
 //! and automatic insertion of Level-7 `ImplicitMul`.
 
 use crate::parser::tokens::{Token, TokenKind};
-use crate::types::{AngleUnit, CasioError, CasioErrorCode, VarSlot};
+use crate::types::{AngleUnit, CasioError, CasioErrorCode, MatSlot, VarSlot, VctSlot};
 
 pub fn tokenize(input: &str, engineer_symbol_on: bool) -> Result<Vec<Token>, CasioError> {
     let mut raw = scan_raw_tokens(input, engineer_symbol_on)?;
@@ -190,6 +190,46 @@ fn scan_raw_tokens(input: &str, engineer_symbol_on: bool) -> Result<Vec<Token>, 
                 ));
                 i += 1;
                 continue;
+            }
+            '∠' => {
+                tokens.push(Token::new(
+                    TokenKind::PolarAngle,
+                    start,
+                    start + ch.len_utf8(),
+                ));
+                i += 1;
+                continue;
+            }
+            '•' => {
+                tokens.push(Token::new(
+                    TokenKind::DotProd,
+                    start,
+                    start + ch.len_utf8(),
+                ));
+                i += 1;
+                continue;
+            }
+            '▶' => {
+                let rest = &input[start..];
+                if rest.starts_with("▶r∠θ") {
+                    let end = start + "▶r∠θ".len();
+                    let next_i = advance_to_byte(&chars, i, end);
+                    tokens.push(Token::new(TokenKind::ToPolar, start, end));
+                    i = next_i;
+                    continue;
+                }
+                if rest.starts_with("▶a+bi") {
+                    let end = start + "▶a+bi".len();
+                    let next_i = advance_to_byte(&chars, i, end);
+                    tokens.push(Token::new(TokenKind::ToRect, start, end));
+                    i = next_i;
+                    continue;
+                }
+                return Err(CasioError::with_span(
+                    CasioErrorCode::SyntaxError,
+                    start,
+                    start + ch.len_utf8(),
+                ));
             }
             '⁻' => {
                 // Handle Unicode `⁻¹`
@@ -404,12 +444,16 @@ fn scan_identifier(
     // Check longest known keywords / multi-char functions first
     let known_funcs: &[(&str, &str)] = &[
         ("integrate", "integrate"),
+        ("Identity", "Identity"),
         ("log_base", "log_base"),
         ("RanInt#", "RanInt#"),
-        ("Ran#", "Ran#"),
+        ("Conjg", "Conjg"),
+        ("Angle", "Angle"),
+        ("UnitV", "UnitV"),
         ("asinh", "asinh"),
         ("acosh", "acosh"),
         ("atanh", "atanh"),
+        ("Ran#", "Ran#"),
         ("sinh", "sinh"),
         ("cosh", "cosh"),
         ("tanh", "tanh"),
@@ -427,6 +471,11 @@ fn scan_identifier(
         ("log", "log"),
         ("Abs", "Abs"),
         ("abs", "Abs"),
+        ("Arg", "Arg"),
+        ("ReP", "ReP"),
+        ("ImP", "ImP"),
+        ("Det", "Det"),
+        ("Trn", "Trn"),
         ("Int", "Int"),
         ("Rnd", "Rnd"),
         ("Pol", "Pol"),
@@ -437,8 +486,38 @@ fn scan_identifier(
         ("ln", "ln"),
     ];
 
-    // Check PreAns / Ans before single letters
+    // Check PreAns / Ans / Matrix / Vector identifiers before single letters
     if let Some(tok) = try_keyword(chars, start_i, rest, "PreAns", TokenKind::PreAns) {
+        return Ok(tok);
+    }
+    if let Some(tok) = try_keyword(chars, start_i, rest, "MatAns", TokenKind::MatAns) {
+        return Ok(tok);
+    }
+    if let Some(tok) = try_keyword(chars, start_i, rest, "VctAns", TokenKind::VctAns) {
+        return Ok(tok);
+    }
+    if let Some(tok) = try_keyword(chars, start_i, rest, "MatA", TokenKind::Mat(MatSlot::MatA)) {
+        return Ok(tok);
+    }
+    if let Some(tok) = try_keyword(chars, start_i, rest, "MatB", TokenKind::Mat(MatSlot::MatB)) {
+        return Ok(tok);
+    }
+    if let Some(tok) = try_keyword(chars, start_i, rest, "MatC", TokenKind::Mat(MatSlot::MatC)) {
+        return Ok(tok);
+    }
+    if let Some(tok) = try_keyword(chars, start_i, rest, "MatD", TokenKind::Mat(MatSlot::MatD)) {
+        return Ok(tok);
+    }
+    if let Some(tok) = try_keyword(chars, start_i, rest, "VctA", TokenKind::Vct(VctSlot::VctA)) {
+        return Ok(tok);
+    }
+    if let Some(tok) = try_keyword(chars, start_i, rest, "VctB", TokenKind::Vct(VctSlot::VctB)) {
+        return Ok(tok);
+    }
+    if let Some(tok) = try_keyword(chars, start_i, rest, "VctC", TokenKind::Vct(VctSlot::VctC)) {
+        return Ok(tok);
+    }
+    if let Some(tok) = try_keyword(chars, start_i, rest, "VctD", TokenKind::Vct(VctSlot::VctD)) {
         return Ok(tok);
     }
     if let Some(tok) = try_keyword(chars, start_i, rest, "Ans", TokenKind::Ans) {
@@ -466,7 +545,7 @@ fn scan_identifier(
         }
     }
 
-    // Single character tokens: nPr (`P`), nCr (`C`), angle overrides (`r`, `g`), SI prefixes, vars
+    // Single character tokens: nPr (`P`), nCr (`C`), angle overrides (`r`, `g`), SI prefixes, vars, `i`
     let ch = chars[start_i].1;
     let end_byte = start_byte + ch.len_utf8();
     let prev_is_value = prev.is_some_and(|t| is_value_ending(&t.kind));
@@ -524,6 +603,11 @@ fn scan_identifier(
     // Euler's constant `e`
     if ch == 'e' {
         return Ok((Token::new(TokenKind::EulerE, start_byte, end_byte), start_i + 1));
+    }
+
+    // Imaginary unit `i`
+    if ch == 'i' {
+        return Ok((Token::new(TokenKind::ImagI, start_byte, end_byte), start_i + 1));
     }
 
     // Independent memory `M`
@@ -585,11 +669,16 @@ fn is_value_ending(kind: &TokenKind) -> bool {
             | TokenKind::Sexagesimal { .. }
             | TokenKind::Pi
             | TokenKind::EulerE
+            | TokenKind::ImagI
             | TokenKind::ConstRef(_)
             | TokenKind::Var(_)
             | TokenKind::MemM
             | TokenKind::Ans
             | TokenKind::PreAns
+            | TokenKind::Mat(_)
+            | TokenKind::MatAns
+            | TokenKind::Vct(_)
+            | TokenKind::VctAns
             | TokenKind::RParen
             | TokenKind::Bang
             | TokenKind::Percent
@@ -608,11 +697,16 @@ fn is_implicit_mul_rhs_start(kind: &TokenKind) -> bool {
         TokenKind::LParen
             | TokenKind::Pi
             | TokenKind::EulerE
+            | TokenKind::ImagI
             | TokenKind::ConstRef(_)
             | TokenKind::Var(_)
             | TokenKind::MemM
             | TokenKind::Ans
             | TokenKind::PreAns
+            | TokenKind::Mat(_)
+            | TokenKind::MatAns
+            | TokenKind::Vct(_)
+            | TokenKind::VctAns
             | TokenKind::Func(_)
     )
 }

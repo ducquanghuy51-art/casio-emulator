@@ -9,12 +9,16 @@ use crate::kernel::dec24::Dec24;
 use crate::modes::m01_calculate::{
     CalcEvalOutput, SpecialOutput, eval_calc, eval_expression, eval_solve,
 };
+use crate::modes::m02_complex::{ComplexDisplayKind, ComplexEvalOutput, eval_complex_expression};
+use crate::modes::m03_base_n::eval_base_n_expression;
+use crate::modes::m04_matrix::{MatEvalValue, eval_matrix_expression};
+use crate::modes::m05_vector::{VctEvalValue, eval_vector_expression};
 use crate::ssot::{
     ERROR_SPECS, KEYS, METRIC_CONVERSIONS, MODES, OPTN_MODE_COUNT, SCIENTIFIC_CONSTANTS,
     SETUP_ITEM_COUNT, SETUP_PAGE_COUNT, SSOT_MODEL, STATUS_INDICATORS,
 };
-use crate::state::{MachineState, ResetKind, StoredScalar};
-use crate::types::{CalcMode, CasioError, CasioErrorCode, VarSlot};
+use crate::state::{MachineState, MatrixData, ResetKind, StoredScalar, VectorData};
+use crate::types::{BaseNRadix, CalcMode, CasioError, CasioErrorCode, MatSlot, VarSlot, VctSlot};
 
 #[derive(Debug, Default)]
 pub struct ConformanceSession {
@@ -72,20 +76,13 @@ impl ConformanceSession {
 
         let res = match self.state.mode {
             CalcMode::Calculate => self.execute_calculate_input(input),
-            // Allow M2 stack-limit verification in Complex mode (STK-002 in Suite 12)
-            CalcMode::Complex => {
-                if let Some(expr) = input.get("expression").and_then(JsonValue::as_str) {
-                    eval_expression(&mut self.state, expr, None).map(|o| self.calc_output_to_json(o))
-                } else {
-                    Err(CasioError::with_detail(
-                        CasioErrorCode::SyntaxError,
-                        "Complex mode arrives in M3",
-                    ))
-                }
-            }
+            CalcMode::Complex => self.execute_complex_input(input),
+            CalcMode::BaseN => self.execute_base_n_input(input),
+            CalcMode::Matrix => self.execute_matrix_input(input),
+            CalcMode::Vector => self.execute_vector_input(input),
             other => Err(CasioError::with_detail(
                 CasioErrorCode::SyntaxError,
-                format!("mode '{}' arrives in M3–M4", other.conformance_name()),
+                format!("mode '{}' arrives in M4", other.conformance_name()),
             )),
         };
 
@@ -255,6 +252,269 @@ impl ConformanceSession {
         }
     }
 
+    fn execute_complex_input(&mut self, input: &JsonValue) -> Result<JsonValue, CasioError> {
+        let action = input.get("action").and_then(JsonValue::as_str);
+        match action {
+            Some("batch") => {
+                let exprs = input
+                    .get("expressions")
+                    .and_then(JsonValue::as_array)
+                    .ok_or_else(|| {
+                        CasioError::with_detail(
+                            CasioErrorCode::ArgumentError,
+                            "Complex batch requires 'expressions' array",
+                        )
+                    })?;
+                let mut outputs = BTreeMap::new();
+                let mut last_display = String::new();
+                for item in exprs {
+                    let expr = item
+                        .as_str()
+                        .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+                    let out = eval_complex_expression(&mut self.state, expr)?;
+                    last_display = out.display.clone();
+                    let trimmed = expr.trim();
+                    if trimmed.starts_with("Conjg(") {
+                        let mut cobj = BTreeMap::new();
+                        cobj.insert("re".to_string(), JsonValue::Number(out.value.re.to_f64()));
+                        cobj.insert("im".to_string(), JsonValue::Number(out.value.im.to_f64()));
+                        outputs.insert("conjg".to_string(), JsonValue::Object(cobj));
+                    } else if trimmed.starts_with("ReP(") {
+                        outputs.insert("rep".to_string(), JsonValue::Number(out.value.re.to_f64()));
+                    } else if trimmed.starts_with("ImP(") {
+                        outputs.insert("imp".to_string(), JsonValue::Number(out.value.re.to_f64()));
+                    } else if trimmed.starts_with("Abs(") {
+                        outputs.insert("abs".to_string(), JsonValue::Number(out.value.re.to_f64()));
+                    } else if trimmed.starts_with("Arg(") {
+                        outputs.insert("arg".to_string(), JsonValue::Number(out.value.re.to_f64()));
+                    }
+                }
+                let mut map = BTreeMap::new();
+                map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+                map.insert("display".to_string(), JsonValue::String(last_display));
+                map.insert("outputs".to_string(), JsonValue::Object(outputs));
+                map.insert("memory".to_string(), self.memory_snapshot_json());
+                Ok(JsonValue::Object(map))
+            }
+            None => {
+                let expr = input
+                    .get("expression")
+                    .and_then(JsonValue::as_str)
+                    .ok_or_else(|| {
+                        CasioError::with_detail(
+                            CasioErrorCode::ArgumentError,
+                            "missing 'expression'",
+                        )
+                    })?;
+                let out = eval_complex_expression(&mut self.state, expr)?;
+                Ok(self.complex_output_to_json(out))
+            }
+            Some(other) => Err(CasioError::with_detail(
+                CasioErrorCode::ArgumentError,
+                format!("unknown Complex action '{other}'"),
+            )),
+        }
+    }
+
+    fn complex_output_to_json(&self, out: ComplexEvalOutput) -> JsonValue {
+        let mut map = BTreeMap::new();
+        map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+        map.insert("display".to_string(), JsonValue::String(out.display));
+        map.insert(
+            "decimal".to_string(),
+            JsonValue::Number(out.value.re.to_f64()),
+        );
+        let mut outputs = BTreeMap::new();
+        match out.kind {
+            ComplexDisplayKind::Rectangular { re, im } => {
+                outputs.insert("re".to_string(), JsonValue::Number(re.to_f64()));
+                outputs.insert("im".to_string(), JsonValue::Number(im.to_f64()));
+            }
+            ComplexDisplayKind::Polar { r, theta } => {
+                outputs.insert("r".to_string(), JsonValue::Number(r.to_f64()));
+                outputs.insert("theta".to_string(), JsonValue::Number(theta.to_f64()));
+            }
+        }
+        map.insert("outputs".to_string(), JsonValue::Object(outputs));
+        map.insert("memory".to_string(), self.memory_snapshot_json());
+        JsonValue::Object(map)
+    }
+
+    fn execute_base_n_input(&mut self, input: &JsonValue) -> Result<JsonValue, CasioError> {
+        let base_str = input
+            .get("base")
+            .and_then(JsonValue::as_str)
+            .unwrap_or("DEC");
+        let active_radix = BaseNRadix::parse(base_str).ok_or_else(|| {
+            CasioError::with_detail(
+                CasioErrorCode::ArgumentError,
+                format!("unknown Base-N radix '{base_str}'"),
+            )
+        })?;
+        let convert_to = match input.get("convertTo").and_then(JsonValue::as_str) {
+            Some(s) => Some(BaseNRadix::parse(s).ok_or_else(|| {
+                CasioError::with_detail(
+                    CasioErrorCode::ArgumentError,
+                    format!("unknown Base-N convertTo radix '{s}'"),
+                )
+            })?),
+            None => None,
+        };
+        let expr = input
+            .get("expression")
+            .and_then(JsonValue::as_str)
+            .ok_or_else(|| {
+                CasioError::with_detail(CasioErrorCode::ArgumentError, "missing 'expression'")
+            })?;
+        let out = eval_base_n_expression(&mut self.state, expr, active_radix, convert_to)?;
+        let mut outputs = BTreeMap::new();
+        outputs.insert("DEC".to_string(), JsonValue::Number(f64::from(out.dec)));
+        outputs.insert("HEX".to_string(), JsonValue::String(out.hex));
+        outputs.insert("OCT".to_string(), JsonValue::String(out.oct));
+        outputs.insert("BIN".to_string(), JsonValue::String(out.bin));
+
+        let mut map = BTreeMap::new();
+        map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+        map.insert("display".to_string(), JsonValue::String(out.display));
+        map.insert(
+            "decimal".to_string(),
+            JsonValue::Number(f64::from(out.value)),
+        );
+        map.insert("outputs".to_string(), JsonValue::Object(outputs));
+        Ok(JsonValue::Object(map))
+    }
+
+    fn execute_matrix_input(&mut self, input: &JsonValue) -> Result<JsonValue, CasioError> {
+        if let Some(mats) = input.get("matrices").and_then(JsonValue::as_object) {
+            for (name, val) in mats {
+                let slot = MatSlot::parse(name).ok_or_else(|| {
+                    CasioError::with_detail(
+                        CasioErrorCode::ArgumentError,
+                        format!("unknown matrix slot '{name}'"),
+                    )
+                })?;
+                let md = parse_json_matrix(val)?;
+                self.state.memory.set_matrix(slot, md);
+            }
+        }
+        let expr = input
+            .get("expression")
+            .and_then(JsonValue::as_str)
+            .ok_or_else(|| {
+                CasioError::with_detail(CasioErrorCode::ArgumentError, "missing 'expression'")
+            })?;
+        let out = eval_matrix_expression(&mut self.state, expr)?;
+        let mut map = BTreeMap::new();
+        map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+        map.insert("display".to_string(), JsonValue::String(out.display));
+        match out.value {
+            MatEvalValue::Matrix(m) => {
+                let mut outputs = BTreeMap::new();
+                outputs.insert("matrix".to_string(), matrix_f64_to_json(m.to_rows_f64()));
+                map.insert("outputs".to_string(), JsonValue::Object(outputs));
+            }
+            MatEvalValue::Scalar(s) => {
+                map.insert("decimal".to_string(), JsonValue::Number(s.to_f64()));
+            }
+        }
+        map.insert("memory".to_string(), self.memory_snapshot_json());
+        Ok(JsonValue::Object(map))
+    }
+
+    fn execute_vector_input(&mut self, input: &JsonValue) -> Result<JsonValue, CasioError> {
+        if let Some(vcts) = input.get("vectors").and_then(JsonValue::as_object) {
+            for (name, val) in vcts {
+                let slot = VctSlot::parse(name).ok_or_else(|| {
+                    CasioError::with_detail(
+                        CasioErrorCode::ArgumentError,
+                        format!("unknown vector slot '{name}'"),
+                    )
+                })?;
+                let vd = parse_json_vector(val)?;
+                self.state.memory.set_vector(slot, vd);
+            }
+        }
+        let action = input.get("action").and_then(JsonValue::as_str);
+        match action {
+            Some("batch") => {
+                let exprs = input
+                    .get("expressions")
+                    .and_then(JsonValue::as_array)
+                    .ok_or_else(|| {
+                        CasioError::with_detail(
+                            CasioErrorCode::ArgumentError,
+                            "Vector batch requires 'expressions' array",
+                        )
+                    })?;
+                let mut outputs = BTreeMap::new();
+                let mut last_display = String::new();
+                for item in exprs {
+                    let expr = item
+                        .as_str()
+                        .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+                    let out = eval_vector_expression(&mut self.state, expr)?;
+                    last_display = out.display.clone();
+                    let trimmed = expr.trim();
+                    if trimmed.contains('•') {
+                        if let VctEvalValue::Scalar(s) = out.value {
+                            outputs.insert("dot".to_string(), JsonValue::Number(s.to_f64()));
+                        }
+                    } else if trimmed.starts_with("Angle(") {
+                        if let VctEvalValue::Scalar(s) = out.value {
+                            outputs.insert("angle".to_string(), JsonValue::Number(s.to_f64()));
+                        }
+                    } else if trimmed.starts_with("UnitV(") {
+                        if let VctEvalValue::Vector(v) = out.value {
+                            outputs
+                                .insert("unitV".to_string(), vector_f64_to_json(v.to_vec_f64()));
+                        }
+                    } else if trimmed.starts_with("Abs(")
+                        && let VctEvalValue::Scalar(s) = out.value
+                    {
+                        outputs.insert("abs".to_string(), JsonValue::Number(s.to_f64()));
+                    }
+                }
+                let mut map = BTreeMap::new();
+                map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+                map.insert("display".to_string(), JsonValue::String(last_display));
+                map.insert("outputs".to_string(), JsonValue::Object(outputs));
+                map.insert("memory".to_string(), self.memory_snapshot_json());
+                Ok(JsonValue::Object(map))
+            }
+            None => {
+                let expr = input
+                    .get("expression")
+                    .and_then(JsonValue::as_str)
+                    .ok_or_else(|| {
+                        CasioError::with_detail(
+                            CasioErrorCode::ArgumentError,
+                            "missing 'expression'",
+                        )
+                    })?;
+                let out = eval_vector_expression(&mut self.state, expr)?;
+                let mut map = BTreeMap::new();
+                map.insert("status".to_string(), JsonValue::String("ok".to_string()));
+                map.insert("display".to_string(), JsonValue::String(out.display));
+                match out.value {
+                    VctEvalValue::Vector(v) => {
+                        let mut outputs = BTreeMap::new();
+                        outputs.insert("vector".to_string(), vector_f64_to_json(v.to_vec_f64()));
+                        map.insert("outputs".to_string(), JsonValue::Object(outputs));
+                    }
+                    VctEvalValue::Scalar(s) => {
+                        map.insert("decimal".to_string(), JsonValue::Number(s.to_f64()));
+                    }
+                }
+                map.insert("memory".to_string(), self.memory_snapshot_json());
+                Ok(JsonValue::Object(map))
+            }
+            Some(other) => Err(CasioError::with_detail(
+                CasioErrorCode::ArgumentError,
+                format!("unknown Vector action '{other}'"),
+            )),
+        }
+    }
+
     fn calc_output_to_json(&self, out: CalcEvalOutput) -> JsonValue {
         let mut map = BTreeMap::new();
         map.insert("status".to_string(), JsonValue::String("ok".to_string()));
@@ -340,6 +600,12 @@ impl ConformanceSession {
             VarSlot::Z,
         ] {
             insert_num(&mut mem, slot.name(), &self.state.memory.get_var(slot).re);
+        }
+        if let Some(mat_ans) = &self.state.memory.mat_ans {
+            mem.insert("MatAns".to_string(), matrix_data_to_json(mat_ans));
+        }
+        if let Some(vct_ans) = &self.state.memory.vct_ans {
+            mem.insert("VctAns".to_string(), vector_data_to_json(vct_ans));
         }
         JsonValue::Object(mem)
     }
@@ -457,6 +723,102 @@ fn json_scalar_to_string(v: &JsonValue) -> Option<String> {
         JsonValue::String(s) => Some(s.clone()),
         _ => None,
     }
+}
+
+fn parse_json_matrix(val: &JsonValue) -> Result<MatrixData, CasioError> {
+    let rows_arr = val
+        .as_array()
+        .ok_or_else(|| CasioError::new(CasioErrorCode::DimensionError))?;
+    let rows = rows_arr.len();
+    if !(1..=4).contains(&rows) {
+        return Err(CasioError::new(CasioErrorCode::DimensionError));
+    }
+    let first_row = rows_arr[0]
+        .as_array()
+        .ok_or_else(|| CasioError::new(CasioErrorCode::DimensionError))?;
+    let cols = first_row.len();
+    if !(1..=4).contains(&cols) {
+        return Err(CasioError::new(CasioErrorCode::DimensionError));
+    }
+    let mut entries = Vec::with_capacity(rows * cols);
+    for row_v in rows_arr {
+        let row = row_v
+            .as_array()
+            .ok_or_else(|| CasioError::new(CasioErrorCode::DimensionError))?;
+        if row.len() != cols {
+            return Err(CasioError::new(CasioErrorCode::DimensionError));
+        }
+        for cell in row {
+            let s = json_scalar_to_string(cell)
+                .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+            entries.push(s);
+        }
+    }
+    Ok(MatrixData {
+        rows: rows as u8,
+        cols: cols as u8,
+        entries,
+    })
+}
+
+fn parse_json_vector(val: &JsonValue) -> Result<VectorData, CasioError> {
+    let arr = val
+        .as_array()
+        .ok_or_else(|| CasioError::new(CasioErrorCode::DimensionError))?;
+    let dim = arr.len();
+    if dim != 2 && dim != 3 {
+        return Err(CasioError::new(CasioErrorCode::DimensionError));
+    }
+    let mut entries = Vec::with_capacity(dim);
+    for item in arr {
+        let s = json_scalar_to_string(item)
+            .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
+        entries.push(s);
+    }
+    Ok(VectorData {
+        dim: dim as u8,
+        entries,
+    })
+}
+
+fn matrix_f64_to_json(rows: Vec<Vec<f64>>) -> JsonValue {
+    JsonValue::Array(
+        rows.into_iter()
+            .map(|r| JsonValue::Array(r.into_iter().map(JsonValue::Number).collect()))
+            .collect(),
+    )
+}
+
+fn vector_f64_to_json(vals: Vec<f64>) -> JsonValue {
+    JsonValue::Array(vals.into_iter().map(JsonValue::Number).collect())
+}
+
+fn matrix_data_to_json(md: &MatrixData) -> JsonValue {
+    let r = md.rows as usize;
+    let c = md.cols as usize;
+    let mut rows = Vec::with_capacity(r);
+    for i in 0..r {
+        let mut row = Vec::with_capacity(c);
+        for j in 0..c {
+            let n = md
+                .entries
+                .get(i * c + j)
+                .and_then(|s| Dec24::parse_str(s).ok())
+                .map_or(0.0, Dec24::to_f64);
+            row.push(JsonValue::Number(n));
+        }
+        rows.push(JsonValue::Array(row));
+    }
+    JsonValue::Array(rows)
+}
+
+fn vector_data_to_json(vd: &VectorData) -> JsonValue {
+    JsonValue::Array(
+        vd.entries
+            .iter()
+            .map(|s| JsonValue::Number(Dec24::parse_str(s).map_or(0.0, Dec24::to_f64)))
+            .collect(),
+    )
 }
 
 fn ok_object<const N: usize>(entries: [(&str, JsonValue); N]) -> String {
