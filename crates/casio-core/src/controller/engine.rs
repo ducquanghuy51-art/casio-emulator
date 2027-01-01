@@ -563,7 +563,7 @@ impl CalcEngine {
         if self.state.sto_active {
             self.state.sto_active = false;
             if let Some(slot) = sto_key_to_var(key_id) {
-                let val = self.state.memory.ans.clone();
+                let val = self.state.memory.ans;
                 self.state.memory.set_var(slot, val);
                 return;
             }
@@ -626,16 +626,12 @@ impl CalcEngine {
             }
             KeyAction::FactPrime => {
                 if self.state.mode == CalcMode::Calculate {
-                    let src = if self.showing_result {
-                        self.state.memory.ans.re.clone()
+                    let dec_opt = if self.showing_result {
+                        Some(self.state.memory.ans.re)
                     } else {
-                        self.editor.to_expression_string()
+                        Dec24::parse_str(&self.editor.to_expression_string()).ok()
                     };
-                    match Dec24::parse_str(&src)
-                        .ok()
-                        .and_then(|d| d.to_i64_exact())
-                        .filter(|&n| n >= 2)
-                    {
+                    match dec_opt.and_then(|d| d.to_i64_exact()).filter(|&n| n >= 2) {
                         Some(n) => match prime_factorize(n as u64) {
                             Ok(factors) => {
                                 self.last_display = format_prime_factors(&factors, true);
@@ -661,7 +657,7 @@ impl CalcEngine {
                     let eq = self.editor.to_expression_string();
                     match find_first_equation_var(&eq, self.state.setup.engineer_symbol) {
                         Ok(target) => {
-                            let cur = self.state.memory.get_var(target).re.clone();
+                            let cur = self.state.memory.get_var(target).re_string();
                             self.screen = ScreenState::SolvePrompt {
                                 equation: eq,
                                 target,
@@ -677,14 +673,13 @@ impl CalcEngine {
             KeyAction::MPlus | KeyAction::MMinus => {
                 if self.state.mode == CalcMode::Calculate {
                     let expr = if self.editor.is_empty() && self.showing_result {
-                        self.state.memory.ans.re.clone()
+                        self.state.memory.ans.re_string()
                     } else {
                         self.editor.to_expression_string()
                     };
                     match eval_expression(&mut self.state, &expr, None) {
                         Ok(out) => {
-                            let cur_m = Dec24::parse_str(&self.state.memory.independent_m.re)
-                                .unwrap_or(Dec24::ZERO);
+                            let cur_m = self.state.memory.independent_m.re;
                             let next = if matches!(action, KeyAction::MPlus) {
                                 cur_m.add(out.value.dec)
                             } else {
@@ -692,8 +687,7 @@ impl CalcEngine {
                             };
                             match next.and_then(Dec24::round_casio_15) {
                                 Ok(nm) => {
-                                    self.state.memory.independent_m =
-                                        StoredScalar::real(nm.to_plain_string(15));
+                                    self.state.memory.independent_m = StoredScalar::from_dec(nm);
                                     self.last_display = out.display;
                                     self.last_decimal = Some(out.value.dec.to_f64());
                                     self.showing_result = true;
@@ -2047,7 +2041,7 @@ impl CalcEngine {
         };
         match res {
             Ok(val) => {
-                self.state.memory.ans = StoredScalar::real(val.to_plain_string(15));
+                self.state.memory.ans = StoredScalar::from_dec(val);
                 self.last_display = fmt_prob(val, &self.state.setup);
                 self.last_decimal = Some(val.to_f64());
                 self.showing_result = true;

@@ -1209,5 +1209,257 @@ fn boost_total_above_90_percent() {
     assert!(j_esc.get("f").and_then(JsonValue::as_f64).is_some());
 }
 
+#[test]
+fn boost_kernel_strict_95_90_gate() {
+    use casio_core::kernel::arithmetic_ext::{dec_to_dms, lcm_casio, ncr, npr, rec};
+    use casio_core::kernel::exact_rational::ExactRational;
+    use casio_core::kernel::exact_surd::{ExactSurd, ExactValue, RealValue};
+    use casio_core::kernel::exact_trig::{acos_val, asin_val, cos_val, sin_val, tan_val};
+    use casio_core::kernel::numerical::{differentiate_richardson, integrate_gk15, solve_root};
+    use casio_core::kernel::power_root::{nth_root, pow_real};
+    use casio_core::kernel::transcendental;
+    use casio_core::types::{AngleUnit, CasioError, CasioErrorCode, FractionResult};
+
+    // 1. Transcendental edge branches (lines 213-219, 235, 421, 442, 445, 461, 464, 474, 477, 486, 501, 512)
+    assert_eq!(transcendental::pow10(d("100")).unwrap_err().code, CasioErrorCode::MathError);
+    assert_eq!(transcendental::pow10(d("-100")).unwrap(), Dec24::ZERO);
+    assert_eq!(transcendental::pow10(d("5")).unwrap(), d("100000"));
+    assert_eq!(transcendental::angle_to_rad(d("1.5"), AngleUnit::Radian).unwrap(), d("1.5"));
+    assert_eq!(transcendental::asin_rad(Dec24::ONE).unwrap(), transcendental::HALF_PI);
+    assert_eq!(transcendental::asin_rad(Dec24::NEG_ONE).unwrap(), transcendental::HALF_PI.neg());
+    assert_eq!(transcendental::sinh(d("300")).unwrap_err().code, CasioErrorCode::MathError);
+    assert_eq!(transcendental::sinh(Dec24::ZERO).unwrap(), Dec24::ZERO);
+    assert_eq!(transcendental::cosh(d("300")).unwrap_err().code, CasioErrorCode::MathError);
+    assert_eq!(transcendental::cosh(Dec24::ZERO).unwrap(), Dec24::ONE);
+    assert_eq!(transcendental::tanh(d("30")).unwrap(), Dec24::ONE);
+    assert_eq!(transcendental::tanh(d("-30")).unwrap(), Dec24::NEG_ONE);
+    assert_eq!(transcendental::asinh(Dec24::ZERO).unwrap(), Dec24::ZERO);
+    assert_eq!(transcendental::acosh(Dec24::ONE).unwrap(), Dec24::ZERO);
+    assert_eq!(transcendental::atanh(Dec24::ZERO).unwrap(), Dec24::ZERO);
+
+    // 2. ExactRational overflow, recurring, and Mixed proper-fraction display
+    let big_r = ExactRational::new(10_i128.pow(20), 3).unwrap();
+    assert!(big_r.pow_i32(10).unwrap().is_none());
+    let big_den = ExactRational::new(3, 10_i128.pow(20)).unwrap();
+    assert!(big_den.pow_i32(10).unwrap().is_none());
+    assert!(big_r.pow_i32(-10).unwrap().is_none());
+    let neg_big = ExactRational::new(-3, 10_i128.pow(20)).unwrap();
+    assert!(neg_big.pow_i32(-10).unwrap().is_none());
+    assert!(ExactRational::from_decimal_str(".").is_none());
+    assert_eq!(
+        ExactRational::from_recurring(false, "0", "1234567890", "123456789")
+            .unwrap_err()
+            .code,
+        CasioErrorCode::MathError
+    );
+    assert_eq!(
+        ExactRational::from_recurring(
+            false,
+            "9999999999999999999999999999999999999999",
+            "",
+            "3"
+        )
+        .unwrap_err()
+        .code,
+        CasioErrorCode::MathError
+    );
+    assert_eq!(
+        ExactRational::from_recurring(false, "999999999999999999999999999999999", "", "123456789")
+            .unwrap_err()
+            .code,
+        CasioErrorCode::MathError
+    );
+    assert!(ExactRational::new(1, 10_007).unwrap().detect_recurring().is_none());
+    let proper = ExactRational::new(3, 4).unwrap();
+    assert!(proper.fits_casio_10_chars(FractionResult::Mixed));
+    assert_eq!(proper.format_casio(FractionResult::Mixed).as_deref(), Some("3/4"));
+
+    // 3. ExactSurd & ExactValue edge paths
+    assert!(ExactSurd::from_terms(&[(1, 2)], i128::MIN).is_none());
+    let huge_surd = ExactSurd::from_terms(&[(i128::MAX / 2, 2)], 1).unwrap();
+    let other_surd = ExactSurd::from_terms(&[(1, 2)], 1).unwrap();
+    assert!(other_surd.div(&huge_surd).unwrap().is_none());
+    let huge_conj = ExactSurd::from_terms(&[(i128::MAX / 2, 2), (1, 3)], 1).unwrap();
+    assert!(other_surd.div(&huge_conj).unwrap().is_none());
+    let big_2term = ExactSurd::from_terms(&[(10_i128.pow(19), 2), (1, 3)], 1).unwrap();
+    assert!(other_surd.div(&big_2term).unwrap().is_none());
+    let pi_zero = ExactValue::PiMultiple(ExactRational::ZERO);
+    assert_eq!(pi_zero.format_matho(FractionResult::Improper).as_deref(), Some("0"));
+    let pi_huge = ExactValue::PiMultiple(ExactRational::from_int(1_000_000));
+    assert!(pi_huge.format_matho(FractionResult::Improper).is_none());
+    assert_eq!(
+        ExactValue::from_sqrt_rational(ExactRational::from_int(-1))
+            .unwrap_err()
+            .code,
+        CasioErrorCode::MathError
+    );
+    let r_surd = ExactSurd::from_terms(&[(3, 1)], 2).unwrap();
+    let rv_from_rat_surd = RealValue::from_surd(r_surd).unwrap();
+    assert!(matches!(rv_from_rat_surd.exact, Some(ExactValue::Rational(_))));
+    let rv_huge_pi = RealValue::from_pi_multiple(ExactRational::from_int(1_000_000)).unwrap();
+    assert!(rv_huge_pi.exact.is_none());
+    // Surd / Surd simplifying to Rational (e.g. √2 / √2 = 1)
+    let rv_sqrt2 = RealValue::from_surd(ExactSurd::from_terms(&[(1, 2)], 1).unwrap()).unwrap();
+    let rv_one = rv_sqrt2.div(&rv_sqrt2).unwrap();
+    assert!(matches!(rv_one.exact, Some(ExactValue::Rational(_))));
+
+    // 4. ExactTrig Radian/Gradian non-multiples & non-special surd inverse trig
+    let rad_non = RealValue::from_pi_multiple(ExactRational::new(1, 7).unwrap()).unwrap();
+    let _ = sin_val(&rad_non, AngleUnit::Radian).unwrap();
+    let _ = cos_val(&rad_non, AngleUnit::Radian).unwrap();
+    let _ = tan_val(&rad_non, AngleUnit::Radian).unwrap();
+    let grad_non = RealValue::from_rational(ExactRational::new(10, 3).unwrap()).unwrap();
+    let _ = sin_val(&grad_non, AngleUnit::Gradian).unwrap();
+    let grad_exact_dec = RealValue::from_dec(d("100"));
+    assert_eq!(sin_val(&grad_exact_dec, AngleUnit::Gradian).unwrap().dec, Dec24::ONE);
+    let surd_sqrt5_over_2 =
+        RealValue::from_surd(ExactSurd::from_terms(&[(1, 5)], 2).unwrap()).unwrap();
+    // |√5/2| > 1 -> MathError; use √3/2? No, use √2/3 (coeff 1, den 3) and (2, 1)/2? No, den=2, (1, 1) isn't surd, try (1, 2) with den=2 vs (2, 2)?
+    // For den == 2 and terms.len() == 1: need |c*√r / 2| <= 1 and not (±1, 2) or (±1, 3): e.g. c=1, r=5 -> 1.118 > 1; try (1, 2) is 45, (1, 3) is 60. None with |c*√r/2| <= 1 except r=1,2,3!
+    assert!(asin_val(&surd_sqrt5_over_2, AngleUnit::Degree).is_err());
+    assert!(acos_val(&surd_sqrt5_over_2, AngleUnit::Degree).is_err());
+
+    // 5. Power/root exact surd squaring & nth_root(±deg, 0) & large m
+    let sq_rational = pow_real(&rv_sqrt2, &RealValue::from_int(2)).unwrap();
+    assert!(matches!(sq_rational.exact, Some(ExactValue::Rational(_))));
+    let rv_1_plus_sqrt2 =
+        RealValue::from_surd(ExactSurd::from_terms(&[(1, 1), (1, 2)], 1).unwrap()).unwrap();
+    let sq_surd = pow_real(&rv_1_plus_sqrt2, &RealValue::from_int(2)).unwrap();
+    assert!(matches!(sq_surd.exact, Some(ExactValue::Surd(_))));
+    assert_eq!(nth_root(&RealValue::from_int(3), &RealValue::ZERO).unwrap().dec, Dec24::ZERO);
+    assert_eq!(
+        nth_root(&RealValue::from_int(-3), &RealValue::ZERO)
+            .unwrap_err()
+            .code,
+        CasioErrorCode::MathError
+    );
+    let large_m_exp = RealValue::from_rational(ExactRational::new(23, 3).unwrap()).unwrap();
+    let _ = pow_real(&RealValue::from_int(8), &large_m_exp).unwrap();
+
+    // 6. Arithmetic ext edge branches
+    assert_eq!(npr(d("2.5"), d("1")).unwrap_err().code, CasioErrorCode::MathError);
+    assert_eq!(ncr(d("2.5"), d("1")).unwrap_err().code, CasioErrorCode::MathError);
+    assert_eq!(
+        lcm_casio(d("9999999999"), d("2")).unwrap_err().code,
+        CasioErrorCode::MathError
+    );
+    let dms = dec_to_dms(d("1.234567")).unwrap();
+    assert!(dms.seconds.contains('.'));
+    assert_eq!(
+        rec(d("-1"), Dec24::ZERO, AngleUnit::Degree).unwrap_err().code,
+        CasioErrorCode::MathError
+    );
+
+    // 7. Numerical calculus edge branches: GK15 TimeOut, Richardson explicit tol + TimeOut + loose_target,
+    //    solve_root primary-seed Err + one-sided derivatives + isolated point + non-zero residual
+    // GK15 TimeOut on high-frequency oscillatory integrand (exceeds MAX_PANELS)
+    let noisy_int = integrate_gk15(
+        |x| {
+            let parity = (x.mantissa().unsigned_abs() / 1_000_000_000) & 1;
+            Ok(if parity == 0 { d("1000") } else { d("-1000") })
+        },
+        Dec24::ZERO,
+        Dec24::ONE,
+        Some(d("1e-13")),
+    );
+    assert_eq!(noisy_int.unwrap_err().code, CasioErrorCode::TimeOut);
+    // GK15 TimeOut when subinterval cannot bisect further (mid == a || mid == b)
+    let ulp_hi = Dec24::from_raw_normalized(100_000_000_000_000_000_000_001, -23);
+    let mut call_n = 0usize;
+    let tiny_int = integrate_gk15(
+        |_x| {
+            call_n += 1;
+            Ok(if call_n.is_multiple_of(2) {
+                d("1e30")
+            } else {
+                d("-1e30")
+            })
+        },
+        Dec24::ONE,
+        ulp_hi,
+        Some(d("1e-13")),
+    );
+    assert_eq!(tiny_int.unwrap_err().code, CasioErrorCode::TimeOut);
+
+    // Richardson with explicit valid tol
+    let d_valid = differentiate_richardson(|x| x.mul(x), d("3"), Some(d("1e-6"))).unwrap();
+    assert_eq!(d_valid, d("6"));
+    // Richardson TimeOut on discontinuous step function at 0
+    let d_timeout = differentiate_richardson(
+        |x| Ok(if x.is_negative() { Dec24::NEG_ONE } else { Dec24::ONE }),
+        Dec24::ZERO,
+        Some(d("1e-12")),
+    );
+    assert_eq!(d_timeout.unwrap_err().code, CasioErrorCode::TimeOut);
+
+    // solve_root: primary seed fails (x < 0 -> Err), seed+1 succeeds
+    let s_skip = solve_root(
+        |x| {
+            if x.is_negative() {
+                Err(CasioError::new(CasioErrorCode::MathError))
+            } else {
+                x.sub(d("2"))
+            }
+        },
+        d("-0.5"),
+    )
+    .unwrap();
+    assert_eq!(s_skip.root, d("2"));
+
+    // solve_root: one-sided right derivative (x < 0 invalid, root near 0 -> x - h < 0 triggers (Ok(fp), Err(_)))
+    let s_right = solve_root(
+        |x| {
+            if x.is_negative() {
+                Err(CasioError::new(CasioErrorCode::MathError))
+            } else {
+                transcendental::sqrt(x)?.sub(d("0.5"))
+            }
+        },
+        Dec24::ZERO,
+    )
+    .unwrap();
+    assert!((s_right.root.to_f64() - 0.25).abs() < 1e-9);
+
+    // solve_root: one-sided left derivative (x > 1 invalid, start at x = 1 -> x + h > 1 triggers (Err(_), Ok(fm)))
+    let s_left = solve_root(
+        |x| {
+            if x > Dec24::ONE {
+                Err(CasioError::new(CasioErrorCode::MathError))
+            } else {
+                transcendental::sqrt(Dec24::ONE.sub(x)?)?.sub(d("0.5"))
+            }
+        },
+        Dec24::ONE,
+    )
+    .unwrap();
+    assert!((s_left.root.to_f64() - 0.75).abs() < 1e-9);
+
+    // solve_root: both neighbors invalid (Err, Err) -> breaks cleanly -> CannotSolve
+    let s_iso = solve_root(
+        |x| {
+            if x == Dec24::ZERO {
+                Ok(Dec24::ONE)
+            } else {
+                Err(CasioError::new(CasioErrorCode::MathError))
+            }
+        },
+        Dec24::ZERO,
+    );
+    assert_eq!(s_iso.unwrap_err().code, CasioErrorCode::CannotSolve);
+
+    // solve_root: non-zero residual (> 1e-13, <= 1e-9)
+    let s_res = solve_root(
+        |x| {
+            let v = x.sub(Dec24::ONE)?;
+            let sq = v.mul(v)?;
+            sq.add(d("1e-11"))
+        },
+        d("1.1"),
+    )
+    .unwrap();
+    assert!(!s_res.residual.is_zero());
+}
+
+
 
 

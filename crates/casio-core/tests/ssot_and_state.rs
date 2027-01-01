@@ -179,8 +179,8 @@ fn reset_policy_and_mode_switch_retention_rules() {
     st.memory.independent_m = StoredScalar::real("7");
     st.memory.push_ans_calculate(StoredScalar::real("10"));
     st.memory.push_ans_calculate(StoredScalar::real("20"));
-    assert_eq!(st.memory.ans.re, "20");
-    assert_eq!(st.memory.pre_ans.re, "10");
+    assert_eq!(st.memory.ans.re_string(), "20");
+    assert_eq!(st.memory.pre_ans.re_string(), "10");
 
     // Matrix data is cleared on leaving Matrix, while variables & M survive
     st.switch_mode(CalcMode::Matrix);
@@ -191,8 +191,8 @@ fn reset_policy_and_mode_switch_retention_rules() {
     });
     st.switch_mode(CalcMode::Vector);
     assert!(st.memory.matrices[0].is_none());
-    assert_eq!(st.memory.get_var(VarSlot::A).re, "42");
-    assert_eq!(st.memory.independent_m.re, "7");
+    assert_eq!(st.memory.get_var(VarSlot::A).re_string(), "42");
+    assert_eq!(st.memory.independent_m.re_string(), "7");
 
     // Vector data cleared on leaving Vector
     st.memory.vectors[0] = Some(VectorData {
@@ -210,14 +210,14 @@ fn reset_policy_and_mode_switch_retention_rules() {
     st.reset(ResetKind::SetupData);
     assert_eq!(st.mode, CalcMode::Calculate);
     assert_eq!(st.setup.angle_unit, AngleUnit::Degree);
-    assert_eq!(st.memory.get_var(VarSlot::A).re, "42");
-    assert_eq!(st.memory.independent_m.re, "7");
+    assert_eq!(st.memory.get_var(VarSlot::A).re_string(), "42");
+    assert_eq!(st.memory.independent_m.re_string(), "7");
 
     // Reset Memory clears variables & M, keeps SETUP
     st.setup.angle_unit = AngleUnit::Gradian;
     st.reset(ResetKind::Memory);
     assert_eq!(st.setup.angle_unit, AngleUnit::Gradian);
-    assert_eq!(st.memory.get_var(VarSlot::A).re, "0");
+    assert_eq!(st.memory.get_var(VarSlot::A).re_string(), "0");
     assert!(st.memory.independent_m.is_zero());
 
     // Initialize All resets both SETUP & Memory

@@ -128,11 +128,11 @@ fn m2_edge_cases_nesting_var_preservation_and_error_spans() {
     state.memory.set_var(VarSlot::X, StoredScalar::real("42"));
     let sum_out = eval_expression(&mut state, "sum(x, 1, 5)", None).unwrap();
     assert_eq!(sum_out.display, "15");
-    assert_eq!(state.memory.get_var(VarSlot::X).re, "42");
+    assert_eq!(state.memory.get_var(VarSlot::X).re_string(), "42");
 
     let int_out = eval_expression(&mut state, "integrate(x^2, 0, 3)", None).unwrap();
     assert!((int_out.value.dec.to_f64() - 9.0).abs() < 1e-7);
-    assert_eq!(state.memory.get_var(VarSlot::X).re, "42");
+    assert_eq!(state.memory.get_var(VarSlot::X).re_string(), "42");
 
     // Forbidden nested calculus -> Syntax ERROR
     assert_eq!(

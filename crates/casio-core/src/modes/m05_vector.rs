@@ -252,7 +252,7 @@ pub fn eval_vector_expression(
         }
         VctEvalValue::Scalar(s) => {
             let s15 = s.round_casio_15()?;
-            state.memory.ans = StoredScalar::real(s15.to_plain_string(15));
+            state.memory.ans = StoredScalar::from_dec(s15);
             let disp = format_real(&RealValue::from_dec(s15), &state.setup)?;
             Ok(VectorEvalOutput {
                 value: VctEvalValue::Scalar(s15),
@@ -298,15 +298,9 @@ fn eval_node(
         ExprNode::ConstRef { symbol, .. } => {
             Ok(VctEvalValue::Scalar(scientific_constant_dec(symbol)?))
         }
-        ExprNode::Var { slot, .. } => Ok(VctEvalValue::Scalar(Dec24::parse_str(
-            &state.memory.get_var(*slot).re,
-        )?)),
-        ExprNode::MemM { .. } => Ok(VctEvalValue::Scalar(Dec24::parse_str(
-            &state.memory.independent_m.re,
-        )?)),
-        ExprNode::Ans { .. } => Ok(VctEvalValue::Scalar(Dec24::parse_str(
-            &state.memory.ans.re,
-        )?)),
+        ExprNode::Var { slot, .. } => Ok(VctEvalValue::Scalar(state.memory.get_var(*slot).re)),
+        ExprNode::MemM { .. } => Ok(VctEvalValue::Scalar(state.memory.independent_m.re)),
+        ExprNode::Ans { .. } => Ok(VctEvalValue::Scalar(state.memory.ans.re)),
         ExprNode::Vct { slot, span } => {
             let vd = state.memory.get_vector(*slot).ok_or_else(|| {
                 CasioError::with_span(CasioErrorCode::DimensionError, span.0, span.1)

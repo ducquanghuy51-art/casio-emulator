@@ -59,7 +59,7 @@ pub fn eval_expression(
             let dec = v.dec.round_casio_15()?;
             state
                 .memory
-                .push_ans_calculate(StoredScalar::real(dec.to_plain_string(15)));
+                .push_ans_calculate(StoredScalar::from_dec(dec));
             step_vals.push(dec);
             last_val = v;
         }
@@ -91,7 +91,7 @@ pub fn eval_expression(
         let q_val = RealValue::from_int(q);
         state
             .memory
-            .push_ans_calculate(StoredScalar::real(q.to_string()));
+            .push_ans_calculate(StoredScalar::from_dec(Dec24::from_i64(q)));
         return Ok(CalcEvalOutput {
             value: q_val,
             display: format!("{q}, R={r}"),
@@ -116,15 +116,11 @@ pub fn eval_expression(
             let (r, th) = pol(a.dec, b.dec, state.setup.angle_unit)?;
             let r15 = r.round_casio_15()?;
             let th15 = th.round_casio_15()?;
+            state.memory.set_var(VarSlot::X, StoredScalar::from_dec(r15));
+            state.memory.set_var(VarSlot::Y, StoredScalar::from_dec(th15));
             state
                 .memory
-                .set_var(VarSlot::X, StoredScalar::real(r15.to_plain_string(15)));
-            state
-                .memory
-                .set_var(VarSlot::Y, StoredScalar::real(th15.to_plain_string(15)));
-            state
-                .memory
-                .push_ans_calculate(StoredScalar::real(r15.to_plain_string(15)));
+                .push_ans_calculate(StoredScalar::from_dec(r15));
             return Ok(CalcEvalOutput {
                 value: RealValue::from_dec(r15),
                 display: format!("r={}, θ={}", r15, th15),
@@ -136,15 +132,11 @@ pub fn eval_expression(
             let (x, y) = rec(a.dec, b.dec, state.setup.angle_unit)?;
             let x15 = x.round_casio_15()?;
             let y15 = y.round_casio_15()?;
+            state.memory.set_var(VarSlot::X, StoredScalar::from_dec(x15));
+            state.memory.set_var(VarSlot::Y, StoredScalar::from_dec(y15));
             state
                 .memory
-                .set_var(VarSlot::X, StoredScalar::real(x15.to_plain_string(15)));
-            state
-                .memory
-                .set_var(VarSlot::Y, StoredScalar::real(y15.to_plain_string(15)));
-            state
-                .memory
-                .push_ans_calculate(StoredScalar::real(x15.to_plain_string(15)));
+                .push_ans_calculate(StoredScalar::from_dec(x15));
             return Ok(CalcEvalOutput {
                 value: RealValue::from_dec(x15),
                 display: format!("x={}, y={}", x15, y15),
@@ -160,7 +152,7 @@ pub fn eval_expression(
     let dec15 = val.dec.round_casio_15()?;
     state
         .memory
-        .push_ans_calculate(StoredScalar::real(dec15.to_plain_string(15)));
+        .push_ans_calculate(StoredScalar::from_dec(dec15));
 
     let exact_str = if state.setup.input_output.is_math_output() {
         val.exact
@@ -212,9 +204,7 @@ pub fn eval_calc(
     vars: &[(VarSlot, Dec24)],
 ) -> Result<CalcEvalOutput, CasioError> {
     for &(slot, v) in vars {
-        state
-            .memory
-            .set_var(slot, StoredScalar::real(v.to_plain_string(15)));
+        state.memory.set_var(slot, StoredScalar::from_dec(v));
     }
     let prog = parse_program(input, state.setup.engineer_symbol)?;
     let mut last_val = RealValue::ZERO;
@@ -230,9 +220,7 @@ pub fn eval_calc(
             } => {
                 last_val = eval_single_expr(state, &prog.arena, *rhs, false, None)?;
                 let d15 = last_val.dec.round_casio_15()?;
-                state
-                    .memory
-                    .set_var(*slot, StoredScalar::real(d15.to_plain_string(15)));
+                state.memory.set_var(*slot, StoredScalar::from_dec(d15));
             }
             Statement::Equation { assign_var: None, .. } => {
                 return Err(CasioError::new(CasioErrorCode::SyntaxError));
@@ -242,7 +230,7 @@ pub fn eval_calc(
     let dec15 = last_val.dec.round_casio_15()?;
     state
         .memory
-        .push_ans_calculate(StoredScalar::real(dec15.to_plain_string(15)));
+        .push_ans_calculate(StoredScalar::from_dec(dec15));
     let display = format_real(&last_val, &state.setup)?;
     Ok(CalcEvalOutput {
         value: RealValue {
@@ -264,9 +252,7 @@ pub fn eval_solve(
     seeds: &[(VarSlot, Dec24)],
 ) -> Result<CalcEvalOutput, CasioError> {
     for &(slot, v) in seeds {
-        state
-            .memory
-            .set_var(slot, StoredScalar::real(v.to_plain_string(15)));
+        state.memory.set_var(slot, StoredScalar::from_dec(v));
     }
     let prog = parse_program(equation, state.setup.engineer_symbol)?;
     if prog.statements.len() != 1 {
@@ -303,7 +289,7 @@ pub fn eval_solve(
         }
     });
 
-    let seed_val = Dec24::parse_str(&state.memory.get_var(target).re).unwrap_or(Dec24::ZERO);
+    let seed_val = state.memory.get_var(target).re;
     let arena = &prog.arena;
     let res = solve_root(
         |candidate| {
@@ -321,10 +307,10 @@ pub fn eval_solve(
 
     state
         .memory
-        .set_var(target, StoredScalar::real(res.root.to_plain_string(15)));
+        .set_var(target, StoredScalar::from_dec(res.root));
     state
         .memory
-        .push_ans_calculate(StoredScalar::real(res.root.to_plain_string(15)));
+        .push_ans_calculate(StoredScalar::from_dec(res.root));
 
     let root_val = RealValue::from_dec(res.root);
     let display = format!("{}={}", target.name(), format_real(&root_val, &state.setup)?);
@@ -403,29 +389,11 @@ fn eval_node(
             {
                 return Ok(RealValue::from_dec(b_val));
             }
-            let raw = &state.memory.get_var(*slot).re;
-            let dec = Dec24::parse_str(raw)?;
-            let exact = ExactRational::from_decimal_str(raw).map(ExactValue::Rational);
-            Ok(RealValue { dec, exact })
+            Ok(stored_dec_to_real(state.memory.get_var(*slot).re))
         }
-        ExprNode::MemM { .. } => {
-            let raw = &state.memory.independent_m.re;
-            let dec = Dec24::parse_str(raw)?;
-            let exact = ExactRational::from_decimal_str(raw).map(ExactValue::Rational);
-            Ok(RealValue { dec, exact })
-        }
-        ExprNode::Ans { .. } => {
-            let raw = &state.memory.ans.re;
-            let dec = Dec24::parse_str(raw)?;
-            let exact = ExactRational::from_decimal_str(raw).map(ExactValue::Rational);
-            Ok(RealValue { dec, exact })
-        }
-        ExprNode::PreAns { .. } => {
-            let raw = &state.memory.pre_ans.re;
-            let dec = Dec24::parse_str(raw)?;
-            let exact = ExactRational::from_decimal_str(raw).map(ExactValue::Rational);
-            Ok(RealValue { dec, exact })
-        }
+        ExprNode::MemM { .. } => Ok(stored_dec_to_real(state.memory.independent_m.re)),
+        ExprNode::Ans { .. } => Ok(stored_dec_to_real(state.memory.ans.re)),
+        ExprNode::PreAns { .. } => Ok(stored_dec_to_real(state.memory.pre_ans.re)),
         ExprNode::ImagI { span }
         | ExprNode::Mat { span, .. }
         | ExprNode::MatAns { span }
@@ -764,12 +732,8 @@ fn eval_call(
             }
             let (x, y) = require_2_args(state, arena, args, stack, in_calculus, bound_var)?;
             let (r, th) = pol(x.dec, y.dec, state.setup.angle_unit)?;
-            state
-                .memory
-                .set_var(VarSlot::X, StoredScalar::real(r.to_plain_string(15)));
-            state
-                .memory
-                .set_var(VarSlot::Y, StoredScalar::real(th.to_plain_string(15)));
+            state.memory.set_var(VarSlot::X, StoredScalar::from_dec(r));
+            state.memory.set_var(VarSlot::Y, StoredScalar::from_dec(th));
             Ok(RealValue::from_dec(r))
         }
         "Rec" => {
@@ -778,12 +742,8 @@ fn eval_call(
             }
             let (r, th) = require_2_args(state, arena, args, stack, in_calculus, bound_var)?;
             let (x, y) = rec(r.dec, th.dec, state.setup.angle_unit)?;
-            state
-                .memory
-                .set_var(VarSlot::X, StoredScalar::real(x.to_plain_string(15)));
-            state
-                .memory
-                .set_var(VarSlot::Y, StoredScalar::real(y.to_plain_string(15)));
+            state.memory.set_var(VarSlot::X, StoredScalar::from_dec(x));
+            state.memory.set_var(VarSlot::Y, StoredScalar::from_dec(y));
             Ok(RealValue::from_dec(x))
         }
         "Ran#" => {
@@ -949,4 +909,17 @@ fn collect_vars(arena: &ExprArena, id: ExprId, out: &mut Vec<VarSlot>) {
         }
         _ => {}
     }
+}
+
+/// Converts a stored `Dec24` memory scalar into a `RealValue` without string parsing.
+/// Uses zero-allocation `ExactRational::from_int` fast path for exact integers.
+fn stored_dec_to_real(dec: Dec24) -> RealValue {
+    if let Some(n) = dec.to_i64_exact() {
+        return RealValue {
+            dec,
+            exact: Some(ExactValue::Rational(ExactRational::from_int(i128::from(n)))),
+        };
+    }
+    let exact = ExactRational::from_decimal_str(&dec.to_plain_string(15)).map(ExactValue::Rational);
+    RealValue { dec, exact }
 }

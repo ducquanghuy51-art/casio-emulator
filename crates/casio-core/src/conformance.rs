@@ -214,27 +214,23 @@ impl ConformanceSession {
                             .and_then(JsonValue::as_str)
                             .unwrap_or("0");
                         let out = eval_expression(&mut self.state, expr, None)?;
-                        let cur_m = Dec24::parse_str(&self.state.memory.independent_m.re)
-                            .unwrap_or(Dec24::ZERO);
+                        let cur_m = self.state.memory.independent_m.re;
                         match op {
                             "mplus" => {
                                 let next_m = cur_m.add(out.value.dec)?.round_casio_15()?;
-                                self.state.memory.independent_m =
-                                    StoredScalar::real(next_m.to_plain_string(15));
+                                self.state.memory.independent_m = StoredScalar::from_dec(next_m);
                             }
                             "mminus" => {
                                 let next_m = cur_m.sub(out.value.dec)?.round_casio_15()?;
-                                self.state.memory.independent_m =
-                                    StoredScalar::real(next_m.to_plain_string(15));
+                                self.state.memory.independent_m = StoredScalar::from_dec(next_m);
                             }
                             "sto" => {
                                 if let Some(var_name) = step.get("var").and_then(JsonValue::as_str)
                                     && let Some(slot) = VarSlot::parse(var_name)
                                 {
-                                    self.state.memory.set_var(
-                                        slot,
-                                        StoredScalar::real(out.value.dec.to_plain_string(15)),
-                                    );
+                                    self.state
+                                        .memory
+                                        .set_var(slot, StoredScalar::from_dec(out.value.dec));
                                 }
                             }
                             _ => {}
@@ -637,7 +633,7 @@ impl ConformanceSession {
                 let sigma = json_dec_field(input, "sigma")?;
                 let mu = json_dec_field(input, "mu")?;
                 let p = normal_pd(x, sigma, mu)?;
-                self.state.memory.ans = StoredScalar::real(p.to_plain_string(15));
+                self.state.memory.ans = StoredScalar::from_dec(p);
                 map.insert("decimal".to_string(), JsonValue::Number(p.to_f64()));
             }
             DistType::NormalCd => {
@@ -646,7 +642,7 @@ impl ConformanceSession {
                 let sigma = json_dec_field(input, "sigma")?;
                 let mu = json_dec_field(input, "mu")?;
                 let p = normal_cd(lower, upper, sigma, mu)?;
-                self.state.memory.ans = StoredScalar::real(p.to_plain_string(15));
+                self.state.memory.ans = StoredScalar::from_dec(p);
                 map.insert("decimal".to_string(), JsonValue::Number(p.to_f64()));
             }
             DistType::InverseNormal => {
@@ -654,7 +650,7 @@ impl ConformanceSession {
                 let sigma = json_dec_field(input, "sigma")?;
                 let mu = json_dec_field(input, "mu")?;
                 let x = inverse_normal(area, sigma, mu)?;
-                self.state.memory.ans = StoredScalar::real(x.to_plain_string(15));
+                self.state.memory.ans = StoredScalar::from_dec(x);
                 map.insert("decimal".to_string(), JsonValue::Number(x.to_f64()));
             }
             DistType::BinomialPd | DistType::BinomialCd => {
@@ -684,7 +680,7 @@ impl ConformanceSession {
                     } else {
                         binomial_cd(x, n, p_param)?
                     };
-                    self.state.memory.ans = StoredScalar::real(pv.to_plain_string(15));
+                    self.state.memory.ans = StoredScalar::from_dec(pv);
                     map.insert("decimal".to_string(), JsonValue::Number(pv.to_f64()));
                 }
             }
@@ -714,7 +710,7 @@ impl ConformanceSession {
                     } else {
                         poisson_cd(x, lambda)?
                     };
-                    self.state.memory.ans = StoredScalar::real(pv.to_plain_string(15));
+                    self.state.memory.ans = StoredScalar::from_dec(pv);
                     map.insert("decimal".to_string(), JsonValue::Number(pv.to_f64()));
                 }
             }
@@ -1031,13 +1027,12 @@ impl ConformanceSession {
 
     fn memory_snapshot_json(&self) -> JsonValue {
         let mut mem = BTreeMap::new();
-        let insert_num = |m: &mut BTreeMap<String, JsonValue>, key: &str, raw: &str| {
-            let n = Dec24::parse_str(raw).map_or(0.0, Dec24::to_f64);
-            m.insert(key.to_string(), JsonValue::Number(n));
+        let insert_num = |m: &mut BTreeMap<String, JsonValue>, key: &str, val: Dec24| {
+            m.insert(key.to_string(), JsonValue::Number(val.to_f64()));
         };
-        insert_num(&mut mem, "Ans", &self.state.memory.ans.re);
-        insert_num(&mut mem, "PreAns", &self.state.memory.pre_ans.re);
-        insert_num(&mut mem, "M", &self.state.memory.independent_m.re);
+        insert_num(&mut mem, "Ans", self.state.memory.ans.re);
+        insert_num(&mut mem, "PreAns", self.state.memory.pre_ans.re);
+        insert_num(&mut mem, "M", self.state.memory.independent_m.re);
         for slot in [
             VarSlot::A,
             VarSlot::B,
@@ -1049,7 +1044,7 @@ impl ConformanceSession {
             VarSlot::Y,
             VarSlot::Z,
         ] {
-            insert_num(&mut mem, slot.name(), &self.state.memory.get_var(slot).re);
+            insert_num(&mut mem, slot.name(), self.state.memory.get_var(slot).re);
         }
         if let Some(mat_ans) = &self.state.memory.mat_ans {
             mem.insert("MatAns".to_string(), matrix_data_to_json(mat_ans));

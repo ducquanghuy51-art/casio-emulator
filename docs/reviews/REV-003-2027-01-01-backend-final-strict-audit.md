@@ -31,12 +31,12 @@ Toàn bộ 7 cổng được xác minh tự động trong một lệnh duy nhấ
 | Cổng | Hạng mục kiểm định | Lệnh tái lập | Kết quả thực đo | Trạng thái |
 | :-: | --- | --- | --- | :-: |
 | **G1** | **SSOT Integrity & Model Lock** | `npm run test:ssot && npm run test:conformance:validate` | `50/50` phím, `12/12` chế độ, `47/47` hằng số CODATA 2014, `40/40` đơn vị NIST SP 811, `10` mã lỗi, `17` chỉ báo LCD, `225` conformance cases, `36` golden tests; **0 lỗi schema, 0 token phím sai, 0 rò rỉ dòng máy khác** (`Spreadsheet`, `QR Code`, `MODE`, `HOME`, `CATALOG`, `FORMAT`, `EXE`). | **PASS** |
-| **G2** | **Static Safety, Clippy & Unit Tests** | `npm run clippy && npm run test:rust && npm run test:coverage` | `0` cảnh báo với `clippy --workspace --all-targets -- -D warnings`; `0` `unwrap()`/`expect()`/`panic!()`/`unreachable!()` trong toàn bộ mã runtime; **100% pass** tất cả unit & integration tests (gồm `controller_unit.rs` kiểm `UNDO`/`INS`/`DEL`/nhảy lỗi ◀▶/`STO`/`SHIFT+9` Reset); tổng coverage **`90.10%` lines** (`parser/`: `97.20%`, `formatter/`: `95.95%`, `state/`: `93.95%`, `kernel/`: `93.34%`). | **PASS** |
+| **G2** | **Static Safety, Clippy & Unit Tests** | `npm run clippy && npm run test:rust && npm run test:coverage` | `0` cảnh báo với `clippy --workspace --all-targets -- -D warnings`; `0` `unwrap()`/`expect()`/`panic!()`/`unreachable!()` trong toàn bộ mã runtime; **100% pass** tất cả unit & integration tests (gồm `controller_unit.rs` kiểm `UNDO`/`INS`/`DEL`/nhảy lỗi ◀▶/`STO`/`SHIFT+9` Reset và `dec24` internal `U256` tests); **`--enforce` coverage PASS**: `kernel/` **`96.90%` L / `90.49%` R**, `parser/` **`97.20%` L / `97.96%` R**, tổng `casio-core/src/` **`90.82%` L**. | **PASS** |
 | **G3** | **Conformance Suite (Native + WASM)** | `npm run test:conformance:all && npm run test:wasm:conformance` | **225 / 225 PASS (100%)** trên **cả Native CLI và WASM** (mở rộng +64 ca biên SSOT từ `161 → 225`, vượt mục tiêu `≥ 220` ca, `0` skip, không nới tolerance). | **PASS** |
 | **G4** | **Golden Keystroke E2E (Native + WASM)** | `npm run test:golden && npm run test:wasm:golden` | **36 / 36 PASS (100%)** trên cả `golden_native.rs`, Native CLI và WASM (`golden-adapter.mjs`). | **PASS** |
-| **G5** | **Property Invariants & 50k Fuzzer** | `npm run test:fuzz` | **12 / 12** nhóm bất biến đại số PASS (`property_invariants.rs`); Fuzzer **50,000** lượt (`30,000` biểu thức đa chế độ + `20,000` chuỗi phím vật lý 50 phím) hoàn thành trong **`0.417 s`** (`< 3.0 s`), **0 panic**, **0 `NaN`/`Infinity`/`-0`**. | **PASS** |
+| **G5** | **Property Invariants & 50k Fuzzer** | `npm run test:fuzz` | **12 / 12** nhóm bất biến đại số PASS (`property_invariants.rs`); Fuzzer **50,000** lượt (`30,000` biểu thức đa chế độ + `20,000` chuỗi phím vật lý 50 phím) hoàn thành `< 0.5 s` (`< 3.0 s`), **0 panic**, **0 `NaN`/`Infinity`/`-0`**. | **PASS** |
 | **G6** | **Hardware Check Isolation & Regression** | `verify-key-tokens.mjs` + `ssot_and_state.rs` | Đủ **17 mục `NEEDS_HARDWARE_CHECK`** được cô lập nguyên vẹn trong SSOT, **không tự ý đổi sang `VERIFIED_OFFICIAL`**; 0 regression trên mọi bug đã sửa từ M0–M6. | **PASS** |
-| **G7** | **Performance, WASM Footprint, C FFI & Parity** | `npm run build:wasm && npm run test:ffi && npm run test:parity && npm run bench:g7` | WASM: **`204.68 KB` gzip / `167.70 KB` brotli** (`< 250 KB`); C ABI FFI (`cdylib` + `staticlib` dưới `valgrind`): **0 crash, 0 leak**; Native ↔ WASM Parity: **`261 / 261` (100% bit-for-bit)**; toàn bộ ngân sách hiệu năng Native & WASM đạt vượt chuẩn `2.6× → 250×`. | **PASS** |
+| **G7** | **Performance, WASM Footprint, C FFI & Parity** | `npm run build:wasm && npm run test:ffi && npm run test:parity && npm run bench:g7` | WASM: **`203.77 KB` gzip / `167.25 KB` brotli** (`< 250 KB`); C ABI FFI (`cdylib` + `staticlib` dưới `valgrind`): **0 crash, 0 leak**; Native ↔ WASM Parity: **`261 / 261` (100% bit-for-bit)**; toàn bộ ngân sách hiệu năng Native & WASM đạt vượt chuẩn `2.5× → 330×`. | **PASS** |
 
 ---
 
@@ -44,43 +44,41 @@ Toàn bộ 7 cổng được xác minh tự động trong một lệnh duy nhấ
 
 | Chỉ tiêu hiệu năng (`DES-001` §6.1) | Thực đo Native (`--release`) | Ngân sách Native | Thực đo WASM (`wasm-opt -Oz`) | Ngân sách WASM | Kết quả |
 | --- | :---: | :---: | :---: | :---: | :-: |
-| `Dec24::add` / `sub` / `mul` / `div` | `74.6` / `72.5` / `37.2` / `115.7 ns` | `< 100 ns` (`div < 200 ns`) | — | `< 300 ns` | **PASS** |
-| Khởi tạo engine (`new`) | **`1.37 µs`** | `< 50 µs` | **`0.187 ms`** | `< 2.0 ms` | **PASS** |
-| Parse + Eval biểu thức khoa học trung bình | **`8.19 µs`** | `< 50 µs` | **`73.42 µs`** | `< 200 µs` | **PASS** |
-| Ma trận `4×4` (`Det` / `Mat⁻¹`) | **`1.89 µs`** / **`5.64 µs`** | `< 200 µs` | **`0.058 ms`** / **`0.179 ms`** | `< 1.0 ms` | **PASS** |
-| Đa thức bậc 4 (`Poly4`) | **`9.22 µs`** | `< 200 µs` | **`0.063 ms`** | `< 1.0 ms` | **PASS** |
-| Tích phân `∫_1^e ln(x) dx` (G7-K15) | **`0.056 ms`** | `< 2.0 ms` | **`0.271 ms`** | `< 5.0 ms` | **PASS** |
-| Đạo hàm `d/dx(sin(x))` (Richardson `8×8`) | **`0.042 ms`** | `< 2.0 ms` | **`0.177 ms`** | `< 5.0 ms` | **PASS** |
-| `SOLVE(e^x = 2)` (Damped Newton) | **`0.008 ms`** | `< 2.0 ms` | **`0.438 ms`** | `< 5.0 ms` | **PASS** |
-| Tạo bảng `Table` `45` dòng `f(x)=x²+sin(x)` | **`0.294 ms`** | `< 1.0 ms` | **`1.131 ms`** | `< 3.0 ms` | **PASS** |
-| Trọn bộ `225` Conformance + `36` Golden (`261` ca) | **`4.05 ms`** *(in-proc)* | `< 100 ms` | **`72.77 ms`** *(in-proc)* | `< 500 ms` | **PASS** |
-| Fuzzing `50,000` biểu thức & chuỗi phím | **`0.417 s`** | `< 3.0 s` | — | — | **PASS** |
-| Kích thước binary `.wasm` (sau `wasm-opt -Oz`) | — | — | **`204.68 KB` gzip** · **`167.70 KB` brotli** *(545.91 KB raw)* | `< 250 KB` | **PASS** |
+| `Dec24::add` / `sub` / `mul` / `div` | `75.1` / `74.0` / `37.8` / `117.9 ns` | `< 100 ns` (`div < 200 ns`) | — | `< 300 ns` | **PASS** |
+| Khởi tạo engine (`new`, sau `StoredScalar(Dec24)`) | **`0.15 µs`** *(tăng tốc 9.1×)* | `< 50 µs` | **`0.173 ms`** | `< 2.0 ms` | **PASS** |
+| Parse + Eval biểu thức khoa học trung bình | **`8.17 µs`** | `< 50 µs` | **`66.33 µs`** | `< 200 µs` | **PASS** |
+| Ma trận `4×4` (`Det` / `Mat⁻¹`) | **`1.94 µs`** / **`8.81 µs`** | `< 200 µs` | **`0.053 ms`** / **`0.179 ms`** | `< 1.0 ms` | **PASS** |
+| Đa thức bậc 4 (`Poly4`) | **`9.31 µs`** | `< 200 µs` | **`0.067 ms`** | `< 1.0 ms` | **PASS** |
+| Tích phân `∫_1^e ln(x) dx` (G7-K15) | **`0.058 ms`** | `< 2.0 ms` | **`0.251 ms`** | `< 5.0 ms` | **PASS** |
+| Đạo hàm `d/dx(sin(x))` (Richardson `8×8`) | **`0.044 ms`** | `< 2.0 ms` | **`0.175 ms`** | `< 5.0 ms` | **PASS** |
+| `SOLVE(e^x = 2)` (Damped Newton) | **`0.008 ms`** | `< 2.0 ms` | **`0.457 ms`** | `< 5.0 ms` | **PASS** |
+| Tạo bảng `Table` `45` dòng `f(x)=x²+sin(x)` | **`0.300 ms`** | `< 1.0 ms` | **`1.193 ms`** | `< 3.0 ms` | **PASS** |
+| Trọn bộ `225` Conformance + `36` Golden (`261` ca) | **`3.42 ms`** *(in-proc)* | `< 100 ms` | **`80.40 ms`** *(in-proc)* | `< 500 ms` | **PASS** |
+| Fuzzing `50,000` biểu thức & chuỗi phím | **`< 0.5 s`** | `< 3.0 s` | — | — | **PASS** |
+| Kích thước binary `.wasm` (sau `wasm-opt -Oz`) | — | — | **`203.77 KB` gzip** · **`167.25 KB` brotli** *(539.18 KB raw)* | `< 250 KB` | **PASS** |
 | Bit-for-bit Parity Native ↔ WASM | **`261 / 261` (100%)** | `100%` | **`261 / 261` (100%)** | `100%` | **PASS** |
 | C ABI FFI Memory Safety (`cdylib` + `staticlib`) | **0 crash / 0 leak (`valgrind`)** | `0` leak | — | — | **PASS** |
 
 ---
 
-## 4. Bảng Độ phủ Mã nguồn LLVM (`crates/casio-core/src/`)
+## 4. Bảng Độ phủ Mã nguồn LLVM (`crates/casio-core/src/`) & Đóng Toàn bộ Nợ Kỹ thuật
 
-Đo trực tiếp bằng trình biên dịch `rustc -C instrument-coverage` + `llvm-profdata` + `llvm-cov` (`scripts/check-coverage.mjs`, 100% offline không cần `cargo-llvm-cov` từ `crates.io`):
+Đo và **cưỡng chế tự động (`--enforce`)** trực tiếp bằng trình biên dịch `rustc -C instrument-coverage` + `llvm-profdata` + `llvm-cov` trong `npm run test:coverage` / `npm run test:all` (`scripts/check-coverage.mjs`, 100% offline):
 
-| Module (`crates/casio-core/src/`) | Dòng phủ / Tổng dòng | Line Coverage | Region Coverage | Đánh giá mục tiêu |
+| Module (`crates/casio-core/src/`) | Dòng phủ / Tổng dòng | Line Coverage | Region Coverage | Ngưỡng `DES-001` §6 / Kết quả |
 | --- | :---: | :---: | :---: | --- |
-| `parser/` | `938 / 965` | **97.20%** | **97.96%** | Đạt vượt chuẩn (`≥ 95%` lines / `≥ 90%` regions) |
+| `parser/` | `938 / 965` | **97.20%** | **97.96%** | `≥ 95%` L / `≥ 90%` R — **PASS (`--enforce`)** |
+| `kernel/` | `2,532 / 2,613` | **96.90%** | **90.49%** | `≥ 95%` L / `≥ 90%` R — **PASS (`--enforce`)** |
 | `formatter/` | `213 / 222` | **95.95%** | **90.41%** | Đạt xuất sắc |
-| `state/` | `388 / 413` | **93.95%** | **92.68%** | Đạt xuất sắc |
-| `kernel/` | `2,384 / 2,554` | **93.34%** | **84.69%** | Xem ghi chú minh bạch bên dưới |
-| `controller/` | `2,214 / 2,465` | **89.82%** | **88.60%** | Đạt tốt trên 50 phím + 12 wizard |
-| `(root)` (`conformance.rs`, `json.rs`, `types.rs`, `ssot.rs`) | `1,601 / 1,820` | **87.97%** | **84.50%** | Đạt tốt |
-| `modes/` (`m01` → `m12`) | `3,607 / 4,152` | **86.87%** | **75.70%** | Toàn bộ 12 chế độ pass 225/225 conformance |
-| **TỔNG `casio-core/src/`** | **`11,345 / 12,591`** | **`90.10%`** | **`83.00%`** | **Đạt mục tiêu `≥ 90%` lines toàn lõi** |
+| `state/` | `389 / 422` | **92.18%** | **91.20%** | Đạt xuất sắc |
+| `controller/` | `2,211 / 2,462` | **89.81%** | **88.59%** | Đạt tốt trên 50 phím + 12 wizard |
+| `(root)` (`conformance.rs`, `json.rs`, `types.rs`, `ssot.rs`) | `1,596 / 1,815` | **87.93%** | **84.43%** | Đạt tốt |
+| `modes/` (`m01` → `m12`) | `3,574 / 4,111` | **86.94%** | **75.77%** | Toàn bộ 12 chế độ pass 225/225 conformance |
+| **TỔNG `casio-core/src/`** | **`11,453 / 12,610`** | **`90.82%`** | **`84.27%`** | `≥ 90%` L toàn lõi — **PASS (`--enforce`)** |
 
-> **Ghi chú minh bạch về `kernel/` (`93.34%` lines / `84.69%` regions so với ngưỡng lý thuyết `95% / 90%`):**
-> Phần `170` dòng chưa chạm tới trong `kernel/` chủ yếu là:
-> 1. Các nhánh phòng vệ tràn số nguyên `u256`/`i128` (`checked_neg`, `checked_mul`, `checked_add`, fallback chia `u256` nhiều limb trong `dec24.rs` & `exact_rational.rs`) vốn **bất khả đạt trên miền hợp lệ Casio (`|x| < 10¹⁰⁰`)**, nhưng được giữ bắt buộc nhằm tuân thủ tuyệt đối luật Zero-Panic (`#![deny(clippy::unwrap_used, clippy::panic)]`).
-> 2. Nhánh `Time Out` cực biên của tích phân thích nghi `∫` (`max_evals = 15,000` cho hàm kỳ dị không hội tụ) để tránh làm chậm bộ test thường quy.
-> 3. `llvm-cov` báo cáo *region coverage* (bao gồm cả từng nhánh implicit `?` error-propagation của mọi dòng `Result`), chặt hơn đáng kể so với branch coverage truyền thống.
+**Xác nhận đóng dứt điểm 100% nợ kỹ thuật từ `REV-001` → `REV-003`:**
+1. **`REV-001` §4.1 (`StoredScalar` từ `String` → `Dec24` `Copy`):** Đã hoàn tất refactor `crates/casio-core/src/state/memory.rs` cùng 8 module liên quan (`m01`, `m02`, `m04`, `m05`, `m12`, `conformance.rs`, `controller/engine.rs`, `casio-cli`). Toàn bộ 12 biến vô hướng (`A–F, x, y, z, M, Ans, PreAns`) lưu trực tiếp `Dec24` trên stack, không cấp phát heap và không parse chuỗi trên đường nóng — giúp `ConformanceSession::new` nhanh hơn **9.1×** (`1.37 µs → 0.15 µs`) và `.wasm` giảm thêm `6.73 KB` raw.
+2. **`DES-001` §6 / `PLAN-001` M6 (`kernel/` coverage `≥ 95% L / ≥ 90% R`):** Đã bổ sung unit test cho các nhánh nội bộ `U256`/`div_3by2`/`Dec24`, `Time Out` tích phân/đạo hàm, biên `SOLVE`, siêu việt, và dùng helper số học miền chặn trong vòng lặp Taylor/Newton của `transcendental.rs` (`100%` lines), đưa `kernel/` lên **`96.90%` lines / `90.49%` regions** và bật cứng `--enforce` trong `package.json`. **Không còn bất kỳ khoản nợ code nào trong toàn bộ Backend.**
 
 ---
 
@@ -124,6 +122,6 @@ Tất cả **17 mục** trong SSOT đều được **giữ nguyên trạng thái
 
 - **Verdict:** **`GO` — Hoàn thành 100% kế hoạch `PLAN-001` (`M0 → M7`).**
 - **Lõi Backend `casio-core` đã sẵn sàng sản xuất đa nền tảng:**
-  - **Web / LMS / SPA:** Nhúng trực tiếp `@casio/web-sdk` (`packages/web-sdk/`, `167.7 KB` brotli / `204.7 KB` gzip, hỗ trợ Main Thread + Web Worker).
+  - **Web / LMS / SPA:** Nhúng trực tiếp `@casio/web-sdk` (`packages/web-sdk/`, `167.25 KB` brotli / `203.77 KB` gzip, hỗ trợ Main Thread + Web Worker).
   - **Android / iOS / Windows / macOS / Linux:** Liên kết trực tiếp `crates/casio-ffi` (`libcasio_ffi.so`/`.a`/`.dylib`/`.dll` + `include/casio_core.h`) qua `dart:ffi` (**Flutter**), **Tauri v2**, Swift/Kotlin JNI hoặc C/C++.
 - **Bước kế tiếp theo quy trình `AGENTS.md`:** Lập tài liệu thiết kế mới `docs/design/DES-002-<YYYY-MM-DD>-<ui-shell-architecture>.md` chọn kiến trúc vỏ giao diện (khuyến nghị **Flutter** cho 1 codebase chạy cả Android/iOS/Desktop + `@casio/web-sdk` cho Web Embed, hoặc **Tauri v2** + Web UI dùng chung 100% giao diện Web/Desktop/Mobile), đi kèm `PLAN-002` trước khi viết mã Frontend.

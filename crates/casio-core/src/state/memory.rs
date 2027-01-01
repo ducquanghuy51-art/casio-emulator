@@ -4,49 +4,71 @@
 //! memory `M`, `MatA–MatD` + `MatAns`, `VctA–VctD` + `VctAns`, Statistics table,
 //! Distribution list, Table functions `f(x)`/`g(x)`, calculation history, and Base-N state.
 
+use crate::kernel::dec24::Dec24;
 use crate::types::{BaseNRadix, MatSlot, VarSlot, VctSlot};
 
-/// Placeholder scalar value until M1 replaces the payload with `Dec24` + `ExactForm`.
-#[derive(Debug, Clone, PartialEq)]
+/// Stack-only scalar value stored in Casio fx-580VN X memory (`Ans`, `PreAns`, `M`, `A–F`, `x–z`).
+/// Uses `Dec24` directly (`Copy`, zero heap allocation, zero string parsing on variable read hot paths).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct StoredScalar {
-    pub re: String,
-    pub im: String,
+    pub re: Dec24,
+    pub im: Dec24,
 }
 
 impl Default for StoredScalar {
     fn default() -> Self {
-        Self::zero()
+        Self::ZERO
     }
 }
 
 impl StoredScalar {
-    pub fn zero() -> Self {
+    pub const ZERO: Self = Self {
+        re: Dec24::ZERO,
+        im: Dec24::ZERO,
+    };
+
+    pub const fn zero() -> Self {
+        Self::ZERO
+    }
+
+    pub const fn from_dec(re: Dec24) -> Self {
         Self {
-            re: "0".to_string(),
-            im: "0".to_string(),
+            re,
+            im: Dec24::ZERO,
         }
     }
 
-    pub fn real(val: impl Into<String>) -> Self {
-        Self {
-            re: val.into(),
-            im: "0".to_string(),
-        }
+    pub const fn from_complex_dec(re: Dec24, im: Dec24) -> Self {
+        Self { re, im }
     }
 
-    pub fn complex(re: impl Into<String>, im: impl Into<String>) -> Self {
-        Self {
-            re: re.into(),
-            im: im.into(),
-        }
+    /// Parses a decimal string into a real `StoredScalar` (used for JSON/test initialization).
+    pub fn real(val: impl AsRef<str>) -> Self {
+        let re = Dec24::parse_str(val.as_ref()).unwrap_or(Dec24::ZERO);
+        Self::from_dec(re)
     }
 
-    pub fn is_zero(&self) -> bool {
-        (self.re == "0" || self.re == "-0") && (self.im == "0" || self.im == "-0")
+    /// Parses decimal strings into a complex `StoredScalar`.
+    pub fn complex(re: impl AsRef<str>, im: impl AsRef<str>) -> Self {
+        let r = Dec24::parse_str(re.as_ref()).unwrap_or(Dec24::ZERO);
+        let i = Dec24::parse_str(im.as_ref()).unwrap_or(Dec24::ZERO);
+        Self::from_complex_dec(r, i)
     }
 
-    pub fn is_complex(&self) -> bool {
-        self.im != "0" && self.im != "-0"
+    pub fn re_string(&self) -> String {
+        self.re.to_plain_string(15)
+    }
+
+    pub fn im_string(&self) -> String {
+        self.im.to_plain_string(15)
+    }
+
+    pub const fn is_zero(&self) -> bool {
+        self.re.is_zero() && self.im.is_zero()
+    }
+
+    pub const fn is_complex(&self) -> bool {
+        !self.im.is_zero()
     }
 }
 

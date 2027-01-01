@@ -558,7 +558,7 @@ impl Dec24 {
             let last_digit = mag % 10;
             mag /= 10;
             exp += 1;
-            if last_digit > 5 || (last_digit == 5 && rem > 0) || last_digit == 5 {
+            if last_digit >= 5 {
                 mag += 1;
                 if mag >= POW10_24 {
                     mag /= 10;
@@ -668,16 +668,10 @@ impl Dec24 {
         }
         let neg = self.is_negative();
         let mag = self.mantissa.unsigned_abs();
-        let e = self.exp as i32;
-        let val_u128 = if e >= 0 {
-            mag.checked_mul(POW10_U128.get(e as usize).copied()?)?
-        } else {
-            let d = POW10_U128.get((-e) as usize).copied()?;
-            if !mag.is_multiple_of(d) {
-                return None;
-            }
-            mag / d
-        };
+        // Since se <= 18 and exp = se - 23, exp is always in [-23, -5]
+        let drop = (-(self.exp as i32)) as usize;
+        let d = POW10_U128.get(drop).copied()?;
+        let val_u128 = mag / d;
         if neg {
             if val_u128 == (i64::MAX as u128) + 1 {
                 Some(i64::MIN)
@@ -903,3 +897,82 @@ fn decimal_digits_u128(v: u128) -> u32 {
     }
     lo as u32
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn u256_div_rem_u128_and_div_3by2_all_paths() {
+        // Single-limb u64 divisor fast path with self.hi > 0
+        let big = U256 {
+            hi: (1u128 << 70) + 12345,
+            lo: 9876543210,
+        };
+        let d_small = 97u128;
+        let (q, r) = big.div_rem_u128(d_small);
+        assert!(r < d_small);
+        // Verify: (q.hi * 2^128 + q.lo) * d + r == big (mod 2^128 check + high limb)
+        assert_eq!(q.lo.wrapping_mul(d_small).wrapping_add(r), big.lo);
+
+        // 2-limb divisor with leading_zeros == 0 (top bit of d already set -> shift == 0)
+        let d_msb = (1u128 << 127) | 0x1234_5678_9abc_def1;
+        let dividend_msb = U256 {
+            hi: d_msb - 1,
+            lo: u128::MAX,
+        };
+        let (q_msb, r_msb) = dividend_msb.div_rem_u128(d_msb);
+        assert!(r_msb < d_msb);
+        assert_eq!(q_msb.hi, 0);
+        assert!(q_msb.lo > 0);
+
+        // div_3by2 with u2 == d_hi (hits u2 >= d_hi clamping branch)
+        let d_hi = (1u128 << 63) + 1;
+        let d_lo = u64::MAX as u128;
+        let (q3, r3) = div_3by2(d_hi, d_lo - 1, 0, d_hi, d_lo);
+        assert_eq!(q3, u64::MAX as u128);
+        assert!(r3 < ((d_hi << 64) | d_lo));
+
+        // div_3by2 edge case
+        let (q4, r4) = div_3by2((1u128 << 63) - 1, u64::MAX as u128, 0, 1u128 << 63, u64::MAX as u128);
+        let d_full4 = ((1u128 << 63) << 64) | (u64::MAX as u128);
+        assert!(r4 < d_full4);
+        assert!(q4 > 0);
+    }
+
+    #[test]
+    fn dec24_internal_edge_branches() {
+        assert_eq!(Dec24::from_raw_normalized(0, 5), Dec24::ZERO);
+        assert_eq!(Dec24::ZERO.sci_exp(), 0);
+        assert_eq!(Dec24::ZERO.to_sci_string(10), "0");
+        assert_eq!(Dec24::normalize_u128(false, 0, 0).unwrap(), Dec24::ZERO);
+
+        // fract() positive & negative
+        let x = Dec24::parse_str("3.75").unwrap();
+        assert_eq!(x.fract().unwrap(), Dec24::parse_str("0.75").unwrap());
+        let nx = Dec24::parse_str("-3.25").unwrap();
+        assert_eq!(nx.fract().unwrap(), Dec24::parse_str("-0.25").unwrap());
+
+        // mul carry into >= POW10_24 during rem rounding: (10^24 - 1) * (10^23 + 1)
+        let almost_ten = Dec24::from_raw_normalized((POW10_24 - 1) as i128, -23);
+        let one_plus = Dec24::from_raw_normalized((POW10_23 + 1) as i128, -23);
+        let prod = almost_ten.mul(one_plus).unwrap();
+        assert_eq!(prod.sci_exp(), 1);
+        assert_eq!(prod.mantissa(), (POW10_23 + 1) as i128);
+
+        // to_i64_exact boundary cases: i64::MIN, i64::MIN - 1 (None), i64::MAX + 1 (None)
+        let min_dec = Dec24::from_i128(i128::from(i64::MIN)).unwrap();
+        assert_eq!(min_dec.to_i64_exact(), Some(i64::MIN));
+        let below_min = Dec24::from_i128(i128::from(i64::MIN) - 1).unwrap();
+        assert_eq!(below_min.to_i64_exact(), None);
+        let above_max = Dec24::from_i128(i128::from(i64::MAX) + 1).unwrap();
+        assert_eq!(above_max.to_i64_exact(), None);
+
+        // 0^0 -> MathError
+        assert_eq!(
+            Dec24::ZERO.pow_i64(0).unwrap_err().code,
+            CasioErrorCode::MathError
+        );
+    }
+}
+

@@ -396,7 +396,7 @@ pub fn eval_matrix_expression(
         }
         MatEvalValue::Scalar(s) => {
             let s15 = s.round_casio_15()?;
-            state.memory.ans = StoredScalar::real(s15.to_plain_string(15));
+            state.memory.ans = StoredScalar::from_dec(s15);
             let disp = format_real(&RealValue::from_dec(s15), &state.setup)?;
             Ok(MatrixEvalOutput {
                 value: MatEvalValue::Scalar(s15),
@@ -446,15 +446,9 @@ fn eval_node(
         ExprNode::ConstRef { symbol, .. } => {
             Ok(MatEvalValue::Scalar(scientific_constant_dec(symbol)?))
         }
-        ExprNode::Var { slot, .. } => Ok(MatEvalValue::Scalar(Dec24::parse_str(
-            &state.memory.get_var(*slot).re,
-        )?)),
-        ExprNode::MemM { .. } => Ok(MatEvalValue::Scalar(Dec24::parse_str(
-            &state.memory.independent_m.re,
-        )?)),
-        ExprNode::Ans { .. } => Ok(MatEvalValue::Scalar(Dec24::parse_str(
-            &state.memory.ans.re,
-        )?)),
+        ExprNode::Var { slot, .. } => Ok(MatEvalValue::Scalar(state.memory.get_var(*slot).re)),
+        ExprNode::MemM { .. } => Ok(MatEvalValue::Scalar(state.memory.independent_m.re)),
+        ExprNode::Ans { .. } => Ok(MatEvalValue::Scalar(state.memory.ans.re)),
         ExprNode::Mat { slot, span } => {
             let md = state.memory.get_matrix(*slot).ok_or_else(|| {
                 CasioError::with_span(CasioErrorCode::DimensionError, span.0, span.1)

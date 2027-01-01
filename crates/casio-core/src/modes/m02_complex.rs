@@ -237,10 +237,7 @@ pub fn eval_complex_expression(
     let val = raw_val.round_casio_15()?;
 
     // Update `Ans` only (Casio fx-580VN X Complex mode does NOT support `PreAns`)
-    state.memory.ans = StoredScalar::complex(
-        val.re.to_plain_string(15),
-        val.im.to_plain_string(15),
-    );
+    state.memory.ans = StoredScalar::from_complex_dec(val.re, val.im);
 
     let effective_format = format_override.unwrap_or(state.setup.complex_format);
     let (display, kind) = match effective_format {
@@ -322,9 +319,7 @@ fn format_rect_display(
 }
 
 fn read_stored_complex(s: &StoredScalar) -> Result<ComplexVal, CasioError> {
-    let re = Dec24::parse_str(&s.re)?;
-    let im = Dec24::parse_str(&s.im)?;
-    Ok(ComplexVal::new(re, im))
+    Ok(ComplexVal::new(s.re, s.im))
 }
 
 fn require_real(v: ComplexVal) -> Result<Dec24, CasioError> {

@@ -69,7 +69,7 @@ pub fn solve_ratio(
         exact: res.exact,
     };
 
-    state.memory.ans = StoredScalar::real(dec15.to_plain_string(15));
+    state.memory.ans = StoredScalar::from_dec(dec15);
 
     let display = format_real(&val, &state.setup)?;
     let exact = if state.setup.input_output.is_math_output() && val.exact.is_some() {

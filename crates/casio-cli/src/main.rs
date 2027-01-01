@@ -369,9 +369,9 @@ const fn on_off(b: bool) -> &'static str {
 fn format_memory(session: &ConformanceSession) -> String {
     let m = &session.state.memory;
     let mut lines = vec![
-        format!("Ans    = {}", m.ans.re),
-        format!("PreAns = {}", m.pre_ans.re),
-        format!("M      = {}", m.independent_m.re),
+        format!("Ans    = {}", m.ans.re_string()),
+        format!("PreAns = {}", m.pre_ans.re_string()),
+        format!("M      = {}", m.independent_m.re_string()),
     ];
     let mut vars = Vec::new();
     for slot in [
@@ -385,7 +385,7 @@ fn format_memory(session: &ConformanceSession) -> String {
         VarSlot::Y,
         VarSlot::Z,
     ] {
-        vars.push(format!("{}={}", slot.name(), m.get_var(slot).re));
+        vars.push(format!("{}={}", slot.name(), m.get_var(slot).re_string()));
     }
     lines.push(format!("Vars   : {}", vars.join("  ")));
 
@@ -425,9 +425,9 @@ fn format_memory(session: &ConformanceSession) -> String {
     }
 
     // Also surface keystroke-engine Ans if different from eval-session Ans
-    let eng_ans = &session.engine.state.memory.ans.re;
-    if eng_ans != &m.ans.re {
-        lines.push(format!("Keystroke Engine Ans = {eng_ans}"));
+    let eng_ans = session.engine.state.memory.ans.re;
+    if eng_ans != m.ans.re {
+        lines.push(format!("Keystroke Engine Ans = {}", eng_ans.to_plain_string(15)));
     }
     lines.join("\n")
 }

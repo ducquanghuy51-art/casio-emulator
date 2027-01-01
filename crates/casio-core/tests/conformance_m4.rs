@@ -214,7 +214,7 @@ fn m4_extended_regression_distribution_table_equation_verify_edge_cases() {
     assert_eq!(tbl.rows.len(), 4);
     assert_eq!(tbl.rows[3].fx, TableCell::Value(Dec24::from_i64(9)));
     assert_eq!(tbl.rows[3].gx, Some(TableCell::Value(Dec24::from_i64(7))));
-    assert_eq!(st.memory.get_var(VarSlot::X).re, "42");
+    assert_eq!(st.memory.get_var(VarSlot::X).re_string(), "42");
     let edited = eval_table_row_at(&mut st, "x^2", Some("2x+1"), Dec24::from_i64(10)).unwrap();
     assert_eq!(edited.fx, TableCell::Value(Dec24::from_i64(100)));
     assert_eq!(edited.gx, Some(TableCell::Value(Dec24::from_i64(21))));
@@ -238,5 +238,5 @@ fn m4_extended_regression_distribution_table_equation_verify_edge_cases() {
     st.switch_mode(CalcMode::Verify);
     let v = eval_verify_expression(&mut st, "Ans=99").unwrap();
     assert!(v.result);
-    assert_eq!(st.memory.ans.re, "99");
+    assert_eq!(st.memory.ans.re_string(), "99");
 }
