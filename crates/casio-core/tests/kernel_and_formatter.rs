@@ -283,7 +283,7 @@ fn exact_trig_15_degree_table_and_inverse_exact() {
     let s = sin_val(&pi_6, AngleUnit::Radian).unwrap();
     assert_eq!(format_real(&s, &setup).unwrap(), "1/2");
     let inv = asin_val(&s, AngleUnit::Radian).unwrap();
-    assert_eq!(format_real(&inv, &setup).unwrap(), "π/6");
+    assert_eq!(format_real(&inv, &setup).unwrap(), "(1/6)π");
 
     let half_s2 = RealValue::from_surd(ExactSurd::from_terms(&[(1, 2)], 2).unwrap()).unwrap();
     assert_eq!(
@@ -292,7 +292,7 @@ fn exact_trig_15_degree_table_and_inverse_exact() {
     );
     assert_eq!(
         format_real(&atan_val(&RealValue::ONE, AngleUnit::Radian).unwrap(), &setup).unwrap(),
-        "π/4"
+        "(1/4)π"
     );
 }
 
@@ -401,7 +401,7 @@ fn power_root_negative_base_and_extended_arithmetic() {
     // DMS, Pol/Rec, %, CONST, CONV
     let dms_dec = dms_to_dec(Dec24::from_i64(2), Dec24::from_i64(30), Dec24::ZERO).unwrap();
     assert_eq!(dms_dec.dec, Dec24::parse_str("2.5").unwrap());
-    assert_eq!(dec_to_dms(dms_dec.dec).unwrap().format_casio(), "2°30′0″");
+    assert_eq!(dec_to_dms(dms_dec.dec).unwrap().format_casio(), "2°30'0\"");
 
     let (r, th) = pol(Dec24::from_i64(3), Dec24::from_i64(4), AngleUnit::Degree).unwrap();
     assert_eq!(r, Dec24::from_i64(5));

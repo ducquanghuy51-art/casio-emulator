@@ -1,0 +1,79 @@
+//! Token definitions for the Casio fx-580VN X expression lexer.
+
+use crate::types::{AngleUnit, VarSlot};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TokenKind {
+    /// Ordinary numeric literal (`123`, `0.5`, `3.14`).
+    Number(String),
+    /// Scientific literal `2E3`, `1E-60`, `1.5×10^3` — binds atomically (tighter than `÷`!).
+    SciLiteral(String),
+    /// Recurring decimal literal `0.(3)`, `1.2(34)` -> `(int_part, non_repeat, repeat)`.
+    Recurring {
+        int_part: String,
+        non_repeat: String,
+        repeat: String,
+    },
+    /// Sexagesimal literal `2°20'30"` -> `(deg, min, sec)`.
+    Sexagesimal {
+        deg: String,
+        min: String,
+        sec: String,
+    },
+    /// Built-in math constants `π` and Euler `e`.
+    Pi,
+    EulerE,
+    /// SSOT scientific constant `CONST(symbol)` (47 CODATA 2014 constants).
+    ConstRef(String),
+    /// SSOT metric conversion postfix `CONV(code)` (Level 6).
+    ConvOp(String),
+    /// Memory variable (`A–F`, `x`, `y`, `z`), `M`, `Ans`, `PreAns`.
+    Var(VarSlot),
+    MemM,
+    Ans,
+    PreAns,
+    /// Prefix function name (followed by `(`): `sin`, `cos`, `√`, `ln`, `Pol`, `integrate`, etc.
+    Func(String),
+
+    // Binary / unary operators
+    Plus,
+    Minus,
+    Mul,        // explicit × or *
+    ImplicitMul, // auto-inserted at Level 7 (higher than ÷ Level 10!)
+    Div,        // ÷
+    FracSlash,  // / (fraction bar at Level 4 or division; exact rational preservation)
+    DivRem,     // ÷R (Euclidean division with remainder, Level 10)
+    Pow,        // ^ (Level 3)
+    NPr,        // P (Level 8)
+    NCr,        // C (Level 8)
+
+    // Postfix operators (Level 3)
+    Bang,                  // !
+    Percent,               // %
+    Square,                // ²
+    Cube,                  // ³
+    Reciprocal,            // ⁻¹
+    AngleOverride(AngleUnit), // °, r, g
+    EngPrefix(i32),        // SI prefix power of 10: f(-15)..E(18)
+
+    // Punctuation & statement separators
+    LParen,
+    RParen,
+    Comma,
+    Colon,  // : multi-statement separator
+    Assign, // = (used in CALC assignment and SOLVE equation)
+    Eof,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Token {
+    pub kind: TokenKind,
+    pub start: usize,
+    pub end: usize,
+}
+
+impl Token {
+    pub const fn new(kind: TokenKind, start: usize, end: usize) -> Self {
+        Self { kind, start, end }
+    }
+}

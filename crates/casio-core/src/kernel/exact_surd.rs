@@ -328,10 +328,8 @@ impl ExactValue {
                     } else {
                         Some(format!("{sign}{abs_n}π"))
                     }
-                } else if abs_n == 1 {
-                    Some(format!("{sign}π/{d}"))
                 } else {
-                    Some(format!("{sign}{abs_n}π/{d}"))
+                    Some(format!("{sign}({abs_n}/{d})π"))
                 }
             }
         }

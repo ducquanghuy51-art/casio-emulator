@@ -244,7 +244,7 @@ pub struct DmsParts {
 impl DmsParts {
     pub fn format_casio(&self) -> String {
         let sign = if self.negative { "-" } else { "" };
-        format!("{sign}{}°{}′{}″", self.degrees, self.minutes, self.seconds)
+        format!("{sign}{}°{}'{}\"", self.degrees, self.minutes, self.seconds)
     }
 }
 

@@ -81,18 +81,79 @@ impl SetupState {
                     })?;
                 }
                 "numberFormat" | "number_format" => {
-                    let s = val.as_str().ok_or_else(|| {
-                        CasioError::with_detail(
+                    if let Some(s) = val.as_str() {
+                        self.number_format = NumberFormat::parse(s).ok_or_else(|| {
+                            CasioError::with_detail(
+                                CasioErrorCode::ArgumentError,
+                                format!("unknown numberFormat '{s}'"),
+                            )
+                        })?;
+                    } else if let Some(obj) = val.as_object() {
+                        let kind = obj
+                            .get("kind")
+                            .and_then(JsonValue::as_str)
+                            .ok_or_else(|| {
+                                CasioError::with_detail(
+                                    CasioErrorCode::ArgumentError,
+                                    "numberFormat object missing 'kind'",
+                                )
+                            })?;
+                        self.number_format = match kind {
+                            "Fix" => {
+                                let d = obj
+                                    .get("digits")
+                                    .and_then(JsonValue::as_i64)
+                                    .filter(|&v| (0..=9).contains(&v))
+                                    .ok_or_else(|| {
+                                        CasioError::with_detail(
+                                            CasioErrorCode::ArgumentError,
+                                            "Fix digits must be 0..=9",
+                                        )
+                                    })?;
+                                NumberFormat::Fix(d as u8)
+                            }
+                            "Sci" => {
+                                let d = obj
+                                    .get("digits")
+                                    .and_then(JsonValue::as_i64)
+                                    .filter(|&v| (0..=9).contains(&v))
+                                    .ok_or_else(|| {
+                                        CasioError::with_detail(
+                                            CasioErrorCode::ArgumentError,
+                                            "Sci digits must be 0..=9",
+                                        )
+                                    })?;
+                                NumberFormat::Sci(d as u8)
+                            }
+                            "Norm" => {
+                                let v = obj
+                                    .get("variant")
+                                    .and_then(JsonValue::as_i64)
+                                    .unwrap_or(1);
+                                match v {
+                                    1 => NumberFormat::Norm1,
+                                    2 => NumberFormat::Norm2,
+                                    _ => {
+                                        return Err(CasioError::with_detail(
+                                            CasioErrorCode::ArgumentError,
+                                            "Norm variant must be 1 or 2",
+                                        ));
+                                    }
+                                }
+                            }
+                            other => {
+                                return Err(CasioError::with_detail(
+                                    CasioErrorCode::ArgumentError,
+                                    format!("unknown numberFormat kind '{other}'"),
+                                ));
+                            }
+                        };
+                    } else {
+                        return Err(CasioError::with_detail(
                             CasioErrorCode::ArgumentError,
                             "invalid numberFormat",
-                        )
-                    })?;
-                    self.number_format = NumberFormat::parse(s).ok_or_else(|| {
-                        CasioError::with_detail(
-                            CasioErrorCode::ArgumentError,
-                            format!("unknown numberFormat '{s}'"),
-                        )
-                    })?;
+                        ));
+                    }
                 }
                 "engineerSymbol" | "engineer_symbol" => {
                     self.engineer_symbol = parse_on_off(val, "engineerSymbol")?;

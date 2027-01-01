@@ -14,6 +14,8 @@ pub mod conformance;
 pub mod formatter;
 pub mod json;
 pub mod kernel;
+pub mod modes;
+pub mod parser;
 pub mod ssot;
 pub mod state;
 pub mod types;
