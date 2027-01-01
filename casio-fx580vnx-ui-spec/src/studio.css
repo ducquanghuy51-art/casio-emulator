@@ -1,0 +1,372 @@
+/* Casio fx-580VN X Multi-UI & Multi-Device Studio Shell
+ * Strictly wraps around the locked 50-key authentic faceplate without altering
+ * any key coordinate, proportion, or printed legend inside the SVG.
+ */
+
+:root {
+  --bg-desk: #0b1019;
+  --bg-panel: #131b2b;
+  --bg-panel-2: #0e1522;
+  --border-panel: #233049;
+  --text-main: #e7edf6;
+  --text-muted: #93a3ba;
+  --accent: #38bdf8;
+  --accent-bg: rgba(56, 189, 248, 0.14);
+  --halo: rgba(0, 0, 0, 0.62);
+}
+
+/* Skin 2: Midnight Architectural Studio */
+body[data-skin="midnight"] {
+  --bg-desk: #070b14;
+  --bg-panel: #0e1628;
+  --bg-panel-2: #090f1d;
+  --border-panel: #1e3256;
+  --text-main: #eaf2ff;
+  --text-muted: #849ec4;
+  --accent: #60a5fa;
+  --accent-bg: rgba(96, 165, 250, 0.16);
+  --halo: rgba(37, 99, 235, 0.28);
+}
+
+/* Skin 3: Daylight Study Desk */
+body[data-skin="daylight"] {
+  --bg-desk: #eceff4;
+  --bg-panel: #ffffff;
+  --bg-panel-2: #f4f6fa;
+  --border-panel: #d5dce8;
+  --text-main: #151e2e;
+  --text-muted: #5a6a82;
+  --accent: #0284c7;
+  --accent-bg: rgba(2, 132, 199, 0.12);
+  --halo: rgba(15, 23, 42, 0.22);
+}
+
+body {
+  background: var(--bg-desk);
+  color: var(--text-main);
+  transition: background 180ms ease, color 180ms ease;
+}
+
+/* Top Control Toolbar */
+.studio-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-panel);
+  padding: 10px 16px;
+}
+
+.studio-topbar-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-badge {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.seg-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border-panel);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 140ms, color 140ms;
+  white-space: nowrap;
+}
+
+.seg-btn:hover {
+  color: var(--text-main);
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: #07111e;
+}
+
+body[data-skin="daylight"] .seg-btn.active {
+  color: #ffffff;
+}
+
+/* =========================================================================
+   4 DEVICE / LAYOUT MODES
+   ========================================================================= */
+.studio-workspace {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 18px 16px 32px;
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Mode 1: Desktop Studio (Faceplate + Rich Right Presenter/History/Memory Column) */
+body[data-layout="desktop"] .studio-workspace {
+  grid-template-columns: minmax(320px, 386px) minmax(340px, 1fr);
+}
+
+/* Mode 2: Tablet Split (Balanced 2-column horizontal view, hides secondary memory box) */
+body[data-layout="tablet"] .studio-workspace {
+  max-width: 960px;
+  grid-template-columns: minmax(300px, 350px) minmax(300px, 1fr);
+}
+body[data-layout="tablet"] .panel-memory {
+  display: none;
+}
+
+/* Mode 3: Mobile Handheld (Centered 1-hand frame, large tap-friendly faceplate) */
+body[data-layout="mobile"] .studio-workspace {
+  max-width: 440px;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  padding-top: 12px;
+}
+body[data-layout="mobile"] .studio-calc-col {
+  width: 100%;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: 26px;
+  padding: 14px 14px 18px;
+  box-shadow: 0 20px 50px var(--halo);
+}
+body[data-layout="mobile"] .studio-side-col {
+  width: 100%;
+}
+body[data-layout="mobile"] .panel-presenter,
+body[data-layout="mobile"] .panel-memory {
+  display: none;
+}
+
+/* Mode 4: Compact Dock (Pinned narrow calculator only) */
+body[data-layout="compact"] .studio-workspace {
+  max-width: 340px;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  padding-top: 14px;
+}
+body[data-layout="compact"] .casio-stage {
+  width: 296px;
+}
+body[data-layout="compact"] .studio-side-col {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  body[data-layout="desktop"] .studio-workspace,
+  body[data-layout="tablet"] .studio-workspace {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+/* Calculator Column */
+.studio-calc-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.studio-calc-col .casio-stage {
+  width: 100%;
+  max-width: 386px;
+  filter: drop-shadow(0 22px 44px var(--halo));
+}
+
+/* Side Panels */
+.studio-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.studio-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.studio-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.studio-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+/* Giant Presenter LCD (Classroom / Projection Mirror) */
+.presenter-bezel {
+  background: linear-gradient(180deg, #090b0f 0%, #161920 100%);
+  border: 1.5px solid #2e3545;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.presenter-glass {
+  background: #D6E5DA;
+  border: 1.5px solid #59675e;
+  border-radius: 6px;
+  padding: 8px 10px;
+  aspect-ratio: 192 / 63;
+  width: 100%;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: background 180ms ease;
+}
+
+body[data-lcd="emerald"] .presenter-glass {
+  background: #bfe6cd;
+}
+
+body[data-lcd="paper"] .presenter-glass {
+  background: #f5f7f2;
+}
+
+.presenter-glass svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Keylog Visual Pills */
+.keylog-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 36px;
+  padding: 8px;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border-panel);
+  border-radius: 9px;
+  align-items: center;
+}
+
+.key-pill {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid #3c4252;
+  background: #272b34;
+  color: #f8fafc;
+}
+.key-pill.is-shift { background: #3b331d; border-color: #d5c38a; color: #f0df9e; }
+.key-pill.is-alpha { background: #3d212b; border-color: #c66c85; color: #f3a6bc; }
+.key-pill.is-blue  { background: #2245a3; border-color: #5479dc; color: #ffffff; }
+.key-pill.is-num   { background: #e3e4e8; border-color: #ffffff; color: #111318; }
+
+/* Action Buttons */
+.mini-btn {
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border-panel);
+  color: var(--text-main);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: border-color 120ms, background 120ms;
+}
+
+.mini-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+/* History List */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 185px;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border-panel);
+  border-radius: 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.history-expr { color: var(--text-muted); }
+.history-res  { color: var(--accent); font-weight: 700; }
+
+/* Memory Grid */
+.mem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+
+.mem-chip {
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border-panel);
+  border-radius: 7px;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: ui-monospace, monospace;
+  font-size: 11.5px;
+}
+
+.mem-name { color: #c66c85; font-weight: 700; }
+.mem-val  { color: var(--text-main); }
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}

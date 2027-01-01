@@ -1,0 +1,675 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "total_keys_expected": 50,
+  "extracted_zones": ["Z3", "Z4", "Z5"],
+  "keys": [
+    {
+      "key_id": "KEY_SHIFT",
+      "zone": "Z3",
+      "row": 1,
+      "col": 1,
+      "shape": "round_metal",
+      "keycap_style": "round_metallic_control",
+      "face_label": null,
+      "top_legends": [
+        { "text": "SHIFT", "align": "center", "ink": "ink_shift_yellow" }
+      ],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_ALPHA",
+      "zone": "Z3",
+      "row": 1,
+      "col": 2,
+      "shape": "round_metal",
+      "keycap_style": "round_metallic_control",
+      "face_label": null,
+      "top_legends": [
+        { "text": "ALPHA", "align": "center", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_UP",
+      "zone": "Z3",
+      "row": 1,
+      "col": 3,
+      "shape": "dpad_petal_top",
+      "keycap_style": "dpad_metallic",
+      "face_label": null,
+      "top_legends": [],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_DOWN",
+      "zone": "Z3",
+      "row": 2,
+      "col": 3,
+      "shape": "dpad_petal_bottom",
+      "keycap_style": "dpad_metallic",
+      "face_label": null,
+      "top_legends": [],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_LEFT",
+      "zone": "Z3",
+      "row": 1,
+      "col": 4,
+      "shape": "dpad_petal_left",
+      "keycap_style": "dpad_metallic",
+      "face_label": null,
+      "top_legends": [],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_RIGHT",
+      "zone": "Z3",
+      "row": 2,
+      "col": 4,
+      "shape": "dpad_petal_right",
+      "keycap_style": "dpad_metallic",
+      "face_label": null,
+      "top_legends": [],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_MENU",
+      "zone": "Z3",
+      "row": 1,
+      "col": 5,
+      "shape": "round_metal",
+      "keycap_style": "round_metallic_control",
+      "face_label": null,
+      "top_legends": [
+        { "text": "MENU", "align": "left", "ink": "ink_main_white" },
+        { "text": "SETUP", "align": "right", "ink": "ink_shift_yellow" }
+      ],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_ON",
+      "zone": "Z3",
+      "row": 1,
+      "col": 6,
+      "shape": "round_metal",
+      "keycap_style": "round_metallic_control",
+      "face_label": null,
+      "top_legends": [
+        { "text": "ON", "align": "center", "ink": "ink_main_white" }
+      ],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_OPTN",
+      "zone": "Z3",
+      "row": 2,
+      "col": 1,
+      "shape": "rect_sm",
+      "corners_override": "top-left-large",
+      "keycap_style": "scientific_dark",
+      "face_label": "OPTN",
+      "top_legends": [],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_CALC",
+      "zone": "Z3",
+      "row": 2,
+      "col": 2,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_label": "CALC",
+      "top_legends": [
+        { "text": "SOLVE", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "=", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_INT",
+      "zone": "Z3",
+      "row": 2,
+      "col": 5,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_svg_glyph_id": "glyph-integral",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-deriv", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": ":", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_X",
+      "zone": "Z3",
+      "row": 2,
+      "col": 6,
+      "shape": "rect_sm",
+      "corners_override": "top-right-large",
+      "keycap_style": "scientific_dark",
+      "face_svg_glyph_id": "glyph-math-x",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-sum", "align": "left", "ink": "ink_shift_yellow" },
+        { "svg_glyph_id": "glyph-prod", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_FRAC",
+      "zone": "Z4",
+      "row": 3,
+      "col": 1,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_svg_glyph_id": "glyph-frac",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-mixed-frac", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "÷R", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_SQRT",
+      "zone": "Z4",
+      "row": 3,
+      "col": 2,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_svg_glyph_id": "glyph-sqrt",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-cbrt", "align": "left", "ink": "ink_shift_yellow" },
+        { "svg_glyph_id": "glyph-recur", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "visual_notes": "Official Casio photo confirms pink-red recurring decimal (■) is printed above √■ (not x²).",
+      "verified_against": ["z4-scientific-pad.png", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_SQR",
+      "zone": "Z4",
+      "row": 3,
+      "col": 3,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_svg_glyph_id": "glyph-x2",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-x3", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "DEC", "align": "right", "ink": "ink_basen_blue" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_POW",
+      "zone": "Z4",
+      "row": 3,
+      "col": 4,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_svg_glyph_id": "glyph-xpow",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-nthroot", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "HEX", "align": "right", "ink": "ink_basen_blue" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_LOG_BASE",
+      "zone": "Z4",
+      "row": 3,
+      "col": 5,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_svg_glyph_id": "glyph-logbase",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-10pow", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "BIN", "align": "right", "ink": "ink_basen_blue" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_LN",
+      "zone": "Z4",
+      "row": 3,
+      "col": 6,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_label": "ln",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-epow", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "OCT", "align": "right", "ink": "ink_basen_blue" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_NEG",
+      "zone": "Z4",
+      "row": 4,
+      "col": 1,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_label": "(−)",
+      "top_legends": [
+        { "text": "log", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "A", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_DMS",
+      "zone": "Z4",
+      "row": 4,
+      "col": 2,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_svg_glyph_id": "glyph-dms",
+      "top_legends": [
+        { "text": "FACT", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "B", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_INV",
+      "zone": "Z4",
+      "row": 4,
+      "col": 3,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_svg_glyph_id": "glyph-xinv",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-xfact", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "C", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_SIN",
+      "zone": "Z4",
+      "row": 4,
+      "col": 4,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_label": "sin",
+      "top_legends": [
+        { "text": "sin⁻¹", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "D", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_COS",
+      "zone": "Z4",
+      "row": 4,
+      "col": 5,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_label": "cos",
+      "top_legends": [
+        { "text": "cos⁻¹", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "E", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_TAN",
+      "zone": "Z4",
+      "row": 4,
+      "col": 6,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_label": "tan",
+      "top_legends": [
+        { "text": "tan⁻¹", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "F", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_STO",
+      "zone": "Z4",
+      "row": 5,
+      "col": 1,
+      "shape": "rect_sm",
+      "corners_override": "bottom-left-medium",
+      "keycap_style": "scientific_dark",
+      "face_label": "STO",
+      "top_legends": [
+        { "text": "RECALL", "align": "center", "ink": "ink_shift_yellow" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_ENG",
+      "zone": "Z4",
+      "row": 5,
+      "col": 2,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_label": "ENG",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-angle", "align": "left", "ink": "ink_shift_yellow", "bracket_ink": "ink_complex_purple" },
+        { "svg_glyph_id": "glyph-eng-left", "align": "center", "ink": "ink_shift_yellow" },
+        { "text": "i", "italic_serif": true, "align": "right", "ink": "ink_complex_purple" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_LPAREN",
+      "zone": "Z4",
+      "row": 5,
+      "col": 3,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_label": "(",
+      "top_legends": [
+        { "text": "Abs", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "x", "italic_serif": true, "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_RPAREN",
+      "zone": "Z4",
+      "row": 5,
+      "col": 4,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_label": ")",
+      "top_legends": [
+        { "text": ",", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "y", "italic_serif": true, "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_SD",
+      "zone": "Z4",
+      "row": 5,
+      "col": 5,
+      "shape": "rect_sm",
+      "keycap_style": "scientific_dark",
+      "face_svg_glyph_id": "glyph-sd",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-mixed-toggle", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "z", "italic_serif": true, "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_MPLUS",
+      "zone": "Z4",
+      "row": 5,
+      "col": 6,
+      "shape": "rect_sm",
+      "corners_override": "bottom-right-medium",
+      "keycap_style": "scientific_dark",
+      "face_label": "M+",
+      "top_legends": [
+        { "text": "M−", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "M", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_7",
+      "zone": "Z5",
+      "row": 6,
+      "col": 1,
+      "shape": "rect_num",
+      "corners_override": "top-left-large",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-num-7",
+      "top_legends": [
+        { "text": "CONST", "align": "center", "ink": "ink_shift_yellow" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_8",
+      "zone": "Z5",
+      "row": 6,
+      "col": 2,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-num-8",
+      "top_legends": [
+        { "text": "CONV", "align": "center", "ink": "ink_shift_yellow" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_9",
+      "zone": "Z5",
+      "row": 6,
+      "col": 3,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-num-9",
+      "top_legends": [
+        { "text": "RESET", "align": "center", "ink": "ink_shift_yellow" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_DEL",
+      "zone": "Z5",
+      "row": 6,
+      "col": 4,
+      "shape": "rect_num",
+      "keycap_style": "del_ac_royal_blue",
+      "face_label": "DEL",
+      "top_legends": [
+        { "text": "INS", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "UNDO", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_AC",
+      "zone": "Z5",
+      "row": 6,
+      "col": 5,
+      "shape": "rect_num",
+      "corners_override": "top-right-large",
+      "keycap_style": "del_ac_royal_blue",
+      "face_label": "AC",
+      "top_legends": [
+        { "text": "OFF", "align": "center", "ink": "ink_shift_yellow" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_4",
+      "zone": "Z5",
+      "row": 7,
+      "col": 1,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-num-4",
+      "top_legends": [],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_5",
+      "zone": "Z5",
+      "row": 7,
+      "col": 2,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-num-5",
+      "top_legends": [],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_6",
+      "zone": "Z5",
+      "row": 7,
+      "col": 3,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-num-6",
+      "top_legends": [],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_MUL",
+      "zone": "Z5",
+      "row": 7,
+      "col": 4,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-mul",
+      "top_legends": [
+        { "text": "nPr", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "GCD", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_DIV",
+      "zone": "Z5",
+      "row": 7,
+      "col": 5,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-div",
+      "top_legends": [
+        { "text": "nCr", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "LCM", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_1",
+      "zone": "Z5",
+      "row": 8,
+      "col": 1,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-num-1",
+      "top_legends": [],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_2",
+      "zone": "Z5",
+      "row": 8,
+      "col": 2,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-num-2",
+      "top_legends": [],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_3",
+      "zone": "Z5",
+      "row": 8,
+      "col": 3,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-num-3",
+      "top_legends": [],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+    },
+    {
+      "key_id": "KEY_PLUS",
+      "zone": "Z5",
+      "row": 8,
+      "col": 4,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-plus",
+      "top_legends": [
+        { "text": "Pol", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "Int", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_MINUS",
+      "zone": "Z5",
+      "row": 8,
+      "col": 5,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-minus",
+      "top_legends": [
+        { "text": "Rec", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "Intg", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_0",
+      "zone": "Z5",
+      "row": 9,
+      "col": 1,
+      "shape": "rect_num",
+      "corners_override": "bottom-left-large",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-num-0",
+      "top_legends": [
+        { "text": "Rnd", "align": "center", "ink": "ink_shift_yellow" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_DOT",
+      "zone": "Z5",
+      "row": 9,
+      "col": 2,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-dot",
+      "top_legends": [
+        { "text": "Ran#", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "RanInt", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_EXP",
+      "zone": "Z5",
+      "row": 9,
+      "col": 3,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-x10x",
+      "top_legends": [
+        { "text": "π", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "e", "italic_serif": true, "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_ANS",
+      "zone": "Z5",
+      "row": 9,
+      "col": 4,
+      "shape": "rect_num",
+      "keycap_style": "numeric_silver_white",
+      "face_label": "Ans",
+      "top_legends": [
+        { "text": "%", "align": "left", "ink": "ink_shift_yellow" },
+        { "text": "PreAns", "align": "right", "ink": "ink_alpha_pink_red" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    },
+    {
+      "key_id": "KEY_EQ",
+      "zone": "Z5",
+      "row": 9,
+      "col": 5,
+      "shape": "rect_num",
+      "corners_override": "bottom-right-large",
+      "keycap_style": "numeric_silver_white",
+      "face_svg_glyph_id": "glyph-eq",
+      "top_legends": [
+        { "svg_glyph_id": "glyph-approx", "align": "center", "ink": "ink_shift_yellow" }
+      ],
+      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+    }
+  ]
+}

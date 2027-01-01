@@ -33,6 +33,8 @@
     "test:m4": "npm run test:m0 && npm run test:conformance:all && npm run bench:m4",
     "test:m5": "npm run test:m0 && npm run test:conformance:all && npm run test:golden",
     "test:m6": "npm run test:m0 && npm run build:wasm && npm run test:ffi && npm run test:conformance:all && npm run test:wasm:conformance && npm run test:golden && npm run test:wasm:golden && npm run test:parity && npm run test:fuzz && npm run bench:g7 && npm run test:coverage",
+    "test:ui:integrity": "node casio-fx580vnx-ui-spec/04-verification/scripts/verify-ui-spec.mjs",
+    "test:ui:visual": "node casio-fx580vnx-ui-spec/04-verification/scripts/visual-diff.mjs && npm run test:ui:integrity",
     "test:all": "npm run test:m6"
   }
 }

@@ -65,8 +65,9 @@ Mọi thay đổi kỹ thuật lớn đều phải tuân theo vòng đời khép
 ## 4. Khóa Danh tính Phần cứng & Single Source of Truth (SSOT)
 
 - **Nguồn sự thật duy nhất (SSOT):** Toàn bộ thông số phần cứng, phím bấm (`keymap.json`), 12 chế độ (`modes-index.json`), `SETUP`, `OPTN`, 47 hằng số CODATA 2014, 40 phép chuyển đổi NIST SP 811, 10 mã lỗi và 17 chỉ báo LCD phải lấy từ `casio-fx580vnx-kb/02-core-data/` và đặc tả trong `casio-fx580vnx-kb/03-specs/`. **Không** hardcode lặp lại các bảng này trong code hoặc tạo bản sao đặc tả ngoài `casio-fx580vnx-kb/`.
+- **Nguồn chuẩn thị giác UI (Visual SSOT):** Từ giai đoạn `DES-002` / `PLAN-002` trở đi, toàn bộ hình học khung vỏ, 50 phím vật lý, 5 lớp mực in, bảng màu vật liệu và màn hình LCD `192×63` phải trích xuất từ `casio-fx580vnx-ui-spec/00-official-sources/` (khóa Hướng A trong `SOURCE-MANIFEST.json`) vào `casio-fx580vnx-ui-spec/02-extracted-blueprint/` và `03-svg-glyphs/`; mọi vùng `Z1–Z5` phải được duyệt từng bước qua ảnh đối chiếu chồng mờ 50% trước khi chuyển bước kế tiếp.
 - **Khóa model `Casio fx-580VN X`:** Tuyệt đối không đưa tính năng hoặc phím của dòng máy khác vào code/tài liệu:
-  - Không có `Spreadsheet`, `QR Code` (fx-991EX).
+  - Không có `Spreadsheet`, `QR Code` (fx-991EX) và không có ô pin mặt trời.
   - Không dùng bố cục phím `MODE` cũ (fx-570VN PLUS).
   - Không dùng `HOME`, `CATALOG`, `FORMAT`, `EXE` hay giao diện trượt (fx-880BTG).
 - **Kỷ luật Zero-Hallucination:** Không tự ý đổi trạng thái `NEEDS_HARDWARE_CHECK` sang `VERIFIED_OFFICIAL` nếu chưa có kết quả đối chiếu từ máy thật / ClassWiz Emulator hoặc tài liệu chính hãng.

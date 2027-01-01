@@ -1,0 +1,86 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "source_samples": "01-zone-crops/_raw-color-samples.json",
+  "surfaces": {
+    "outer_shell_white": {
+      "top_rim_hex": "#ECEBEC",
+      "top_rim_sampled_hex": "#C8C6C7",
+      "bottom_chin_hex": "#D5D4D7",
+      "bottom_chin_shadow_hex": "#AEACB0",
+      "inner_lip_seam_hex": "#161719",
+      "material": "Injection-molded pearl white-silver ABS outer cradle wrapping the dark faceplate"
+    },
+    "faceplate_carbon": {
+      "base_hex": "#2B2B2D",
+      "mid_sampled_hex": "#333333",
+      "shadow_facet_hex": "#222224",
+      "highlight_facet_hex": "#3E3E42",
+      "below_lcd_sampled_hex": "#3A3A3C",
+      "keypad_base_sampled_hex": "#3D3C41",
+      "material": "Fine matte charcoal faceplate with repeating embossed Y-hex carbon relief (15x9 px pitch at 268x569)"
+    },
+    "lcd_bezel": {
+      "top_gloss_hex": "#040504",
+      "inner_frame_hex": "#0C0D0F",
+      "bottom_slope_hex": "#1C1C1E",
+      "corner_specular_hex": "#5E6268",
+      "material": "Glossy piano-black recessed bevel frame"
+    },
+    "lcd_stn": {
+      "background_hex": "#D6E5DA",
+      "background_edge_shadow_hex": "#C3D3C7",
+      "pixel_ink_hex": "#000100",
+      "pixel_ghost_rgba": "rgba(0, 1, 0, 0.05)"
+    }
+  },
+  "keycaps": {
+    "round_metallic_control": {
+      "highlight_hex": "#FFFFFF",
+      "mid_hex": "#A6AAB2",
+      "shadow_hex": "#383B42",
+      "bezel_ring_hex": "#1A1C20",
+      "material": "Circular radial-sunburst machined silver metal dome"
+    },
+    "dpad_metallic": {
+      "highlight_hex": "#F5F7FA",
+      "mid_hex": "#9EA3AD",
+      "shadow_hex": "#3E424A",
+      "recess_center_hex": "#171717",
+      "housing_seam_hex": "#0B0C0E",
+      "material": "Sculpted elliptical 4-petal chrome ring with matte black oval dish"
+    },
+    "scientific_dark": {
+      "fill_hex": "#343838",
+      "top_bevel_hex": "#4A4E52",
+      "bottom_bevel_hex": "#1B1D20",
+      "recess_hex": "#121316"
+    },
+    "numeric_silver_white": {
+      "fill_top_hex": "#F0EFF2",
+      "fill_mid_hex": "#DBDADD",
+      "fill_bottom_hex": "#C4C3C7",
+      "legend_ink_hex": "#141518"
+    },
+    "del_ac_royal_blue": {
+      "fill_top_hex": "#3459BE",
+      "fill_mid_hex": "#2245A3",
+      "fill_bottom_hex": "#1A3582",
+      "legend_ink_hex": "#FFFFFF"
+    }
+  },
+  "branding_and_ink_layers": {
+    "brand_casio_white": { "hex": "#F5F6F8", "raw_sampled_hex": "#FFFFFF" },
+    "brand_fx580vnx_white": { "hex": "#E8EAEE", "raw_sampled_hex": "#EBECEF" },
+    "brand_classwiz_pink": {
+      "hex": "#B6667E",
+      "raw_sampled_hex": "#8E6573",
+      "note": "Raw 1px stroke on dark carbon blends with #313131 in JPEG; #B6667E reproduces the visible muted rose-magenta print on real hardware and matches z1-header-bezel.png"
+    },
+    "ink_main_white": { "hex": "#FFFFFF", "raw_sampled_hex": "#FFFFFF" },
+    "ink_shift_yellow": { "hex": "#D5C38A", "raw_sampled_hex": "#B8B195", "note": "Warm champagne-gold Casio ClassWiz SHIFT print" },
+    "ink_alpha_pink_red": { "hex": "#C66C85", "raw_sampled_hex": "#8A6171", "note": "ClassWiz rose-pink ALPHA print" },
+    "ink_complex_purple": { "hex": "#8771D6", "raw_sampled_hex": "#594987", "note": "Complex mode violet ink (i, angle brackets)" },
+    "ink_basen_blue": { "hex": "#6BA3D6", "raw_sampled_hex": "#5C7F9D", "note": "Base-N cyan-blue ink (DEC/HEX/BIN/OCT, [A]-[F] brackets)" }
+  }
+}

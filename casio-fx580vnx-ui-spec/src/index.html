@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casio fx-580VN X — Authentic Data-Driven Emulator</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <div id="casio-stage" class="casio-stage"></div>
+    <div id="status-pill" class="status-pill" hidden>
+      <span class="status-dot"></span>
+      <span id="status-text">Đang tải lõi Rust WASM...</span>
+    </div>
+  </main>
+
+  <script type="module">
+    import { mountAuthenticFaceplate } from "./faceplate-renderer.js";
+    import { mapKeyboardEventToKeyId } from "./keyboard-map.js";
+    import { CasioEmulator } from "../../packages/web-sdk/src/index.mjs";
+
+    const params = new URLSearchParams(window.location.search);
+    const verifyMode = params.get("verify") === "1";
+
+    if (verifyMode) {
+      document.body.classList.add("verify-mode");
+    }
+
+    async function boot() {
+      const [geometry, palette, keycaps, lcdTokens, symbolsSvgText] = await Promise.all([
+        fetch("../02-extracted-blueprint/geometry.json").then((r) => r.json()),
+        fetch("../02-extracted-blueprint/palette-and-materials.json").then((r) => r.json()),
+        fetch("../02-extracted-blueprint/keycaps-matrix.json").then((r) => r.json()),
+        fetch("../02-extracted-blueprint/lcd-layout-tokens.json").then((r) => r.json()),
+        fetch("../03-svg-glyphs/key-symbols.svg").then((r) => r.text()),
+      ]);
+
+      const stage = document.getElementById("casio-stage");
+      const statusPill = document.getElementById("status-pill");
+      const statusText = document.getElementById("status-text");
+
+      let emu = null;
+      let menuCursorIdx = 0;
+      const MODE_CODES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C"];
+
+      const ui = mountAuthenticFaceplate(stage, {
+        geometry,
+        palette,
+        keycaps,
+        lcdTokens,
+        symbolsSvgText,
+        onKeyPress: (keyId) => handleKey(keyId),
+      });
+
+      if (verifyMode) {
+        // Pure orthographic reference render (8:Table MENU matching faceplate-ortho-raw.png)
+        ui.renderLcd(null, { verifyRefScreen: true });
+        window.__CASIO_VERIFY_READY__ = true;
+        return;
+      }
+
+      statusPill.hidden = false;
+      emu = await CasioEmulator.create({
+        wasmUrl: new URL("../../packages/web-sdk/dist/casio_wasm.wasm", import.meta.url),
+      });
+
+      function renderCurrent(frame) {
+        ui.renderLcd(frame, { menuCursorCode: MODE_CODES[menuCursorIdx] });
+      }
+
+      function handleKey(keyId) {
+        if (!emu) return;
+        const curFrame = emu.getFrame();
+
+        // Support D-Pad cursor browsing inside the 4x2 MENU grid before selecting with =
+        if (curFrame.screen === "MainMenu") {
+          if (keyId === "KEY_RIGHT") { menuCursorIdx = (menuCursorIdx + 1) % 12; renderCurrent(curFrame); return; }
+          if (keyId === "KEY_LEFT") { menuCursorIdx = (menuCursorIdx + 11) % 12; renderCurrent(curFrame); return; }
+          if (keyId === "KEY_DOWN") { menuCursorIdx = Math.min(11, menuCursorIdx + 4); renderCurrent(curFrame); return; }
+          if (keyId === "KEY_UP") { menuCursorIdx = Math.max(0, menuCursorIdx - 4); renderCurrent(curFrame); return; }
+          if (keyId === "KEY_EQ") {
+            const code = MODE_CODES[menuCursorIdx];
+            const next = emu.setMode(code);
+            renderCurrent(emu.getFrame());
+            return next;
+          }
+        }
+
+        const res = emu.pressKey(keyId);
+        if (res.screen === "MainMenu") {
+          const idx = MODE_CODES.indexOf(res.modeCode || "1");
+          if (idx >= 0) menuCursorIdx = idx;
+        }
+        renderCurrent(res);
+      }
+
+      window.addEventListener("keydown", (event) => {
+        const keyId = mapKeyboardEventToKeyId(event);
+        if (!keyId) return;
+        event.preventDefault();
+        ui.flashKey(keyId);
+        handleKey(keyId);
+      });
+
+      renderCurrent(emu.getFrame());
+      statusText.textContent = `Rust WASM sẵn sàng · ${ui.keyCount}/50 phím thật · Chế độ ${emu.getFrame().mode}`;
+      window.__CASIO_EMU__ = { emu, ui, handleKey };
+    }
+
+    boot().catch((err) => {
+      console.error(err);
+      const statusPill = document.getElementById("status-pill");
+      const statusText = document.getElementById("status-text");
+      if (statusPill && statusText) {
+        statusPill.hidden = false;
+        statusText.textContent = "Lỗi khởi chạy: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

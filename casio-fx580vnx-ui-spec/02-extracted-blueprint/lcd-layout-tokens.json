@@ -1,0 +1,103 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "verified_against": [
+    "01-zone-crops/z2-lcd-frame.png",
+    "00-official-sources/lcd-screens/05_Mode_01.png",
+    "00-official-sources/lcd-screens/06_Setup_01.png",
+    "00-official-sources/lcd-screens/08_Natural_Format_01.png",
+    "00-official-sources/lcd-screens/45_Matrix_01.png",
+    "00-official-sources/lcd-screens/45_Matrix_03.png",
+    "00-official-sources/lcd-screens/50_Equation_08.png"
+  ],
+  "hardware_matrix": {
+    "logical_width": 192,
+    "logical_height": 63,
+    "pixel_style": "monochrome_stn_1bit",
+    "background_hex": "#D6E5DA",
+    "pixel_ink_hex": "#000100"
+  },
+  "status_bar": {
+    "height_logical_px": 10,
+    "height_pct_of_lcd": 15.87,
+    "divider_line": false,
+    "total_indicators": 17,
+    "indicators": [
+      { "id": "IND_SHIFT", "glyph": "S", "style": "inverted_box", "slot_order": 1 },
+      { "id": "IND_ALPHA", "glyph": "A", "style": "inverted_box", "slot_order": 2 },
+      { "id": "IND_MEM", "glyph": "M", "style": "plain_bold", "slot_order": 3 },
+      { "id": "IND_STO", "glyph": "STO", "style": "plain_bold", "slot_order": 4 },
+      { "id": "IND_MATH", "glyph": "√□", "style": "casio_math_radical_icon", "slot_order": 5, "verified_ref": "06_Setup_01.png" },
+      { "id": "IND_DEG", "glyph": "D", "style": "outlined_box", "slot_order": 6, "verified_ref": "06_Setup_01.png" },
+      { "id": "IND_RAD", "glyph": "R", "style": "outlined_box", "slot_order": 6 },
+      { "id": "IND_GRA", "glyph": "G", "style": "outlined_box", "slot_order": 6 },
+      { "id": "IND_FIX", "glyph": "FIX", "style": "outlined_box", "slot_order": 7 },
+      { "id": "IND_SCI", "glyph": "SCI", "style": "outlined_box", "slot_order": 7 },
+      { "id": "IND_ENG_SYM", "glyph": "E", "style": "outlined_box", "slot_order": 8 },
+      { "id": "IND_COMPLEX_RECT", "glyph": "i", "style": "plain_italic", "slot_order": 9 },
+      { "id": "IND_COMPLEX_POLAR", "glyph": "∠", "style": "plain_bold", "slot_order": 9 },
+      { "id": "IND_VERIFY", "glyph": "VERIFY", "style": "outlined_box", "slot_order": 10 },
+      { "id": "IND_DISP", "glyph": "Disp", "style": "plain_bold", "slot_order": 11 },
+      { "id": "IND_SCROLL_V", "glyph": "▲▼", "style": "triangle_right", "slot_order": 12, "verified_ref": "05_Mode_01.png" },
+      { "id": "IND_SCROLL_H", "glyph": "◀▶", "style": "triangle_right", "slot_order": 13, "verified_ref": "45_Matrix_03.png" }
+    ]
+  },
+  "screen_archetypes": {
+    "main_menu_grid": {
+      "verified_ref": "05_Mode_01.png + z2-lcd-frame.png",
+      "layout": "4_cols_x_2_rows_paginated",
+      "pages": [
+        ["1", "2", "3", "4", "5", "6", "7", "8"],
+        ["5", "6", "7", "8", "9", "A", "B", "C"]
+      ],
+      "tile_border_style": "bottom_and_right_L_frame_with_bottom_right_inverted_code_badge",
+      "selected_tile_style": "full_solid_inverted_tile_with_white_icon_and_light_code_badge",
+      "footer_height_pct": 21.0,
+      "modes": [
+        { "code": "1", "svg_glyph_id": "lcd-mode-1", "en": "Calculate", "vi": "Tính toán thường" },
+        { "code": "2", "svg_glyph_id": "lcd-mode-2", "en": "Complex", "vi": "Số phức" },
+        { "code": "3", "svg_glyph_id": "lcd-mode-3", "en": "Base-N", "vi": "Hệ đếm cơ số n" },
+        { "code": "4", "svg_glyph_id": "lcd-mode-4", "en": "Matrix", "vi": "Ma trận" },
+        { "code": "5", "svg_glyph_id": "lcd-mode-5", "en": "Vector", "vi": "Vectơ" },
+        { "code": "6", "svg_glyph_id": "lcd-mode-6", "en": "Statistics", "vi": "Thống kê" },
+        { "code": "7", "svg_glyph_id": "lcd-mode-7", "en": "Distribution", "vi": "Phân phối" },
+        { "code": "8", "svg_glyph_id": "lcd-mode-8", "en": "Table", "vi": "Bảng giá trị" },
+        { "code": "9", "svg_glyph_id": "lcd-mode-9", "en": "Equation/Func", "vi": "Phương trình/Hàm số" },
+        { "code": "A", "svg_glyph_id": "lcd-mode-A", "en": "Inequality", "vi": "Bất phương trình" },
+        { "code": "B", "svg_glyph_id": "lcd-mode-B", "en": "Verify", "vi": "Kiểm tra Đúng/Sai" },
+        { "code": "C", "svg_glyph_id": "lcd-mode-C", "en": "Ratio", "vi": "Tỉ lệ thức" }
+      ]
+    },
+    "natural_2d_math": {
+      "verified_ref": "06_Setup_01.png + 08_Natural_Format_01.png",
+      "input_alignment": "left_top",
+      "result_alignment": "right_bottom",
+      "cursor_insert_style": "vertical_bar_blinking",
+      "cursor_overwrite_style": "solid_block_blinking"
+    },
+    "list_menu": {
+      "verified_ref": "45_Matrix_01.png + fx-580VNX_VI.pdf",
+      "rows_per_page": 4,
+      "numbering_prefix": "1: .. 4:",
+      "multi_page_indicator": "IND_SCROLL_V"
+    },
+    "grid_editor": {
+      "verified_ref": "45_Matrix_03.png + 49_Table_01.png",
+      "visible_cols": 3,
+      "visible_rows": 3,
+      "active_cell_style": "inverted_solid",
+      "bottom_inspector_row": true
+    },
+    "equation_wizard_and_roots": {
+      "verified_ref": "50_Equation_08.png",
+      "simultaneous_brace": true,
+      "active_coeff_style": "inverted_solid_bar",
+      "multi_root_scroll": "IND_SCROLL_V"
+    },
+    "error_screen": {
+      "verified_ref": "fx-580VNX_VI.pdf: Thông báo lỗi",
+      "title_style": "centered_bold_or_inverted",
+      "footer_hints": ["[AC] :Cancel", "[◀][▶]:Goto"]
+    }
+  }
+}

@@ -1,0 +1,666 @@
+{
+  "source_faceplate": "00-official-sources/faceplate/faceplate-ortho-raw.png",
+  "dimensions_px": [
+    268,
+    569
+  ],
+  "aspect_ratio_h_over_w": 2.1231,
+  "zones": [
+    {
+      "id": "Z1",
+      "filename": "z1-header-bezel.png",
+      "label": "Z1: Header, CASIO, fx-580VN X, CLASSWIZ, Top Carbon & White Rim",
+      "canonical_y_pct": [
+        0.0,
+        13.36
+      ],
+      "crop_y_pct": [
+        0.0,
+        14.5
+      ],
+      "crop_y_px": [
+        0,
+        83
+      ],
+      "native_crop_size_px": [
+        268,
+        83
+      ],
+      "upscaled_size_px": [
+        1072,
+        332
+      ]
+    },
+    {
+      "id": "Z2",
+      "filename": "z2-lcd-frame.png",
+      "label": "Z2: Recessed LCD Bezel & 192x63 STN Display",
+      "canonical_y_pct": [
+        13.36,
+        33.04
+      ],
+      "crop_y_pct": [
+        12.8,
+        33.8
+      ],
+      "crop_y_px": [
+        73,
+        192
+      ],
+      "native_crop_size_px": [
+        268,
+        119
+      ],
+      "upscaled_size_px": [
+        1072,
+        476
+      ]
+    },
+    {
+      "id": "Z3",
+      "filename": "z3-top-cluster-dpad.png",
+      "label": "Z3: Top Control Cluster (SHIFT/ALPHA/MENU/ON) + Metallic D-Pad + OPTN/CALC/Int/x",
+      "canonical_y_pct": [
+        33.04,
+        49.38
+      ],
+      "crop_y_pct": [
+        33.0,
+        49.8
+      ],
+      "crop_y_px": [
+        188,
+        283
+      ],
+      "native_crop_size_px": [
+        268,
+        95
+      ],
+      "upscaled_size_px": [
+        1072,
+        380
+      ]
+    },
+    {
+      "id": "Z4",
+      "filename": "z4-scientific-pad.png",
+      "label": "Z4: Scientific Function Pad (6 cols x 4 dark rows incl. OPTN..x transition)",
+      "canonical_y_pct": [
+        49.38,
+        66.43
+      ],
+      "crop_y_pct": [
+        43.5,
+        66.8
+      ],
+      "crop_y_px": [
+        248,
+        380
+      ],
+      "native_crop_size_px": [
+        268,
+        132
+      ],
+      "upscaled_size_px": [
+        1072,
+        528
+      ]
+    },
+    {
+      "id": "Z5",
+      "filename": "z5-numeric-pad.png",
+      "label": "Z5: Numeric & Arithmetic Pad (5 cols x 4 rows) + Bottom White Chin",
+      "canonical_y_pct": [
+        66.43,
+        100.0
+      ],
+      "crop_y_pct": [
+        66.0,
+        100.0
+      ],
+      "crop_y_px": [
+        376,
+        569
+      ],
+      "native_crop_size_px": [
+        268,
+        193
+      ],
+      "upscaled_size_px": [
+        1072,
+        772
+      ]
+    }
+  ],
+  "color_samples": {
+    "source_image": "00-official-sources/faceplate/faceplate-ortho-raw.png",
+    "source_dimensions_px": [
+      268,
+      569
+    ],
+    "aspect_ratio_h_over_w": 2.1231,
+    "surfaces": {
+      "outer_shell_white_bottom": {
+        "coord_px": [
+          134,
+          554
+        ],
+        "coord_pct": [
+          50.0,
+          97.36
+        ],
+        "radius_px": 2,
+        "center_rgb": [
+          203,
+          201,
+          204
+        ],
+        "center_hex": "#CBC9CC",
+        "avg_rgb": [
+          176,
+          175,
+          178
+        ],
+        "avg_hex": "#B0AFB2"
+      },
+      "outer_shell_white_top_rim": {
+        "coord_px": [
+          134,
+          4
+        ],
+        "coord_pct": [
+          50.0,
+          0.7
+        ],
+        "radius_px": 1,
+        "center_rgb": [
+          245,
+          243,
+          244
+        ],
+        "center_hex": "#F5F3F4",
+        "avg_rgb": [
+          200,
+          198,
+          199
+        ],
+        "avg_hex": "#C8C6C7"
+      },
+      "faceplate_carbon_top_mid": {
+        "coord_px": [
+          134,
+          31
+        ],
+        "coord_pct": [
+          50.0,
+          5.45
+        ],
+        "radius_px": 2,
+        "center_rgb": [
+          49,
+          49,
+          49
+        ],
+        "center_hex": "#313131",
+        "avg_rgb": [
+          51,
+          51,
+          51
+        ],
+        "avg_hex": "#333333"
+      },
+      "faceplate_carbon_below_lcd": {
+        "coord_px": [
+          134,
+          196
+        ],
+        "coord_pct": [
+          50.0,
+          34.45
+        ],
+        "radius_px": 2,
+        "center_rgb": [
+          71,
+          71,
+          73
+        ],
+        "center_hex": "#474749",
+        "avg_rgb": [
+          58,
+          58,
+          60
+        ],
+        "avg_hex": "#3A3A3C"
+      },
+      "faceplate_keypad_base": {
+        "coord_px": [
+          12,
+          432
+        ],
+        "coord_pct": [
+          4.48,
+          75.92
+        ],
+        "radius_px": 1,
+        "center_rgb": [
+          64,
+          63,
+          68
+        ],
+        "center_hex": "#403F44",
+        "avg_rgb": [
+          61,
+          60,
+          65
+        ],
+        "avg_hex": "#3D3C41"
+      },
+      "lcd_bezel_top_dark": {
+        "coord_px": [
+          134,
+          80
+        ],
+        "coord_pct": [
+          50.0,
+          14.06
+        ],
+        "radius_px": 1,
+        "center_rgb": [
+          1,
+          3,
+          0
+        ],
+        "center_hex": "#010300",
+        "avg_rgb": [
+          4,
+          5,
+          4
+        ],
+        "avg_hex": "#040504"
+      },
+      "lcd_bezel_bottom_slope": {
+        "coord_px": [
+          134,
+          178
+        ],
+        "coord_pct": [
+          50.0,
+          31.28
+        ],
+        "radius_px": 2,
+        "center_rgb": [
+          28,
+          28,
+          30
+        ],
+        "center_hex": "#1C1C1E",
+        "avg_rgb": [
+          28,
+          28,
+          30
+        ],
+        "avg_hex": "#1C1C1E"
+      },
+      "lcd_stn_background": {
+        "coord_px": [
+          139,
+          157
+        ],
+        "coord_pct": [
+          51.87,
+          27.59
+        ],
+        "radius_px": 2,
+        "center_rgb": [
+          213,
+          229,
+          218
+        ],
+        "center_hex": "#D5E5DA",
+        "avg_rgb": [
+          214,
+          229,
+          218
+        ],
+        "avg_hex": "#D6E5DA"
+      },
+      "lcd_stn_pixel_ink": {
+        "coord_px": [
+          58,
+          147
+        ],
+        "coord_pct": [
+          21.64,
+          25.83
+        ],
+        "roi_x_pct": [
+          14.0,
+          40.0
+        ],
+        "roi_y_pct": [
+          26.0,
+          29.0
+        ],
+        "peak_rgb": [
+          0,
+          1,
+          0
+        ],
+        "peak_hex": "#000100"
+      }
+    },
+    "keycaps": {
+      "round_metal_highlight": {
+        "coord_px": [
+          29,
+          217
+        ],
+        "coord_pct": [
+          10.82,
+          38.14
+        ],
+        "roi_x_pct": [
+          9.0,
+          17.0
+        ],
+        "roi_y_pct": [
+          37.5,
+          42.0
+        ],
+        "peak_rgb": [
+          255,
+          255,
+          255
+        ],
+        "peak_hex": "#FFFFFF"
+      },
+      "dpad_metal_highlight": {
+        "coord_px": [
+          118,
+          220
+        ],
+        "coord_pct": [
+          44.03,
+          38.66
+        ],
+        "roi_x_pct": [
+          42.0,
+          58.0
+        ],
+        "roi_y_pct": [
+          37.0,
+          41.0
+        ],
+        "peak_rgb": [
+          255,
+          255,
+          255
+        ],
+        "peak_hex": "#FFFFFF"
+      },
+      "dpad_center_recess": {
+        "coord_px": [
+          134,
+          241
+        ],
+        "coord_pct": [
+          50.0,
+          42.36
+        ],
+        "radius_px": 2,
+        "center_rgb": [
+          21,
+          21,
+          21
+        ],
+        "center_hex": "#151515",
+        "avg_rgb": [
+          23,
+          23,
+          23
+        ],
+        "avg_hex": "#171717"
+      },
+      "scientific_key_fill": {
+        "coord_px": [
+          142,
+          325
+        ],
+        "coord_pct": [
+          52.99,
+          57.12
+        ],
+        "radius_px": 1,
+        "center_rgb": [
+          60,
+          64,
+          65
+        ],
+        "center_hex": "#3C4041",
+        "avg_rgb": [
+          52,
+          56,
+          56
+        ],
+        "avg_hex": "#343838"
+      },
+      "numeric_key_fill": {
+        "coord_px": [
+          28,
+          400
+        ],
+        "coord_pct": [
+          10.45,
+          70.3
+        ],
+        "radius_px": 1,
+        "center_rgb": [
+          218,
+          218,
+          220
+        ],
+        "center_hex": "#DADADC",
+        "avg_rgb": [
+          219,
+          218,
+          221
+        ],
+        "avg_hex": "#DBDADD"
+      },
+      "del_ac_blue_fill": {
+        "coord_px": [
+          228,
+          396
+        ],
+        "coord_pct": [
+          85.07,
+          69.6
+        ],
+        "roi_x_pct": [
+          78.0,
+          92.0
+        ],
+        "roi_y_pct": [
+          69.0,
+          73.0
+        ],
+        "peak_rgb": [
+          34,
+          69,
+          163
+        ],
+        "peak_hex": "#2245A3"
+      }
+    },
+    "branding_and_5_ink_layers": {
+      "brand_casio_white": {
+        "coord_px": [
+          46,
+          30
+        ],
+        "coord_pct": [
+          17.16,
+          5.27
+        ],
+        "roi_x_pct": [
+          10.0,
+          34.0
+        ],
+        "roi_y_pct": [
+          4.5,
+          7.2
+        ],
+        "peak_rgb": [
+          255,
+          255,
+          255
+        ],
+        "peak_hex": "#FFFFFF"
+      },
+      "brand_classwiz_pink": {
+        "coord_px": [
+          126,
+          59
+        ],
+        "coord_pct": [
+          47.01,
+          10.37
+        ],
+        "roi_x_pct": [
+          34.0,
+          66.0
+        ],
+        "roi_y_pct": [
+          9.0,
+          12.0
+        ],
+        "peak_rgb": [
+          142,
+          101,
+          115
+        ],
+        "peak_hex": "#8E6573"
+      },
+      "ink_main_white": {
+        "coord_px": [
+          33,
+          267
+        ],
+        "coord_pct": [
+          12.31,
+          46.92
+        ],
+        "roi_x_pct": [
+          8.0,
+          18.0
+        ],
+        "roi_y_pct": [
+          46.5,
+          49.0
+        ],
+        "peak_rgb": [
+          255,
+          255,
+          255
+        ],
+        "peak_hex": "#FFFFFF"
+      },
+      "ink_shift_yellow": {
+        "coord_px": [
+          38,
+          384
+        ],
+        "coord_pct": [
+          14.18,
+          67.49
+        ],
+        "roi_x_pct": [
+          10.0,
+          40.0
+        ],
+        "roi_y_pct": [
+          66.8,
+          68.5
+        ],
+        "peak_rgb": [
+          184,
+          177,
+          149
+        ],
+        "peak_hex": "#B8B195"
+      },
+      "ink_alpha_pink_red": {
+        "coord_px": [
+          61,
+          206
+        ],
+        "coord_pct": [
+          22.76,
+          36.2
+        ],
+        "roi_x_pct": [
+          20.0,
+          32.0
+        ],
+        "roi_y_pct": [
+          35.5,
+          37.5
+        ],
+        "peak_rgb": [
+          138,
+          97,
+          113
+        ],
+        "peak_hex": "#8A6171"
+      },
+      "ink_complex_purple": {
+        "coord_px": [
+          71,
+          353
+        ],
+        "coord_pct": [
+          26.49,
+          62.04
+        ],
+        "roi_x_pct": [
+          24.0,
+          35.0
+        ],
+        "roi_y_pct": [
+          61.2,
+          63.0
+        ],
+        "peak_rgb": [
+          89,
+          73,
+          135
+        ],
+        "peak_hex": "#594987"
+      },
+      "ink_basen_blue": {
+        "coord_px": [
+          122,
+          286
+        ],
+        "coord_pct": [
+          45.52,
+          50.26
+        ],
+        "roi_x_pct": [
+          42.0,
+          66.0
+        ],
+        "roi_y_pct": [
+          49.5,
+          51.5
+        ],
+        "peak_rgb": [
+          92,
+          127,
+          157
+        ],
+        "peak_hex": "#5C7F9D"
+      }
+    }
+  }
+}

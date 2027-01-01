@@ -1,0 +1,134 @@
+/* Casio fx-580VN X Authentic Data-Driven Faceplate Styles
+ * Geometry, colors, and key labels are 100% driven by 02-extracted-blueprint/*.json.
+ * This stylesheet only handles page framing, tactile press feedback, and cursor blink.
+ */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  background: #0d121c;
+  color: #e6ecf5;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Verification mode (?verify=1): pure orthographic faceplate on #ffffff with zero padding */
+body.verify-mode {
+  background: #ffffff;
+  overflow: hidden;
+  min-height: 0;
+}
+
+body.verify-mode .app-shell {
+  padding: 0;
+  margin: 0;
+  display: block;
+}
+
+body.verify-mode .casio-stage {
+  width: 100vw;
+  height: 100vh;
+  filter: none;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px 16px;
+  gap: 14px;
+}
+
+.casio-stage {
+  width: min(390px, 94vw);
+  aspect-ratio: 268 / 569;
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.58));
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.casio-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Tactile 3D button press micro-interaction */
+.casio-key {
+  cursor: pointer;
+  outline: none;
+}
+
+.casio-key .key-cap-group {
+  transition: transform 65ms ease-out, filter 65ms ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.casio-key:hover .key-cap-group {
+  filter: brightness(1.06);
+}
+
+.casio-key:active .key-cap-group,
+.casio-key.is-pressed .key-cap-group {
+  transform: translateY(0.85px) scale(0.975);
+  filter: brightness(0.92);
+}
+
+.casio-key:focus-visible .key-well {
+  stroke: #38bdf8;
+  stroke-width: 1.2;
+}
+
+/* D-Pad 4 directional petals */
+.dpad-petal {
+  cursor: pointer;
+  transition: filter 65ms ease-out;
+}
+
+.dpad-petal:hover {
+  filter: brightness(1.1);
+}
+
+.dpad-petal:active,
+.dpad-petal.is-pressed {
+  filter: brightness(0.78);
+}
+
+/* Authentic STN LCD blinking cursor */
+@keyframes casio-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.lcd-cursor-blink {
+  animation: casio-cursor-blink 1s steps(1, end) infinite;
+}
+
+.status-pill {
+  font-size: 12px;
+  color: #94a3b8;
+  background: #141c2b;
+  border: 1px solid #24314a;
+  border-radius: 999px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+}

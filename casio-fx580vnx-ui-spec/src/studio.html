@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casio fx-580VN X — Multi-UI &amp; Multi-Device Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./studio.css" />
+</head>
+<body data-layout="desktop" data-skin="classic" data-lcd="stn">
+  <header class="studio-topbar">
+    <div class="studio-topbar-inner">
+      <div class="brand-chip">
+        <span class="brand-badge">CASIO fx-580VN X · RUST WASM</span>
+        <span style="font-size:13px;font-weight:700;">Studio Đa Thiết Bị (Khóa 50 Phím Gốc)</span>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        <!-- 4 Device Layouts -->
+        <div class="seg-group" role="group" aria-label="Chế độ thiết bị">
+          <button class="seg-btn active" data-set-layout="desktop">Desktop Studio</button>
+          <button class="seg-btn" data-set-layout="tablet">Tablet</button>
+          <button class="seg-btn" data-set-layout="mobile">Mobile 1 Tay</button>
+          <button class="seg-btn" data-set-layout="compact">Compact Dock</button>
+        </div>
+
+        <!-- 3 Exterior Skins -->
+        <div class="seg-group" role="group" aria-label="Chủ đề giao diện ngoài">
+          <button class="seg-btn active" data-set-skin="classic">ClassWiz Gốc</button>
+          <button class="seg-btn" data-set-skin="midnight">Midnight</button>
+          <button class="seg-btn" data-set-skin="daylight">Daylight</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio-workspace">
+    <!-- Left / Primary Column: Locked 50-key Authentic Casio fx-580VN X -->
+    <section class="studio-calc-col">
+      <div id="casio-stage" class="casio-stage"></div>
+      <div class="status-pill" style="background:var(--bg-panel);border-color:var(--border-panel);color:var(--text-muted);">
+        <span id="status-dot" class="status-dot" style="background:#f59e0b;"></span>
+        <span id="status-text">Đang tải lõi Rust WASM...</span>
+      </div>
+    </section>
+
+    <!-- Right / Auxiliary Column: Presenter LCD, Keylog, History, Memory -->
+    <section class="studio-side-col">
+      <!-- 1. Giant Presenter LCD Mirror -->
+      <div class="studio-card panel-presenter">
+        <div class="studio-card-head">
+          <h2 class="studio-card-title">Màn hình chiếu Presenter LCD (192×63 Đồng bộ trực tiếp)</h2>
+          <div class="seg-group">
+            <button class="seg-btn active" data-set-lcd="stn">STN Gốc</button>
+            <button class="seg-btn" data-set-lcd="emerald">Đèn Lục</button>
+            <button class="seg-btn" data-set-lcd="paper">Tương Phản Cao</button>
+          </div>
+        </div>
+        <div class="presenter-bezel">
+          <div class="presenter-glass">
+            <svg id="presenter-lcd-svg" viewBox="0 0 192 63" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Keylog Strip + Replay + Quick Scenarios -->
+      <div class="studio-card panel-keylog">
+        <div class="studio-card-head">
+          <h2 class="studio-card-title">Chuỗi phím đã bấm (Keylog &amp; Phát lại)</h2>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-replay" class="mini-btn">▶ Phát lại</button>
+            <button id="btn-clear-log" class="mini-btn">Xóa chuỗi</button>
+          </div>
+        </div>
+        <div id="keylog-strip" class="keylog-strip">
+          <span style="font-size:11.5px;color:var(--text-muted);">Nhấn phím trên máy hoặc gõ bàn phím để ghi chuỗi...</span>
+        </div>
+        <div class="demo-row">
+          <button class="mini-btn" data-preset="surd">√(8)+√(2)=</button>
+          <button class="mini-btn" data-preset="sd">S⇔D</button>
+          <button class="mini-btn" data-preset="trig">sin(30)+cos(60)=</button>
+          <button class="mini-btn" data-preset="fact">5! = 120</button>
+          <button class="mini-btn" data-preset="menu">MENU 12 chế độ</button>
+          <button class="mini-btn" data-preset="setup">SHIFT+MENU</button>
+          <button class="mini-btn" data-preset="sto">42 → STO A</button>
+        </div>
+      </div>
+
+      <!-- 3. Calculation History -->
+      <div class="studio-card panel-history">
+        <div class="studio-card-head">
+          <h2 class="studio-card-title">Lịch sử phép tính</h2>
+          <button id="btn-clear-hist" class="mini-btn">Xóa lịch sử</button>
+        </div>
+        <div id="history-list" class="history-list">
+          <div style="font-size:11.5px;color:var(--text-muted);padding:4px 2px;">Chưa có phép tính nào — hãy nhấn phím <code>=</code> để lưu.</div>
+        </div>
+      </div>
+
+      <!-- 4. Variable Memory Inspector -->
+      <div class="studio-card panel-memory">
+        <div class="studio-card-head">
+          <h2 class="studio-card-title">Bộ nhớ biến (<code>A–F, x, y, z, M, Ans</code>)</h2>
+          <button id="btn-recall-sync" class="mini-btn">↻ Mở RECALL</button>
+        </div>
+        <div id="mem-grid" class="mem-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { mountAuthenticFaceplate } from "./faceplate-renderer.js";
+    import { renderDisplayFrame } from "./lcd-renderer.js";
+    import { mapKeyboardEventToKeyId } from "./keyboard-map.js";
+    import { CasioEmulator } from "../../packages/web-sdk/src/index.mjs";
+
+    const MODE_CODES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C"];
+    const MEM_SLOTS = ["Ans", "A", "B", "C", "D", "E", "F", "x", "y", "z", "M"];
+
+    async function bootStudio() {
+      const [geometry, palette, keycaps, lcdTokens, symbolsSvgText] = await Promise.all([
+        fetch("../02-extracted-blueprint/geometry.json").then((r) => r.json()),
+        fetch("../02-extracted-blueprint/palette-and-materials.json").then((r) => r.json()),
+        fetch("../02-extracted-blueprint/keycaps-matrix.json").then((r) => r.json()),
+        fetch("../02-extracted-blueprint/lcd-layout-tokens.json").then((r) => r.json()),
+        fetch("../03-svg-glyphs/key-symbols.svg").then((r) => r.text()),
+      ]);
+
+      const stage = document.getElementById("casio-stage");
+      const presenterSvg = document.getElementById("presenter-lcd-svg");
+      const statusDot = document.getElementById("status-dot");
+      const statusText = document.getElementById("status-text");
+      const keylogStrip = document.getElementById("keylog-strip");
+      const historyList = document.getElementById("history-list");
+      const memGrid = document.getElementById("mem-grid");
+
+      // Mirror <defs> into presenterSvg so 12 official 1:1 MENU icons work inside Presenter LCD too!
+      const symDoc = new DOMParser().parseFromString(symbolsSvgText, "image/svg+xml");
+      const symDefs = symDoc.querySelector("defs");
+      if (symDefs) {
+        presenterSvg.append(document.importNode(symDefs, true));
+      }
+      const presenterContent = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      presenterSvg.append(presenterContent);
+
+      const recordedKeys = [];
+      const historyEntries = [];
+      const memValues = Object.fromEntries(MEM_SLOTS.map((s) => [s, "0"]));
+      let menuCursorIdx = 0;
+      let emu = null;
+
+      function renderMemoryGrid() {
+        memGrid.replaceChildren();
+        for (const name of MEM_SLOTS) {
+          const chip = document.createElement("div");
+          chip.className = "mem-chip";
+          chip.innerHTML = `<span class="mem-name">${name}</span><span class="mem-val">${memValues[name]}</span>`;
+          memGrid.append(chip);
+        }
+      }
+
+      function parseRecallOutput(lines) {
+        if (!Array.isArray(lines)) return;
+        for (const line of lines) {
+          const matches = line.matchAll(/([A-FxyzM])=([^\s]+)/g);
+          for (const m of matches) {
+            memValues[m[1]] = m[2];
+          }
+        }
+        renderMemoryGrid();
+      }
+
+      function keyPillClass(keyId) {
+        if (keyId === "KEY_SHIFT") return "is-shift";
+        if (keyId === "KEY_ALPHA") return "is-alpha";
+        if (keyId === "KEY_DEL" || keyId === "KEY_AC") return "is-blue";
+        if (/^KEY_([0-9]|DOT|EXP|ANS|EQ|PLUS|MINUS|MUL|DIV)$/.test(keyId)) return "is-num";
+        return "";
+      }
+
+      function renderKeylog() {
+        keylogStrip.replaceChildren();
+        if (recordedKeys.length === 0) {
+          const empty = document.createElement("span");
+          empty.style.cssText = "font-size:11.5px;color:var(--text-muted);";
+          empty.textContent = "Nhấn phím trên máy hoặc gõ bàn phím để ghi chuỗi...";
+          keylogStrip.append(empty);
+          return;
+        }
+        for (const k of recordedKeys.slice(-24)) {
+          const pill = document.createElement("span");
+          pill.className = `key-pill ${keyPillClass(k)}`;
+          pill.textContent = k.replace("KEY_", "");
+          keylogStrip.append(pill);
+        }
+      }
+
+      function renderHistory() {
+        historyList.replaceChildren();
+        if (historyEntries.length === 0) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "font-size:11.5px;color:var(--text-muted);padding:4px 2px;";
+          empty.innerHTML = "Chưa có phép tính nào — hãy nhấn phím <code>=</code> để lưu.";
+          historyList.append(empty);
+          return;
+        }
+        for (const item of historyEntries.slice().reverse()) {
+          const row = document.createElement("div");
+          row.className = "history-item";
+          row.innerHTML = `<span class="history-expr">${item.expr}</span><span class="history-res">= ${item.result}</span>`;
+          historyList.append(row);
+        }
+      }
+
+      const ui = mountAuthenticFaceplate(stage, {
+        geometry,
+        palette,
+        keycaps,
+        lcdTokens,
+        symbolsSvgText,
+        onKeyPress: (keyId) => handleKey(keyId, true),
+      });
+
+      function renderBothLcds(frame) {
+        const opts = { menuCursorCode: MODE_CODES[menuCursorIdx] };
+        ui.renderLcd(frame, opts);
+        renderDisplayFrame(presenterContent, frame, lcdTokens, opts);
+        if (frame.screen === "RecallScreen") {
+          parseRecallOutput(frame.outputLines);
+        }
+      }
+
+      function handleKey(keyId, record = true) {
+        if (!emu) return;
+        if (record) {
+          recordedKeys.push(keyId);
+          renderKeylog();
+        }
+        const curFrame = emu.getFrame();
+        if (curFrame.screen === "MainMenu") {
+          if (keyId === "KEY_RIGHT") { menuCursorIdx = (menuCursorIdx + 1) % 12; renderBothLcds(curFrame); return; }
+          if (keyId === "KEY_LEFT") { menuCursorIdx = (menuCursorIdx + 11) % 12; renderBothLcds(curFrame); return; }
+          if (keyId === "KEY_DOWN") { menuCursorIdx = Math.min(11, menuCursorIdx + 4); renderBothLcds(curFrame); return; }
+          if (keyId === "KEY_UP") { menuCursorIdx = Math.max(0, menuCursorIdx - 4); renderBothLcds(curFrame); return; }
+          if (keyId === "KEY_EQ") {
+            const code = MODE_CODES[menuCursorIdx];
+            emu.setMode(code);
+            renderBothLcds(emu.getFrame());
+            return;
+          }
+        }
+
+        const res = emu.pressKey(keyId);
+        if (res.screen === "MainMenu") {
+          const idx = MODE_CODES.indexOf(res.modeCode || "1");
+          if (idx >= 0) menuCursorIdx = idx;
+        }
+        if (keyId === "KEY_EQ" && res.showingResult && res.display && res.screen === "NormalInput") {
+          memValues.Ans = res.display;
+          renderMemoryGrid();
+          historyEntries.push({ expr: res.inputLine || "Ans", result: res.display });
+          renderHistory();
+        }
+        renderBothLcds(res);
+        statusText.textContent = `Rust WASM sống · 50/50 phím thật · Mode ${res.modeCode || "1"}: ${res.mode || "Calculate"}`;
+      }
+
+      async function playSequence(keys, record = true) {
+        for (const k of keys) {
+          ui.flashKey(k);
+          handleKey(k, record);
+          await new Promise((r) => setTimeout(r, 70));
+        }
+      }
+
+      // Wire device layout, skin, and LCD backlight switchers
+      function wireSwitcher(attr, targetAttr) {
+        document.querySelectorAll(`[data-${attr}]`).forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute(`data-${attr}`);
+            document.body.setAttribute(`data-${targetAttr}`, val);
+            btn.parentElement.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          });
+        });
+      }
+      wireSwitcher("set-layout", "layout");
+      wireSwitcher("set-skin", "skin");
+      wireSwitcher("set-lcd", "lcd");
+
+      document.getElementById("btn-clear-log").addEventListener("click", () => {
+        recordedKeys.length = 0;
+        renderKeylog();
+      });
+      document.getElementById("btn-clear-hist").addEventListener("click", () => {
+        historyEntries.length = 0;
+        renderHistory();
+      });
+      document.getElementById("btn-replay").addEventListener("click", () => {
+        if (!emu || recordedKeys.length === 0) return;
+        const copy = recordedKeys.slice();
+        emu.resetAll();
+        playSequence(copy, false);
+      });
+      document.getElementById("btn-recall-sync").addEventListener("click", () => {
+        playSequence(["KEY_AC", "KEY_SHIFT", "KEY_STO"], true);
+      });
+
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = btn.getAttribute("data-preset");
+          if (p === "surd") playSequence(["KEY_AC", "KEY_SQRT", "KEY_8", "KEY_RIGHT", "KEY_PLUS", "KEY_SQRT", "KEY_2", "KEY_EQ"]);
+          else if (p === "sd") playSequence(["KEY_SD"]);
+          else if (p === "trig") playSequence(["KEY_AC", "KEY_SIN", "KEY_3", "KEY_0", "KEY_RPAREN", "KEY_PLUS", "KEY_COS", "KEY_6", "KEY_0", "KEY_RPAREN", "KEY_EQ"]);
+          else if (p === "fact") playSequence(["KEY_AC", "KEY_5", "KEY_SHIFT", "KEY_INV", "KEY_EQ"]);
+          else if (p === "menu") playSequence(["KEY_MENU"]);
+          else if (p === "setup") playSequence(["KEY_AC", "KEY_SHIFT", "KEY_MENU"]);
+          else if (p === "sto") playSequence(["KEY_AC", "KEY_4", "KEY_2", "KEY_EQ", "KEY_STO", "KEY_NEG", "KEY_SHIFT", "KEY_STO"]);
+        });
+      });
+
+      window.addEventListener("keydown", (event) => {
+        const keyId = mapKeyboardEventToKeyId(event);
+        if (!keyId) return;
+        event.preventDefault();
+        ui.flashKey(keyId);
+        handleKey(keyId, true);
+      });
+
+      renderMemoryGrid();
+      emu = await CasioEmulator.create({
+        wasmUrl: new URL("../../packages/web-sdk/dist/casio_wasm.wasm", import.meta.url),
+      });
+      statusDot.style.background = "#10b981";
+      statusText.textContent = `Rust WASM sống · ${ui.keyCount}/50 phím thật · Mode 1: Calculate`;
+      renderBothLcds(emu.getFrame());
+      window.__CASIO_STUDIO__ = { emu, ui, handleKey };
+    }
+
+    bootStudio().catch((err) => {
+      console.error(err);
+      document.getElementById("status-text").textContent = "Lỗi khởi chạy Studio: " + err.message;
+    });
+  </script>
+</body>
+</html>

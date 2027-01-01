@@ -1,0 +1,59 @@
+{
+  "native_dimensions": [
+    268,
+    569
+  ],
+  "hires_dimensions": [
+    1072,
+    2276
+  ],
+  "global_mae_1x": 22.19,
+  "global_mae_4x": 23.95,
+  "zones": {
+    "Z1": {
+      "label": "Header & Top Bezel",
+      "y_range_px": [
+        0,
+        76
+      ],
+      "mae_1x": 14.65,
+      "mae_4x": 15.55
+    },
+    "Z2": {
+      "label": "LCD Frame & 192x63 Display",
+      "y_range_px": [
+        76,
+        188
+      ],
+      "mae_1x": 32.58,
+      "mae_4x": 33.57
+    },
+    "Z3": {
+      "label": "Top Cluster & D-Pad",
+      "y_range_px": [
+        188,
+        281
+      ],
+      "mae_1x": 23.15,
+      "mae_4x": 24.53
+    },
+    "Z4": {
+      "label": "Scientific Function Pad (6x3)",
+      "y_range_px": [
+        281,
+        378
+      ],
+      "mae_1x": 21.14,
+      "mae_4x": 23.05
+    },
+    "Z5": {
+      "label": "Numeric & Arithmetic Pad (5x4)",
+      "y_range_px": [
+        378,
+        569
+      ],
+      "mae_1x": 19.17,
+      "mae_4x": 21.82
+    }
+  }
+}

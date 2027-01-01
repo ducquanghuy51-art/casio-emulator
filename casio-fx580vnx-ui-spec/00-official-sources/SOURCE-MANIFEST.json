@@ -1,0 +1,533 @@
+{
+  "verified_model": "fx-580VN X",
+  "phase_1_status": "LOCKED_OPTION_A_USER_APPROVED",
+  "sources": [
+    {
+      "category": "faceplate_official_jpg",
+      "path": "00-official-sources/faceplate/fx-580VNX_Seq1.jpg",
+      "url": "https://www.casio.com/content/dam/casio/product-info/locales/vn/vi/calc/product/scientific/F/FX/FX5/fx-580VNX/assets/fx-580VNX_Seq1.jpg",
+      "downloaded_at": "2027-01-01T09:57:51.023159+00:00",
+      "sha256": "144b1481a414ee0e289cfad65dd145c211afa32d417fe286ab869b0e7fa77f58",
+      "size_bytes": 36572,
+      "dimensions": "720x600",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "category": "faceplate_ortho_tight_png",
+      "path": "00-official-sources/faceplate/faceplate-ortho-raw.png",
+      "derived_from": "00-official-sources/faceplate/fx-580VNX_Seq1.jpg",
+      "crop_bbox_px": {
+        "x": 226,
+        "y": 16,
+        "width": 268,
+        "height": 569
+      },
+      "aspect_ratio_h_over_w": 2.1231,
+      "url": "https://www.casio.com/content/dam/casio/product-info/locales/vn/vi/calc/product/scientific/F/FX/FX5/fx-580VNX/assets/fx-580VNX_Seq1.jpg",
+      "downloaded_at": "2027-01-01T09:57:51.023423+00:00",
+      "sha256": "91739fa3394a4791159b384f2e5917c0d08fac2df8e1ccf6d2c238fdb833c4cd",
+      "size_bytes": 220896,
+      "dimensions": "268x569",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "category": "manual_vi_pdf",
+      "path": "00-official-sources/manuals/fx-580VNX_VI.pdf",
+      "url": "https://www.casio.com/content/dam/casio/global/support/manuals/calculators/pdf/004-vi/f/fx-580VNX_VI.pdf",
+      "downloaded_at": "2027-01-01T09:50:06.168570+00:00",
+      "sha256": "a8531ba251dfedef0393514180ca425513d5c777d521a1c854f0bd64d022731b",
+      "size_bytes": 4085901,
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_01.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_01.png",
+      "downloaded_at": "2027-01-01T09:49:53.945630+00:00",
+      "sha256": "e4e9d91c33247209718f12bdd06932e6b5f19015c6e8fb84a6539a50c08854fa",
+      "size_bytes": 7721,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_BASE-N_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_BASE-N_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:54.121150+00:00",
+      "sha256": "39b7e1de1a7c0d0f9ca687ae5138d3ea194cc52a898ba56a44e540bea13a565d",
+      "size_bytes": 3045,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_Calculate_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_Calculate_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:54.289726+00:00",
+      "sha256": "8374e4de165f7c8f59bc8a8a0cb031c2693a2e42f34609d6c0bf689458860879",
+      "size_bytes": 3013,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_Complex_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_Complex_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:54.457535+00:00",
+      "sha256": "d719b95b96e2aa05fece448bf35b15fd103b20b4dcf7b5636a4a44d878c72a59",
+      "size_bytes": 3006,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_Distrcution_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_Distrcution_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:54.625960+00:00",
+      "sha256": "c0d7826b47aa1c3454906e4e3a78dba5c84a3a6f6b61fde46720a2fcc0038330",
+      "size_bytes": 3037,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_Equation_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_Equation_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:54.797814+00:00",
+      "sha256": "fa9d3c655b297db0e64be8f4792b9640bb11a144f674fe20d48b9385dd8a2ace",
+      "size_bytes": 3051,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_Inequality_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_Inequality_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:54.974662+00:00",
+      "sha256": "355687017793075ada30bdbd792d298b292fa3558caa0a793d3227f590656d57",
+      "size_bytes": 3062,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_Matrix_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_Matrix_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:55.147374+00:00",
+      "sha256": "cb1da52b60630d3f4bf9158382a4b7ea5bdfa38469e2ef1b7392a0b83c4372da",
+      "size_bytes": 2996,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_Ratio_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_Ratio_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:55.323441+00:00",
+      "sha256": "2f4bb0368494742cec6dcb7d5d42068815adcfb902d3559a76f8833f01cd1029",
+      "size_bytes": 2955,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_Statistics_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_Statistics_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:55.495366+00:00",
+      "sha256": "f69385a4fd5492a61d0db2857f4b208818788fcb2aa3d3abb28a07c61bdff9dc",
+      "size_bytes": 2980,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_Table_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_Table_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:55.667498+00:00",
+      "sha256": "9c68882acecc7a983c6b26094660b445e40bb94d5bda5825efbfd0eabe50ef7a",
+      "size_bytes": 2969,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_Vector_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_Vector_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:55.840824+00:00",
+      "sha256": "657537d0138aaf7a21d43a8486119084674ff1d735ae9136fca6cf455b4ab049",
+      "size_bytes": 3027,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/05_Mode_Verify_Icon.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/05_Mode_Verify_Icon.png",
+      "downloaded_at": "2027-01-01T09:49:56.016376+00:00",
+      "sha256": "be684b6b40148e234fbfc4f8c7d3b2e53cd600391dbe73ca52a333baa1037768",
+      "size_bytes": 3044,
+      "dimensions": "98x47",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/06_Setup_01.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/06_Setup_01.png",
+      "downloaded_at": "2027-01-01T09:49:56.365236+00:00",
+      "sha256": "40ac02c628834b4ce014c5df77b9a4b0901085110fda6813a7954a6f1b1575af",
+      "size_bytes": 4068,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/06_Setup_02.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/06_Setup_02.png",
+      "downloaded_at": "2027-01-01T09:49:56.538135+00:00",
+      "sha256": "00b1eca349c650343661652e25c3a0014413fce64c280a905de4d1a228f50623",
+      "size_bytes": 4317,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/06_Setup_03.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/06_Setup_03.png",
+      "downloaded_at": "2027-01-01T09:49:56.713073+00:00",
+      "sha256": "3b1e4d230ab54cff7366cfff7f3497df30f082c629602de0d2c5d474789ebc72",
+      "size_bytes": 4903,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/06_Setup_04.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/06_Setup_04.png",
+      "downloaded_at": "2027-01-01T09:49:56.885016+00:00",
+      "sha256": "42e0d24ae22517656507a4d9fae07ef9fead5b09962de554353e123ba8f3bdc5",
+      "size_bytes": 4773,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/08_Natural_Format_01.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/08_Natural_Format_01.png",
+      "downloaded_at": "2027-01-01T09:49:57.228717+00:00",
+      "sha256": "d0339a53a67c42861818a88374897db3ff2081a6f1bbcd909d0490930372f2f4",
+      "size_bytes": 2707,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/08_Natural_Format_02.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/08_Natural_Format_02.png",
+      "downloaded_at": "2027-01-01T09:49:57.400877+00:00",
+      "sha256": "d1ecd2269127789b392b43fe200dc4d3b2e068b14c1bd7d020f5134d104e45fb",
+      "size_bytes": 2914,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/08_Natural_Format_03.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/08_Natural_Format_03.png",
+      "downloaded_at": "2027-01-01T09:49:57.573125+00:00",
+      "sha256": "924d89e4efff379b2f3f0f71eeb61b623ddfe7f49c2c6fb471ed84e308304f9e",
+      "size_bytes": 2961,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/08_Natural_Format_04.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/08_Natural_Format_04.png",
+      "downloaded_at": "2027-01-01T09:49:57.747894+00:00",
+      "sha256": "c955410c50093e92bedf8174a05f7aa42483afb3f472a40a282affe394d4d341",
+      "size_bytes": 3234,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/45_Matrix_01.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/45_Matrix_01.png",
+      "downloaded_at": "2027-01-01T09:49:58.091539+00:00",
+      "sha256": "22e11bd5aead521b1ba03d938d13268a3883eec3da8993e451bfe2a82402d8b0",
+      "size_bytes": 6722,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/45_Matrix_02.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/45_Matrix_02.png",
+      "downloaded_at": "2027-01-01T09:49:58.265009+00:00",
+      "sha256": "a9376edb7cf3324c00ddbf5adf5eaf18f91414e0708004eaa9d9ea368a84a9f2",
+      "size_bytes": 5699,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/45_Matrix_03.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/45_Matrix_03.png",
+      "downloaded_at": "2027-01-01T09:49:58.437104+00:00",
+      "sha256": "4f4899c68cc8aaf8ed387507ab78437d4cbd7c69695567f1a3114534c559356a",
+      "size_bytes": 5944,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/45_Matrix_04.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/45_Matrix_04.png",
+      "downloaded_at": "2027-01-01T09:49:58.615932+00:00",
+      "sha256": "7f5d8ce659a82a4c568a99599b3ebe43541477fffeb969e1b8cba75ff0e8006b",
+      "size_bytes": 3165,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/49_Table_01.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/49_Table_01.png",
+      "downloaded_at": "2027-01-01T09:49:58.956520+00:00",
+      "sha256": "6745a354f4f3aa8a8449bad7129beca9afb93b837a30d53a57a08cef6087ffdb",
+      "size_bytes": 3027,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/49_Table_02.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/49_Table_02.png",
+      "downloaded_at": "2027-01-01T09:49:59.134696+00:00",
+      "sha256": "c53c606bd7d8ad6a2ac5ad7ef66bff7682448a064b98228628bc8e8fe3e48076",
+      "size_bytes": 3732,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/49_Table_03.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/49_Table_03.png",
+      "downloaded_at": "2027-01-01T09:49:59.304270+00:00",
+      "sha256": "6ae523fb7d8d4edf0242c0e4293122d18917beb93703262940a40bb00a62cb67",
+      "size_bytes": 3100,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/49_Table_04.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/49_Table_04.png",
+      "downloaded_at": "2027-01-01T09:49:59.472941+00:00",
+      "sha256": "72a43cd71de3395d1f92ccb5239ad8782eacd6c44d46366ac1edb39a80acae46",
+      "size_bytes": 3746,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/50_Equation_08.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/50_Equation_08.png",
+      "downloaded_at": "2027-01-01T09:49:59.815120+00:00",
+      "sha256": "739482d0d67198d3984b8376806ceb13e9dfd536ec653155f5d16df14ef7aef3",
+      "size_bytes": 3689,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/50_Equation_09.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/50_Equation_09.png",
+      "downloaded_at": "2027-01-01T09:49:59.989044+00:00",
+      "sha256": "8b6f65bb444c98732c311cc967805f592337766afbd11e73b4fb1c13834de2c1",
+      "size_bytes": 3862,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/50_Equation_10.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/50_Equation_10.png",
+      "downloaded_at": "2027-01-01T09:50:00.159895+00:00",
+      "sha256": "b27a123786bf2efae88460b0ed6623582e7a9b358e4d1c1e2eaf4df031150cee",
+      "size_bytes": 2879,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/50_Equation_11.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/50_Equation_11.png",
+      "downloaded_at": "2027-01-01T09:50:00.339512+00:00",
+      "sha256": "a46b15e5feca021c3d08fc8e2350b3749ab5afe44785cd0c43dafb020937618d",
+      "size_bytes": 2933,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/56_Errors_01.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/56_Errors_01.png",
+      "downloaded_at": "2027-01-01T09:50:00.687404+00:00",
+      "sha256": "389a5e97b9f254fc5af8079d16b06a93c077f9b3bc5dd7d26558beea8e70dc4b",
+      "size_bytes": 6226,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/56_Errors_02.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/56_Errors_02.png",
+      "downloaded_at": "2027-01-01T09:50:00.856225+00:00",
+      "sha256": "bc585ba0bd63976620633b47c0a6a449e945e8dc104999778bff316de349ab49",
+      "size_bytes": 3244,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/56_Errors_03.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/56_Errors_03.png",
+      "downloaded_at": "2027-01-01T09:50:01.027287+00:00",
+      "sha256": "a27194ad519ac46e0ee185eccda3dbbe470d684e14607a8a51a4d917db1b051a",
+      "size_bytes": 3893,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/img01.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/img01.png",
+      "downloaded_at": "2027-01-01T09:50:01.871621+00:00",
+      "sha256": "24413d737805349cf8eda94761937a09be9a95944703b2f764195b0c630cd6d3",
+      "size_bytes": 2469,
+      "dimensions": "44x40",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/04_Getting_Started_01.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/04_Getting_Started_01.png",
+      "downloaded_at": "2027-01-01T09:50:02.560276+00:00",
+      "sha256": "c37be0e3dca6ad20fd8a67e71d0c5bc934e6dc46756db6c9df7e1d231eada9c2",
+      "size_bytes": 8449,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/04_Getting_Started_02.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/04_Getting_Started_02.png",
+      "downloaded_at": "2027-01-01T09:50:02.730438+00:00",
+      "sha256": "b947ef2dede76aff1d7f6e20e91d54c845aae6c77625426db60b7b3521ee9d5d",
+      "size_bytes": 4576,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/04_Getting_Started_03.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/04_Getting_Started_03.png",
+      "downloaded_at": "2027-01-01T09:50:02.903704+00:00",
+      "sha256": "0ed0728102fb0542e73b10118e034b8f26b134c723e4ad8fe53df0c9aa639108",
+      "size_bytes": 4778,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/04_Getting_Started_05.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/04_Getting_Started_05.png",
+      "downloaded_at": "2027-01-01T09:50:03.078323+00:00",
+      "sha256": "b5fda1f224188eb6dfe73cd4666a4095da2cf8622309784cd9d08e79510b671d",
+      "size_bytes": 7222,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/CY-235_start_001.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/CY-235_start_001.png",
+      "downloaded_at": "2027-01-01T09:50:03.420596+00:00",
+      "sha256": "41cb171820a56b0fd37a83e2927818b81d9a5467f96ab2e9f534a80a435a56b7",
+      "size_bytes": 15894,
+      "dimensions": "284x224",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/CY-235_start_002.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/CY-235_start_002.png",
+      "downloaded_at": "2027-01-01T09:50:04.098317+00:00",
+      "sha256": "6a6b64c52a24431a3c3b915d076e296a8a412210241d350cccf9f238e2777d22",
+      "size_bytes": 3440,
+      "dimensions": "130x169",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/img02.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/img02.png",
+      "downloaded_at": "2027-01-01T09:50:04.267935+00:00",
+      "sha256": "0aaa49e336d65e4cb5fc2a74b06061978598f66b26efbaed72fbd12e5ba6938f",
+      "size_bytes": 27641,
+      "dimensions": "270x170",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/CY-235_start_v2_003.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/CY-235_start_v2_003.png",
+      "downloaded_at": "2027-01-01T09:50:04.609964+00:00",
+      "sha256": "40a8b642902a4d79d8fc2a21cb18553231f1c23344d444bd1aa0c218f71b7796",
+      "size_bytes": 8909,
+      "dimensions": "767x118",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/CY-297_start_004.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/CY-297_start_004.png",
+      "downloaded_at": "2027-01-01T09:50:04.960731+00:00",
+      "sha256": "da54f506d7d1b485893474dbb1dfce56982e7e5c9e76b34a684af6362cbb2a51",
+      "size_bytes": 11302,
+      "dimensions": "822x125",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/10_Recurring_Decimal_08.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/10_Recurring_Decimal_08.png",
+      "downloaded_at": "2027-01-01T09:50:05.303579+00:00",
+      "sha256": "022bfdc5f5be65a9eca433d9bd90d4a8c8094c8830a0fad8fbb81775de95efce",
+      "size_bytes": 2946,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/10_Recurring_Decimal_09.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/10_Recurring_Decimal_09.png",
+      "downloaded_at": "2027-01-01T09:50:05.477544+00:00",
+      "sha256": "8c43699f3e4bb47adac75a0d836377e72873abd45f245f4cdaec530a551f9890",
+      "size_bytes": 4020,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/10_Recurring_Decimal_10.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/10_Recurring_Decimal_10.png",
+      "downloaded_at": "2027-01-01T09:50:05.652802+00:00",
+      "sha256": "74e6ed728d9c2a5d89e992d24a31dd749786688dd3c224e4ee6ded5a975f28ad",
+      "size_bytes": 4388,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/10_Recurring_Decimal_11.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/10_Recurring_Decimal_11.png",
+      "downloaded_at": "2027-01-01T09:50:05.828976+00:00",
+      "sha256": "6e54402c4c9a47e3e197974ee5dcccdf034e7ccc7793c33f907d068fe7bcdc0a",
+      "size_bytes": 2944,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    },
+    {
+      "path": "00-official-sources/lcd-screens/47_Statistics_19.png",
+      "url": "https://support.casio.com/global/vi/fx/manual/fx-580VNX_VI/img/images/47_Statistics_19.png",
+      "downloaded_at": "2027-01-01T09:50:06.164610+00:00",
+      "sha256": "50039c15d5970536c7a066fffdbf329b5de6880c5b841fd4c504ea5a409d00ac",
+      "size_bytes": 5776,
+      "dimensions": "331x130",
+      "verified_model": "fx-580VN X"
+    }
+  ],
+  "rejected_low_res_or_watermarked_candidates": [
+    {
+      "url": "https://www.casio.com/content/dam/casio/product-info/locales/vn/vi/calc/product/scientific/F/FX/FX5/fx-580VNX/assets/fx-580VNX_Seq1.jpg",
+      "reason": "Clean 90-deg orthographic official render, but resolution is only 720x600 (below mandatory 1200px vertical minimum)."
+    },
+    {
+      "url": "https://product.hstatic.net/1000330808/product/fx-580vn_x_8db3e3ef4f2046bb82fc0abc3ca40075.png",
+      "reason": "Only 900x900 (below 1200px minimum) and covered by BITEX circular watermark + top anti-counterfeit sticker."
+    },
+    {
+      "url": "https://file.hstatic.net/1000330808/file/may-tinh-casio-fx-580vn-x_mat-truoc_574a57db3a904a268955082568ea5cd0.jpg",
+      "reason": "960x1280 handheld photo with perspective tilt, BITEX holographic sticker over header, and bottom-right watermark."
+    }
+  ],
+  "missing_required_files": [],
+  "resolution_policy": {
+    "chosen_option": "Option A (User approved 2027-01-01)",
+    "note": "Using official Casio 90-deg orthographic DAM asset fx-580VNX_Seq1.jpg (720x600 canvas, tight calculator body bbox cropped losslessly to faceplate-ortho-raw.png) cross-verified with official fx-580VNX_VI.pdf + 51 official Casio 1:1 LCD PNGs + SSOT keymap.json. All micro-legends are verified against the official PDF manual and never guessed from memory."
+  },
+  "optional_files": [
+    {
+      "target_path": "casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_EN.pdf",
+      "status": "NOT_PUBLISHED_BY_CASIO_VN",
+      "note": "Casio support portal only publishes fx-580VNX_VI.pdf for the Vietnam-exclusive fx-580VN X model; fx-580VNX_VI.pdf covers both English and Vietnamese UI labels."
+    },
+    {
+      "target_path": "casio-fx580vnx-ui-spec/00-official-sources/faceplate/faceplate-ortho-hires.png",
+      "status": "OPTIONAL_FUTURE_UPGRADE",
+      "note": "If a >=1200px clean orthographic faceplate is provided later, drop it here and re-run visual-diff.mjs for sub-pixel refinement."
+    }
+  ]
+}
