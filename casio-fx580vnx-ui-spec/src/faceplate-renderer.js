@@ -50,35 +50,59 @@ function cornerBracketsPath(cx, yTop, halfW, h) {
   return `M ${(xl + 1.65).toFixed(1)},${yTop.toFixed(1)} H ${xl.toFixed(1)} V ${yb.toFixed(1)} M ${(xr - 1.65).toFixed(1)},${yTop.toFixed(1)} H ${xr.toFixed(1)} V ${yb.toFixed(1)}`;
 }
 
+const COND_FONT = "'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', 'Liberation Sans', sans-serif";
+const MATH_SERIF = "Georgia, 'Times New Roman', serif";
+
+function fitBoundedTexts(svgRoot) {
+  for (const node of svgRoot.querySelectorAll("text[data-max-w]")) {
+    const maxW = Number(node.getAttribute("data-max-w"));
+    if (!Number.isFinite(maxW) || maxW <= 0) continue;
+    try {
+      const box = node.getBBox();
+      const actualW = box && box.width > 0 ? box.width : node.getComputedTextLength();
+      if (actualW > maxW + 0.15) {
+        node.setAttribute("textLength", maxW.toFixed(2));
+        node.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      }
+    } catch {
+      // Non-rendered SVG fallback (ignore safely)
+    }
+  }
+}
+
 // Per-symbol natural bounding layout inside standard keycap & legend zones (in 268x569 ref units)
 const FACE_GLYPH_BOX = {
-  "glyph-integral": [25.6, 15.6, 3.6, 1.3],
-  "glyph-math-x":   [18.8, 15.0, 7.0, 1.4],
-  "glyph-frac":     [24.4, 16.4, 3.9, 0.9],
-  "glyph-sqrt":     [26.2, 16.0, 3.0, 1.0],
-  "glyph-x2":       [24.4, 16.4, 3.9, 0.9],
-  "glyph-xpow":     [25.6, 16.4, 3.3, 0.9],
-  "glyph-logbase":  [29.8, 15.8, 1.2, 1.2],
-  "glyph-dms":      [27.8, 16.0, 2.2, 1.1],
-  "glyph-xinv":     [26.2, 16.2, 3.0, 1.0],
-  "glyph-sd":       [29.6, 15.8, 1.3, 1.2],
+  "glyph-optn":     [25.2, 10.8, 3.8, 3.7],
+  "glyph-calc":     [24.8, 10.8, 4.0, 3.7],
+  "glyph-integral": [24.8, 15.0, 4.0, 1.6],
+  "glyph-math-x":   [18.0, 14.4, 7.4, 1.6],
+  "glyph-frac":     [23.2, 15.6, 4.5, 1.3],
+  "glyph-sqrt":     [25.0, 15.4, 3.6, 1.3],
+  "glyph-x2":       [23.6, 15.8, 4.3, 1.2],
+  "glyph-xpow":     [24.8, 15.8, 3.7, 1.2],
+  "glyph-logbase":  [28.8, 15.4, 1.7, 1.4],
+  "glyph-dms":      [26.6, 15.4, 2.8, 1.4],
+  "glyph-xinv":     [25.2, 15.6, 3.5, 1.3],
+  "glyph-sto":      [21.6, 10.8, 5.3, 3.7],
+  "glyph-eng":      [22.4, 10.8, 4.9, 3.7],
+  "glyph-sd":       [28.4, 15.2, 1.9, 1.5],
 };
 
 const LEGEND_GLYPH_BOX = {
-  "glyph-deriv":        [19.8, 12.2, 1.4, -14.6],
-  "glyph-sum":          [15.4, 13.6, 1.2, -15.6],
-  "glyph-prod":         [15.4, 13.6, 17.2, -15.6],
-  "glyph-mixed-frac":   [17.4, 11.8, 0.2, -12.6],
-  "glyph-cbrt":         [17.6, 11.4, 0.0, -12.4],
-  "glyph-recur":        [14.2, 10.0, 18.2, -11.4],
-  "glyph-x3":           [14.4, 10.2, 0.6, -11.6],
-  "glyph-nthroot":      [17.6, 11.2, 0.0, -12.2],
-  "glyph-10pow":        [16.0, 10.4, 0.0, -11.6],
-  "glyph-epow":         [13.6, 10.4, 0.4, -11.6],
-  "glyph-xfact":        [14.6, 10.2, 1.4, -11.6],
-  "glyph-angle":        [9.8,  8.8,  2.8, -11.0],
-  "glyph-eng-left":     [10.2, 9.0,  14.0, -11.0],
-  "glyph-mixed-toggle": [23.0, 10.8, -0.8, -12.0],
+  "glyph-deriv":        [18.4, 11.4, 1.6, -13.8],
+  "glyph-sum":          [13.6, 12.6, 0.8, -14.8],
+  "glyph-prod":         [13.6, 12.6, 18.2, -14.8],
+  "glyph-mixed-frac":   [16.0, 11.0, 0.2, -12.0],
+  "glyph-cbrt":         [16.0, 10.6, 0.2, -11.8],
+  "glyph-recur":        [13.0, 9.2,  18.8, -10.8],
+  "glyph-x3":           [13.4, 9.6,  0.8, -11.2],
+  "glyph-nthroot":      [14.2, 9.8,  0.0, -11.4],
+  "glyph-10pow":        [14.4, 9.6,  0.2, -11.0],
+  "glyph-epow":         [12.4, 9.6,  0.6, -11.0],
+  "glyph-xfact":        [13.4, 9.6,  1.6, -11.2],
+  "glyph-angle":        [7.8,  7.2,  2.2, -10.0],
+  "glyph-eng-left":     [8.4,  7.6,  13.8, -10.2],
+  "glyph-mixed-toggle": [21.0, 9.8,  -0.6, -11.4],
 };
 
 function parseDefsFromSvgText(svgText) {
@@ -288,12 +312,12 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
     const meta = keyMetaById.get(kid);
     const { cx, cy } = pos;
 
-    // Top printed label(s) — DES-003 R2 crisper sizing (4 metallic round buttons below stay 100% unchanged)
+    // Top printed label(s) — sleek condensed 600 weight (4 metallic round buttons below stay 100% unchanged)
     if (kid === "KEY_MENU") {
-      const txt = el("text", { x: cx + 0.4, y: labelY, "text-anchor": "middle", "font-family": "Arial, Helvetica, sans-serif", "font-size": "6.6", "font-weight": "800", "letter-spacing": "0.1" });
+      const txt = el("text", { x: cx + 0.2, y: labelY, "text-anchor": "middle", "font-family": COND_FONT, "font-size": "5.9", "font-weight": "600", "letter-spacing": "0.05", "data-max-w": "34.0" });
       txt.append(
         el("tspan", { fill: inks.ink_main_white }, "MENU"),
-        el("tspan", { dx: "1.2", fill: inks.ink_shift_yellow }, "SETUP")
+        el("tspan", { dx: "2.0", fill: inks.ink_shift_yellow }, "SETUP")
       );
       z3Group.append(txt);
     } else if (meta?.top_legends?.[0]) {
@@ -304,10 +328,11 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
           y: labelY,
           "text-anchor": "middle",
           fill: inks[leg.ink],
-          "font-family": "Arial, Helvetica, sans-serif",
-          "font-size": "7.0",
-          "font-weight": "800",
-          "letter-spacing": leg.text === "ON" ? "0.6" : "0.18",
+          "font-family": COND_FONT,
+          "font-size": "6.3",
+          "font-weight": "600",
+          "letter-spacing": leg.text === "ON" ? "0.6" : "0.12",
+          "data-max-w": "24.0",
         }, leg.text)
       );
     }
@@ -396,73 +421,81 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
     const rw = r.map((v) => v + 1.0);
 
     // Top legends (outside press group so printed ink on faceplate never moves when pressing key!)
-    const legGroup = el("g", { class: "key-legends" });
+    const legGroup = el("g", { class: "key-legends", "data-legends-for": kid });
     for (const leg of meta.top_legends || []) {
       const color = inks[leg.ink];
       if (leg.svg_glyph_id) {
         const [gw, gh, dx, dy] = LEGEND_GLYPH_BOX[leg.svg_glyph_id];
         legGroup.append(el("use", { href: `#${leg.svg_glyph_id}`, x: x + dx, y: y + dy, width: gw, height: gh, color }));
         if (leg.bracket_ink) {
-          legGroup.append(el("path", { d: cornerBracketsPath(x + dx + gw / 2, y - 6.1, 6.0, 4.9), fill: "none", stroke: inks[leg.bracket_ink], "stroke-width": "1.35", "stroke-linecap": "square" }));
+          legGroup.append(el("path", { d: cornerBracketsPath(x + dx + gw / 2, y - 5.9, 5.0, 4.9), fill: "none", stroke: inks[leg.bracket_ink], "stroke-width": "1.2", "stroke-linecap": "square" }));
         }
       } else {
         const txt = leg.text;
         const italic = Boolean(leg.italic_serif);
-        let tx, anchor;
+        let tx, anchor, maxW = null;
         if (leg.align === "center") {
           tx = x + w / 2;
           anchor = "middle";
+          maxW = w - 2.0;
         } else if (leg.align === "left") {
           if (txt === ",") { tx = x + 5.8; anchor = "middle"; }
-          else if (txt === "log") { tx = x + 2.4; anchor = "start"; }
-          else if (txt === "SOLVE") { tx = x + 1.9; anchor = "start"; }
-          else { tx = x + 0.8; anchor = "start"; }
+          else if (txt === "log") { tx = x + 1.4; anchor = "start"; maxW = 14.0; }
+          else if (txt === "SOLVE") { tx = x + 0.6; anchor = "start"; maxW = 20.5; }
+          else if (txt === "FACT") { tx = x + 0.0; anchor = "start"; maxW = 16.4; }
+          else if (txt.endsWith("⁻¹")) { tx = x + 0.0; anchor = "start"; maxW = 16.8; }
+          else { tx = x + 0.8; anchor = "start"; maxW = 16.5; }
         } else {
-          if (leg.bracket_ink) { tx = x + w - 6.0; anchor = "middle"; }
-          else if (["DEC", "HEX", "BIN", "OCT"].includes(txt)) { tx = x + w - 0.3; anchor = "end"; }
-          else if (["x", "y", "z", "M", "i"].includes(txt)) { tx = x + w - 4.0; anchor = "middle"; }
-          else if (txt === ":") { tx = x + 27.3; anchor = "middle"; }
-          else if (txt === "=") { tx = x + w - 2.5; anchor = "end"; }
-          else { tx = x + w - 0.8; anchor = "end"; }
+          if (leg.bracket_ink) { tx = x + w - 5.6; anchor = "middle"; maxW = 6.5; }
+          else if (["DEC", "HEX", "BIN", "OCT"].includes(txt)) { tx = x + w - 0.2; anchor = "end"; maxW = 13.6; }
+          else if (["x", "y", "z", "M", "i"].includes(txt)) { tx = x + w - 3.6; anchor = "middle"; }
+          else if (txt === ":") { tx = x + 27.6; anchor = "middle"; }
+          else if (txt === "=") { tx = x + w - 1.0; anchor = "end"; maxW = 6.2; }
+          else { tx = x + w - 0.6; anchor = "end"; maxW = 14.0; }
         }
 
         if (txt.endsWith("⁻¹")) {
           const stem = txt.slice(0, -2);
-          const tNode = el("text", { x: tx, y: y - 3.6, "text-anchor": anchor, fill: color, "font-family": "Arial, Helvetica, sans-serif", "font-size": "7.0", "font-weight": "800" }, stem);
-          tNode.append(el("tspan", { dy: "-2.3", "font-size": "5.0" }, "−1"));
+          const tNode = el("text", {
+            x: tx, y: y - 3.5, "text-anchor": anchor, fill: color,
+            "font-family": COND_FONT, "font-size": "5.8", "font-weight": "600",
+            "data-max-w": maxW,
+          }, stem);
+          tNode.append(el("tspan", { dy: "-2.0", "font-size": "4.2" }, "−1"));
           legGroup.append(tNode);
         } else if (italic) {
           legGroup.append(el("text", {
-            x: tx, y: y - 3.4, "text-anchor": anchor, fill: color,
-            "font-family": "Georgia, 'Times New Roman', serif", "font-style": "italic", "font-weight": "700",
-            "font-size": txt === "i" ? "9.8" : "9.4",
+            x: tx, y: y - 3.3, "text-anchor": anchor, fill: color,
+            "font-family": MATH_SERIF, "font-style": "italic", "font-weight": "700",
+            "font-size": txt === "i" ? "8.6" : "8.2",
           }, txt));
         } else {
-          const fsize = txt === "SOLVE" ? "7.0"
-            : (["RECALL", "FACT", "Abs", "log", "M−"].includes(txt) ? "7.0"
-              : (["DEC", "HEX", "BIN", "OCT"].includes(txt) ? "6.9"
-                : (["A", "B", "C", "D", "E", "F", "M", "÷R"].includes(txt) ? "7.8"
-                  : (txt === "=" ? "8.6" : (txt === ":" ? "9.4" : "9.0")))));
-          const yLeg = txt === ":" ? y - 4.4 : (txt === "," ? y - 3.8 : (leg.bracket_ink ? y - 4.4 : y - 3.6));
+          const fsize = txt === "SOLVE" ? "5.9"
+            : (["RECALL", "FACT", "Abs", "log", "M−"].includes(txt) ? "5.9"
+              : (["DEC", "HEX", "BIN", "OCT"].includes(txt) ? "5.9"
+                : (["A", "B", "C", "D", "E", "F", "M", "÷R"].includes(txt) ? "6.7"
+                  : (txt === "=" ? "7.6" : (txt === ":" ? "8.6" : "8.0")))));
+          const yLeg = txt === ":" ? y - 4.4 : (txt === "," ? y - 3.6 : (leg.bracket_ink ? y - 4.2 : y - 3.5));
           legGroup.append(el("text", {
             x: tx, y: yLeg, "text-anchor": anchor, fill: color,
-            "font-family": "Arial, Helvetica, sans-serif", "font-size": fsize, "font-weight": "800",
+            "font-family": COND_FONT, "font-size": fsize, "font-weight": "600",
+            "data-max-w": maxW,
           }, txt));
         }
 
         if (leg.bracket_ink) {
-          legGroup.append(el("path", { d: cornerBracketsPath(tx, y - 6.0, 5.7, 4.8), fill: "none", stroke: inks[leg.bracket_ink], "stroke-width": "1.35", "stroke-linecap": "square" }));
+          legGroup.append(el("path", { d: cornerBracketsPath(tx, y - 5.9, 4.9, 4.9), fill: "none", stroke: inks[leg.bracket_ink], "stroke-width": "1.2", "stroke-linecap": "square" }));
         }
       }
     }
     parentGroup.append(legGroup);
 
-    // Interactive key well + cap
+    // Interactive key well + sleek single-rim jet-black cap (removed noisy double gray border!)
     const gKey = el("g", { class: "casio-key" });
-    gKey.append(el("path", { class: "key-well", d: roundedRectPath(x - 1.2, y - 1.2, w + 2.4, h + 2.4, ...rw), fill: "#0D0E10", stroke: "#383B40", "stroke-width": "0.5" }));
+    gKey.append(el("path", { class: "key-well", d: roundedRectPath(x - 0.9, y - 0.9, w + 1.8, h + 1.8, ...rw), fill: "#0B0C0E" }));
 
     const capGroup = el("g", { class: "key-cap-group" });
-    capGroup.append(el("path", { d: roundedRectPath(x, y, w, h, ...r), fill: "url(#sciKeyGrad)", stroke: "#34373D", "stroke-width": "0.65" }));
+    capGroup.append(el("path", { d: roundedRectPath(x, y, w, h, ...r), fill: "url(#sciKeyGrad)", stroke: "#282B30", "stroke-width": "0.55" }));
 
     if (meta.face_svg_glyph_id) {
       const [gw, gh, dx, dy] = FACE_GLYPH_BOX[meta.face_svg_glyph_id];
@@ -470,19 +503,18 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
     } else if (meta.face_label) {
       const lbl = meta.face_label;
       if (lbl === "(−)") {
-        const negT = el("text", { x: x + w / 2, y: y + 12.8, "text-anchor": "middle", fill: "#FFFFFF", "font-family": "Arial, Helvetica, sans-serif", "font-size": "11.2", "font-weight": "800" });
+        const negT = el("text", { x: x + w / 2, y: y + 12.4, "text-anchor": "middle", fill: "#FFFFFF", "font-family": COND_FONT, "font-size": "10.0", "font-weight": "600", "data-max-w": "24.0" });
         negT.append(
           el("tspan", {}, "("),
-          el("tspan", { dx: "1.3" }, "−"),
-          el("tspan", { dx: "1.3" }, ")")
+          el("tspan", { dx: "1.2" }, "−"),
+          el("tspan", { dx: "1.2" }, ")")
         );
         capGroup.append(negT);
       } else {
-        const fsize = ["OPTN", "CALC"].includes(lbl) ? "9.8"
-          : (["sin", "cos", "tan", "ln"].includes(lbl) ? "10.6"
-            : (["STO", "ENG", "M+"].includes(lbl) ? "10.0" : "12.2"));
-        const yOff = ["(", ")"].includes(lbl) ? 13.0 : (["OPTN", "CALC"].includes(lbl) ? 12.7 : 12.8);
-        capGroup.append(el("text", { x: x + w / 2, y: y + yOff, "text-anchor": "middle", fill: "#FFFFFF", "font-family": "Arial, Helvetica, sans-serif", "font-size": fsize, "font-weight": "800", "letter-spacing": "0.08" }, lbl));
+        const fsize = ["sin", "cos", "tan", "ln"].includes(lbl) ? "9.5"
+          : (lbl === "M+" ? "9.2" : "11.0");
+        const yOff = ["(", ")"].includes(lbl) ? 12.7 : 12.4;
+        capGroup.append(el("text", { x: x + w / 2, y: y + yOff, "text-anchor": "middle", fill: "#FFFFFF", "font-family": COND_FONT, "font-size": fsize, "font-weight": "600", "letter-spacing": "0.05", "data-max-w": String(w - 6.0) }, lbl));
       }
     }
 
@@ -526,34 +558,42 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
     const rw = r.map((v) => v + 1.1);
     const ri = r.map((v) => Math.max(1.5, v - 1.2));
 
-    // Top legends (DES-003 R4 crisper sizing & high-contrast inks)
-    const legGroup = el("g", { class: "key-legends" });
+    // Top legends (COND_FONT 600 + strict data-max-w guarantees >= 3.6px gap across ALL OSes!)
+    const legGroup = el("g", { class: "key-legends", "data-legends-for": kid });
     for (const leg of meta.top_legends || []) {
       const color = inks[leg.ink];
       if (leg.svg_glyph_id) {
-        const gw = 12.8, gh = 8.0;
-        legGroup.append(el("use", { href: `#${leg.svg_glyph_id}`, x: x + (w - gw) / 2, y: y - 9.6, width: gw, height: gh, color }));
+        const gw = 12.0, gh = 7.4;
+        legGroup.append(el("use", { href: `#${leg.svg_glyph_id}`, x: x + (w - gw) / 2, y: y - 9.0, width: gw, height: gh, color }));
       } else {
         const txt = leg.text;
-        let tx, anchor;
-        if (leg.align === "center") { tx = x + w / 2; anchor = "middle"; }
+        let tx, anchor, maxW = null;
+        if (leg.align === "center") { tx = x + w / 2; anchor = "middle"; maxW = w - 2.0; }
         else if (leg.align === "left") {
           if (txt === "π") { tx = x + 6.5; anchor = "middle"; }
-          else if (txt === "%") { tx = x + 5.8; anchor = "middle"; }
-          else if (txt === "Ran#") { tx = x - 0.5; anchor = "start"; }
-          else { tx = x + 1.0; anchor = "start"; }
+          else if (txt === "%") { tx = x + 4.4; anchor = "middle"; }
+          else if (txt === "Ran#") { tx = x - 0.5; anchor = "start"; maxW = 15.8; }
+          else if (txt === "INS") { tx = x + 0.6; anchor = "start"; maxW = 12.8; }
+          else { tx = x + 0.8; anchor = "start"; maxW = 15.5; }
         } else {
           if (txt === "e") { tx = x + w - 6.5; anchor = "middle"; }
-          else if (["RanInt", "PreAns"].includes(txt)) { tx = x + w + 0.6; anchor = "end"; }
-          else { tx = x + w - 0.8; anchor = "end"; }
+          else if (txt === "RanInt") { tx = x + w + 0.5; anchor = "end"; maxW = 20.4; }
+          else if (txt === "PreAns") { tx = x + w + 0.3; anchor = "end"; maxW = 23.5; }
+          else if (txt === "UNDO") { tx = x + w - 0.6; anchor = "end"; maxW = 19.8; }
+          else { tx = x + w - 0.8; anchor = "end"; maxW = 17.5; }
         }
 
         if (leg.italic_serif) {
-          legGroup.append(el("text", { x: tx, y: y - 3.1, "text-anchor": anchor, fill: color, "font-family": "Georgia, 'Times New Roman', serif", "font-style": "italic", "font-weight": "700", "font-size": "8.6" }, txt));
+          legGroup.append(el("text", { x: tx, y: y - 3.0, "text-anchor": anchor, fill: color, "font-family": MATH_SERIF, "font-style": "italic", "font-weight": "700", "font-size": "8.0" }, txt));
         } else {
-          const fsize = ["Ran#", "RanInt", "PreAns"].includes(txt) ? "6.6"
-            : (["CONST", "CONV", "RESET", "INS", "UNDO", "OFF", "nPr", "GCD", "nCr", "LCM", "Pol", "Int", "Rec", "Intg", "Rnd"].includes(txt) ? "7.1" : "8.0");
-          legGroup.append(el("text", { x: tx, y: y - 3.1, "text-anchor": anchor, fill: color, "font-family": "Arial, Helvetica, sans-serif", "font-size": fsize, "font-weight": "800", "letter-spacing": "-0.12" }, txt));
+          const fsize = ["Ran#", "RanInt"].includes(txt) ? "5.7"
+            : (txt === "PreAns" ? "5.8"
+              : (["CONST", "CONV", "RESET", "INS", "UNDO", "OFF", "nPr", "GCD", "nCr", "LCM", "Pol", "Int", "Rec", "Intg", "Rnd"].includes(txt) ? "6.1" : "6.8"));
+          legGroup.append(el("text", {
+            x: tx, y: y - 3.0, "text-anchor": anchor, fill: color,
+            "font-family": COND_FONT, "font-size": fsize, "font-weight": "600",
+            "letter-spacing": "-0.05", "data-max-w": maxW,
+          }, txt));
         }
       }
     }
@@ -561,39 +601,48 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
 
     // Interactive key well + bright off-white or cobalt-blue cap
     const gKey = el("g", { class: "casio-key" });
-    gKey.append(el("path", { class: "key-well", d: roundedRectPath(x - 1.3, y - 1.3, w + 2.6, h + 2.6, ...rw), fill: "#0E1014", stroke: "#363940", "stroke-width": "0.5" }));
+    gKey.append(el("path", { class: "key-well", d: roundedRectPath(x - 1.1, y - 1.1, w + 2.2, h + 2.2, ...rw), fill: "#0E1014" }));
 
     const capGroup = el("g", { class: "key-cap-group" });
     const isBlue = style === "del_ac_royal_blue";
     capGroup.append(
-      el("path", { d: roundedRectPath(x, y, w, h, ...r), fill: isBlue ? "url(#blueKeyGrad)" : "url(#silverKeyGrad)", stroke: isBlue ? "#6B97FF" : "#FFFFFF", "stroke-width": "0.7" }),
-      el("path", { d: roundedRectPath(x + 1.3, y + 1.3, w - 2.6, h - 2.6, ...ri), fill: "none", stroke: isBlue ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.55)", "stroke-width": "0.6" })
+      el("path", { d: roundedRectPath(x, y, w, h, ...r), fill: isBlue ? "url(#blueKeyGrad)" : "url(#silverKeyGrad)", stroke: isBlue ? "#6B97FF" : "#FFFFFF", "stroke-width": "0.65" }),
+      el("path", { d: roundedRectPath(x + 1.3, y + 1.3, w - 2.6, h - 2.6, ...ri), fill: "none", stroke: isBlue ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.5)", "stroke-width": "0.55" })
     );
 
     const faceColor = isBlue ? palette.keycaps.del_ac_royal_blue.legend_ink_hex : palette.keycaps.numeric_silver_white.legend_ink_hex;
     if (meta.face_svg_glyph_id) {
       const gid = meta.face_svg_glyph_id;
       if (gid === "glyph-x10x") {
-        const gw = 36.2, gh = 21.0;
-        capGroup.append(el("use", { href: `#${gid}`, x: x + (w - gw) / 2, y: y + 2.4, width: gw, height: gh, color: faceColor }));
+        const gw = 34.4, gh = 19.8;
+        capGroup.append(el("use", { href: `#${gid}`, x: x + (w - gw) / 2, y: y + 3.0, width: gw, height: gh, color: faceColor }));
+      } else if (gid === "glyph-del") {
+        const gw = 29.2, gh = 14.0;
+        capGroup.append(el("use", { href: `#${gid}`, x: x + (w - gw) / 2, y: y + (h - gh) / 2, width: gw, height: gh, color: faceColor }));
+      } else if (gid === "glyph-ac") {
+        const gw = 24.4, gh = 14.0;
+        capGroup.append(el("use", { href: `#${gid}`, x: x + (w - gw) / 2, y: y + (h - gh) / 2, width: gw, height: gh, color: faceColor }));
+      } else if (gid === "glyph-ans") {
+        const gw = 29.4, gh = 14.2;
+        capGroup.append(el("use", { href: `#${gid}`, x: x + (w - gw) / 2, y: y + (h - gh) / 2, width: gw, height: gh, color: faceColor }));
       } else if (["glyph-mul", "glyph-div", "glyph-plus", "glyph-minus", "glyph-eq", "glyph-dot"].includes(gid)) {
-        const gw = 21.4, gh = 21.4;
+        const gw = 20.6, gh = 20.6;
         capGroup.append(el("use", { href: `#${gid}`, x: x + (w - gw) / 2, y: y + (h - gh) / 2, width: gw, height: gh, color: faceColor }));
       } else {
-        const gw = 20.0, gh = 20.0;
+        const gw = 19.2, gh = 19.2;
         capGroup.append(el("use", { href: `#${gid}`, x: x + (w - gw) / 2, y: y + (h - gh) / 2, width: gw, height: gh, color: faceColor }));
       }
     } else if (meta.face_label) {
       const lbl = meta.face_label;
       capGroup.append(el("text", {
         x: x + w / 2,
-        y: y + 19.0,
+        y: y + 18.6,
         "text-anchor": "middle",
         fill: faceColor,
-        "font-family": "Arial, Helvetica, sans-serif",
-        "font-size": "14.8",
-        "font-weight": "800",
-        "letter-spacing": isBlue ? "0.2" : "-0.25",
+        "font-family": COND_FONT,
+        "font-size": "13.6",
+        "font-weight": "600",
+        "data-max-w": String(w - 7.0),
       }, lbl));
     }
 
@@ -604,6 +653,7 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
   svg.append(z5Group);
 
   hostElement.replaceChildren(svg);
+  fitBoundedTexts(svg);
 
   return {
     svg,

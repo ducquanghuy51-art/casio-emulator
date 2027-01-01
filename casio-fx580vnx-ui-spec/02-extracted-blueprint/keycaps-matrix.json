@@ -2,7 +2,11 @@
   "model": "Casio fx-580VN X",
   "schema_version": "1.0.0",
   "total_keys_expected": 50,
-  "extracted_zones": ["Z3", "Z4", "Z5"],
+  "extracted_zones": [
+    "Z3",
+    "Z4",
+    "Z5"
+  ],
   "keys": [
     {
       "key_id": "KEY_SHIFT",
@@ -13,9 +17,16 @@
       "keycap_style": "round_metallic_control",
       "face_label": null,
       "top_legends": [
-        { "text": "SHIFT", "align": "center", "ink": "ink_shift_yellow" }
+        {
+          "text": "SHIFT",
+          "align": "center",
+          "ink": "ink_shift_yellow"
+        }
       ],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_ALPHA",
@@ -26,9 +37,16 @@
       "keycap_style": "round_metallic_control",
       "face_label": null,
       "top_legends": [
-        { "text": "ALPHA", "align": "center", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "ALPHA",
+          "align": "center",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_UP",
@@ -39,7 +57,10 @@
       "keycap_style": "dpad_metallic",
       "face_label": null,
       "top_legends": [],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_DOWN",
@@ -50,7 +71,10 @@
       "keycap_style": "dpad_metallic",
       "face_label": null,
       "top_legends": [],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_LEFT",
@@ -61,7 +85,10 @@
       "keycap_style": "dpad_metallic",
       "face_label": null,
       "top_legends": [],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_RIGHT",
@@ -72,7 +99,10 @@
       "keycap_style": "dpad_metallic",
       "face_label": null,
       "top_legends": [],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_MENU",
@@ -83,10 +113,21 @@
       "keycap_style": "round_metallic_control",
       "face_label": null,
       "top_legends": [
-        { "text": "MENU", "align": "left", "ink": "ink_main_white" },
-        { "text": "SETUP", "align": "right", "ink": "ink_shift_yellow" }
+        {
+          "text": "MENU",
+          "align": "left",
+          "ink": "ink_main_white"
+        },
+        {
+          "text": "SETUP",
+          "align": "right",
+          "ink": "ink_shift_yellow"
+        }
       ],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_ON",
@@ -97,9 +138,16 @@
       "keycap_style": "round_metallic_control",
       "face_label": null,
       "top_legends": [
-        { "text": "ON", "align": "center", "ink": "ink_main_white" }
+        {
+          "text": "ON",
+          "align": "center",
+          "ink": "ink_main_white"
+        }
       ],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_OPTN",
@@ -111,7 +159,11 @@
       "keycap_style": "scientific_dark",
       "face_label": "OPTN",
       "top_legends": [],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json"
+      ],
+      "face_svg_glyph_id": "glyph-optn"
     },
     {
       "key_id": "KEY_CALC",
@@ -122,10 +174,22 @@
       "keycap_style": "scientific_dark",
       "face_label": "CALC",
       "top_legends": [
-        { "text": "SOLVE", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "=", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "SOLVE",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "=",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json"
+      ],
+      "face_svg_glyph_id": "glyph-calc"
     },
     {
       "key_id": "KEY_INT",
@@ -136,10 +200,22 @@
       "keycap_style": "scientific_dark",
       "face_svg_glyph_id": "glyph-integral",
       "top_legends": [
-        { "svg_glyph_id": "glyph-deriv", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": ":", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "svg_glyph_id": "glyph-deriv",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": ":",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_X",
@@ -151,10 +227,22 @@
       "keycap_style": "scientific_dark",
       "face_svg_glyph_id": "glyph-math-x",
       "top_legends": [
-        { "svg_glyph_id": "glyph-sum", "align": "left", "ink": "ink_shift_yellow" },
-        { "svg_glyph_id": "glyph-prod", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "svg_glyph_id": "glyph-sum",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "svg_glyph_id": "glyph-prod",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z3-top-cluster-dpad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z3-top-cluster-dpad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_FRAC",
@@ -165,10 +253,22 @@
       "keycap_style": "scientific_dark",
       "face_svg_glyph_id": "glyph-frac",
       "top_legends": [
-        { "svg_glyph_id": "glyph-mixed-frac", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "÷R", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "svg_glyph_id": "glyph-mixed-frac",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "÷R",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_SQRT",
@@ -179,11 +279,22 @@
       "keycap_style": "scientific_dark",
       "face_svg_glyph_id": "glyph-sqrt",
       "top_legends": [
-        { "svg_glyph_id": "glyph-cbrt", "align": "left", "ink": "ink_shift_yellow" },
-        { "svg_glyph_id": "glyph-recur", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "svg_glyph_id": "glyph-cbrt",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "svg_glyph_id": "glyph-recur",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
       "visual_notes": "Official Casio photo confirms pink-red recurring decimal (■) is printed above √■ (not x²).",
-      "verified_against": ["z4-scientific-pad.png", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_SQR",
@@ -194,10 +305,22 @@
       "keycap_style": "scientific_dark",
       "face_svg_glyph_id": "glyph-x2",
       "top_legends": [
-        { "svg_glyph_id": "glyph-x3", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "DEC", "align": "right", "ink": "ink_basen_blue" }
+        {
+          "svg_glyph_id": "glyph-x3",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "DEC",
+          "align": "right",
+          "ink": "ink_basen_blue"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_POW",
@@ -208,10 +331,22 @@
       "keycap_style": "scientific_dark",
       "face_svg_glyph_id": "glyph-xpow",
       "top_legends": [
-        { "svg_glyph_id": "glyph-nthroot", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "HEX", "align": "right", "ink": "ink_basen_blue" }
+        {
+          "svg_glyph_id": "glyph-nthroot",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "HEX",
+          "align": "right",
+          "ink": "ink_basen_blue"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_LOG_BASE",
@@ -222,10 +357,22 @@
       "keycap_style": "scientific_dark",
       "face_svg_glyph_id": "glyph-logbase",
       "top_legends": [
-        { "svg_glyph_id": "glyph-10pow", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "BIN", "align": "right", "ink": "ink_basen_blue" }
+        {
+          "svg_glyph_id": "glyph-10pow",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "BIN",
+          "align": "right",
+          "ink": "ink_basen_blue"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_LN",
@@ -236,10 +383,22 @@
       "keycap_style": "scientific_dark",
       "face_label": "ln",
       "top_legends": [
-        { "svg_glyph_id": "glyph-epow", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "OCT", "align": "right", "ink": "ink_basen_blue" }
+        {
+          "svg_glyph_id": "glyph-epow",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "OCT",
+          "align": "right",
+          "ink": "ink_basen_blue"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_NEG",
@@ -250,10 +409,23 @@
       "keycap_style": "scientific_dark",
       "face_label": "(−)",
       "top_legends": [
-        { "text": "log", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "A", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+        {
+          "text": "log",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "A",
+          "align": "right",
+          "ink": "ink_alpha_pink_red",
+          "bracket_ink": "ink_basen_blue"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_DMS",
@@ -264,10 +436,23 @@
       "keycap_style": "scientific_dark",
       "face_svg_glyph_id": "glyph-dms",
       "top_legends": [
-        { "text": "FACT", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "B", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+        {
+          "text": "FACT",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "B",
+          "align": "right",
+          "ink": "ink_alpha_pink_red",
+          "bracket_ink": "ink_basen_blue"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_INV",
@@ -278,10 +463,23 @@
       "keycap_style": "scientific_dark",
       "face_svg_glyph_id": "glyph-xinv",
       "top_legends": [
-        { "svg_glyph_id": "glyph-xfact", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "C", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+        {
+          "svg_glyph_id": "glyph-xfact",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "C",
+          "align": "right",
+          "ink": "ink_alpha_pink_red",
+          "bracket_ink": "ink_basen_blue"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_SIN",
@@ -292,10 +490,23 @@
       "keycap_style": "scientific_dark",
       "face_label": "sin",
       "top_legends": [
-        { "text": "sin⁻¹", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "D", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+        {
+          "text": "sin⁻¹",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "D",
+          "align": "right",
+          "ink": "ink_alpha_pink_red",
+          "bracket_ink": "ink_basen_blue"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_COS",
@@ -306,10 +517,23 @@
       "keycap_style": "scientific_dark",
       "face_label": "cos",
       "top_legends": [
-        { "text": "cos⁻¹", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "E", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+        {
+          "text": "cos⁻¹",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "E",
+          "align": "right",
+          "ink": "ink_alpha_pink_red",
+          "bracket_ink": "ink_basen_blue"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_TAN",
@@ -320,10 +544,23 @@
       "keycap_style": "scientific_dark",
       "face_label": "tan",
       "top_legends": [
-        { "text": "tan⁻¹", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "F", "align": "right", "ink": "ink_alpha_pink_red", "bracket_ink": "ink_basen_blue" }
+        {
+          "text": "tan⁻¹",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "F",
+          "align": "right",
+          "ink": "ink_alpha_pink_red",
+          "bracket_ink": "ink_basen_blue"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_STO",
@@ -335,9 +572,18 @@
       "keycap_style": "scientific_dark",
       "face_label": "STO",
       "top_legends": [
-        { "text": "RECALL", "align": "center", "ink": "ink_shift_yellow" }
+        {
+          "text": "RECALL",
+          "align": "center",
+          "ink": "ink_shift_yellow"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ],
+      "face_svg_glyph_id": "glyph-sto"
     },
     {
       "key_id": "KEY_ENG",
@@ -348,11 +594,30 @@
       "keycap_style": "scientific_dark",
       "face_label": "ENG",
       "top_legends": [
-        { "svg_glyph_id": "glyph-angle", "align": "left", "ink": "ink_shift_yellow", "bracket_ink": "ink_complex_purple" },
-        { "svg_glyph_id": "glyph-eng-left", "align": "center", "ink": "ink_shift_yellow" },
-        { "text": "i", "italic_serif": true, "align": "right", "ink": "ink_complex_purple" }
+        {
+          "svg_glyph_id": "glyph-angle",
+          "align": "left",
+          "ink": "ink_shift_yellow",
+          "bracket_ink": "ink_complex_purple"
+        },
+        {
+          "svg_glyph_id": "glyph-eng-left",
+          "align": "center",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "i",
+          "italic_serif": true,
+          "align": "right",
+          "ink": "ink_complex_purple"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ],
+      "face_svg_glyph_id": "glyph-eng"
     },
     {
       "key_id": "KEY_LPAREN",
@@ -363,10 +628,23 @@
       "keycap_style": "scientific_dark",
       "face_label": "(",
       "top_legends": [
-        { "text": "Abs", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "x", "italic_serif": true, "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "Abs",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "x",
+          "italic_serif": true,
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_RPAREN",
@@ -377,10 +655,23 @@
       "keycap_style": "scientific_dark",
       "face_label": ")",
       "top_legends": [
-        { "text": ",", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "y", "italic_serif": true, "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": ",",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "y",
+          "italic_serif": true,
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_SD",
@@ -391,10 +682,23 @@
       "keycap_style": "scientific_dark",
       "face_svg_glyph_id": "glyph-sd",
       "top_legends": [
-        { "svg_glyph_id": "glyph-mixed-toggle", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "z", "italic_serif": true, "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "svg_glyph_id": "glyph-mixed-toggle",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "z",
+          "italic_serif": true,
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_MPLUS",
@@ -406,10 +710,22 @@
       "keycap_style": "scientific_dark",
       "face_label": "M+",
       "top_legends": [
-        { "text": "M−", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "M", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "M−",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "M",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z4-scientific-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z4-scientific-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_7",
@@ -421,9 +737,17 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-num-7",
       "top_legends": [
-        { "text": "CONST", "align": "center", "ink": "ink_shift_yellow" }
+        {
+          "text": "CONST",
+          "align": "center",
+          "ink": "ink_shift_yellow"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_8",
@@ -434,9 +758,17 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-num-8",
       "top_legends": [
-        { "text": "CONV", "align": "center", "ink": "ink_shift_yellow" }
+        {
+          "text": "CONV",
+          "align": "center",
+          "ink": "ink_shift_yellow"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_9",
@@ -447,9 +779,17 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-num-9",
       "top_legends": [
-        { "text": "RESET", "align": "center", "ink": "ink_shift_yellow" }
+        {
+          "text": "RESET",
+          "align": "center",
+          "ink": "ink_shift_yellow"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_DEL",
@@ -460,10 +800,23 @@
       "keycap_style": "del_ac_royal_blue",
       "face_label": "DEL",
       "top_legends": [
-        { "text": "INS", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "UNDO", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "INS",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "UNDO",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ],
+      "face_svg_glyph_id": "glyph-del"
     },
     {
       "key_id": "KEY_AC",
@@ -475,9 +828,18 @@
       "keycap_style": "del_ac_royal_blue",
       "face_label": "AC",
       "top_legends": [
-        { "text": "OFF", "align": "center", "ink": "ink_shift_yellow" }
+        {
+          "text": "OFF",
+          "align": "center",
+          "ink": "ink_shift_yellow"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ],
+      "face_svg_glyph_id": "glyph-ac"
     },
     {
       "key_id": "KEY_4",
@@ -488,7 +850,10 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-num-4",
       "top_legends": [],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_5",
@@ -499,7 +864,10 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-num-5",
       "top_legends": [],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_6",
@@ -510,7 +878,10 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-num-6",
       "top_legends": [],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_MUL",
@@ -521,10 +892,22 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-mul",
       "top_legends": [
-        { "text": "nPr", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "GCD", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "nPr",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "GCD",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_DIV",
@@ -535,10 +918,22 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-div",
       "top_legends": [
-        { "text": "nCr", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "LCM", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "nCr",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "LCM",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_1",
@@ -549,7 +944,10 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-num-1",
       "top_legends": [],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_2",
@@ -560,7 +958,10 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-num-2",
       "top_legends": [],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_3",
@@ -571,7 +972,10 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-num-3",
       "top_legends": [],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json"
+      ]
     },
     {
       "key_id": "KEY_PLUS",
@@ -582,10 +986,22 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-plus",
       "top_legends": [
-        { "text": "Pol", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "Int", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "Pol",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "Int",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_MINUS",
@@ -596,10 +1012,22 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-minus",
       "top_legends": [
-        { "text": "Rec", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "Intg", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "Rec",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "Intg",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_0",
@@ -611,9 +1039,17 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-num-0",
       "top_legends": [
-        { "text": "Rnd", "align": "center", "ink": "ink_shift_yellow" }
+        {
+          "text": "Rnd",
+          "align": "center",
+          "ink": "ink_shift_yellow"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_DOT",
@@ -624,10 +1060,22 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-dot",
       "top_legends": [
-        { "text": "Ran#", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "RanInt", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "Ran#",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "RanInt",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_EXP",
@@ -638,10 +1086,23 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-x10x",
       "top_legends": [
-        { "text": "π", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "e", "italic_serif": true, "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "π",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "e",
+          "italic_serif": true,
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     },
     {
       "key_id": "KEY_ANS",
@@ -652,10 +1113,23 @@
       "keycap_style": "numeric_silver_white",
       "face_label": "Ans",
       "top_legends": [
-        { "text": "%", "align": "left", "ink": "ink_shift_yellow" },
-        { "text": "PreAns", "align": "right", "ink": "ink_alpha_pink_red" }
+        {
+          "text": "%",
+          "align": "left",
+          "ink": "ink_shift_yellow"
+        },
+        {
+          "text": "PreAns",
+          "align": "right",
+          "ink": "ink_alpha_pink_red"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ],
+      "face_svg_glyph_id": "glyph-ans"
     },
     {
       "key_id": "KEY_EQ",
@@ -667,9 +1141,17 @@
       "keycap_style": "numeric_silver_white",
       "face_svg_glyph_id": "glyph-eq",
       "top_legends": [
-        { "svg_glyph_id": "glyph-approx", "align": "center", "ink": "ink_shift_yellow" }
+        {
+          "svg_glyph_id": "glyph-approx",
+          "align": "center",
+          "ink": "ink_shift_yellow"
+        }
       ],
-      "verified_against": ["z5-numeric-pad.png", "keymap.json", "fx-580VNX_VI.pdf"]
+      "verified_against": [
+        "z5-numeric-pad.png",
+        "keymap.json",
+        "fx-580VNX_VI.pdf"
+      ]
     }
   ]
 }

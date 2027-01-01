@@ -6,36 +6,34 @@
   - [DES-003-2027-01-01-hires-emulator-ui-fidelity-upgrade.md](file:///home/antigravity/ducquanghuy51-art/casio-emulator/docs/design/DES-003-2027-01-01-hires-emulator-ui-fidelity-upgrade.md) (v1.1 — Hybrid Signature Architecture)
   - [PLAN-003-2027-01-01-hires-ui-refinement-roadmap.md](file:///home/antigravity/ducquanghuy51-art/casio-emulator/docs/plans/PLAN-003-2027-01-01-hires-ui-refinement-roadmap.md) (v1.1 — 5 bước `R1 → R5` có cổng duyệt mắt `OK`)
 - **Báo cáo trước đó:** [REV-004-2027-01-01-authentic-ui-visual-diff-audit.md](file:///home/antigravity/ducquanghuy51-art/casio-emulator/docs/reviews/REV-004-2027-01-01-authentic-ui-visual-diff-audit.md)
-- **Trạng thái kết luận:** **PASS — 12/12 GATE ĐẠT 100% (GO CHO ĐÓNG GÓI ĐA NỀN TẢNG FLUTTER / TAURI V2 / WEB)**
+- **Trạng thái kết luận:** **PASS — 13/13 GATE ĐẠT 100% (`G1–G7` + `V1–V6`, GO CHO ĐÓNG GÓI ĐA NỀN TẢNG FLUTTER / TAURI V2 / WEB)**
 
 ---
 
-## 1. Xác Minh Tuân Thủ Yêu Cầu Kiến Trúc Hybrid Signature Đã Chốt Với Người Dùng
+## 1. Xác Minh Tuân Thủ Yêu Cầu Kiến Trúc Hybrid Signature & Khắc Phục Đè Chữ Đa Hệ Điều Hành
 
 | Hạng mục | Yêu cầu khóa từ người dùng | Trạng thái kiểm định thực tế |
 | --- | --- | --- |
 | **Nền mặt máy & vỏ ngoài** | **Giữ nguyên 100% như hiện tại** | **PASS** — Giữ nguyên nền vân Y-hex carbon (`#2B2B2D`, `pattern-carbon-y`), vỏ ngoài trắng ngọc trai (`#ECEBEC` / `#D5D4D7`), chữ `fx-580VN X`, khung LCD 3D (`0 px` dịch chuyển). |
-| **4 nút D-Pad (Lên/Xuống/Trái/Phải)** | **Giữ nguyên 100% như hiện tại** | **PASS** — Giữ nguyên hình khối thoi bo góc, 4 cánh kim loại chrome, rãnh `46.2°` và tâm tối (`0 byte` thay đổi trong khối D-Pad của `faceplate-renderer.js`). |
-| **4 nút tròn (`SHIFT`, `ALPHA`, `MENU`, `ON`)** | **Giữ nguyên 100% như hiện tại** | **PASS** — Giữ nguyên đường kính `20.0 px` và hiệu ứng dome kim loại tia nắng 3D (`0 byte` thay đổi trong khối nút tròn). |
-| **Bước R1 (Z1 & Z2 + Mực in)** | Đã được người dùng duyệt `OK` | **PASS** — Nâng `CLASSWIZ` sang `#F9758A`, kính STN `#D7E3D7`, 5 lớp mực rực (`#FFFFFF`, `#F4DF6A`, `#EB838C`, `#589CE3`, `#9A86E9`), vẽ mới 1:1 icon LCD `#lcd-ind-math` (`√□` + **bút chì chéo**) và ô `[D]` viền đậm. |
-| **Bước R2 (Z3 Nhãn & `OPTN/CALC/∫/x` + `Σ`/`∏`)** | Đã được người dùng duyệt `OK` | **PASS** — Nắp phím đen tuyền `#101010` nổi khối trên carbon, bổ sung đủ **2 ô chữ nhật rỗng cận trên–dưới** cho `#glyph-sum` (`Σ`) và `#glyph-prod` (`∏`), sắc nét `d/dx ■`, `SOLVE =`, `:`, `OPTN`, `CALC`, `∫□■`, `x`. |
-| **Bước R3 (Z4 18 Phím Khoa Học & Ngoặc `⌜A⌝`)** | Đã được người dùng duyệt `OK` | **PASS** — 18 phím khoa học đen tuyền `#101010`, tăng ~20% cỡ & độ đậm 5 lớp mực, ngoặc vòm hở chân `⌜A⌝..⌜F⌝` & `⌜∠⌝` thả sát viền phím có khoảng thở sạch (không chạm chữ), vẽ lại `° , ”` (`#glyph-dms`) dạng phẩy cong đậm chuẩn Casio. |
-| **Bước R4 (Z5 20 Phím Số & `DEL/AC #4275FF`)** | Đã được người dùng duyệt `OK` | **PASS** — 10 vector chữ số Casio vuông bo góc `0–9`, chấm tròn đậm `•`, `×10ˣ`, `Ans`, `DEL/AC` xanh coban tươi `#4275FF`, 18 phím số trắng sáng `#F0EBEF` chữ `#1C1D20`, nhãn `SHIFT`/`ALPHA` phía trên đậm rõ. |
-| **Bước R5 (Audit 12 Gate + Live Studio + Push)** | Đã được người dùng duyệt `OK` | **PASS** — Đủ 12/12 Gate PASS, Studio live WASM (`r5_final_hybrid_studio_live.html`) khởi chạy sạch và chạy lõi Rust WASM thực. |
+| **4 nút D-Pad (Lên/Xuống/Trái/Phải)** | **Giữ nguyên 100% như hiện tại** | **PASS** — Giữ nguyên hình khối thoi bo góc, 4 cánh kim loại chrome, rãnh `46.2°` và tâm tối. |
+| **4 nút tròn (`SHIFT`, `ALPHA`, `MENU`, `ON`)** | **Giữ nguyên 100% như hiện tại** | **PASS** — Giữ nguyên đường kính `20.0 px` và hiệu ứng dome kim loại tia nắng 3D. |
+| **Bước R1–R4 (Z1–Z5 Hybrid Signature)** | Đã duyệt từng vùng & phản hồi thực tế trên Windows/macOS | **PASS** — Nâng `CLASSWIZ` `#F9758A`, icon LCD `#lcd-ind-math` (`√□✎`), `Σ`/`∏` có 2 ô cận trên–dưới, 5 lớp mực rực, ngoặc vòm `⌜A⌝..⌜F⌝` & `⌜∠⌝`, `DEL/AC #4275FF`, 10 chữ số Casio vuông `0–9`. |
+| **Khắc phục triệt để 12 lỗi đè chữ & font đa OS (Gate V6)** | Phát hiện từ ảnh chụp thực tế của người dùng trên Windows/macOS (`Arial Black` ở `font-weight: 800`) | **PASS** — Xóa 100% `font-weight >= 800`; thêm 7 chữ vector hình học đồng nét chuẩn Casio (`#glyph-del`, `#glyph-ac`, `#glyph-ans`, `#glyph-optn`, `#glyph-calc`, `#glyph-sto`, `#glyph-eng`) + vector thuần `#glyph-x10x`; khóa `data-max-w` + `fitBoundedTexts()` cho mọi nhãn phụ; bỏ viền xám đôi quanh 22 phím đen; vẽ tức thời LCD `√□✎ [D]` ngay khi mount. |
 
 ---
 
-## 2. Bảng Bằng Chứng 12/12 Gate Kiểm Định Tự Động
+## 2. Bảng Bằng Chứng 13/13 Gate Kiểm Định Tự Động
 
-### A. 5 Gate Giao Diện & Nguồn Tham Chiếu (`npm run test:ui:visual` — EXIT 0)
+### A. 6 Gate Giao Diện, Chồng Ảnh & Chống Đè Chữ (`npm run test:ui:visual` — EXIT 0)
 
 | Gate | Tiêu chí | Kết quả đo thực tế (`2027-01-01`) | Trạng thái |
 | :---: | --- | --- | :---: |
 | **V1** | Khóa nguồn Ground Truth & kiểm SHA-256 trong `SOURCE-MANIFEST.json` | **56/56** tệp chính hãng + ảnh chụp Emulator Hi-Res khớp 100% SHA-256 (`verified_model = "fx-580VN X"`) | **PASS** |
 | **V2** | Đủ 5 ảnh cắt vùng `Z1–Z5` & `geometry.json` khóa 0 pin mặt trời | **5/5** vùng hợp lệ, `solar_panel: false` | **PASS** |
-| **V3** | Khớp 50/50 phím SSOT (`keymap.json`) & toàn bộ tham chiếu màu/SVG | **50/50** phím SSOT, **57/57** SVG symbols hợp lệ (tăng từ 56 lên 57 nhờ `#lcd-ind-math`), 0 liên kết gãy | **PASS** |
-| **V4** | Chồng ảnh toàn máy `visual-diff.mjs` so với `faceplate-ortho-raw.png` (`268×569` & `4×`) | **Global MAE `1×` = `24.72 / 255`** (`≤ 25.0` **PASS**), `4×` = `26.79 / 255` (`Z1=14.93, Z2=32.63, Z3=24.55, Z4=27.27, Z5=22.76`) | **PASS** |
+| **V3** | Khớp 50/50 phím SSOT (`keymap.json`) & toàn bộ tham chiếu màu/SVG | **50/50** phím SSOT, **64/64** SVG symbols hợp lệ (tăng lên 64 nhờ `#lcd-ind-math` + 7 chữ vector Casio), 0 liên kết gãy | **PASS** |
+| **V4** | Chồng ảnh toàn máy `visual-diff.mjs` so với `faceplate-ortho-raw.png` (`268×569` & `4×`) | **Global MAE `1×` = `24.24 / 255`** (`≤ 25.0` **PASS**), `4×` = `26.16 / 255` (`Z1=14.93, Z2=32.63, Z3=24.24, Z4=27.41, Z5=21.42`) | **PASS** |
 | **V5** | Khóa dòng máy `fx-580VN X` (cấm tuyệt đối thuật ngữ dòng khác) | **0** rò rỉ (`Spreadsheet`, `fx-991EX`, `fx-880BTG`, `fx-570VN`, `CATALOG`, `KEY_EXE`, `KEY_HOME`, `KEY_FORMAT`) | **PASS** |
+| **V6** | **Kiểm định chống đè chữ & an toàn font đa OS (`collision-audit.mjs`)** | **`0` `font-weight >= 800`**; **`29/29`** cặp nhãn kiểm tra `getBBox()` (min gap = **`4.01 px`**, giữ nguyên **`4.01 px`** dưới stress font Windows `+25%`); **`42/42`** mặt phím (min edge pad = **`3.39 px`**) | **PASS** |
 
 > *Ghi chú kỹ thuật về V4:* Việc nâng cấp 22 phím khoa học lên đen tuyền `#101010`, `DEL`/`AC` lên xanh coban sáng `#4275FF` và 5 lớp mực rực chuẩn phần mềm Emulator (chủ ý tăng độ rõ đọc hơn ảnh JPEG chụp thực tế vốn tối màu) chỉ làm tăng MAE RGB từ `22.19 → 24.72 / 255`, vẫn **nằm gọn dưới ngưỡng Gate V4 (`≤ 25.0`)** và giữ sai lệch hình học **`≤ 1.0 px`** trên cả 50 phím.
 

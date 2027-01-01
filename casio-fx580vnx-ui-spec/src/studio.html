@@ -221,6 +221,10 @@
         onKeyPress: (keyId) => handleKey(keyId, true),
       });
 
+      // Immediately paint authentic idle Calculate LCD (√□✎ [D]) so screen is NEVER blank while WASM boots
+      ui.renderLcd(null, { verifyRefScreen: "calc" });
+      renderDisplayFrame(presenterContent, null, lcdTokens, { verifyRefScreen: "calc" });
+
       function renderBothLcds(frame) {
         const opts = { menuCursorCode: MODE_CODES[menuCursorIdx] };
         ui.renderLcd(frame, opts);

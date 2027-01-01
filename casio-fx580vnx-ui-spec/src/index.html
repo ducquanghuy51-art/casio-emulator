@@ -56,10 +56,61 @@
       if (verifyMode) {
         const verifyScreen = params.get("screen") === "calc" ? "calc" : true;
         ui.renderLcd(null, { verifyRefScreen: verifyScreen });
+        if (params.get("audit") === "1") {
+          const svg = ui.svg;
+          const legendGroups = [];
+          for (const g of svg.querySelectorAll("g.key-legends[data-legends-for]")) {
+            const kid = g.getAttribute("data-legends-for");
+            const items = [];
+            for (const ch of g.children) {
+              const b = ch.getBBox();
+              items.push({
+                tag: ch.tagName.toLowerCase(),
+                text: ch.textContent || ch.getAttribute("href") || "",
+                maxW: ch.getAttribute("data-max-w") ? Number(ch.getAttribute("data-max-w")) : null,
+                weight: ch.getAttribute("font-weight") || null,
+                x: Number(b.x.toFixed(2)),
+                y: Number(b.y.toFixed(2)),
+                w: Number(b.width.toFixed(2)),
+                h: Number(b.height.toFixed(2)),
+              });
+            }
+            legendGroups.push({ keyId: kid, items });
+          }
+          const heavyWeights = [];
+          for (const t of svg.querySelectorAll("text")) {
+            const fw = Number(t.getAttribute("font-weight") || "0");
+            if (fw >= 800) heavyWeights.push({ text: t.textContent, weight: fw });
+          }
+          const facePadding = [];
+          for (const k of svg.querySelectorAll("g.casio-key[data-key-id]")) {
+            const kid = k.getAttribute("data-key-id");
+            const cap = k.querySelector("g.key-cap-group");
+            if (!cap || cap.children.length < 2) continue;
+            const labelNode = cap.children[cap.children.length - 1];
+            const tag = labelNode.tagName.toLowerCase();
+            if (tag !== "use" && tag !== "text") continue;
+            const bgBox = cap.children[0].getBBox();
+            const lb = labelNode.getBBox();
+            facePadding.push({
+              keyId: kid,
+              tag,
+              padLeft: Number((lb.x - bgBox.x).toFixed(2)),
+              padRight: Number(((bgBox.x + bgBox.width) - (lb.x + lb.width)).toFixed(2)),
+            });
+          }
+          const scriptOut = document.createElement("script");
+          scriptOut.id = "v6-collision-report";
+          scriptOut.type = "application/json";
+          scriptOut.textContent = JSON.stringify({ legendGroups, heavyWeights, facePadding });
+          document.body.append(scriptOut);
+        }
         window.__CASIO_VERIFY_READY__ = true;
         return;
       }
 
+      // Immediately paint authentic idle Calculate LCD (√□✎ [D]) so screen is never blank while WASM boots
+      ui.renderLcd(null, { verifyRefScreen: "calc" });
       statusPill.hidden = false;
       emu = await CasioEmulator.create({
         wasmUrl: new URL("../../packages/web-sdk/dist/casio_wasm.wasm", import.meta.url),

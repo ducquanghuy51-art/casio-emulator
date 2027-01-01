@@ -7,8 +7,8 @@
     1072,
     2276
   ],
-  "global_mae_1x": 24.72,
-  "global_mae_4x": 26.79,
+  "global_mae_1x": 24.24,
+  "global_mae_4x": 26.16,
   "zones": {
     "Z1": {
       "label": "Header & Top Bezel",
@@ -34,8 +34,8 @@
         188,
         281
       ],
-      "mae_1x": 24.55,
-      "mae_4x": 26.08
+      "mae_1x": 24.24,
+      "mae_4x": 25.96
     },
     "Z4": {
       "label": "Scientific Function Pad (6x3)",
@@ -43,8 +43,8 @@
         281,
         378
       ],
-      "mae_1x": 27.27,
-      "mae_4x": 30.97
+      "mae_1x": 27.41,
+      "mae_4x": 29.83
     },
     "Z5": {
       "label": "Numeric & Arithmetic Pad (5x4)",
@@ -52,8 +52,8 @@
         378,
         569
       ],
-      "mae_1x": 22.76,
-      "mae_4x": 25.28
+      "mae_1x": 21.42,
+      "mae_4x": 24.06
     }
   }
 }

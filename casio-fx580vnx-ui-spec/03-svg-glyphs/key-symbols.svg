@@ -113,24 +113,24 @@
     </symbol>
     <!-- Derivative legend d/dx [solid box] -->
     <symbol id="glyph-deriv" viewBox="0 0 36 22">
-      <text x="9.8" y="8.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-size="9.4" font-weight="800">d</text>
+      <text x="9.8" y="8.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-size="9.4" font-weight="700">d</text>
       <line x1="1.8" y1="10.4" x2="17.8" y2="10.4" stroke="currentColor" stroke-width="1.6"/>
       <text x="9.8" y="19.6" text-anchor="middle" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="9.6" font-weight="700">dx</text>
       <rect x="20.4" y="7.2" width="9.8" height="6.6" fill="currentColor" rx="0.5"/>
     </symbol>
-    <!-- Summation legend: upper hollow limit box + Sigma + lower hollow limit box + solid right box (verified 4x) -->
-    <symbol id="glyph-sum" viewBox="0 0 28 24">
-      <rect x="3.4" y="1.0" width="9.2" height="3.8" fill="none" stroke="currentColor" stroke-width="1.35"/>
-      <path d="M 12.6,6.8 H 3.8 L 8.6,12.0 L 3.8,17.2 H 12.6" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linejoin="miter" stroke-linecap="square"/>
-      <rect x="3.4" y="19.2" width="9.2" height="3.8" fill="none" stroke="currentColor" stroke-width="1.35"/>
-      <rect x="15.2" y="9.0" width="8.6" height="5.8" fill="currentColor" rx="0.4"/>
+    <!-- Summation legend: upper hollow limit box + Sigma + lower hollow limit box + solid right box -->
+    <symbol id="glyph-sum" viewBox="0 0 26 24">
+      <rect x="2.4" y="1.2" width="8.6" height="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <path d="M 11.0,6.8 H 2.8 L 7.4,12.0 L 2.8,17.2 H 11.0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="miter" stroke-linecap="square"/>
+      <rect x="2.4" y="19.2" width="8.6" height="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <rect x="13.8" y="9.2" width="7.4" height="5.4" fill="currentColor" rx="0.4"/>
     </symbol>
-    <!-- Product legend: upper hollow limit box + Pi + lower hollow limit box + solid right box (verified 4x) -->
-    <symbol id="glyph-prod" viewBox="0 0 28 24">
-      <rect x="3.2" y="1.0" width="9.4" height="3.8" fill="none" stroke="currentColor" stroke-width="1.35"/>
-      <path d="M 3.0,7.0 H 12.8 M 5.2,7.0 V 17.2 M 10.6,7.0 V 17.2" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="square"/>
-      <rect x="3.2" y="19.2" width="9.4" height="3.8" fill="none" stroke="currentColor" stroke-width="1.35"/>
-      <rect x="15.2" y="9.0" width="8.6" height="5.8" fill="currentColor" rx="0.4"/>
+    <!-- Product legend: upper hollow limit box + Pi + lower hollow limit box + solid right box -->
+    <symbol id="glyph-prod" viewBox="0 0 26 24">
+      <rect x="2.4" y="1.2" width="8.6" height="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <path d="M 2.2,7.0 H 11.2 M 4.2,7.0 V 17.2 M 9.2,7.0 V 17.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/>
+      <rect x="2.4" y="19.2" width="8.6" height="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <rect x="13.8" y="9.2" width="7.4" height="5.4" fill="currentColor" rx="0.4"/>
     </symbol>
 
     <!-- =======================================================================
@@ -156,25 +156,25 @@
     </symbol>
     <!-- Cube root SHIFT legend: 3 + radical + solid box -->
     <symbol id="glyph-cbrt" viewBox="0 0 28 18">
-      <text x="4.6" y="7.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-size="8.4" font-weight="800">3</text>
+      <text x="4.6" y="7.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-size="8.4" font-weight="700">3</text>
       <path d="M 3.2,10.6 L 6.4,10.6 L 9.6,16.0 L 13.4,3.8 L 25.4,3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="14.8" y="8.0" width="8.4" height="6.2" fill="currentColor" rx="0.4"/>
     </symbol>
     <!-- Recurring decimal ALPHA legend on √■: (■) -->
     <symbol id="glyph-recur" viewBox="0 0 24 16">
-      <text x="4.2" y="12.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-size="12.0" font-weight="800">(</text>
+      <text x="4.2" y="12.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-size="12.0" font-weight="700">(</text>
       <rect x="8.0" y="5.4" width="8.0" height="5.8" fill="currentColor" rx="0.4"/>
-      <text x="19.8" y="12.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-size="12.0" font-weight="800">)</text>
+      <text x="19.8" y="12.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-size="12.0" font-weight="700">)</text>
     </symbol>
     <!-- Square key: bold italic serif x^2 -->
     <symbol id="glyph-x2" viewBox="0 0 32 22">
       <text x="13.2" y="17.2" text-anchor="middle" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="19.0">x</text>
-      <text x="23.4" y="9.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10.8">2</text>
+      <text x="23.4" y="9.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="10.8">2</text>
     </symbol>
     <!-- Cube SHIFT legend: bold italic serif x^3 -->
     <symbol id="glyph-x3" viewBox="0 0 24 16">
       <text x="8.8" y="14.0" text-anchor="middle" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="14.0">x</text>
-      <text x="17.0" y="7.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="8.6">3</text>
+      <text x="17.0" y="7.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.6">3</text>
     </symbol>
     <!-- Power key: bold italic serif x^[solid box] -->
     <symbol id="glyph-xpow" viewBox="0 0 34 22">
@@ -182,20 +182,20 @@
       <rect x="20.6" y="3.6" width="8.0" height="6.8" fill="currentColor" rx="0.45"/>
     </symbol>
     <!-- nth root SHIFT legend: [solid index] sqrt [hollow radicand] -->
-    <symbol id="glyph-nthroot" viewBox="0 0 28 18">
-      <rect x="1.4" y="2.0" width="6.2" height="4.8" fill="currentColor" rx="0.35"/>
-      <path d="M 4.0,10.6 L 6.8,10.6 L 9.8,16.0 L 13.6,3.8 L 25.6,3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="15.4" y="7.8" width="8.0" height="6.2" fill="none" stroke="currentColor" stroke-width="1.55" rx="0.35"/>
+    <symbol id="glyph-nthroot" viewBox="0 0 26 18">
+      <rect x="1.2" y="2.2" width="5.4" height="4.4" fill="currentColor" rx="0.35"/>
+      <path d="M 3.6,10.6 L 6.2,10.6 L 9.0,15.8 L 12.6,4.0 L 22.8,4.0" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="14.2" y="8.0" width="7.2" height="5.8" fill="none" stroke="currentColor" stroke-width="1.45" rx="0.35"/>
     </symbol>
     <!-- Log arbitrary base key: bold log_[solid] [hollow tall] -->
     <symbol id="glyph-logbase" viewBox="0 0 42 22">
-      <text x="12.6" y="15.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="13.4" letter-spacing="-0.3">log</text>
+      <text x="12.6" y="15.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="13.4" letter-spacing="-0.3">log</text>
       <rect x="23.4" y="11.2" width="5.6" height="5.4" fill="currentColor" rx="0.35"/>
       <rect x="30.8" y="4.6" width="6.8" height="10.8" fill="none" stroke="currentColor" stroke-width="1.75" rx="0.4"/>
     </symbol>
     <!-- 10^x SHIFT legend -->
     <symbol id="glyph-10pow" viewBox="0 0 26 16">
-      <text x="8.6" y="14.0" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="11.6" letter-spacing="-0.4">10</text>
+      <text x="8.6" y="14.0" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="11.6" letter-spacing="-0.4">10</text>
       <rect x="16.4" y="2.6" width="6.6" height="5.0" fill="currentColor" rx="0.35"/>
     </symbol>
     <!-- e^x SHIFT legend -->
@@ -214,12 +214,12 @@
     <symbol id="glyph-xinv" viewBox="0 0 36 22">
       <text x="12.6" y="17.2" text-anchor="middle" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="18.8">x</text>
       <line x1="19.4" y1="8.2" x2="24.6" y2="8.2" stroke="currentColor" stroke-width="1.75"/>
-      <text x="28.6" y="10.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10.4">1</text>
+      <text x="28.6" y="10.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="10.4">1</text>
     </symbol>
     <!-- Factorial SHIFT legend: bold italic serif x! -->
     <symbol id="glyph-xfact" viewBox="0 0 24 16">
       <text x="9.0" y="14.0" text-anchor="middle" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="14.0">x</text>
-      <text x="16.4" y="13.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="12.2">!</text>
+      <text x="16.4" y="13.8" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="12.2">!</text>
     </symbol>
     <!-- Polar angle symbol ∠ -->
     <symbol id="glyph-angle" viewBox="0 0 18 16">
@@ -231,88 +231,160 @@
     </symbol>
     <!-- S<=>D key (bolder Casio ClassWiz sans + chunky double arrow) -->
     <symbol id="glyph-sd" viewBox="0 0 42 22">
-      <text x="7.4" y="16.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14.4">S</text>
+      <text x="7.4" y="16.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14.4">S</text>
       <path d="M 13.6,11.0 L 18.2,6.6 V 9.2 H 23.8 V 6.6 L 28.4,11.0 L 23.8,15.4 V 12.8 H 18.2 V 15.4 Z" fill="currentColor"/>
-      <text x="34.6" y="16.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14.4">D</text>
+      <text x="34.6" y="16.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14.4">D</text>
     </symbol>
     <!-- Mixed <-> Improper fraction SHIFT legend on S<=>D: a b/c <=> d/c -->
     <symbol id="glyph-mixed-toggle" viewBox="0 0 44 18">
-      <text x="4.4" y="12.6" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="9.4">a</text>
-      <text x="12.5" y="7.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="7.8">b</text>
+      <text x="4.4" y="12.6" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="9.4">a</text>
+      <text x="12.5" y="7.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="7.8">b</text>
       <line x1="9.0" y1="8.8" x2="16.2" y2="8.8" stroke="currentColor" stroke-width="1.35"/>
-      <text x="12.5" y="16.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="7.8">c</text>
+      <text x="12.5" y="16.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="7.8">c</text>
       <path d="M 18.2,9.0 L 21.8,5.8 V 7.6 H 26.2 V 5.8 L 29.8,9.0 L 26.2,12.2 V 10.4 H 21.8 V 12.2 Z" fill="currentColor"/>
-      <text x="35.8" y="7.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="7.8">d</text>
+      <text x="35.8" y="7.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="7.8">d</text>
       <line x1="32.2" y1="8.8" x2="39.4" y2="8.8" stroke="currentColor" stroke-width="1.35"/>
-      <text x="35.8" y="16.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="7.8">c</text>
+      <text x="35.8" y="16.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="7.8">c</text>
     </symbol>
 
     <!-- =======================================================================
-         ZONE Z5: CASIO CLASSWIZ SQUARED-GEOMETRIC NUMERALS (0-9) & OPERATORS (DES-003 R4 matched to micro_z5_num.png)
+         ZONE Z5: CASIO CLASSWIZ SQUARED-GEOMETRIC NUMERALS (0-9), OPERATORS & WORD GLYPHS
+         100% OS-independent vector strokes (matching image_2.png — zero Arial Black fallback!)
          ======================================================================= -->
     <symbol id="glyph-num-0" viewBox="0 0 24 24">
-      <rect x="6.5" y="3.2" width="11.0" height="17.6" rx="2.7" ry="2.7" fill="none" stroke="currentColor" stroke-width="2.75"/>
+      <rect x="6.7" y="3.3" width="10.6" height="17.4" rx="2.8" ry="2.8" fill="none" stroke="currentColor" stroke-width="2.38"/>
     </symbol>
     <symbol id="glyph-num-1" viewBox="0 0 24 24">
-      <path d="M 8.6,4.8 L 12.6,3.4 V 20.8" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path d="M 8.6,4.2 H 12.6 V 20.6" fill="none" stroke="currentColor" stroke-width="2.38" stroke-linecap="square" stroke-linejoin="miter"/>
     </symbol>
     <symbol id="glyph-num-2" viewBox="0 0 24 24">
-      <path d="M 6.8,6.2 C 6.8,4.0 8.2,3.4 11.4,3.4 H 13.8 C 16.4,3.4 17.5,4.4 17.5,7.0 V 8.8 C 17.5,11.0 16.4,12.0 13.6,12.2 H 10.4 C 7.6,12.4 6.6,13.6 6.6,16.2 V 20.4 H 17.6" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="square" stroke-linejoin="round"/>
+      <path d="M 6.8,5.8 C 6.8,3.9 8.2,3.4 11.2,3.4 H 13.8 C 16.3,3.4 17.4,4.4 17.4,6.9 V 8.8 C 17.4,11.0 16.2,12.0 13.5,12.2 H 10.4 C 7.7,12.4 6.7,13.6 6.7,16.2 V 20.4 H 17.6" fill="none" stroke="currentColor" stroke-width="2.38" stroke-linecap="square" stroke-linejoin="round"/>
     </symbol>
     <symbol id="glyph-num-3" viewBox="0 0 24 24">
-      <path d="M 6.8,3.6 H 14.2 C 16.6,3.6 17.5,4.8 17.5,7.4 C 17.5,9.8 16.3,11.4 13.8,11.6 H 9.6 M 13.8,11.6 C 16.5,11.8 17.7,13.2 17.7,16.2 C 17.7,19.0 16.4,20.4 13.8,20.4 H 6.8" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="square" stroke-linejoin="round"/>
+      <path d="M 6.8,3.6 H 14.0 C 16.4,3.6 17.4,4.8 17.4,7.4 C 17.4,9.8 16.1,11.4 13.6,11.6 H 9.6 M 13.6,11.6 C 16.3,11.8 17.6,13.2 17.6,16.2 C 17.6,19.0 16.2,20.4 13.6,20.4 H 6.8" fill="none" stroke="currentColor" stroke-width="2.38" stroke-linecap="square" stroke-linejoin="round"/>
     </symbol>
     <symbol id="glyph-num-4" viewBox="0 0 24 24">
-      <path d="M 14.6,20.8 V 3.6 L 5.8,15.2 H 18.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path d="M 14.8,20.6 V 3.6 L 6.0,15.0 H 18.0" fill="none" stroke="currentColor" stroke-width="2.38" stroke-linecap="square" stroke-linejoin="miter"/>
     </symbol>
     <symbol id="glyph-num-5" viewBox="0 0 24 24">
-      <path d="M 17.0,3.6 H 7.4 L 7.2,11.0 H 14.2 C 16.6,11.0 17.6,12.4 17.6,15.6 C 17.6,19.0 16.4,20.4 13.6,20.4 H 7.0" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="square" stroke-linejoin="round"/>
+      <path d="M 16.8,3.6 H 7.5 L 7.3,11.0 H 14.0 C 16.4,11.0 17.5,12.4 17.5,15.6 C 17.5,19.0 16.2,20.4 13.5,20.4 H 7.0" fill="none" stroke="currentColor" stroke-width="2.38" stroke-linecap="square" stroke-linejoin="round"/>
     </symbol>
     <symbol id="glyph-num-6" viewBox="0 0 24 24">
-      <path d="M 16.8,3.6 H 10.4 C 7.8,3.6 6.6,4.9 6.6,7.8 V 17.0 C 6.6,19.4 7.9,20.4 10.6,20.4 H 13.8 C 16.4,20.4 17.6,19.2 17.6,16.2 C 17.6,12.8 16.4,11.4 13.6,11.4 H 6.8" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="square" stroke-linejoin="round"/>
+      <path d="M 16.6,3.6 H 10.4 C 7.8,3.6 6.7,4.9 6.7,7.8 V 17.0 C 6.7,19.4 8.0,20.4 10.6,20.4 H 13.6 C 16.2,20.4 17.5,19.2 17.5,16.2 C 17.5,12.8 16.2,11.4 13.5,11.4 H 6.9" fill="none" stroke="currentColor" stroke-width="2.38" stroke-linecap="square" stroke-linejoin="round"/>
     </symbol>
     <symbol id="glyph-num-7" viewBox="0 0 24 24">
-      <path d="M 6.4,3.8 H 17.6 L 10.2,20.8" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="square" stroke-linejoin="miter"/>
+      <path d="M 6.5,3.8 H 17.5 L 10.4,20.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"/>
     </symbol>
     <symbol id="glyph-num-8" viewBox="0 0 24 24">
-      <rect x="6.8" y="3.4" width="10.4" height="8.0" rx="2.2" ry="2.2" fill="none" stroke="currentColor" stroke-width="2.65"/>
-      <rect x="6.4" y="11.4" width="11.2" height="9.2" rx="2.5" ry="2.5" fill="none" stroke="currentColor" stroke-width="2.65"/>
+      <rect x="7.0" y="3.4" width="10.0" height="8.0" rx="2.3" ry="2.3" fill="none" stroke="currentColor" stroke-width="2.35"/>
+      <rect x="6.5" y="11.4" width="11.0" height="9.2" rx="2.6" ry="2.6" fill="none" stroke="currentColor" stroke-width="2.35"/>
     </symbol>
     <symbol id="glyph-num-9" viewBox="0 0 24 24">
-      <path d="M 7.2,20.4 H 13.6 C 16.2,20.4 17.4,19.1 17.4,16.2 V 7.0 C 17.4,4.6 16.1,3.6 13.4,3.6 H 10.2 C 7.6,3.6 6.4,4.8 6.4,7.8 C 6.4,11.2 7.6,12.6 10.4,12.6 H 17.2" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="square" stroke-linejoin="round"/>
+      <path d="M 7.4,20.4 H 13.6 C 16.2,20.4 17.3,19.1 17.3,16.2 V 7.0 C 17.3,4.6 16.0,3.6 13.4,3.6 H 10.4 C 7.8,3.6 6.5,4.8 6.5,7.8 C 6.5,11.2 7.8,12.6 10.5,12.6 H 17.1" fill="none" stroke="currentColor" stroke-width="2.38" stroke-linecap="square" stroke-linejoin="round"/>
     </symbol>
-    <!-- Centered heavy decimal dot -->
+    <!-- Centered heavy decimal dot (matched to image_2.png) -->
     <symbol id="glyph-dot" viewBox="0 0 24 24">
-      <circle cx="12.0" cy="12.2" r="3.1" fill="currentColor"/>
+      <circle cx="12.0" cy="12.2" r="3.45" fill="currentColor"/>
     </symbol>
-    <!-- Arithmetic operators: × ÷ + − = -->
+    <!-- Arithmetic operators: × ÷ + − = (uniform 2.38 stroke matching 0-9) -->
     <symbol id="glyph-mul" viewBox="0 0 24 24">
-      <path d="M 6.0,6.0 L 18.0,18.0 M 18.0,6.0 L 6.0,18.0" fill="none" stroke="currentColor" stroke-width="2.65" stroke-linecap="square"/>
+      <path d="M 6.2,6.2 L 17.8,17.8 M 17.8,6.2 L 6.2,17.8" fill="none" stroke="currentColor" stroke-width="2.38" stroke-linecap="square"/>
     </symbol>
     <symbol id="glyph-div" viewBox="0 0 24 24">
-      <line x1="4.6" y1="12.0" x2="19.4" y2="12.0" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/>
+      <line x1="4.8" y1="12.0" x2="19.2" y2="12.0" stroke="currentColor" stroke-width="2.38" stroke-linecap="square"/>
       <circle cx="12.0" cy="6.4" r="2.0" fill="currentColor"/>
       <circle cx="12.0" cy="17.6" r="2.0" fill="currentColor"/>
     </symbol>
     <symbol id="glyph-plus" viewBox="0 0 24 24">
-      <path d="M 12.0,4.6 V 19.4 M 4.6,12.0 H 19.4" fill="none" stroke="currentColor" stroke-width="2.65" stroke-linecap="square"/>
+      <path d="M 12.0,4.8 V 19.2 M 4.8,12.0 H 19.2" fill="none" stroke="currentColor" stroke-width="2.38" stroke-linecap="square"/>
     </symbol>
     <symbol id="glyph-minus" viewBox="0 0 24 24">
-      <line x1="4.8" y1="12.0" x2="19.2" y2="12.0" stroke="currentColor" stroke-width="2.65" stroke-linecap="square"/>
+      <line x1="5.0" y1="12.0" x2="19.0" y2="12.0" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/>
     </symbol>
     <symbol id="glyph-eq" viewBox="0 0 24 24">
-      <line x1="4.6" y1="9.0" x2="19.4" y2="9.0" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/>
-      <line x1="4.6" y1="15.0" x2="19.4" y2="15.0" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/>
+      <line x1="4.8" y1="9.1" x2="19.2" y2="9.1" stroke="currentColor" stroke-width="2.38" stroke-linecap="square"/>
+      <line x1="4.8" y1="14.9" x2="19.2" y2="14.9" stroke="currentColor" stroke-width="2.38" stroke-linecap="square"/>
     </symbol>
-    <!-- Scientific notation ×10^x key -->
+    <!-- Scientific notation ×10^x key (pure vector geometric 10 + italic x — zero Arial Black bloat!) -->
     <symbol id="glyph-x10x" viewBox="0 0 42 24">
-      <path d="M 4.0,11.2 L 10.2,17.4 M 10.2,11.2 L 4.0,17.4" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="square"/>
-      <text x="20.6" y="18.2" text-anchor="middle" fill="currentColor" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14.8" letter-spacing="-0.6">10</text>
-      <text x="34.0" y="9.8" text-anchor="middle" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="12.8">x</text>
+      <path d="M 3.6,11.6 L 9.4,17.4 M 9.4,11.6 L 3.6,17.4" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="square"/>
+      <path d="M 12.8,7.6 H 15.8 V 18.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+      <rect x="20.2" y="7.1" width="7.2" height="11.3" rx="2.1" ry="2.1" fill="none" stroke="currentColor" stroke-width="2.15"/>
+      <text x="34.4" y="10.2" text-anchor="middle" fill="currentColor" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="12.2">x</text>
     </symbol>
     <!-- Approximate equals ≈ SHIFT legend above = -->
     <symbol id="glyph-approx" viewBox="0 0 22 14">
-      <path d="M 2.6,5.2 C 5.0,2.5 8.4,2.5 11.0,4.8 C 13.6,7.1 17.0,7.1 19.4,4.4 M 2.6,10.0 C 5.0,7.3 8.4,7.3 11.0,9.6 C 13.6,11.9 17.0,11.9 19.4,9.2" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round"/>
+      <path d="M 2.8,5.2 C 5.0,2.7 8.4,2.7 11.0,4.8 C 13.6,6.9 17.0,6.9 19.2,4.4 M 2.8,9.8 C 5.0,7.3 8.4,7.3 11.0,9.4 C 13.6,11.5 17.0,11.5 19.2,9.0" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- =======================================================================
+         CASIO CLASSWIZ SQUARED-GEOMETRIC VECTOR WORD GLYPHS
+         Matched 1:1 to image_2.png — identical sleek stroke language to 0-9 across ALL OSes!
+         ======================================================================= -->
+    <!-- DEL (blue key) -->
+    <symbol id="glyph-del" viewBox="0 0 46 22">
+      <!-- D -->
+      <path d="M 4.5,3.2 H 10.6 C 13.4,3.2 14.8,4.7 14.8,7.6 V 14.4 C 14.8,17.3 13.4,18.8 10.6,18.8 H 4.5 Z" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round"/>
+      <!-- E -->
+      <path d="M 28.4,3.2 H 19.2 V 18.8 H 28.6 M 19.2,10.8 H 26.8" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="square" stroke-linejoin="miter"/>
+      <!-- L -->
+      <path d="M 33.4,3.2 V 18.8 H 42.2" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="square" stroke-linejoin="miter"/>
+    </symbol>
+    <!-- AC (blue key) -->
+    <symbol id="glyph-ac" viewBox="0 0 38 22">
+      <!-- A -->
+      <path d="M 4.2,18.8 L 10.2,3.2 H 11.2 L 17.2,18.8 M 6.4,14.2 H 15.0" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="square" stroke-linejoin="miter"/>
+      <!-- C -->
+      <path d="M 33.6,6.0 C 33.6,4.0 32.3,3.2 29.6,3.2 H 26.2 C 23.4,3.2 22.0,4.7 22.0,7.6 V 14.4 C 22.0,17.3 23.4,18.8 26.2,18.8 H 29.6 C 32.3,18.8 33.6,18.0 33.6,16.0" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="square" stroke-linejoin="round"/>
+    </symbol>
+    <!-- Ans (silver key) -->
+    <symbol id="glyph-ans" viewBox="0 0 46 22">
+      <!-- A -->
+      <path d="M 3.4,18.8 L 9.2,3.2 H 10.2 L 16.0,18.8 M 5.5,14.2 H 13.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" stroke-linejoin="miter"/>
+      <!-- n -->
+      <path d="M 20.0,18.8 V 8.0 H 25.8 C 27.6,8.0 28.6,9.0 28.6,11.0 V 18.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" stroke-linejoin="round"/>
+      <!-- s -->
+      <path d="M 41.6,9.6 C 41.6,8.4 40.6,8.0 38.6,8.0 H 35.6 C 33.8,8.0 33.0,8.8 33.0,10.2 V 11.0 C 33.0,12.3 33.8,13.0 35.6,13.2 H 39.2 C 41.0,13.4 41.8,14.2 41.8,15.8 V 16.4 C 41.8,18.0 40.8,18.8 38.8,18.8 H 35.4 C 33.6,18.8 32.8,18.2 32.8,17.0" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="round"/>
+    </symbol>
+    <!-- OPTN (black key, sleek condensed Casio geometric) -->
+    <symbol id="glyph-optn" viewBox="0 0 50 20">
+      <!-- O -->
+      <rect x="2.6" y="3.2" width="8.6" height="13.6" rx="2.4" ry="2.4" fill="none" stroke="currentColor" stroke-width="2.1"/>
+      <!-- P -->
+      <path d="M 15.2,16.8 V 3.2 H 20.6 C 22.6,3.2 23.6,4.2 23.6,6.4 V 7.8 C 23.6,9.8 22.6,10.8 20.6,10.8 H 15.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="round"/>
+      <!-- T -->
+      <path d="M 26.4,3.2 H 35.4 M 30.9,3.2 V 16.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/>
+      <!-- N -->
+      <path d="M 38.6,16.8 V 3.2 H 39.4 L 46.6,16.8 H 47.4 V 3.2" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="square" stroke-linejoin="miter"/>
+    </symbol>
+    <!-- CALC (black key, sleek condensed Casio geometric) -->
+    <symbol id="glyph-calc" viewBox="0 0 50 20">
+      <!-- C -->
+      <path d="M 11.4,5.4 C 11.4,3.8 10.4,3.2 8.4,3.2 H 6.2 C 4.0,3.2 3.0,4.3 3.0,6.6 V 13.4 C 3.0,15.7 4.0,16.8 6.2,16.8 H 8.4 C 10.4,16.8 11.4,16.2 11.4,14.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="round"/>
+      <!-- A -->
+      <path d="M 14.4,16.8 L 18.8,3.2 H 19.6 L 24.0,16.8 M 16.0,12.8 H 22.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter"/>
+      <!-- L -->
+      <path d="M 27.6,3.2 V 16.8 H 35.0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter"/>
+      <!-- C -->
+      <path d="M 46.8,5.4 C 46.8,3.8 45.8,3.2 43.8,3.2 H 41.6 C 39.4,3.2 38.4,4.3 38.4,6.6 V 13.4 C 38.4,15.7 39.4,16.8 41.6,16.8 H 43.8 C 45.8,16.8 46.8,16.2 46.8,14.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="round"/>
+    </symbol>
+    <!-- STO (black key, sleek condensed Casio geometric) -->
+    <symbol id="glyph-sto" viewBox="0 0 42 20">
+      <!-- S -->
+      <path d="M 12.6,5.2 C 12.6,3.8 11.6,3.2 9.6,3.2 H 6.6 C 4.6,3.2 3.6,4.0 3.6,5.8 V 7.0 C 3.6,8.6 4.6,9.4 6.8,9.6 H 9.8 C 11.8,9.8 12.8,10.8 12.8,12.8 V 14.0 C 12.8,15.8 11.8,16.8 9.6,16.8 H 6.4 C 4.4,16.8 3.4,16.0 3.4,14.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="round"/>
+      <!-- T -->
+      <path d="M 16.0,3.2 H 25.4 M 20.7,3.2 V 16.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/>
+      <!-- O -->
+      <rect x="28.6" y="3.2" width="9.4" height="13.6" rx="2.5" ry="2.5" fill="none" stroke="currentColor" stroke-width="2.1"/>
+    </symbol>
+    <!-- ENG (black key, sleek condensed Casio geometric) -->
+    <symbol id="glyph-eng" viewBox="0 0 44 20">
+      <!-- E -->
+      <path d="M 11.4,3.2 H 3.8 V 16.8 H 11.6 M 3.8,9.8 H 10.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/>
+      <!-- N -->
+      <path d="M 15.8,16.8 V 3.2 H 16.6 L 24.0,16.8 H 24.8 V 3.2" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="square" stroke-linejoin="miter"/>
+      <!-- G -->
+      <path d="M 39.4,5.4 C 39.4,3.8 38.4,3.2 36.2,3.2 H 33.4 C 31.0,3.2 29.8,4.4 29.8,6.8 V 13.2 C 29.8,15.6 31.0,16.8 33.4,16.8 H 36.4 C 38.4,16.8 39.6,15.8 39.6,13.8 V 10.4 H 35.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="round"/>
     </symbol>
   </defs>
 </svg>
