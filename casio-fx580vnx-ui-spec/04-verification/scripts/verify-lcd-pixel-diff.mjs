@@ -993,6 +993,14 @@ const GATE_L5_MODES_AND_GRIDS = [
     screen: "ListMenu", canGoBack: true,
     rows: ["1:ax⁴+bx³+•••+e>0", "2:ax⁴+bx³+•••+e<0", "3:ax⁴+bx³+•••+e≥0", "4:ax⁴+bx³+•••+e≤0"],
   }],
+  ["modes-and-editors/88-ratio-result-x-4.png", {
+    screen: "EquationResult", indicators: ["IND_MATH", "IND_DEG"],
+    headerLines: [{ text: "X=", x: 0, y: 0 }], display: "4",
+  }],
+  ["modes-and-editors/89-matrix-result-matans-2x2.png", {
+    screen: "MatrixAns", title: "MatAns=", indicators: ["IND_DEG"],
+    cells: [["2", "4"], ["6", "8"]], activeRow: 0, activeCol: 0, activeValue: "2",
+  }],
 ];
 
 function main() {
@@ -1058,8 +1066,8 @@ function main() {
   // --- Gate L4: 59 Calc, 2D Math, Overflow, Cursors, SOLVE/CALC, DMS, Mixed Frac, Eng Symbol ---
   failures += runFullFrameSuite("Gate L4 (59/59 Calc/2D Math/Overflow/Cursors/SOLVE/CALC 582x219)", GATE_L4_CALC_AND_2D_MATH, atlas);
 
-  // --- Gate L5: 44 Grids, Matrix, Vector, Stat, Table, Ratio, Dist, Base-N, Verify, Complex, Simul, Poly, Ineq ---
-  failures += runFullFrameSuite("Gate L5 (44/44 All 12 Modes Grids/Tables/Eqn/Ineq 582x219)", GATE_L5_MODES_AND_GRIDS, atlas);
+  // --- Gate L5: 46 Grids, Matrix/MatAns, Vector/VctAns, Stat, Table, Ratio, Dist, Base-N, Verify, Complex, Simul, Poly, Ineq ---
+  failures += runFullFrameSuite("Gate L5 (46/46 All 12 Modes Grids/Tables/Eqn/Ineq 582x219)", GATE_L5_MODES_AND_GRIDS, atlas);
 
   const totalFullFrames =
     menuCases.length +
@@ -1068,7 +1076,7 @@ function main() {
     GATE_L3B_ERRORS_OPTN_DIALOGS.length +
     GATE_L4_CALC_AND_2D_MATH.length +
     GATE_L5_MODES_AND_GRIDS.length;
-  console.log(`[${failures === 0 ? "PASS" : "FAIL"}] TOTAL M-LCD-4 COVERAGE: ${totalFullFrames} full 582x219 screens + ${l1Count} top-bars verified (failures=${failures})`);
+  console.log(`[${failures === 0 ? "PASS" : "FAIL"}] TOTAL LCD PIXEL-EXACT COVERAGE: ${totalFullFrames} full 582x219 screens + ${l1Count} top-bars verified (failures=${failures})`);
 
   if (failures > 0) process.exit(1);
 }

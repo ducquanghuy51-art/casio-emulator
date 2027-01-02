@@ -8,7 +8,7 @@
     "model": "casio-fx580vnx",
     "backend": "casio-fx580vnx/backend/rust-wasm-v1",
     "faceplate": "casio-fx580vnx/faceplate/hybrid-signature",
-    "lcd": "casio-fx580vnx/lcd/stn-math2d-svg",
+    "lcd": "casio-fx580vnx/lcd/stn-pixel-exact-192x63",
     "shell": "shell/desktop-studio"
   },
   "include": {
@@ -22,6 +22,7 @@
       "casio-fx580vnx/faceplate/emulator-clean"
     ],
     "lcds": [
+      "casio-fx580vnx/lcd/stn-pixel-exact-192x63",
       "casio-fx580vnx/lcd/stn-classic-192x63",
       "casio-fx580vnx/lcd/stn-math2d-svg",
       "casio-fx580vnx/lcd/high-contrast-oled"

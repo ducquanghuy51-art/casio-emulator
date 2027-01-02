@@ -37,7 +37,7 @@
     "extract:lcd:assets": "python3 casio-fx580vnx-ui-spec/04-verification/scripts/extract-lcd-assets.py",
     "test:ui:lcd": "node casio-fx580vnx-ui-spec/04-verification/scripts/verify-lcd-pixel-diff.mjs",
     "test:ui:collision": "node casio-fx580vnx-ui-spec/04-verification/scripts/collision-audit.mjs",
-    "test:ui:visual": "node casio-fx580vnx-ui-spec/04-verification/scripts/visual-diff.mjs && npm run test:ui:integrity && npm run test:ui:collision",
+    "test:ui:visual": "node casio-fx580vnx-ui-spec/04-verification/scripts/visual-diff.mjs && npm run test:ui:integrity && npm run test:ui:lcd && npm run test:ui:collision",
     "build:target": "node tools/build-target.mjs",
     "build:targets:all": "node tools/build-target.mjs --all",
     "test:platform:p1": "node scripts/audit-platform-manifests.mjs --require-non-empty",

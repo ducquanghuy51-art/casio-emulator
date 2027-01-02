@@ -1,7 +1,7 @@
 {
   "model": "Casio fx-580VN X",
   "schema_version": "1.0.0",
-  "updated_at": "2027-01-02T04:01:11.545392+00:00",
+  "updated_at": "2027-01-02T04:24:38.191664+00:00",
   "capture_format": {
     "image_dimensions_px": {
       "width": 582,
@@ -3756,7 +3756,7 @@
     },
     "modes_and_editors": {
       "description": "Mode-specific wizards, grid editors, OPTN menus, and results (Matrix, Vector, Statistics, Table, Equation, Inequality, Verify, Ratio, CALC/SOLVE)",
-      "count": 87,
+      "count": 89,
       "screens": [
         {
           "order": 1,
@@ -5133,6 +5133,37 @@
           "size_bytes": 4106,
           "sha256": "a2fdab062d3fc18f3871e42259a6c2c4f7b30c1a4be7f219e47dfe8ef722454a",
           "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 88,
+          "id": "88_ratio_result_x_4",
+          "token": "Ratio mode result",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG"
+          ],
+          "description": "Ratio mode result: X= 4",
+          "path": "00-official-sources/lcd-references/modes-and-editors/88-ratio-result-x-4.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3971,
+          "sha256": "413af268dbb5cc0b629c67dbd09f5cc2aca0d8c495728fb7964e2689d62c7558",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 89,
+          "id": "89_matrix_result_matans_2x2",
+          "token": "Matrix mode result",
+          "active_annunciators": [
+            "IND_DEG"
+          ],
+          "description": "Matrix mode result: MatAns= [[2, 4], [6, 8]]",
+          "path": "00-official-sources/lcd-references/modes-and-editors/89-matrix-result-matans-2x2.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3809,
+          "sha256": "502460cafa71438048ba479bbf828ab85d306e93663bb4fa06d2460468da0ec7",
+          "verified_dotmatrix_192x63_errors": 0
         }
       ]
     },
@@ -5809,9 +5840,9 @@
   },
   "summary": {
     "root_directory": "casio-fx580vnx-ui-spec/00-official-sources/lcd-references/",
-    "tier_a_pixel_exact_3x_count": 253,
+    "tier_a_pixel_exact_3x_count": 255,
     "tier_b_manual_web_count": 51,
-    "total_lcd_reference_files": 304,
+    "total_lcd_reference_files": 306,
     "related_zone_crop": "casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png",
     "coverage_inventory_doc": "docs/lcd-reference-inventory.md"
   }

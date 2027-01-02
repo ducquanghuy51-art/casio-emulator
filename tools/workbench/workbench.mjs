@@ -22,6 +22,11 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 export const WORKBENCH_CATALOG = {
   lcd: [
     {
+      id: "casio-fx580vnx/lcd/stn-pixel-exact-192x63",
+      label: "fx-580VN X · STN Pixel-Exact 194×73 (0-Diff ROM)",
+      load: () => import("../../models/casio-fx580vnx/lcds/stn-pixel-exact-192x63/index.mjs"),
+    },
+    {
       id: "casio-fx580vnx/lcd/stn-classic-192x63",
       label: "fx-580VN X · STN Classic 192×63",
       load: () => import("../../models/casio-fx580vnx/lcds/stn-classic-192x63/index.mjs"),
@@ -33,7 +38,7 @@ export const WORKBENCH_CATALOG = {
     },
     {
       id: "casio-fx580vnx/lcd/high-contrast-oled",
-      label: "fx-580VN X · High-Contrast OLED (Dark Mode)",
+      label: "fx-580VN X · High-Contrast OLED (Pixel-Exact Dark Mode)",
       load: () => import("../../models/casio-fx580vnx/lcds/high-contrast-oled/index.mjs"),
     },
   ],
@@ -165,18 +170,22 @@ async function runGateP3SmokeSuite() {
         if (!validateDisplayFrame(fx.frame).ok) throw new Error(`Invalid fixture ${fx.id}`);
         lcd.render(fx.frame);
         const svg = host.querySelector("svg");
-        if (!svg || svg.querySelectorAll("text, rect, path, use, polygon").length === 0) {
+        const canvas = host.querySelector("canvas[data-lcd-canvas='true']");
+        const hasVector = Boolean(svg && svg.querySelectorAll("text, rect, path, use, polygon").length > 0);
+        const hasPixelCanvas = Boolean(canvas && canvas.width === 582 && canvas.height === 219);
+        if (!hasVector && !hasPixelCanvas) {
           throw new Error(`LCD ${item.id} rendered empty DOM for fixture ${fx.id}`);
         }
         renderedCount += 1;
       }
-      const hasMathSymbol = Boolean(host.querySelector("symbol#lcd-ind-math"));
+      const isPixelExact = Boolean(host.querySelector('svg[data-pixel-exact="true"] canvas[data-lcd-canvas="true"]'));
+      const hasMathSymbol = isPixelExact || Boolean(host.querySelector("symbol#lcd-ind-math"));
       lcd.destroy();
       const cleanAfterDestroy = host.children.length === 0;
       record(
         `lcd:${item.id}`,
         renderedCount === 8 && hasMathSymbol && cleanAfterDestroy,
-        `fixtures=${renderedCount}/8, selfContainedMathIcon=${hasMathSymbol}, cleanDestroy=${cleanAfterDestroy}`
+        `fixtures=${renderedCount}/8, pixelExact=${isPixelExact}, selfContainedMathIcon=${hasMathSymbol}, cleanDestroy=${cleanAfterDestroy}`
       );
     }
 

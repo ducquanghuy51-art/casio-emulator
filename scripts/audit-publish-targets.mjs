@@ -159,6 +159,7 @@ async function main() {
   // 2. Strict Tree-Shaking Audit
   const singleForbidden = [
     "emulator-clean",
+    "stn-pixel-exact-192x63",
     "stn-math2d-svg",
     "high-contrast-oled",
     "js-preview-v1",

@@ -26,6 +26,7 @@
     ],
     "lcds": [
       "casio-fx580vnx/lcd/stn-classic-192x63",
+      "casio-fx580vnx/lcd/stn-pixel-exact-192x63",
       "casio-fx580vnx/lcd/stn-math2d-svg",
       "casio-fx580vnx/lcd/high-contrast-oled"
     ]

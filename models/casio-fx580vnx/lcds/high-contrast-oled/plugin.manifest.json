@@ -3,10 +3,18 @@
   "id": "casio-fx580vnx/lcd/high-contrast-oled",
   "kind": "lcd",
   "modelId": "casio-fx580vnx",
-  "displayName": "High-Contrast OLED (Dark Night Mode · Luminous Cyan)",
-  "description": "High-contrast dark OLED display (#060A10 background, crisp #F0F9FF input & luminous #38BDF8 results, #FB7185 error alerts) built for night study and low-vision accessibility. 100% standalone.",
-  "version": "1.0.0",
+  "displayName": "High-Contrast OLED (Pixel-Exact Dark Mode · Luminous Cyan)",
+  "description": "Pixel-exact dark OLED Casio fx-580VN X display derived deterministically from the 194×73 hardware framebuffer (#060A10 substrate, luminous #38BDF8 cyan / amber / emerald themes). 100% standalone.",
+  "version": "1.1.0",
   "contractVersion": "1.0.0",
   "entry": "./index.mjs",
-  "capabilities": ["high-contrast", "dark-oled", "accessibility-aaa", "192x63", "presenter-ready"]
+  "capabilities": [
+    "high-contrast",
+    "dark-oled",
+    "pixel-exact-194x73",
+    "accessibility-aaa",
+    "192x63",
+    "light-dark-duality",
+    "presenter-ready"
+  ]
 }

@@ -3425,6 +3425,30 @@
       "verified_model": "fx-580VN X",
       "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
       "id": "lcd-ref-modes-and-editors-87-dist-normal-pd-result"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/88-ratio-result-x-4.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "413af268dbb5cc0b629c67dbd09f5cc2aca0d8c495728fb7964e2689d62c7558",
+      "size_bytes": 3971,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-88-ratio-result-x-4"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/89-matrix-result-matans-2x2.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "502460cafa71438048ba479bbf828ab85d306e93663bb4fa06d2460468da0ec7",
+      "size_bytes": 3809,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-89-matrix-result-matans-2x2"
     }
   ],
   "rejected_low_res_or_watermarked_candidates": [

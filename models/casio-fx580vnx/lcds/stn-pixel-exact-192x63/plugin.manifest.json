@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "casio-fx580vnx/lcd/stn-pixel-exact-192x63",
+  "kind": "lcd",
+  "modelId": "casio-fx580vnx",
+  "displayName": "STN Pixel-Exact 194×73 (Hardware ROM 0-Diff)",
+  "description": "Hardware-exact Casio fx-580VN X LCD plugin (194×73 logical grid = 9-row 17-electrode annunciator strip + 192×63 1-bit dot-matrix at 3× 582×219). Verified 0-pixel-diff across 194 official screens & all 12 modes, with deterministic Light/Dark theme switching.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": [
+    "stn-monochrome",
+    "pixel-exact-194x73",
+    "192x63",
+    "17-indicators-3x",
+    "12-mode-icons",
+    "math2d-box-tree",
+    "all-12-modes",
+    "light-dark-duality",
+    "presenter-ready"
+  ]
+}

@@ -47,6 +47,23 @@ const ENTRY_RE = /^\.\/.+\.m?js$/;
  * @property {number} [selectedIndex]
  * @property {string|null} [baseNRadix]
  * @property {Object|null} [math2d]
+ * @property {Object|null} [resultMath2d]
+ * @property {string} [ioFormat]
+ * @property {boolean} [cursorVisible]
+ * @property {boolean} [canGoBack]
+ * @property {number} [pageIndex]
+ * @property {number} [totalPages]
+ * @property {Array<any>} [rows]
+ * @property {Array<Array<string>>} [cells]
+ * @property {string[]} [headers]
+ * @property {string[]} [fields]
+ * @property {Array<any>} [coeffRows]
+ * @property {Array<any>} [headerLines]
+ * @property {Object|null} [solvePrompt]
+ * @property {Object|null} [calcPrompt]
+ * @property {Object|null} [solveResult]
+ * @property {string} [baseTag]
+ * @property {Array<string[]>} [binRows]
  */
 
 /**
