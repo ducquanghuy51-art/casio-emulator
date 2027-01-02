@@ -31,6 +31,19 @@ const POSTFIX_MARKS = new Set(["!", "%", "°", "◦", "′", "″"]);
 const INVISIBLE_TIMES = "\u2062";
 /** What key ×10ˣ types, drawn as a small ×10 two cells wide. */
 const EXPONENT_MARK = "ᴇ";
+/** The coefficient `a` in front of `cos(`, which is not `acos(`. */
+const COEFFICIENT_A = "ᴀ";
+
+/**
+ * Engine text with the symbols of the LCD: the imaginary unit in Complex, and the small triangle of
+ * ▸r∠θ and ▸a+b𝑖 (the large one is the overflow arrow).
+ */
+export function modeSymbols(text, mode) {
+  const line = String(text).replaceAll("▶", "▸");
+  if (mode !== "Complex") return line;
+  // `in` is part of a function name; CONV(mi▸km) is a unit
+  return line.replace(/CON(?:V|ST)\((?:[^()]|\([^()]*\))*\)|i(?!n)/g, (found) => (found === "i" ? "𝑖" : found));
+}
 
 const isDigit = (ch) => ch !== undefined && ch >= "0" && ch <= "9";
 const isNumberChar = (ch) => isDigit(ch) || ch === ".";
@@ -43,15 +56,22 @@ function readWord(chars, pos) {
   return WORDS.find((word) => rest.startsWith(word)) ?? chars[pos];
 }
 
-/** `CONST(c₀)` or `CONV(in▸cm)` at `pos`: one symbol named by its parentheses. */
+/** Names of statistical results, in upright letters: manual, pp. 127–136. */
+const STATISTIC = /^(?:[xy][\u0302\u0304][₁₂]?|[\u0177\u0233]|Σx²y|Σx[y²³⁴]?|Σy²?|[σs]²?[xy]|(?:min|max)\([xy]\)|Q[₁₃]|Med|▸t)/u;
+
+/** One symbol at `pos`: `CONST(c₀)` or `CONV(in▸cm)`, named by its parentheses, or a statistic. */
 function readNamedSymbol(chars, pos) {
+  if (chars[pos] === COEFFICIENT_A) return { label: "a", end: pos + 1 };
+  const statistic = chars.slice(pos, pos + 7).join("").match(STATISTIC);
+  if (statistic) return { label: statistic[0], end: pos + Array.from(statistic[0]).length };
   const name = chars.slice(pos).join("").match(/^(?:CONST|CONV)\(((?:[^()]|\([^()]*\))*)\)/);
   return name && { label: name[1], end: pos + Array.from(name[0]).length };
 }
 
 /**
  * Engine text -> characters with one meaning each: `E` after a number is the exponent mark, the
- * same letter after the invisible times sign a variable. Returns the cursor moved along.
+ * same letter after the invisible times sign a variable, `a` before that sign a coefficient. Returns
+ * the cursor moved along.
  */
 function readLine(line, cursorIndex) {
   const raw = Array.from(String(line ?? ""));
@@ -60,6 +80,7 @@ function readLine(line, cursorIndex) {
   raw.forEach((ch, i) => {
     if (ch === INVISIBLE_TIMES) {
       if (cursorIndex !== null && i < cursorIndex) cursor -= 1;
+      if (raw[i - 1] === "a") chars[chars.length - 1] = COEFFICIENT_A;
     } else {
       chars.push(ch === "E" && isNumberChar(raw[i - 1]) ? EXPONENT_MARK : ch);
     }
@@ -175,13 +196,26 @@ class LinearParser {
     return { kind: "text", start, end: this.pos, isNumber: true };
   }
 
+  /** `₍3₎`: digits that repeat, after a decimal point. */
+  parseRecurring() {
+    const start = this.pos;
+    const close = this.chars.indexOf("₎", start);
+    const hi = close < 0 ? this.chars.length : close;
+    const items = hi > start + 1 ? [{ kind: "text", start: start + 1, end: hi }] : [];
+    this.pos = close < 0 ? hi : close + 1;
+    return { kind: "recurring", start, end: this.pos, lo: start + 1, hi, items };
+  }
+
   parsePrimary() {
     const start = this.pos;
     const ch = this.chars[start];
 
     if (isNumberChar(ch)) {
       const number = this.parseNumber();
-      if (!this.isResult) return number;
+      if (!this.isResult) {
+        if (this.chars[this.pos] !== "₍") return number;
+        return { kind: "product", start, items: [number, this.parseRecurring()], end: this.pos };
+      }
       // MathO mixed number "2 1/3" and surd coefficient "3√2"
       const mixed = this.chars.slice(start).join("").match(/^\d+ (\d+)\/(\d+)/);
       if (mixed) {
@@ -200,6 +234,7 @@ class LinearParser {
       return number;
     }
     if (ch === "(") return this.parseGroup();
+    if (ch === "₍" && !this.isResult) return this.parseRecurring();
     if (ch === "√" || ch === "∛") return this.parseRoot();
     if (isLetter(ch)) return this.parseWord();
 
@@ -361,7 +396,13 @@ class Math2dEmitter {
         }
         return [this.group(item, compact)];
       case "product":
-        return item.items.flatMap((child) => this.node(child, compact));
+        return this.row(item.items, item.start, item.start, compact).items;
+      case "recurring":
+        return [
+          { type: "text", value: "₍", compact },
+          this.slot(item.items, item.lo, item.hi, compact),
+          { type: "text", value: "₎", compact },
+        ];
       case "postfix":
         return [
           ...(item.base ? this.node(item.base, compact) : []),
@@ -441,6 +482,9 @@ export function inputLineToMath2d(line, { cursorIndex = null, overwrite = false,
   return emitter.row(new LinearParser(chars, false).parseSequence(false), 0, chars.length);
 }
 
+/** Starts a new row in the text of LineI. */
+export const LINE_BREAK = "\n";
+
 /** Input line -> the text LineI writes, with the cursor as a cell index in it. */
 export function inputLineToCells(line, { cursorIndex = null } = {}) {
   const { chars, cursor } = readLine(line, cursorIndex);
@@ -456,16 +500,21 @@ export function inputLineToCells(line, { cursorIndex = null } = {}) {
     cells.push(...textCells(label));
     pos = symbol?.end ?? pos + (word?.length ?? (ch === "⁻" && chars[pos + 1] === "¹" ? 2 : 1));
     if (ch === "⁻" && !word && !symbol) cells.splice(-1, 1, "⁻¹");
+    if (ch === ":") cells.push(LINE_BREAK); // manual, p. 39
   }
   return { cells, cursor: cursor === null ? null : cursorCell ?? cells.length };
 }
+
+/** The engine writes minutes and seconds with plain quotes: 27-result-dms-1-30-0.png. */
+const resultMarks = (display) =>
+  String(display).replaceAll("'", "′").replaceAll('"', "″").replace(/([.,]\d*)\((\d+)\)/g, "$1₍$2₎");
 
 const SCIENTIFIC = /^(-?[\d.,]+)×10\^(-?\d+)$/;
 
 /** Result string -> one line of text, fractions as `1⌟7`: manual, pp. 28, 34. */
 export function resultToLine(display) {
   if (SCIENTIFIC.test(display)) return resultToMath2d(display);
-  const text = String(display).replace(/([.,]\d*)\((\d+)\)/g, "$1₍$2₎").replace(/[ /]/g, "⌟");
+  const text = resultMarks(display).replace(/[ /]/g, "⌟");
   return { type: "text", value: text.replace(/(^|[=(×])-/g, "$1−") };
 }
 
@@ -475,7 +524,7 @@ export function resultToMath2d(display) {
   if (scientific) {
     return { type: "sci_exp", mantissa: scientific[1].replace("-", "−"), exponent: scientific[2] };
   }
-  const chars = Array.from(String(display).replace(/([.,]\d*)\((\d+)\)/g, "$1₍$2₎"));
+  const chars = Array.from(resultMarks(display));
   return new Math2dEmitter(chars, { isResult: true }).row(
     new LinearParser(chars, true).parseSequence(false), 0, chars.length
   );

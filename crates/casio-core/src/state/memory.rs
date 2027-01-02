@@ -5,6 +5,7 @@
 //! Distribution list, Table functions `f(x)`/`g(x)`, calculation history, and Base-N state.
 
 use crate::kernel::dec24::Dec24;
+use crate::kernel::exact_surd::RealValue;
 use crate::modes::m06_statistics::StatType;
 use crate::types::{BaseNRadix, MatSlot, VarSlot, VctSlot};
 
@@ -90,6 +91,8 @@ pub struct VectorData {
 pub struct HistoryEntry {
     pub expression: String,
     pub result_display: String,
+    /// Real value of the result, for the keys that rewrite it.
+    pub value: Option<RealValue>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

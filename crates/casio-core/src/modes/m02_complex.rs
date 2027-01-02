@@ -286,7 +286,7 @@ fn format_complex_component(
     format_real(&RealValue::from_dec(v), setup)
 }
 
-fn format_rect_display(
+pub(crate) fn format_rect_display(
     val: ComplexVal,
     setup: &crate::state::SetupState,
 ) -> Result<String, CasioError> {
@@ -362,7 +362,8 @@ fn eval_node(
         | ExprNode::Mat { span, .. }
         | ExprNode::MatAns { span }
         | ExprNode::Vct { span, .. }
-        | ExprNode::VctAns { span } => Err(CasioError::with_span(
+        | ExprNode::VctAns { span }
+        | ExprNode::Stat { span, .. } => Err(CasioError::with_span(
             CasioErrorCode::SyntaxError,
             span.0,
             span.1,
@@ -402,7 +403,7 @@ fn eval_node(
                     let factor = Dec24::from_i128_exp(1, *exp10)?;
                     Ok(ComplexVal::from_real(r.mul(factor)?.check_casio_range()?))
                 }
-                PostfixOp::ToPolar | PostfixOp::ToRect => Err(CasioError::with_span(
+                PostfixOp::ToPolar | PostfixOp::ToRect | PostfixOp::StatEstimate(_) => Err(CasioError::with_span(
                     CasioErrorCode::SyntaxError,
                     span.0,
                     span.1,

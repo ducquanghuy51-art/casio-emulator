@@ -38,6 +38,8 @@ pub enum PostfixOp {
     EngPrefix(i32),
     ToPolar,
     ToRect,
+    /// `x̂`, `ŷ`, `x̂₁`, `x̂₂`, `▸t`.
+    StatEstimate(&'static str),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -99,6 +101,11 @@ pub enum ExprNode {
     VctAns {
         span: (usize, usize),
     },
+    /// Result of the statistical data.
+    Stat {
+        name: &'static str,
+        span: (usize, usize),
+    },
     Unary {
         op: UnaryOp,
         operand: ExprId,
@@ -145,6 +152,7 @@ impl ExprNode {
             | Self::MatAns { span }
             | Self::Vct { span, .. }
             | Self::VctAns { span }
+            | Self::Stat { span, .. }
             | Self::Unary { span, .. }
             | Self::Binary { span, .. }
             | Self::Postfix { span, .. }

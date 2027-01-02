@@ -321,6 +321,8 @@ fn calc_asks_for_each_variable() {
     press(&mut eng, "UP");
     assert_eq!(prompt(&eng), ("x", "3".into()));
     press(&mut eng, "DOWN 4 EQ");
+    assert_eq!(prompt(&eng), ("y", "4".into()), "the last value stays on the screen");
+    press(&mut eng, "EQ");
     assert_eq!(
         (eng.screen.clone(), eng.last_display.as_str()),
         (ScreenState::NormalInput, "7")

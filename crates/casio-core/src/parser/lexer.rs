@@ -9,13 +9,18 @@ use crate::types::{
 };
 
 pub fn tokenize(input: &str) -> Result<Vec<Token>, CasioError> {
-    let mut raw = scan_raw_tokens(input)?;
+    tokenize_in(input, false)
+}
+
+/// `statistics`: the names that only Statistics has are words too.
+pub fn tokenize_in(input: &str, statistics: bool) -> Result<Vec<Token>, CasioError> {
+    let mut raw = scan_raw_tokens(input, statistics)?;
     insert_implicit_multiplication(&mut raw);
     raw.push(Token::new(TokenKind::Eof, input.len(), input.len()));
     Ok(raw)
 }
 
-fn scan_raw_tokens(input: &str) -> Result<Vec<Token>, CasioError> {
+fn scan_raw_tokens(input: &str, statistics: bool) -> Result<Vec<Token>, CasioError> {
     let mut tokens: Vec<Token> = Vec::with_capacity(input.len() / 2 + 4);
     let chars: Vec<(usize, char)> = input.char_indices().collect();
     let mut i = 0usize;
@@ -27,11 +32,17 @@ fn scan_raw_tokens(input: &str) -> Result<Vec<Token>, CasioError> {
             continue;
         }
 
+        if statistics && let Some(token) = scan_statistics_word(&input[start..], start) {
+            i = advance_to_byte(&chars, i, token.end);
+            tokens.push(token);
+            continue;
+        }
+
         // 1. Numeric / SciLiteral / Recurring / Sexagesimal literal
         if ch.is_ascii_digit()
             || (ch == '.'
                 && i + 1 < chars.len()
-                && (chars[i + 1].1.is_ascii_digit() || chars[i + 1].1 == '('))
+                && (chars[i + 1].1.is_ascii_digit() || matches!(chars[i + 1].1, '(' | '₍')))
         {
             let (tok, next_i) = scan_number_or_special(input, &chars, i)?;
             tokens.push(tok);
@@ -318,50 +329,19 @@ fn scan_number_or_special(
         i += 1;
     }
 
-    // Check sexagesimal literal: `a°b'c"` (or `a°b′c″`)
-    if i < chars.len() && matches!(chars[i].1, '°' | '◦') {
-        let deg_end = chars[i].0;
-        let deg_str = input[start_byte..deg_end].to_string();
-        let after_deg = i + 1;
-        // Peek ahead: if followed by digits + `'`/`′`, scan full sexagesimal literal!
-        let mut j = after_deg;
-        while j < chars.len() && (chars[j].1.is_ascii_digit() || chars[j].1 == '.') {
-            j += 1;
+    // Sexagesimal literal: `a°b'c"`, or `a◦b◦c◦` as the `°'"` key types it. The seconds may be left out.
+    if let Some((min_end, min)) = sexagesimal_part(input, chars, i, &['°', '◦'], &['\'', '′', '◦']) {
+        let deg = input[start_byte..chars[i].0].to_string();
+        let (last, sec) = sexagesimal_part(input, chars, min_end, &['\'', '′', '◦'], &['"', '″', '◦'])
+            .unwrap_or_else(|| (min_end, "0".to_string()));
+        let end_byte = chars[last].0 + chars[last].1.len_utf8();
+        if let Some(&(at, c)) = chars.get(last + 1)
+            && (c.is_ascii_digit() || c == '.')
+        {
+            return Err(CasioError::with_span(CasioErrorCode::SyntaxError, at, at + 1));
         }
-        if j > after_deg && j < chars.len() && matches!(chars[j].1, '\'' | '′') {
-            let min_str = input[chars[after_deg].0..chars[j].0].to_string();
-            let after_min = j + 1;
-            let mut k = after_min;
-            while k < chars.len() && (chars[k].1.is_ascii_digit() || chars[k].1 == '.') {
-                k += 1;
-            }
-            let (sec_str, end_i, end_byte) =
-                if k > after_min && k < chars.len() && matches!(chars[k].1, '"' | '″') {
-                    (
-                        input[chars[after_min].0..chars[k].0].to_string(),
-                        k + 1,
-                        chars[k].0 + chars[k].1.len_utf8(),
-                    )
-                } else {
-                    (
-                        "0".to_string(),
-                        after_min,
-                        chars[j].0 + chars[j].1.len_utf8(),
-                    )
-                };
-            return Ok((
-                Token::new(
-                    TokenKind::Sexagesimal {
-                        deg: deg_str,
-                        min: min_str,
-                        sec: sec_str,
-                    },
-                    start_byte,
-                    end_byte,
-                ),
-                end_i,
-            ));
-        }
+        let kind = TokenKind::Sexagesimal { deg, min, sec };
+        return Ok((Token::new(kind, start_byte, end_byte), last + 1));
     }
 
     // Decimal fraction / recurring decimal `0.(3)` or `1.2(34)`
@@ -373,12 +353,12 @@ fn scan_number_or_special(
             i += 1;
         }
         // Check recurring `(...digits...)` immediately after `.` or fractional digits
-        if i < chars.len() && chars[i].1 == '(' {
+        if i < chars.len() && matches!(chars[i].1, '(' | '₍') {
             let mut r = i + 1;
             while r < chars.len() && chars[r].1.is_ascii_digit() {
                 r += 1;
             }
-            if r > i + 1 && r < chars.len() && chars[r].1 == ')' {
+            if r > i + 1 && r < chars.len() && matches!(chars[r].1, ')' | '₎') {
                 let int_part = input[start_byte..int_end].to_string();
                 let non_repeat = if frac_start_i < i {
                     input[chars[frac_start_i].0..chars[i].0].to_string()
@@ -386,7 +366,7 @@ fn scan_number_or_special(
                     String::new()
                 };
                 let repeat = input[chars[i + 1].0..chars[r].0].to_string();
-                let end_byte = chars[r].0 + 1;
+                let end_byte = chars[r].0 + chars[r].1.len_utf8();
                 return Ok((
                     Token::new(
                         TokenKind::Recurring {
@@ -440,6 +420,49 @@ fn scan_number_or_special(
         ),
         i,
     ))
+}
+
+/// Digits after the mark at `mark`, up to the next mark: where that one is, and the digits.
+fn sexagesimal_part(
+    input: &str,
+    chars: &[(usize, char)],
+    mark: usize,
+    opening: &[char],
+    closing: &[char],
+) -> Option<(usize, String)> {
+    chars.get(mark).filter(|(_, c)| opening.contains(c))?;
+    let rest = &chars[mark + 1..];
+    let len = rest.iter().take_while(|(_, c)| c.is_ascii_digit() || *c == '.').count();
+    let (end, _) = rest.get(len).filter(|(_, c)| len > 0 && closing.contains(c))?;
+    Some((mark + 1 + len, input[rest[0].0..*end].to_string()))
+}
+
+/// Names that `OPTN` types in Statistics, longest first where one starts like another.
+const STAT_VALUES: [&str; 30] = [
+    "min(x)", "max(x)", "min(y)", "max(y)", "Σx²y", "Σx²", "Σx³", "Σx⁴", "Σxy", "Σx", "Σy²", "Σy",
+    "σ²x", "σ²y", "σx", "σy", "s²x", "s²y", "sx", "sy", "x̄", "ȳ", "Med", "Q₁", "Q₃", "n", "a", "b",
+    "c", "r",
+];
+const STAT_ESTIMATES: [&str; 5] = ["x̂₁", "x̂₂", "x̂", "ŷ", "▸t"];
+const STAT_AREAS: [&str; 3] = ["P(", "Q(", "R("];
+/// Functions that start with the name of a coefficient.
+const NOT_A_COEFFICIENT: [&str; 7] = ["asin", "acos", "atan", "abs", "cos", "cbrt", "root"];
+
+fn scan_statistics_word(rest: &str, start: usize) -> Option<Token> {
+    let find = |names: &[&'static str]| {
+        names.iter().copied().find(|name| rest.starts_with(name))
+    };
+    let (kind, len) = if let Some(name) = find(&STAT_ESTIMATES) {
+        (TokenKind::StatEstimate(name), name.len())
+    } else if let Some(area) = find(&STAT_AREAS) {
+        (TokenKind::Func(area[..1].to_string()), 1)
+    } else if find(&NOT_A_COEFFICIENT).is_none() {
+        let name = find(&STAT_VALUES)?;
+        (TokenKind::Stat(name), name.len())
+    } else {
+        return None;
+    };
+    Some(Token::new(kind, start, start + len))
 }
 
 fn scan_identifier(
@@ -715,6 +738,8 @@ fn is_value_ending(kind: &TokenKind) -> bool {
             | TokenKind::MatAns
             | TokenKind::Vct(_)
             | TokenKind::VctAns
+            | TokenKind::Stat(_)
+            | TokenKind::StatEstimate(_)
             | TokenKind::RParen
             | TokenKind::Bang
             | TokenKind::Percent
@@ -743,6 +768,7 @@ fn is_implicit_mul_rhs_start(kind: &TokenKind) -> bool {
             | TokenKind::MatAns
             | TokenKind::Vct(_)
             | TokenKind::VctAns
+            | TokenKind::Stat(_)
             | TokenKind::Func(_)
     )
 }

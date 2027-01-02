@@ -1355,10 +1355,19 @@ fn view_json(view: &ScreenView) -> JsonValue {
             let vars = vars.iter().map(|(k, v)| ((*k).to_string(), text(v)));
             vec![("kind", text("recall")), ("vars", JsonValue::Object(vars.collect()))]
         }
-        ScreenView::Input { prefix, mode_label } => vec![
+        ScreenView::Input { prefix, mode_label, transcript } => vec![
             ("kind", text("input")),
             ("prefix", text(prefix)),
             ("modeLabel", JsonValue::Array(mode_label.iter().map(|l| text(l)).collect())),
+            (
+                "transcript",
+                JsonValue::Array(
+                    transcript
+                        .iter()
+                        .map(|(line, result)| JsonValue::Array(vec![text(line), text(result)]))
+                        .collect(),
+                ),
+            ),
         ],
         ScreenView::Prompt {
             expression,

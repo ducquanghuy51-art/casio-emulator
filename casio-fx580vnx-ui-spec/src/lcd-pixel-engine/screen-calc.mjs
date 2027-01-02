@@ -13,7 +13,7 @@
  */
 
 import { textCells } from "./framebuffer.mjs";
-import { resultToLine, resultToMath2d } from "./linear-math2d.mjs";
+import { LINE_BREAK, resultToLine, resultToMath2d } from "./linear-math2d.mjs";
 import { buildMathBox, findCursorX, paintBoxWithOverflow } from "./math2d-layout.mjs";
 import { invertRect } from "./small-text.mjs";
 
@@ -162,34 +162,58 @@ const LINE_HEIGHT = 14;
 const LINE_ROWS = 4;
 const LINE_CELLS = 17;
 
+/** Cells on rows of 17, and where the next one goes. A full row moves the next character down. */
+function wrapCells(cells) {
+  const rows = [[]];
+  const places = [];
+  const next = () => {
+    if (rows.at(-1).length === LINE_CELLS) rows.push([]);
+    return { row: rows.length - 1, col: rows.at(-1).length };
+  };
+  for (const cell of cells) {
+    places.push(next());
+    if (cell === LINE_BREAK) {
+      if (rows.at(-1).length > 0) rows.push([]);
+    } else {
+      rows.at(-1).push(cell);
+    }
+  }
+  places.push(next());
+  return { rows, places };
+}
+
 /**
  * LineI/LineO: text rows of 17 characters, then the results right below them, aligned to the right
  * edge (31-result-lineio-eng-left-123.png; manual, pp. 20, 65, 69).
  */
-function renderLinearScreen(fb, { cells, cursor, overwrite, results }, atlas) {
+function renderLinearScreen(fb, { cells, cursor, overwrite, results, transcript = [] }, atlas) {
   const font = atlas.fonts.primary;
-  // A full row moves the next character, and the results, down: manual, p. 64, ∫(1⌟𝑥²,1,5,1×10−7)
-  const rows = Math.floor(cells.length / LINE_CELLS) + 1;
-  const focus = cursor === null ? rows - 1 : Math.floor(cursor / LINE_CELLS);
-  const first = Math.max(0, focus - (LINE_ROWS - results.length) + 1);
-  const rowY = (row) => (row - first) * LINE_HEIGHT;
-  cells.forEach((cell, i) => {
-    const row = Math.floor(i / LINE_CELLS);
-    if (row >= first) fb.drawText((i % LINE_CELLS) * font.cellWidth, rowY(row), cell, font);
+  const above = transcript.flatMap((done) => [
+    ...wrapCells(done.cells).rows.map((row) => ({ cells: row })),
+    ...done.results,
+  ]);
+  const { rows, places } = wrapCells(cells);
+  const lines = [...above, ...rows.map((row) => ({ cells: row })), ...results];
+  const caret = cursor === null ? null : places[Math.min(cursor, cells.length)];
+  const last = caret ? above.length + caret.row : lines.length - 1;
+  const first = Math.max(0, last - LINE_ROWS + 1);
+  lines.slice(first, first + LINE_ROWS).forEach((line, i) => {
+    const y = i * LINE_HEIGHT;
+    if (line.cells) {
+      line.cells.forEach((cell, col) => fb.drawText(col * font.cellWidth, y, cell, font));
+      return;
+    }
+    fb.drawText(0, y, line.label, font);
+    const box = buildMathBox(resultToLine(line.value), atlas);
+    box.paint(fb, 192 - box.width, y);
   });
-  if (cursor !== null) {
-    const x = (cursor % LINE_CELLS) * font.cellWidth;
-    const y = rowY(focus);
+  if (caret) {
+    const x = caret.col * font.cellWidth;
+    const y = (last - first) * LINE_HEIGHT;
     // `_` in overwrite mode (05-lineio-1div2-underscore-cursor.png), a bar otherwise (manual, p. 20)
     if (overwrite) fb.fillRect(x + 1, y + 10, 10, 3, 1);
     else fb.fillRect(x, y, 3, 13, 1);
   }
-  results.forEach(({ label, value }, i) => {
-    const y = Math.min(rowY(rows), (LINE_ROWS - results.length) * LINE_HEIGHT) + i * LINE_HEIGHT;
-    fb.drawText(0, y, label, font);
-    const box = buildMathBox(resultToLine(value), atlas);
-    box.paint(fb, 192 - box.width, y);
-  });
 }
 
 export function renderCalcScreen(fb, frame, atlas) {

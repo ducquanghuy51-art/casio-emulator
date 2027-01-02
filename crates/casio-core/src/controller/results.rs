@@ -11,7 +11,7 @@ use crate::kernel::dec24::Dec24;
 use crate::kernel::exact_surd::RealValue;
 use crate::modes::m01_calculate::{SpecialOutput, eval_solve};
 use crate::modes::m02_complex::ComplexVal;
-use crate::modes::m06_statistics::{StatType, compute_one_var, compute_regression, cross_sums};
+use crate::modes::m06_statistics::{StatColumns, StatType, cross_sums};
 use crate::modes::m07_distribution::{
     DistType, binomial_cd, binomial_pd, inverse_normal, normal_cd, normal_pd, poisson_cd,
     poisson_pd,
@@ -531,20 +531,13 @@ impl CalcEngine {
         let Some(stat_type) = self.state.memory.stat_type else {
             return Ok(());
         };
-        let column = |field: fn(&(String, String, String)) -> &String| {
-            let rows = self.state.memory.stat_rows.iter();
-            rows.map(|row| Dec24::parse_str(field(row)))
-                .collect::<Result<Vec<_>, _>>()
-        };
-        let (xs, ys, fs) = (column(|r| &r.0)?, column(|r| &r.1)?, column(|r| &r.2)?);
-        let freq_on = self.state.setup.stat_freq;
-        let freq = freq_on.then_some(&fs[..]);
+        let data = StatColumns::read(&self.state)?;
 
         // Label on the screen, name in plain text (`None`: not in the short list), value
         let mut rows: Vec<(&'static str, Option<&str>, Option<Dec24>)> = Vec::new();
         let mut heading = None;
         if regression {
-            let fit = compute_regression(stat_type, &xs, &ys, freq, freq_on, None, None)?;
+            let fit = data.regression(stat_type, None, None)?;
             heading = STAT_TYPES
                 .iter()
                 .find(|(t, _)| *t == stat_type)
@@ -555,7 +548,7 @@ impl CalcEngine {
                 rows.extend(value.map(|v| (name, Some(name), Some(v))));
             }
         } else {
-            let x = compute_one_var(&xs, freq, freq_on)?;
+            let x = data.one_var(&data.xs)?;
             rows.extend([
                 ("x̄", Some("x̄"), Some(x.mean_x)),
                 ("Σx", None, Some(x.sum_x)),
@@ -575,8 +568,8 @@ impl CalcEngine {
                     ("max(x)", Some("max(x)"), Some(x.max_x)),
                 ]);
             } else {
-                let y = compute_one_var(&ys, freq, freq_on)?;
-                let [xy, x3, x2y, x4] = cross_sums(&xs, &ys, freq)?;
+                let y = data.one_var(&data.ys)?;
+                let [xy, x3, x2y, x4] = cross_sums(&data.xs, &data.ys, data.freqs.as_deref())?;
                 rows.extend([
                     ("ȳ", Some("ȳ"), Some(y.mean_x)),
                     ("Σy", None, Some(y.sum_x)),

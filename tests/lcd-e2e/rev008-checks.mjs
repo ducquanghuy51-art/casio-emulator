@@ -220,7 +220,7 @@ export const TASKS = {
   // ---- M3: editors, forms, results -----------------------------------------------------------
   "T3.1": [
     img("calc-results-and-errors/25-calc-var-prompt-x.png", "X PLUS ALPHA RPAREN CALC"),
-    img("calc-results-and-errors/19-calc-result-with-scroll-up.png", "X SQR MINUS X CALC 6 EQ"),
+    img("calc-results-and-errors/19-calc-result-with-scroll-up.png", "X SQR MINUS X CALC 6 EQ EQ"),
     img("calc-results-and-errors/16-solve-equation-input.png", "X SQR MINUS X ALPHA CALC 0"),
     img("calc-results-and-errors/17-solve-initial-value-prompt.png", "X SQR MINUS X ALPHA CALC 0 SHIFT CALC 5 EQ", "X SQR MINUS X ALPHA CALC 0 SHIFT CALC 5"),
     img("calc-results-and-errors/18-solve-result-lr-zero.png", "X SQR MINUS X ALPHA CALC 0 SHIFT CALC 5 EQ EQ"),
@@ -427,8 +427,8 @@ export const TASKS = {
   // ---- M5: operations and keys -----------------------------------------------------------------
   "T5.1": [
     img("calc-results-and-errors/27-result-dms-1-30-0.png", "1 DOT 5 EQ DMS"),
-    val("2°30′0″", "2 DMS 3 0 DMS 0 DMS EQ", "2°30′0″"),
-    val("2°20′30″ + 0°39′30″", "2 DMS 2 0 DMS 3 0 DMS PLUS 0 DMS 3 9 DMS 3 0 DMS EQ", "3°0′0″"),
+    val("2°30′0″", "2 DMS 3 0 DMS 0 DMS EQ", `2°30'0"`),
+    val("2°20′30″ + 0°39′30″", "2 DMS 2 0 DMS 3 0 DMS PLUS 0 DMS 3 9 DMS 3 0 DMS EQ", `3°0'0"`),
   ],
   "T5.2": [
     img("alpha-keys/11-alpha-recurring-block.png", "ALPHA SQRT"),
@@ -442,11 +442,12 @@ export const TASKS = {
     ind("Disp không sáng ở nghiệm phương trình", SIMUL, [], ["IND_DISP"]),
     ind("Disp không sáng ở bảng kết quả", "MENU 8 X EQ EQ 1 EQ 3 EQ 1 EQ EQ", [], ["IND_DISP"]),
   ],
+  // Manual, p. 75: `=` stores the last value, a second `=` calculates
   "T5.4": [
-    val("CALC với y=x², x=3", "ALPHA RPAREN ALPHA CALC X SQR CALC 3 EQ", "9"),
-    val("CALC lặp lại: = rồi x=4", "ALPHA RPAREN ALPHA CALC X SQR CALC 3 EQ EQ 4 EQ", "16"),
-    val("CALC lặp lại với x+1: = rồi x=6", "X PLUS 1 CALC 4 EQ EQ 6 EQ", "7"),
-    val("CALC trong Complex: x+i, x=2", "MENU 2 X PLUS ENG CALC 2 EQ", "2+i"),
+    val("CALC với y=x², x=3", "ALPHA RPAREN ALPHA CALC X SQR CALC 3 EQ EQ", "9"),
+    val("CALC lặp lại: = rồi x=4", "ALPHA RPAREN ALPHA CALC X SQR CALC 3 EQ EQ EQ 4 EQ EQ", "16"),
+    val("CALC lặp lại với x+1: = rồi x=6", "X PLUS 1 CALC 4 EQ EQ EQ 6 EQ EQ", "7"),
+    val("CALC trong Complex: x+i, x=2", "MENU 2 X PLUS ENG CALC 2 EQ EQ", "2+i"),
     val("M+ trong Complex", "MENU 2 5 MPLUS AC ALPHA MPLUS EQ", "5"),
     val("M− trong Complex", "MENU 2 5 SHIFT MPLUS AC ALPHA MPLUS EQ", "-5"),
   ],

@@ -18,7 +18,7 @@ import {
   IMAGE_HEIGHT_3X,
 } from "./framebuffer.mjs";
 import { resolveTheme } from "./themes.mjs";
-import { inputLineToCells, inputLineToMath2d, resultToMath2d } from "./linear-math2d.mjs";
+import { inputLineToCells, inputLineToMath2d, modeSymbols, resultToMath2d } from "./linear-math2d.mjs";
 import { renderDisplayFrameToFramebuffer } from "./index.mjs";
 import { frameFromView } from "./view-frames.mjs";
 
@@ -114,14 +114,8 @@ export function normalizePixelDisplayFrame(backendFrame) {
   if (screen === "NormalInput" || screen === "CalcScreen" || rawFrame.view?.kind === "input") {
     let inputLine = rawFrame.inputLine ?? "";
     let display = rawFrame.display ?? null;
-    if (rawFrame.mode === "Complex") {
-      inputLine = String(inputLine).replace(/\bi\b/g, "𝑖").replace(/([0-9+−\-×÷(])i\b/g, "$1𝑖");
-      if (typeof display === "string") {
-        display = display.replace(/\bi\b/g, "𝑖").replace(/([0-9+−\-×÷(])i\b/g, "$1𝑖");
-      }
-    }
-    // The small triangle of ▸r∠θ and ▸a+b𝑖; the large one is the overflow arrow
-    inputLine = String(inputLine).replaceAll("▶", "▸");
+    inputLine = modeSymbols(inputLine, rawFrame.mode);
+    if (typeof display === "string") display = modeSymbols(display, rawFrame.mode);
     // 73-verify-result-true.png
     if (rawFrame.mode === "Verify") display = { TRUE: "True", FALSE: "False" }[display] ?? display;
     // Fixed text before the expression (`f(𝑥)=`) moves the cursor of a LineI line
@@ -188,21 +182,30 @@ function buildLinearFields(frame, inputLine, display, prefix) {
     cursorIndex: frame.cursorIndex === undefined ? null : frame.cursorIndex + Array.from(prefix).length,
   });
   const showCursor = frame.cursorVisible ?? !frame.showingResult;
-  const text = resultText(frame, display);
-  // `r=` and `θ=` take a row each, with the value on the right: manual, pp. 43, 68–69
-  const pair = text.match(/^([r𝑥])=(.*),([θ𝑦])=(.*)$/u) ?? text.match(/^()(\d+),(R)=(\d+)$/);
+  // A line of statements has a result for each: manual, p. 39
+  const before = frame.showingResult ? (frame.outputLines ?? []).slice(0, -1) : [];
   return {
     linear: {
       cells: line.cells,
       cursor: showCursor ? line.cursor ?? line.cells.length : null,
       overwrite: Boolean(frame.overwrite),
-      results: pair
-        ? [{ label: pair[1], text: pair[2] }, { label: pair[3], text: pair[4] }].map(({ label, text: value }) => ({
-            label: label && `${label}=`, value,
-          }))
-        : text === "" ? [] : [{ label: "", value: text }],
+      results: [...before.map((text) => modeSymbols(text, frame.mode)), resultText(frame, display)].flatMap(resultRows),
+      // Statistics, manual, p. 130: the calculations before this one
+      transcript: (frame.view?.transcript ?? []).map(([expression, result]) => ({
+        cells: inputLineToCells(expression).cells,
+        results: resultRows(result),
+      })),
     },
   };
+}
+
+/** `r=` and `θ=` take a row each, with the value on the right: manual, pp. 43, 68–69 */
+function resultRows(text) {
+  const pair = text.match(/^([r𝑥])=(.*),([θ𝑦])=(.*)$/u) ?? text.match(/^()(\d+),(R)=(\d+)$/);
+  if (!pair) return text === "" ? [] : [{ label: "", value: text }];
+  return [[pair[1], pair[2]], [pair[3], pair[4]]].map(([label, value]) => ({
+    label: label && `${label}=`, value,
+  }));
 }
 
 /** MathI/MathO content arrives as linear text; supply the 2D trees unless the backend already did. */

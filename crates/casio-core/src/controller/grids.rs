@@ -7,14 +7,15 @@ use crate::controller::keymap::KeyAction;
 use crate::controller::menu_fsm::ScreenState;
 use crate::formatter::format_decimal;
 use crate::kernel::dec24::Dec24;
-use crate::modes::m01_calculate::{eval_calc, eval_single_expr};
+use crate::modes::m01_calculate::eval_single_expr;
+use crate::modes::m02_complex::eval_complex_expression;
 use crate::modes::m06_statistics::StatType;
 use crate::modes::m07_distribution::{DistType, MAX_DIST_LIST_LEN};
 use crate::modes::m08_table::{TableCell, eval_table_row_at};
 use crate::modes::m10_inequality::IneqOp;
 use crate::modes::m12_ratio::RatioType;
 use crate::parser::parser::{Statement, parse_program};
-use crate::state::{MachineState, MatrixData, VectorData};
+use crate::state::{MachineState, MatrixData, StoredScalar, VectorData};
 use crate::types::{
     CalcMode, CasioError, CasioErrorCode, CellsLayout, CellsView, LineSyntax, VarSlot,
 };
@@ -298,6 +299,7 @@ impl CalcEngine {
             match action {
                 // Calculation screen; the data stays and OPTN › Data brings the table back
                 KeyAction::Ac => {
+                    self.state.memory.clear_history();
                     self.editor.clear();
                     self.showing_result = false;
                     self.screen = ScreenState::NormalInput;
@@ -452,18 +454,18 @@ impl CalcEngine {
     pub(super) fn handle_calc_prompt(&mut self, mut screen: ScreenState, action: KeyAction) {
         let solving = matches!(screen, ScreenState::SolvePrompt { .. });
         let (ScreenState::CalcPrompt {
-            expression,
             vars,
             idx,
             values,
             cell_editor,
+            ..
         }
         | ScreenState::SolvePrompt {
-            equation: expression,
             vars,
             idx,
             values,
             cell_editor,
+            ..
         }) = &mut screen
         else {
             return;
@@ -476,15 +478,20 @@ impl CalcEngine {
                 return;
             }
             KeyAction::Execute if typed => {
-                match eval_cell(&mut self.state, cell_editor) {
-                    Ok(value) => values[*idx] = value,
+                let value = match eval_scalar(&mut self.state, cell_editor) {
+                    Ok(value) => value,
                     Err(e) => return self.fail_on(screen, e),
+                };
+                if solving {
+                    values[*idx] = value.re_string();
+                } else {
+                    self.state.memory.set_var(vars[*idx], value);
+                    values[*idx] = self.variable_text(vars[*idx]);
                 }
                 cell_editor.clear();
-                let was_last = *idx == last;
+                // `=` on the shown value of the last variable starts the calculation: manual, p. 75
                 *idx = (*idx + 1).min(last);
-                // SOLVE waits for `=` on the variable to solve for
-                was_last && !solving
+                false
             }
             KeyAction::Execute if solving || *idx == last => true,
             KeyAction::Execute => {
@@ -508,22 +515,17 @@ impl CalcEngine {
             self.screen = screen;
             return;
         }
+        if !solving {
+            self.screen = ScreenState::NormalInput;
+            self.start_line(true, false);
+            return;
+        }
         let seeds: Vec<(VarSlot, Dec24)> = vars
             .iter()
             .zip(values.iter())
             .map(|(slot, v)| (*slot, Dec24::parse_str(v).unwrap_or(Dec24::ZERO)))
             .collect();
-        if solving {
-            self.solve_for(&seeds, screen);
-            return;
-        }
-        match eval_calc(&mut self.state, expression, &seeds) {
-            Ok(out) => {
-                let expression = std::mem::take(expression);
-                self.show_real_result(&expression, out.value, out.display);
-            }
-            Err(e) => self.enter_error(e),
-        }
+        self.solve_for(&seeds, screen);
     }
 
     /// The grid on the screen, for shells that draw it.
@@ -924,6 +926,17 @@ pub(super) fn param_form(dist_type: DistType, x_list: Option<Vec<String>>) -> Sc
 /// Cells take one line of text, so a fraction is typed as `1⌟2` there.
 fn edit_cell(editor: &mut ExprEditor, action: KeyAction) {
     apply_expr_edit(editor, action, false);
+}
+
+/// Value typed for a variable: in Complex it can be a complex number.
+fn eval_scalar(state: &mut MachineState, editor: &ExprEditor) -> Result<StoredScalar, CasioError> {
+    if state.mode != CalcMode::Complex {
+        return eval_cell(state, editor).map(StoredScalar::real);
+    }
+    let ans = state.memory.ans;
+    let out = eval_complex_expression(state, &editor.to_expression_string());
+    state.memory.ans = ans;
+    out.map(|out| StoredScalar::from_complex_dec(out.value.re, out.value.im))
 }
 
 /// Value of the text typed into a cell. An error leaves the cell as it was.

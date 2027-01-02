@@ -23,6 +23,8 @@ pub enum TemplateKind {
     Sum,
     Prod,
     Abs,
+    /// Repeating digits of a decimal, `0.₍3₎`.
+    Recurring,
 }
 
 /// Semantic keystroke action after resolving active modifiers (`SHIFT`, `ALPHA`, `STO`)
@@ -180,7 +182,7 @@ pub fn resolve_action(
             "KEY_INT" => KeyAction::InsertText(":"),
             "KEY_X" => KeyAction::InsertTemplate(TemplateKind::Prod),
             "KEY_FRAC" => KeyAction::InsertText("÷R"),
-            "KEY_SQR" => KeyAction::InsertText(".("),
+            "KEY_SQRT" => KeyAction::InsertTemplate(TemplateKind::Recurring),
             "KEY_NEG" => KeyAction::InsertVar(VarSlot::A),
             "KEY_DMS" => KeyAction::InsertVar(VarSlot::B),
             "KEY_INV" => KeyAction::InsertVar(VarSlot::C),

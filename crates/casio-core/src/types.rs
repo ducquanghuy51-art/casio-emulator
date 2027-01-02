@@ -551,6 +551,8 @@ pub enum ScreenView {
     Input {
         prefix: &'static str,
         mode_label: Vec<&'static str>,
+        /// Statistics: the calculations above the line and their results.
+        transcript: Vec<(String, String)>,
     },
     /// Question of `CALC` and `SOLVE`: a variable below the expression.
     Prompt {

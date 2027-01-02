@@ -226,12 +226,18 @@
       "layers": {
         "main": { "action": "Square Root", "vi": "Căn bậc hai", "symbol": "√" },
         "shift_yellow": { "action": "Cube Root", "vi": "Căn bậc ba", "symbol": "∛" },
-        "alpha_red": null,
+        "alpha_red": { "action": "Recurring Decimal Cycle", "vi": "Nhập chu kỳ số thập phân tuần hoàn", "symbol": "(( ))" },
         "complex_purple": null,
         "base_n_blue": null
       },
       "menu_shortcut": null,
-      "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Các hàm lũy thừa căn", "emulator_verified": false, "notes": "" }
+      "verification": {
+        "status": "NEEDS_HARDWARE_CHECK",
+        "manual_ref": "fx-580VNX_VI: Các hàm lũy thừa căn; Số thập phân tuần hoàn, tr. 25",
+        "emulator_verified": false,
+        "notes": "Ảnh mặt máy chính hãng (z4-scientific-pad.png) và PDF tr. 25 đặt (■) ở ALPHA+√■, không phải ALPHA+x².",
+        "todo_check": "Kiểm tra phím nhập số thập phân tuần hoàn 0.□ (ALPHA+√■) trên máy thật."
+      }
     },
     {
       "key_id": "KEY_SQR",
@@ -242,17 +248,17 @@
       "layers": {
         "main": { "action": "Square", "vi": "Bình phương", "symbol": "²" },
         "shift_yellow": { "action": "Cube", "vi": "Lập phương", "symbol": "³" },
-        "alpha_red": { "action": "Recurring Decimal Cycle", "vi": "Nhập chu kỳ số thập phân tuần hoàn", "symbol": "(( ))" },
+        "alpha_red": null,
         "complex_purple": null,
         "base_n_blue": { "action": "DEC (Base 10)", "vi": "Chọn hệ thập phân (Base-N)", "symbol": "DEC" }
       },
       "menu_shortcut": null,
       "verification": {
         "status": "NEEDS_HARDWARE_CHECK",
-        "manual_ref": "fx-580VNX_VI: Số thập phân tuần hoàn & Cơ số n",
+        "manual_ref": "fx-580VNX_VI: Cơ số n",
         "emulator_verified": false,
-        "notes": "Xác nhận vị trí ALPHA+x² là (( )) trên mặt máy fx-580VN X (một số bản ClassWiz đặt ở ALPHA+√■).",
-        "todo_check": "Kiểm tra phím nhập số thập phân tuần hoàn 0.□ (ALPHA+x² hay ALPHA+√■) trên máy thật."
+        "notes": "Ký hiệu số tuần hoàn đã chuyển sang ALPHA+√■ theo ảnh mặt máy chính hãng; phím này không có nhãn đỏ.",
+        "todo_check": "Kiểm tra ALPHA+x² không nhập gì trên máy thật."
       }
     },
     {

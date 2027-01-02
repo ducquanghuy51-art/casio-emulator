@@ -3,7 +3,7 @@
  * `view` says what is on the screen; this file says where it goes. No text is parsed here.
  */
 
-import { ITALIC_VARIABLES, inputLineToMath2d, resultToMath2d } from "./linear-math2d.mjs";
+import { ITALIC_VARIABLES, inputLineToMath2d, modeSymbols, resultToMath2d } from "./linear-math2d.mjs";
 
 /** Left edge of each column, by character size and number of columns. */
 const COLUMN_X = {
@@ -172,7 +172,8 @@ const ratioFrame = (view, frame) => ({
 // ---- Prompts and results -----------------------------------------------------------------------
 
 /** Expression at the top, in 2D when the MATH symbol is on. */
-function expressionFields(expression, frame) {
+function expressionFields(text, frame) {
+  const expression = modeSymbols(text, frame.mode);
   return frame.indicators?.includes("IND_MATH")
     ? { math2d: inputLineToMath2d(expression) }
     : { inputLine: expression };
@@ -183,7 +184,7 @@ const variable = (name) => ITALIC_VARIABLES[name] ?? name;
 const promptFrame = (view, frame) => ({
   screen: "CalcPrompt",
   ...expressionFields(view.expression, frame),
-  calcPrompt: { varName: variable(view.name), value: view.value, cursor: caret(view, frame) },
+  calcPrompt: { varName: variable(view.name), value: modeSymbols(view.value, frame.mode), cursor: caret(view, frame) },
   indicators: frame.indicators,
 });
 

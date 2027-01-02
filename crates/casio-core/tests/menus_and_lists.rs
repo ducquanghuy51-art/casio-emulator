@@ -260,7 +260,8 @@ fn statistics_data_survives_the_calculation_screen() {
         eng.display_frame().view,
         Some(ScreenView::Input {
             prefix: "",
-            mode_label: vec!["Statistics", "1-Variable"]
+            mode_label: vec!["Statistics", "1-Variable"],
+            transcript: Vec::new()
         })
     );
     press(&mut eng, "OPTN 2");

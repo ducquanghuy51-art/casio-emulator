@@ -5,6 +5,7 @@ use crate::kernel::dec24::Dec24;
 use crate::kernel::power_root::pow_real;
 use crate::kernel::exact_surd::RealValue;
 use crate::kernel::transcendental;
+use crate::state::MachineState;
 use crate::types::{CasioError, CasioErrorCode};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -189,6 +190,145 @@ pub fn compute_one_var(
         q3,
         max_x: max_x.round_casio_15()?,
     })
+}
+
+/// Columns of the statistics editor. `freqs` is `None` when the frequency column is off.
+pub struct StatColumns {
+    pub xs: Vec<Dec24>,
+    pub ys: Vec<Dec24>,
+    pub freqs: Option<Vec<Dec24>>,
+}
+
+impl StatColumns {
+    pub fn read(state: &MachineState) -> Result<Self, CasioError> {
+        let rows = &state.memory.stat_rows;
+        let column = |field: fn(&(String, String, String)) -> &String| {
+            rows.iter().map(|row| Dec24::parse_str(field(row))).collect::<Result<Vec<_>, _>>()
+        };
+        Ok(Self {
+            xs: column(|r| &r.0)?,
+            ys: column(|r| &r.1)?,
+            freqs: if state.setup.stat_freq { Some(column(|r| &r.2)?) } else { None },
+        })
+    }
+
+    pub fn one_var(&self, values: &[Dec24]) -> Result<OneVarStats, CasioError> {
+        compute_one_var(values, self.freqs.as_deref(), self.freqs.is_some())
+    }
+
+    /// Regression with the estimates `ŷ` at an x and `x̂` at a y.
+    pub fn regression(
+        &self,
+        stat_type: StatType,
+        y_at: Option<Dec24>,
+        x_at: Option<Dec24>,
+    ) -> Result<RegressionStats, CasioError> {
+        let freq_on = self.freqs.is_some();
+        compute_regression(stat_type, &self.xs, &self.ys, self.freqs.as_deref(), freq_on, y_at, x_at)
+    }
+}
+
+fn math_error() -> CasioError {
+    CasioError::new(CasioErrorCode::MathError)
+}
+
+/// Value of a name that `OPTN` types (`Σx²`, `x̄`, `n`, `a`) for the data in the editor.
+pub fn statistic(state: &MachineState, name: &str) -> Result<Dec24, CasioError> {
+    let data = StatColumns::read(state)?;
+    let stat_type = state.memory.stat_type.ok_or_else(math_error)?;
+    if let "a" | "b" | "c" | "r" = name {
+        let fit = data.regression(stat_type, None, None)?;
+        return match name {
+            "a" => Some(fit.a),
+            "b" => Some(fit.b),
+            "c" => fit.c,
+            _ => fit.r,
+        }
+        .ok_or_else(math_error);
+    }
+    if let "Σxy" | "Σx³" | "Σx²y" | "Σx⁴" = name {
+        data.one_var(&data.xs)?;
+        let [xy, x3, x2y, x4] = cross_sums(&data.xs, &data.ys, data.freqs.as_deref())?;
+        return Ok(match name {
+            "Σxy" => xy,
+            "Σx³" => x3,
+            "Σx²y" => x2y,
+            _ => x4,
+        });
+    }
+    let of_y = name.contains('y') || name.starts_with('ȳ');
+    let v = data.one_var(if of_y { &data.ys } else { &data.xs })?;
+    match name {
+        "Σx" | "Σy" => Some(v.sum_x),
+        "Σx²" | "Σy²" => Some(v.sum_x2),
+        "x̄" | "ȳ" => Some(v.mean_x),
+        "σ²x" | "σ²y" => Some(v.sigma2_x),
+        "σx" | "σy" => Some(v.sigma_x),
+        "s²x" | "s²y" => v.s2_x,
+        "sx" | "sy" => v.s_x,
+        "n" => Some(v.n),
+        "min(x)" | "min(y)" => Some(v.min_x),
+        "max(x)" | "max(y)" => Some(v.max_x),
+        "Q₁" => v.q1,
+        "Med" => v.med,
+        "Q₃" => v.q3,
+        _ => None,
+    }
+    .ok_or_else(math_error)
+}
+
+/// The postfix functions: estimates of a regression and `▸t`, the standardized value (x−x̄)/σx.
+pub fn statistical_estimate(
+    state: &MachineState,
+    name: &str,
+    at: Dec24,
+) -> Result<Dec24, CasioError> {
+    let data = StatColumns::read(state)?;
+    if name == "▸t" {
+        let x = data.one_var(&data.xs)?;
+        return at.sub(x.mean_x)?.div(x.sigma_x)?.round_casio_15();
+    }
+    let stat_type = state.memory.stat_type.ok_or_else(math_error)?;
+    if name == "ŷ" {
+        return data.regression(stat_type, Some(at), None)?.y_hat.ok_or_else(math_error);
+    }
+    let fit = data.regression(stat_type, None, Some(at))?;
+    if name == "x̂₂" { fit.x_hat2 } else { fit.x_hat }.ok_or_else(math_error)
+}
+
+/// Area under the standard normal curve: `P(` up to t, `Q(` between 0 and t, `R(` from t on.
+///
+/// The manual (p. 131) prints `P(3▸t)` = 0.22296 where the exact area is 0.2229549. The three-term
+/// approximation of Abramowitz & Stegun 26.2.16 (error below 1e-5) gives the printed digits.
+pub fn normal_area(name: &str, t: Dec24) -> Result<Dec24, CasioError> {
+    let tail = normal_tail(t.abs())?;
+    let half = Dec24::from_i128_exp(5, -1)?;
+    match (name, t.is_negative()) {
+        ("Q", _) => half.sub(tail)?,
+        ("P", true) | ("R", false) => tail,
+        _ => Dec24::ONE.sub(tail)?,
+    }
+    .round_decimal_places(5)
+}
+
+/// Area beyond t ≥ 0.
+fn normal_tail(t: Dec24) -> Result<Dec24, CasioError> {
+    // exp(−t²/2) < 1e−10: nothing left in five decimals, and t² cannot overflow
+    if t > Dec24::from_i64(7) {
+        return Ok(Dec24::ZERO);
+    }
+    let constant = |digits: i128, exp: i32| Dec24::from_i128_exp(digits, exp);
+    let k = Dec24::ONE.div(Dec24::ONE.add(constant(33267, -5)?.mul(t)?)?)?;
+    let polynomial = constant(9_372_980, -7)?
+        .mul(k)?
+        .add(constant(-1_201_676, -7)?)?
+        .mul(k)?
+        .add(constant(4_361_836, -7)?)?
+        .mul(k)?;
+    let two = Dec24::from_i64(2);
+    transcendental::exp(t.mul(t)?.div(two)?.neg())?
+        .div(transcendental::sqrt(two.mul(transcendental::PI)?)?)?
+        .mul(polynomial)
 }
 
 /// `Σxy`, `Σx³`, `Σx²y`, `Σx⁴`. `freqs` is `None` when the frequency column is off.
@@ -620,5 +760,20 @@ mod tests {
             compute_one_var(&too_many, None, false).unwrap_err().code,
             CasioErrorCode::InsufficientMem
         );
+    }
+
+    #[test]
+    fn normal_areas_have_the_digits_of_the_manual() {
+        let area = |name, digits: i128, exp: i32| {
+            let t = Dec24::from_i128_exp(digits, exp).unwrap();
+            normal_area(name, t).unwrap().to_f64()
+        };
+        assert_eq!(area("P", -762_251_709, -9), 0.222_96);
+        assert_eq!(area("R", 689_656_308, -9), 0.245_21);
+        assert_eq!(area("P", 0, 0), 0.5);
+        assert_eq!(area("Q", 0, 0), 0.0);
+        assert_eq!(area("Q", -1, 0), area("Q", 1, 0));
+        assert_eq!(area("R", -1, 0), area("P", 1, 0));
+        assert_eq!((area("P", 100, 0), area("R", 1, 60)), (1.0, 0.0));
     }
 }

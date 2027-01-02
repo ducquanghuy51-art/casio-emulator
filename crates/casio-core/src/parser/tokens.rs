@@ -38,6 +38,10 @@ pub enum TokenKind {
     MatAns,
     Vct(VctSlot),
     VctAns,
+    /// Result of the statistical data (`Σx²`, `x̄`, `n`, `a`), known only in Statistics.
+    Stat(&'static str),
+    /// Postfix `x̂`, `ŷ`, `x̂₁`, `x̂₂`, `▸t` (Level 6).
+    StatEstimate(&'static str),
     /// Prefix function name (followed by `(`): `sin`, `cos`, `√`, `ln`, `Pol`, `integrate`, etc.
     Func(String),
 

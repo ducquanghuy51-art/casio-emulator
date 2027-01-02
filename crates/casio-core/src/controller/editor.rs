@@ -131,6 +131,7 @@ impl ExprEditor {
     /// Opens a 2D `MathI` template, or inserts its one-line form when `math_input` is false.
     pub fn insert_template(&mut self, kind: TemplateKind, math_input: bool) {
         if !math_input {
+            // Recurring decimals are typed in `MathI` only: nothing happens here
             self.insert_text(linear_form(kind));
             return;
         }
@@ -302,6 +303,7 @@ impl ExprEditor {
                 Element::Text(t) => {
                     let after_digit =
                         text.ends_with(|c: char| c.is_ascii_digit() || c == '.');
+                    separate_group(&mut text, t);
                     text.push_str(match t.as_str() {
                         EXPONENT_MARK if after_digit => "E",
                         t if after_digit => t,
@@ -318,6 +320,7 @@ impl ExprEditor {
                     }
                 }
                 Element::Open(kind) => {
+                    separate_group(&mut text, template_head(*kind));
                     text.push_str(template_head(*kind));
                     open.push((*kind, 0, 0));
                 }
@@ -330,8 +333,9 @@ impl ExprEditor {
                     }
                 }
                 Element::Close => {
-                    if let Some((_, _, depth)) = open.pop() {
-                        text.push_str(&")".repeat(depth + 1));
+                    if let Some((kind, _, depth)) = open.pop() {
+                        text.push_str(&")".repeat(depth));
+                        text.push(template_end(kind));
                     }
                 }
             }
@@ -355,7 +359,8 @@ fn slot_count(kind: TemplateKind) -> usize {
         | TemplateKind::Pow
         | TemplateKind::ExpE
         | TemplateKind::Exp10
-        | TemplateKind::Abs => 1,
+        | TemplateKind::Abs
+        | TemplateKind::Recurring => 1,
         TemplateKind::Diff | TemplateKind::LogBase | TemplateKind::NthRoot | TemplateKind::Frac => 2,
         TemplateKind::MixedFrac
         | TemplateKind::Integrate
@@ -379,7 +384,30 @@ fn template_head(kind: TemplateKind) -> &'static str {
         TemplateKind::Sum => "sum(",
         TemplateKind::Prod => "prod(",
         TemplateKind::Abs => "Abs(",
+        TemplateKind::Recurring => "₍",
     }
+}
+
+const fn template_end(kind: TemplateKind) -> char {
+    match kind {
+        TemplateKind::Recurring => '₎',
+        _ => ')',
+    }
+}
+
+/// Two products that plain text writes like something else, kept apart by a mark: `1.5(3)` and the
+/// recurring decimal `1.5₍3₎`, the coefficient `a` before `cos(` and the function `acos(`.
+fn separate_group(text: &mut String, next: &str) {
+    let number = text.trim_end_matches(|c: char| c.is_ascii_digit());
+    if (next.starts_with('(') && number.ends_with('.'))
+        || (text.ends_with('a') && starts_trigonometric(next))
+    {
+        text.push(INVISIBLE_TIMES);
+    }
+}
+
+fn starts_trigonometric(text: &str) -> bool {
+    ["sin", "cos", "tan"].iter().any(|name| text.starts_with(name))
 }
 
 fn slot_separator(kind: TemplateKind) -> &'static str {
@@ -396,6 +424,7 @@ fn linear_form(kind: TemplateKind) -> &'static str {
         TemplateKind::Frac | TemplateKind::MixedFrac => "⌟",
         TemplateKind::LogBase => "log(",
         TemplateKind::NthRoot => "ˣ√(",
+        TemplateKind::Recurring => "",
         _ => template_head(kind),
     }
 }
@@ -423,7 +452,10 @@ const WORDS: &[&str] = &[
     "sinh(", "cosh(", "tanh(", "asin(", "acos(", "atan(", "Intg(", "Ran#", "MatA", "MatB", "MatC",
     "MatD", "VctA", "VctB", "VctC", "VctD", "sin(", "cos(", "tan(", "log(", "Abs(", "Arg(", "ReP(",
     "ImP(", "Det(", "Trn(", "Int(", "Rnd(", "Pol(", "Rec(", "GCD(", "LCM(", "Ref(", "sum(", "Rref(",
-    "Ans", "ln(", "⏨^(", "e^(", "ˣ√(", "√(", "∛(", "^(", "⁻¹", "÷R", ".(",
+    "Ans", "ln(", "⏨^(", "e^(", "ˣ√(", "√(", "∛(", "^(", "⁻¹", "÷R", "min(x)",
+    "max(x)", "min(y)", "max(y)", "Σx²y", "Σx²", "Σx³", "Σx⁴", "Σxy", "Σx", "Σy²", "Σy", "σ²x", "σ²y",
+    "σx", "σy", "s²x", "s²y", "sx", "sy", "x̂₁", "x̂₂", "x̂", "ŷ", "x̄", "ȳ", "Med", "Q₁", "Q₃", "P(",
+    "Q(", "R(", "▸t",
 ];
 
 /// Splits a finished line (history, `STO`) back into elements.
@@ -432,9 +464,17 @@ fn split_elements(text: &str, syntax: LineSyntax) -> Vec<Element> {
     let mut rest = text;
     while !rest.is_empty() {
         if syntax == LineSyntax::Math
-            && let Some((template, after)) = split_template(rest)
+            && let Some((template, after)) =
+                split_template(rest.strip_prefix(INVISIBLE_TIMES).unwrap_or(rest))
         {
             out.extend(template);
+            rest = after;
+            continue;
+        }
+        // `separate_group` writes this mark again
+        if let Some(after) = rest.strip_prefix(INVISIBLE_TIMES)
+            && (after.starts_with('(') || starts_trigonometric(after))
+        {
             rest = after;
             continue;
         }
@@ -468,6 +508,12 @@ fn word_len(rest: &str) -> usize {
 
 /// Reads one template at the start of `rest`.
 fn split_template(rest: &str) -> Option<(Vec<Element>, &str)> {
+    if let Some((digits, after)) = rest.strip_prefix('₍').and_then(|r| r.split_once('₎')) {
+        let mut out = vec![Element::Open(TemplateKind::Recurring)];
+        out.extend(split_elements(digits, LineSyntax::Math));
+        out.push(Element::Close);
+        return Some((out, after));
+    }
     let (kind, slots, after) = CALL_TEMPLATES
         .iter()
         .find_map(|&kind| {
@@ -533,6 +579,7 @@ mod tests {
                 "^" => ed.insert_template(TemplateKind::Pow, true),
                 "frac" => ed.insert_template(TemplateKind::Frac, true),
                 "∫" => ed.insert_template(TemplateKind::Integrate, true),
+                "0.□" => ed.insert_template(TemplateKind::Recurring, true),
                 "10^" => ed.insert_template(TemplateKind::Exp10, true),
                 "E" => ed.insert_var(VarSlot::E),
                 "×10" => ed.insert_text(EXPONENT_MARK),
@@ -582,11 +629,24 @@ mod tests {
     }
 
     #[test]
+    fn recurring_digits_differ_from_a_factor_in_parentheses() {
+        let recurring = typed(&["1", ".", "5", "0.□", "3", ">"]);
+        assert_eq!(recurring.to_expression_string(), "1.5₍3₎");
+        let product = typed(&["1", ".", "5", "(", "3", ")"]);
+        assert_eq!(product.to_expression_string(), "1.5\u{2062}(3)");
+        let mut line = ExprEditor::new();
+        line.insert_template(TemplateKind::Recurring, false);
+        assert!(line.is_empty());
+    }
+
+    #[test]
     fn a_finished_line_reads_back_into_the_same_elements() {
         for keys in [
             &["∫", "x", "²", ">", "0", ">", "1"][..],
             &["frac", "1", ">", "2", ">", "+", "√", "^", "3"][..],
             &["2", "E", "-", "Ans", "sin(", "3", ")"][..],
+            &["1", ".", "0", "2", "0.□", "3", "1", "2", ">", "+", "5"][..],
+            &["1", ".", "5", "(", "3", ")"][..],
         ] {
             let mut ed = typed(keys);
             let text = ed.to_expression_string();

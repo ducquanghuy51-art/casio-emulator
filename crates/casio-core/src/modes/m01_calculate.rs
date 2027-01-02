@@ -2,9 +2,9 @@
 //! exact `MathO`, `∫`, `d/dx`, `Σ`, `∏`, `CALC`, `SOLVE`, `Pol`/`Rec`, `÷R`, `FACT`,
 //! `CONST`, `CONV`, `Ans`/`PreAns`/`M`/`A–F, x, y, z`, and multi-statement `:`.
 
-use crate::formatter::{format_real, rnd_value, sd_toggle_cycle};
+use crate::formatter::{format_real, format_sexagesimal, rnd_value, sd_toggle_cycle};
 use crate::kernel::arithmetic_ext::{
-    apply_metric_conversion, dec_to_dms, div_rem, dms_to_dec, factorial, gcd_casio, int_trunc,
+    apply_metric_conversion, div_rem, dms_to_dec, factorial, gcd_casio, int_trunc,
     intg_floor, lcm_casio, ncr, npr, percent_add_sub, percent_unary, pol, rec,
     scientific_constant_dec,
 };
@@ -17,7 +17,8 @@ use crate::kernel::power_root::{nth_root, pow_real};
 use crate::kernel::rng::SeedableRng;
 use crate::kernel::transcendental;
 use crate::parser::ast::{BinOp, ExprArena, ExprId, ExprNode, PostfixOp, UnaryOp};
-use crate::parser::parser::{Statement, parse_program};
+use crate::modes::m06_statistics::{normal_area, statistic, statistical_estimate};
+use crate::parser::parser::{Statement, parse_program, parse_program_in};
 use crate::parser::stack_tracker::StackTracker;
 use crate::state::{MachineState, StoredScalar};
 use crate::types::{AngleUnit, CasioError, CasioErrorCode, VarSlot};
@@ -47,7 +48,7 @@ pub fn eval_expression(
     input: &str,
     sd_toggles: Option<usize>,
 ) -> Result<CalcEvalOutput, CasioError> {
-    let prog = parse_program(input)?;
+    let prog = parse_program_in(input, state.mode)?;
     if prog.statements.len() > 1 {
         let mut step_vals = Vec::with_capacity(prog.statements.len());
         let mut last_val = RealValue::ZERO;
@@ -168,7 +169,7 @@ pub fn eval_expression(
     };
 
     let (display, special) = if has_sexagesimal {
-        let dms = dec_to_dms(dec15)?.format_casio();
+        let dms = format_sexagesimal(dec15, &state.setup)?;
         (dms.clone(), Some(SpecialOutput::Sexagesimal(dms)))
     } else {
         (format_real(&val, &state.setup)?, None)
@@ -399,6 +400,7 @@ fn eval_node(
         ExprNode::MemM { .. } => Ok(stored_dec_to_real(state.memory.independent_m.re)),
         ExprNode::Ans { .. } => Ok(stored_dec_to_real(state.memory.ans.re)),
         ExprNode::PreAns { .. } => Ok(stored_dec_to_real(state.memory.pre_ans.re)),
+        ExprNode::Stat { name, .. } => Ok(RealValue::from_dec(statistic(state, name)?)),
         ExprNode::ImagI { span }
         | ExprNode::Mat { span, .. }
         | ExprNode::MatAns { span }
@@ -433,6 +435,9 @@ fn eval_node(
                 PostfixOp::EngPrefix(exp10) => {
                     let factor = Dec24::from_i128_exp(1, *exp10)?;
                     Ok(RealValue::from_dec(v.dec.mul(factor)?.check_casio_range()?))
+                }
+                PostfixOp::StatEstimate(name) => {
+                    Ok(RealValue::from_dec(statistical_estimate(state, name, v.dec)?))
                 }
                 PostfixOp::ToPolar | PostfixOp::ToRect => Err(CasioError::with_span(
                     CasioErrorCode::SyntaxError,
@@ -751,6 +756,10 @@ fn eval_call(
             state.memory.set_var(VarSlot::Y, StoredScalar::from_dec(y));
             Ok(RealValue::from_dec(x))
         }
+        "P" | "Q" | "R" => {
+            let t = require_1_arg(state, arena, args, stack, in_calculus, bound_var)?;
+            Ok(RealValue::from_dec(normal_area(name, t.dec)?))
+        }
         "Ran#" => {
             let mut rng = SeedableRng::new(state.memory.rng_seed);
             let out = rng.ran_hash()?;
@@ -840,6 +849,7 @@ fn snap_near_int(v: Dec24) -> Dec24 {
     v
 }
 
+/// Sums, products and quotients of `°'"` values stay in that form; a function of one is a number.
 fn contains_sexagesimal(arena: &ExprArena, id: ExprId) -> bool {
     let Some(node) = arena.get(id) else {
         return false;
@@ -852,7 +862,6 @@ fn contains_sexagesimal(arena: &ExprArena, id: ExprId) -> bool {
         ExprNode::Binary { lhs, rhs, .. } => {
             contains_sexagesimal(arena, *lhs) || contains_sexagesimal(arena, *rhs)
         }
-        ExprNode::Call { args, .. } => args.iter().any(|&a| contains_sexagesimal(arena, a)),
         _ => false,
     }
 }

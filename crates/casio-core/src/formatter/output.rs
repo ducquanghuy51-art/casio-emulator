@@ -1,6 +1,7 @@
 //! Casio fx-580VN X output formatter: `MathO`, `DecimalO`, `LineO`, `Fix`/`Sci`/`Norm 1/2`,
 //! `Rnd(x)`, `S⇔D` toggle cycle, `Recurring Dec`, `Decimal Mark`, `Digit Separator`, and `ENG`.
 
+use crate::kernel::arithmetic_ext::dec_to_dms;
 use crate::kernel::dec24::{CASIO_DISPLAY_DIGITS, Dec24};
 use crate::kernel::exact_surd::{ExactValue, RealValue};
 use crate::state::SetupState;
@@ -34,13 +35,13 @@ pub fn format_real(val: &RealValue, setup: &SetupState) -> Result<String, CasioE
     if norm_no_eng && let Some(exact) = &val.exact {
         if setup.input_output.is_math_output() {
             if let Some(exact_str) = exact.format_matho(setup.fraction_result) {
-                return Ok(exact_str);
+                return Ok(separate_whole_number(exact_str, setup));
             }
         } else if setup.input_output == InputOutputFormat::LineILineO
             && let ExactValue::Rational(r) = exact
             && let Some(frac_str) = r.format_casio(setup.fraction_result)
         {
-            return Ok(frac_str);
+            return Ok(separate_whole_number(frac_str, setup));
         }
     }
 
@@ -76,6 +77,15 @@ pub fn sd_toggle_cycle(val: &RealValue, setup: &SetupState) -> Result<Vec<String
         cycle.push(dec_str);
     }
     Ok(cycle)
+}
+
+/// `°'"` form of a value, `2°15'18"`.
+pub fn format_sexagesimal(val: Dec24, setup: &SetupState) -> Result<String, CasioError> {
+    let text = dec_to_dms(val.round_casio_15()?)?.format_casio();
+    Ok(match setup.decimal_mark {
+        DecimalMark::Dot => text,
+        DecimalMark::Comma => text.replace('.', ","),
+    })
 }
 
 /// Formats a `Dec24` into its decimal/scientific/engineering display string.
@@ -242,6 +252,17 @@ fn format_plain_sig(
         Some(f) if !f.is_empty() => Ok(format!("{sign}{int_part}{dec_char}{f}")),
         _ => Ok(format!("{sign}{int_part}")),
     }
+}
+
+/// An exact result without a fraction or a root gets the separators a decimal result has.
+fn separate_whole_number(exact: String, setup: &SetupState) -> String {
+    let digits = exact.trim_start_matches('-');
+    if !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return exact;
+    }
+    let sign = &exact[..exact.len() - digits.len()];
+    let digits = apply_digit_separator(digits, setup.digit_separator, setup.decimal_mark);
+    format!("{sign}{digits}")
 }
 
 fn apply_digit_separator(int_digits: &str, enabled: bool, mark: DecimalMark) -> String {

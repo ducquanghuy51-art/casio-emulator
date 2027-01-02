@@ -12,9 +12,9 @@
 //!   Postfix `²`, `³`, `⁻¹`, `!`, `%`, `°/r/g`, SI prefixes -> 85
 
 use crate::parser::ast::{BinOp, ExprArena, ExprId, ExprNode, PostfixOp, UnaryOp};
-use crate::parser::lexer::tokenize;
+use crate::parser::lexer::tokenize_in;
 use crate::parser::tokens::{Token, TokenKind};
-use crate::types::{CasioError, CasioErrorCode, VarSlot};
+use crate::types::{CalcMode, CasioError, CasioErrorCode, VarSlot};
 
 #[derive(Debug, Clone)]
 pub enum Statement {
@@ -49,7 +49,15 @@ pub fn parse_expression(
 pub fn parse_program(
     input: &str,
 ) -> Result<ParsedProgram, CasioError> {
-    let tokens = tokenize(input)?;
+    parse_program_in(input, CalcMode::Calculate)
+}
+
+/// Parses a line of `mode`: Statistics has names of its own.
+pub fn parse_program_in(
+    input: &str,
+    mode: CalcMode,
+) -> Result<ParsedProgram, CasioError> {
+    let tokens = tokenize_in(input, mode == CalcMode::Statistics)?;
     let mut parser = PrattParser {
         tokens,
         pos: 0,
@@ -174,6 +182,7 @@ impl PrattParser {
                         TokenKind::EngPrefix(e) => PostfixOp::EngPrefix(e),
                         TokenKind::ToPolar => PostfixOp::ToPolar,
                         TokenKind::ToRect => PostfixOp::ToRect,
+                        TokenKind::StatEstimate(name) => PostfixOp::StatEstimate(name),
                         _ => {
                             return Err(CasioError::with_span(
                                 CasioErrorCode::SyntaxError,
@@ -350,6 +359,10 @@ impl PrattParser {
             TokenKind::VctAns => Ok(self.arena.alloc(ExprNode::VctAns {
                 span: (tok.start, tok.end),
             })),
+            TokenKind::Stat(name) => Ok(self.arena.alloc(ExprNode::Stat {
+                name,
+                span: (tok.start, tok.end),
+            })),
             TokenKind::Minus => {
                 // Unary minus at Level 5 (bp = 60): lower than `^` (81), higher than `CONV` (50)
                 let operand = self.parse_bp(60)?;
@@ -490,6 +503,7 @@ fn postfix_binding_power(kind: &TokenKind) -> Option<(u8, bool)> {
         | TokenKind::AngleOverride(_)
         | TokenKind::EngPrefix(_) => Some((85, false)),
         TokenKind::ConvOp(_) => Some((50, true)),
+        TokenKind::StatEstimate(_) => Some((50, false)),
         TokenKind::ToPolar | TokenKind::ToRect => Some((5, false)),
         _ => None,
     }

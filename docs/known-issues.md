@@ -21,7 +21,7 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | K-06 | Gõ `1` `▭/▭` `2` `+` ở MathI: con trỏ tự ra khỏi mẫu số. Trên máy thật phải bấm `▶`. | PDF tr. 23 |
 | K-07 | Ngoặc mở chưa đóng trong một ô của khuôn hiện sẵn dấu `)`. | Chưa có ảnh |
 | K-08 | `Contrast` không đổi độ đậm của màn hình. | REV-008 |
-| K-09 | WASM 251,57 KB. Ngân sách tạm nâng lên 300 KB, cần tinh gọn về dưới 250 KB. | DES-001 §6.1 |
+| K-09 | WASM 258,75 KB. Ngân sách tạm nâng lên 300 KB, cần tinh gọn về dưới 250 KB. | DES-001 §6.1 |
 
 ## 3. Đang vẽ theo suy đoán, cần ảnh máy thật
 
@@ -36,6 +36,12 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | K-16 | Trang cuối của `OPTN` trong Matrix, Vector, Statistics, Distribution. |
 | K-17 | `S⇔D` trên màn hình nghiệm; góc dạng cực khi dùng Radian. |
 | K-18 | Con trỏ khi đang gõ trong thanh đen của form. |
+| K-19 | `P(` `Q(` `R(` trong Statistics dùng công thức xấp xỉ Abramowitz–Stegun 26.2.16. Suy từ hai ví dụ ở PDF tr. 131: `P(3▸t)` in `0.22296`, giá trị chính xác là `0.2229549`. |
+| K-20 | Chỉ nhập độ, chưa có phút (`2°` rồi `=`): engine trả `2`. Thiếu dấu ở cuối (`2°20°30`) báo Syntax ERROR. |
+| K-21 | `M+` `M−` trong Complex cộng dồn cả phần ảo vào M. |
+| K-22 | `ALPHA` `√` (số tuần hoàn) không có tác dụng ở LineI. |
+| K-23 | Câu lệnh rỗng khi dùng `:` (`1+1:`) báo Syntax ERROR. |
+| K-24 | Trong Statistics, `▲` không gọi lại phép tính cũ, và `AC` xóa các phép tính trên màn hình. Suy từ các hình tr. 130–136 không có `▲`. |
 
 ## 4. Đã sửa
 
@@ -50,3 +56,6 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | M4 | `5÷R2→x` chỉ hiện thương `2` (PDF tr. 43) | Hiện `2, R=1` |
 | M4 | Khởi động lại máy khi đang ở chế độ ghi đè | Vẫn ghi đè |
 | M4 | Inverse Normal với `Area = 0` (ảnh máy thật) | Math ERROR |
+| M5 | Gọi lại phép tính cũ bằng `▲` rồi bấm `S⇔D`, `ENG`, `FACT` | Đổi dạng của kết quả mới nhất, không phải kết quả đang hiện |
+| M5 | `1.5` rồi `(3)` | Dễ lẫn với số tuần hoàn `1.5₍3₎`; nay là phép nhân, ra `9/2` |
+| M5 | Trong Statistics, `a` rồi `cos(` (cả `sin(`, `tan(`) | Đọc thành `cos⁻¹(` |

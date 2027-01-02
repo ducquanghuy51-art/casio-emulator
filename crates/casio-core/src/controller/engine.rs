@@ -3,6 +3,8 @@
 //! Combines `MachineState`, `keymap`, `ExprEditor`, `MenuFsm`, and all 12 mode evaluators
 //! into a single deterministic, panic-free state machine consumable by Native, WASM, FFI, and CLI.
 
+use std::ops::Range;
+
 use crate::controller::editor::ExprEditor;
 use crate::controller::grids::param_form;
 use crate::controller::keymap::{
@@ -11,13 +13,13 @@ use crate::controller::keymap::{
 };
 use crate::controller::menu_fsm::{ScreenState, initial_screen_for_mode};
 use crate::controller::menus::{DIST_TYPES, STAT_TYPES, list_of, reset_target};
-use crate::formatter::{format_real, sd_toggle_cycle};
+use crate::formatter::{format_decimal, format_real, format_sexagesimal, sd_toggle_cycle};
 use crate::json::JsonValue;
 use crate::kernel::arithmetic_ext::{format_prime_factors, prime_factorize};
 use crate::kernel::dec24::Dec24;
 use crate::kernel::exact_surd::{ExactValue, RealValue};
 use crate::modes::m01_calculate::eval_expression;
-use crate::modes::m02_complex::eval_complex_expression;
+use crate::modes::m02_complex::{ComplexVal, eval_complex_expression, format_rect_display};
 use crate::modes::m03_base_n::{eval_base_n_expression, format_base_n};
 use crate::modes::m04_matrix::eval_matrix_expression;
 use crate::modes::m05_vector::eval_vector_expression;
@@ -28,12 +30,38 @@ use crate::modes::m12_ratio::RatioType;
 use crate::parser::ast::{ExprArena, ExprId, ExprNode};
 use crate::parser::parser::{Statement, parse_program};
 use crate::ssot::MODES;
-use crate::state::{MachineState, MatrixData, ResetKind, StoredScalar, VectorData};
+use crate::state::{MachineState, MatrixData, ResetKind, SetupState, StoredScalar, VectorData};
 use crate::types::{
     BaseNRadix, CalcMode, CasioError, CasioErrorCode, CellsLayout, DecimalMark, FractionResult,
     InputOutputFormat, LineSyntax, MatSlot, ScreenView, ScrollFlags, StatusIndicatorId, TableMode, VarSlot,
     VctSlot, VirtualDisplayFrame, engineer_symbol_suffix,
 };
+
+/// A line of statements joined by `:`. Each `=` works out the next one.
+#[derive(Debug, Clone)]
+struct Steps {
+    line: String,
+    /// Where the statements are in the line, in bytes.
+    parts: Vec<Range<usize>>,
+    /// Results shown so far.
+    results: Vec<String>,
+    /// Started by `CALC`: a statement may be `y=x+2A`, and `=` after the last result asks for the
+    /// values again.
+    calc: bool,
+}
+
+impl Steps {
+    fn finished(&self) -> bool {
+        self.results.len() == self.parts.len()
+    }
+}
+
+/// What a calculation leaves on the screen.
+struct Outcome {
+    display: String,
+    decimal: Option<f64>,
+    real: Option<RealValue>,
+}
 
 #[derive(Debug, Clone)]
 pub struct CalcEngine {
@@ -51,6 +79,8 @@ pub struct CalcEngine {
     mixed_toggle_showing_mixed: bool,
     eng_exp: Option<i32>,
     history_idx: Option<usize>,
+    /// Statements of the line being worked through, kept while their results are shown.
+    steps: Option<Steps>,
     /// `M+` or `M−` after the line whose result is shown.
     memory_op: &'static str,
     /// Characters a result wider than the display is scrolled by.
@@ -86,6 +116,7 @@ impl CalcEngine {
             mixed_toggle_showing_mixed: false,
             eng_exp: None,
             history_idx: None,
+            steps: None,
             memory_op: "",
             result_scroll: 0,
             menu_stack: Vec::new(),
@@ -174,6 +205,8 @@ impl CalcEngine {
                 self.state.memory.clear_distribution();
                 self.state.memory.clear_table();
                 self.state.memory.clear_history();
+                self.start_result();
+                self.showing_result = false;
                 self.eng_exp = None;
                 self.history_idx = None;
                 self.editor.clear();
@@ -251,21 +284,33 @@ impl CalcEngine {
         let mut indicators = self.state.active_indicators();
         let (input_line, output_lines, cursor_index, error_code, scroll) = match &self.screen {
             ScreenState::NormalInput => {
-                let (mut expr, cur) = self.editor.flatten_with_cursor();
+                let (mut expr, mut cur) = self.editor.flatten_with_cursor();
+                let mut shown = Vec::new();
                 if self.showing_result {
+                    if let Some(steps) = &self.steps {
+                        if !steps.finished() {
+                            indicators.push(StatusIndicatorId::Disp);
+                        }
+                        let current = steps.results.len().saturating_sub(1);
+                        if self.state.is_math_input() {
+                            expr = steps.line[steps.parts[current].clone()].to_string();
+                            cur = cur.min(expr.len());
+                        } else {
+                            shown.extend_from_slice(&steps.results[..current]);
+                        }
+                    }
+                    shown.push(self.last_display.clone());
                     expr.push_str(self.memory_op);
                 }
-                let has_hist = !self.state.memory.history.is_empty();
+                // Statistics keeps the last calculations on the screen instead
+                let has_hist = self.state.mode != CalcMode::Statistics
+                    && !self.state.memory.history.is_empty();
                 let up = has_hist && self.history_idx != Some(0);
                 let down = self.history_idx.is_some_and(|i| i + 1 < self.state.memory.history.len());
                 let horiz = expr.chars().count() > 16;
                 (
                     expr,
-                    if self.showing_result {
-                        vec![self.last_display.clone()]
-                    } else {
-                        Vec::new()
-                    },
+                    shown,
                     cur,
                     None,
                     ScrollFlags {
@@ -548,7 +593,9 @@ impl CalcEngine {
                 if let Some(answer) = self.answer_view() {
                     return Some(ScreenView::Cells(answer));
                 }
-                let idle = self.editor.is_empty() && !self.showing_result;
+                let transcript = self.transcript();
+                let idle =
+                    self.editor.is_empty() && !self.showing_result && transcript.is_empty();
                 let mode_label = match self.state.mode {
                     _ if !idle => Vec::new(),
                     CalcMode::Matrix => vec!["Matrix"],
@@ -567,15 +614,18 @@ impl CalcEngine {
                 ScreenView::Input {
                     prefix: "",
                     mode_label,
+                    transcript,
                 }
             }
             ScreenState::TableInputFx { .. } => ScreenView::Input {
                 prefix: "f(𝑥)=",
                 mode_label: Vec::new(),
+                transcript: Vec::new(),
             },
             ScreenState::TableInputGx { .. } => ScreenView::Input {
                 prefix: "g(𝑥)=",
                 mode_label: Vec::new(),
+                transcript: Vec::new(),
             },
             ScreenState::CalcPrompt {
                 expression,
@@ -614,6 +664,20 @@ impl CalcEngine {
         })
     }
 
+    /// Statistics: the calculations above the line, as many as four rows can show.
+    fn transcript(&self) -> Vec<(String, String)> {
+        if self.state.mode != CalcMode::Statistics {
+            return Vec::new();
+        }
+        let done = &self.state.memory.history;
+        let current = self.showing_result && self.steps.is_some();
+        let above = &done[..done.len().saturating_sub(usize::from(current))];
+        above[above.len().saturating_sub(2)..]
+            .iter()
+            .map(|entry| (entry.expression.clone(), entry.result_display.clone()))
+            .collect()
+    }
+
     /// The `𝑖` symbol while complex roots are on.
     fn complex_roots_indicator(&self) -> Option<StatusIndicatorId> {
         let on = self.state.setup.eqn_complex_roots;
@@ -626,14 +690,37 @@ impl CalcEngine {
         self.interrupted = Some(Box::new(editor));
     }
 
-    pub(super) fn show_real_result(&mut self, expression: &str, value: RealValue, display: String) {
-        self.last_decimal = Some(value.dec.to_f64());
-        self.last_real = Some(value);
-        self.start_result();
+    /// Shows a result, and prepares the keys that rewrite it.
+    fn show(&mut self, out: Outcome) {
+        self.mixed_toggle_showing_mixed =
+            self.state.setup.fraction_result == FractionResult::Mixed;
+        self.eng_exp = None;
+        self.sd_cycle.clear();
+        self.sd_visited.clear();
+        if let Some(value) = &out.real
+            && let Ok(cycle) = sd_toggle_cycle(value, &self.output_setup())
+        {
+            self.sd_cycle = cycle;
+            self.sd_visited = vec![out.display.clone()];
+        }
+        self.sd_idx = self.sd_cycle.iter().position(|s| *s == out.display).unwrap_or(0);
+        self.last_decimal = out.decimal;
+        self.last_real = out.real;
+        self.last_display = out.display;
         self.showing_result = true;
-        self.push_history(expression, &display);
-        self.last_display = display;
-        self.screen = ScreenState::NormalInput;
+    }
+
+    /// Settings for results: a mode that writes on one line has `LineO` results.
+    fn output_setup(&self) -> SetupState {
+        let mut setup = self.state.setup.clone();
+        if self.state.mode == CalcMode::Statistics {
+            setup.input_output = match setup.input_output {
+                InputOutputFormat::MathIMathO => InputOutputFormat::LineILineO,
+                InputOutputFormat::MathIDecimalO => InputOutputFormat::LineIDecimalO,
+                line => line,
+            };
+        }
+        setup
     }
 
     pub(super) fn enter_error(&mut self, err: CasioError) {
@@ -829,6 +916,9 @@ impl CalcEngine {
                 self.screen = ScreenState::RecallScreen;
             }
             KeyAction::Ac => {
+                if self.state.mode == CalcMode::Statistics {
+                    self.state.memory.clear_history();
+                }
                 self.editor.clear();
                 self.showing_result = false;
                 self.last_error = None;
@@ -838,33 +928,27 @@ impl CalcEngine {
                 self.history_idx = None;
             }
             KeyAction::Del => {
-                self.showing_result = false;
-                self.eng_exp = None;
+                self.edit_line();
                 self.editor.delete_back();
             }
             KeyAction::ToggleIns => {
                 self.editor.toggle_overwrite();
             }
             KeyAction::Undo => {
-                self.showing_result = false;
+                self.edit_line();
                 self.editor.undo();
             }
             KeyAction::Up => {
                 if !self.editor.move_up_slot() {
                     let len = self.state.memory.history.len();
-                    if len > 0 {
+                    if len > 0 && self.state.mode != CalcMode::Statistics {
                         let next_idx = match self.history_idx {
                             None => len - 1,
                             Some(0) => 0,
                             Some(i) => i - 1,
                         };
                         self.history_idx = Some(next_idx);
-                        if let Some(entry) = self.state.memory.history.get(next_idx) {
-                            self.editor.set_text(&entry.expression, self.state.line_syntax());
-                            self.last_display = entry.result_display.clone();
-                            self.start_result();
-                            self.showing_result = true;
-                        }
+                        self.recall_calculation(next_idx);
                     }
                 }
             }
@@ -876,12 +960,7 @@ impl CalcEngine {
                     if i + 1 < len {
                         let next_idx = i + 1;
                         self.history_idx = Some(next_idx);
-                        if let Some(entry) = self.state.memory.history.get(next_idx) {
-                            self.editor.set_text(&entry.expression, self.state.line_syntax());
-                            self.last_display = entry.result_display.clone();
-                            self.start_result();
-                            self.showing_result = true;
-                        }
+                        self.recall_calculation(next_idx);
                     } else {
                         self.history_idx = None;
                         self.editor.clear();
@@ -900,8 +979,7 @@ impl CalcEngine {
             }
             KeyAction::Left => {
                 if self.showing_result {
-                    self.showing_result = false;
-                    self.eng_exp = None;
+                    self.edit_line();
                     self.editor.move_to_end();
                 } else {
                     self.editor.move_left();
@@ -909,19 +987,18 @@ impl CalcEngine {
             }
             KeyAction::Right => {
                 if self.showing_result {
-                    self.showing_result = false;
-                    self.eng_exp = None;
+                    self.edit_line();
                     self.editor.move_to_start();
                 } else {
                     self.editor.move_right();
                 }
             }
             KeyAction::JumpLeft => {
-                self.showing_result = false;
+                self.edit_line();
                 self.editor.jump_left();
             }
             KeyAction::JumpRight => {
-                self.showing_result = false;
+                self.edit_line();
                 self.editor.jump_right();
             }
             KeyAction::SdToggle => {
@@ -957,7 +1034,7 @@ impl CalcEngine {
             KeyAction::FactPrime => {
                 if self.state.mode == CalcMode::Calculate {
                     let dec_opt = if self.showing_result {
-                        Some(self.state.memory.ans.re)
+                        Some(self.last_real.as_ref().map_or(self.state.memory.ans.re, |r| r.dec))
                     } else {
                         Dec24::parse_str(&self.editor.to_expression_string()).ok()
                     };
@@ -982,30 +1059,7 @@ impl CalcEngine {
                     self.last_decimal = Some(f64::from(self.state.memory.base_n_ans));
                 }
             }
-            KeyAction::CalcPrompt => {
-                if self.state.mode == CalcMode::Calculate {
-                    let expr = self.editor.to_expression_string();
-                    match collect_expression_vars(&expr) {
-                        Ok(vars) if vars.is_empty() => {
-                            self.execute_normal_expression(false);
-                        }
-                        Ok(vars) => {
-                            let values = vars
-                                .iter()
-                                .map(|&v| self.state.memory.get_var(v).re_string())
-                                .collect();
-                            self.screen = ScreenState::CalcPrompt {
-                                expression: expr,
-                                vars,
-                                idx: 0,
-                                values,
-                                cell_editor: ExprEditor::new(),
-                            };
-                        }
-                        Err(e) => self.enter_error(e),
-                    }
-                }
-            }
+            KeyAction::CalcPrompt => self.ask_calc_values(),
             KeyAction::SolvePrompt => {
                 if self.state.mode == CalcMode::Calculate {
                     let eq = self.editor.to_expression_string();
@@ -1027,46 +1081,11 @@ impl CalcEngine {
                     }
                 }
             }
-            KeyAction::MPlus | KeyAction::MMinus => {
-                if self.state.mode == CalcMode::Calculate {
-                    let line = if self.editor.is_empty() && self.showing_result {
-                        self.state.memory.ans.re_string()
-                    } else {
-                        self.editor.to_expression_string()
-                    };
-                    let expr = split_store_target(&line).0;
-                    match eval_expression(&mut self.state, expr, None) {
-                        Ok(out) => {
-                            let cur_m = self.state.memory.independent_m.re;
-                            let next = if matches!(action, KeyAction::MPlus) {
-                                cur_m.add(out.value.dec)
-                            } else {
-                                cur_m.sub(out.value.dec)
-                            };
-                            match next.and_then(Dec24::round_casio_15) {
-                                Ok(nm) => {
-                                    self.state.memory.independent_m = StoredScalar::from_dec(nm);
-                                    self.start_result();
-                                    self.memory_op = match action {
-                                        KeyAction::MPlus => "M+",
-                                        _ => "M-",
-                                    };
-                                    self.last_display = out.display;
-                                    self.last_decimal = Some(out.value.dec.to_f64());
-                                    self.last_real = Some(out.value);
-                                    self.showing_result = true;
-                                    self.push_history(&line, &self.last_display.clone());
-                                }
-                                Err(e) => self.enter_error(e),
-                            }
-                        }
-                        Err(e) => self.enter_error(e),
-                    }
-                }
-            }
+            KeyAction::MPlus => self.add_to_memory("M+"),
+            KeyAction::MMinus => self.add_to_memory("M-"),
             KeyAction::Execute | KeyAction::ApproxExecute => {
                 let approx = matches!(action, KeyAction::ApproxExecute);
-                self.execute_normal_expression(approx);
+                self.execute_line(approx);
             }
             KeyAction::InsertTemplate(kind) => {
                 if self.showing_result {
@@ -1097,6 +1116,7 @@ impl CalcEngine {
                 }
                 self.editor.insert_var(slot);
             }
+            KeyAction::InsertText("◦") if self.showing_result => self.toggle_sexagesimal(),
             KeyAction::InsertText(text) if !text.is_empty() => {
                 if self.showing_result {
                     let continues_ans = ANS_OPERATORS.contains(&text);
@@ -1124,8 +1144,50 @@ impl CalcEngine {
         }
     }
 
+    /// Goes back from a result to its line.
+    fn edit_line(&mut self) {
+        if self.showing_result && self.state.mode == CalcMode::Statistics {
+            self.state.memory.history.pop();
+        }
+        self.showing_result = false;
+        self.eng_exp = None;
+    }
+
+    /// `▲` and `▼`: a former calculation with its result.
+    fn recall_calculation(&mut self, idx: usize) {
+        let Some(entry) = self.state.memory.history.get(idx).cloned() else {
+            return;
+        };
+        self.editor.set_text(&entry.expression, self.state.line_syntax());
+        self.start_result();
+        self.show(Outcome {
+            display: entry.result_display,
+            decimal: entry.value.as_ref().map(|v| v.dec.to_f64()),
+            real: entry.value,
+        });
+    }
+
+    /// `°'"` on a result: decimal value ⇔ degrees, minutes, seconds (manual, p. 38).
+    fn toggle_sexagesimal(&mut self) {
+        let Some(value) = &self.last_real else {
+            return;
+        };
+        let setup = self.output_setup();
+        let other = if self.last_display.contains('°') {
+            format_decimal(value.dec, &setup)
+        } else {
+            format_sexagesimal(value.dec, &setup)
+        };
+        // A value too large for degrees stays as it is
+        if let Ok(other) = other {
+            self.eng_exp = None;
+            self.last_display = other;
+        }
+    }
+
     /// Forgets what the previous result left on the screen.
     fn start_result(&mut self) {
+        self.steps = None;
         self.memory_op = "";
         self.result_scroll = 0;
     }
@@ -1161,6 +1223,7 @@ impl CalcEngine {
         hist.push(crate::state::memory::HistoryEntry {
             expression: expression.to_string(),
             result_display: result_display.to_string(),
+            value: self.last_real.clone(),
         });
         self.history_idx = None;
     }
@@ -1209,7 +1272,7 @@ impl CalcEngine {
         let expr = split_store_target(&line).0;
         self.editor
             .set_text(&format!("{expr}{STORE_ARROW}{name}"), self.state.line_syntax());
-        self.execute_normal_expression(false);
+        self.start_line(false, false);
     }
 
     fn store_result(&mut self, name: &str) {
@@ -1242,112 +1305,199 @@ impl CalcEngine {
         }
     }
 
-    fn execute_normal_expression(&mut self, approx_decimal: bool) {
+    /// `=`: the next statement of the line, the values of `CALC` again, or the line from its start.
+    fn execute_line(&mut self, approx: bool) {
+        match &self.steps {
+            Some(steps) if self.showing_result && !steps.finished() => self.run_statement(approx),
+            Some(steps) if self.showing_result && steps.calc => self.ask_calc_values(),
+            _ => self.start_line(false, approx),
+        }
+    }
+
+    pub(super) fn start_line(&mut self, calc: bool, approx: bool) {
         let line = self.editor.to_expression_string();
-        let (expr, store_target) = split_store_target(&line);
         self.start_result();
         self.showing_result = false;
         self.answer_idx = 0;
         self.last_error = None;
-        self.sd_cycle.clear();
-        self.sd_idx = 0;
-        self.sd_visited.clear();
-        self.eng_exp = None;
+        let parts = match self.state.mode {
+            CalcMode::Calculate | CalcMode::Complex | CalcMode::Statistics => statements(&line),
+            _ => std::iter::once(0..line.len()).collect(),
+        };
+        if parts.len() > 1
+            && let Some(empty) = parts.iter().find(|part| line[(*part).clone()].trim().is_empty())
+        {
+            let error =
+                CasioError::with_span(CasioErrorCode::SyntaxError, empty.start, empty.end);
+            self.enter_error(error);
+            return;
+        }
+        self.steps = Some(Steps { line, parts, results: Vec::new(), calc });
+        self.run_statement(approx);
+    }
 
-        match self.state.mode {
-            CalcMode::Calculate => {
-                let prev_io = self.state.setup.input_output;
-                if approx_decimal {
-                    self.state.setup.input_output = InputOutputFormat::MathIDecimalO;
-                }
-                let res = eval_expression(&mut self.state, expr, None);
-                if approx_decimal {
-                    self.state.setup.input_output = prev_io;
-                }
-                match res {
-                    Ok(mut out) => {
-                        // The quotient alone is stored, and shown: manual, p. 43, 5÷R2→𝑥
-                        if store_target.is_some()
-                            && let Some((quotient, _)) = out.display.split_once(", R=")
-                        {
-                            out.display = quotient.to_string();
-                        }
-                        self.last_display = out.display.clone();
-                        self.last_decimal = Some(out.value.dec.to_f64());
-                        self.last_real = Some(out.value.clone());
-                        self.mixed_toggle_showing_mixed =
-                            self.state.setup.fraction_result == FractionResult::Mixed;
-                        self.showing_result = true;
-                        self.push_history(&line, &out.display);
-                        if let Ok(cycle) = sd_toggle_cycle(&out.value, &self.state.setup) {
-                            self.sd_cycle = cycle;
-                            self.sd_idx = 0;
-                            self.sd_visited = vec![out.display];
-                        }
-                    }
-                    Err(e) => self.enter_error(e),
+    fn run_statement(&mut self, approx: bool) {
+        let Some(mut steps) = self.steps.take() else {
+            return;
+        };
+        let line = steps.line.clone();
+        let part = steps.parts[steps.results.len()].clone();
+        let (expr, store_target) = split_store_target(&line[part.clone()]);
+        self.start_result();
+        let (assigned, start, expr) = match expr.split_once('=') {
+            Some((name, value)) if steps.calc && VarSlot::parse(name.trim()).is_some() => {
+                (Some(name.trim()), part.start + name.len() + 1, value)
+            }
+            _ => (None, part.start, expr),
+        };
+        let mut out = match self.evaluate(expr, approx) {
+            Ok(out) => out,
+            Err(mut error) => {
+                error.span = error.span.map(|(from, to)| (from + start, to + start));
+                self.enter_error(error);
+                return;
+            }
+        };
+        // The quotient alone is stored, and shown: manual, p. 43, 5÷R2→𝑥
+        if store_target.is_some()
+            && let Some((quotient, _)) = out.display.split_once(", R=")
+        {
+            out.display = quotient.to_string();
+        }
+        steps.results.push(out.display.clone());
+        self.show(out);
+        if steps.results.len() > 1 {
+            self.state.memory.history.pop();
+        }
+        if !matches!(self.state.mode, CalcMode::Matrix | CalcMode::Vector) {
+            self.push_history(&line, &self.last_display.clone());
+        }
+        self.steps = Some(steps);
+        for name in [store_target, assigned].into_iter().flatten() {
+            self.store_result(name);
+        }
+    }
+
+    fn evaluate(&mut self, expr: &str, approx: bool) -> Result<Outcome, CasioError> {
+        Ok(match self.state.mode {
+            CalcMode::Calculate | CalcMode::Statistics => {
+                let setup = self.state.setup.input_output;
+                let output = self.output_setup().input_output;
+                self.state.setup.input_output = match (approx, self.state.mode) {
+                    (false, _) => output,
+                    (true, CalcMode::Statistics) => InputOutputFormat::LineIDecimalO,
+                    (true, _) => InputOutputFormat::MathIDecimalO,
+                };
+                let out = eval_expression(&mut self.state, expr, None);
+                self.state.setup.input_output = setup;
+                let out = out?;
+                Outcome {
+                    display: out.display,
+                    decimal: Some(out.value.dec.to_f64()),
+                    real: Some(out.value),
                 }
             }
-            CalcMode::Complex => match eval_complex_expression(&mut self.state, expr) {
-                Ok(out) => {
-                    self.last_display = out.display.clone();
-                    self.last_decimal = Some(out.value.re.to_f64());
-                    self.last_real = None;
-                    self.showing_result = true;
-                    self.push_history(&line, &out.display);
+            CalcMode::Complex => {
+                let out = eval_complex_expression(&mut self.state, expr)?;
+                Outcome {
+                    display: out.display,
+                    decimal: Some(out.value.re.to_f64()),
+                    real: None,
                 }
-                Err(e) => self.enter_error(e),
-            },
+            }
             CalcMode::BaseN => {
                 let radix = self.state.memory.base_n_radix;
-                match eval_base_n_expression(&mut self.state, expr, radix, None) {
-                    Ok(out) => {
-                        self.last_display = out.display.clone();
-                        self.last_decimal = Some(f64::from(out.value));
-                        self.last_real = None;
-                        self.showing_result = true;
-                        self.push_history(&line, &out.display);
-                    }
-                    Err(e) => self.enter_error(e),
+                let out = eval_base_n_expression(&mut self.state, expr, radix, None)?;
+                Outcome {
+                    display: out.display,
+                    decimal: Some(f64::from(out.value)),
+                    real: None,
                 }
             }
-            CalcMode::Matrix => match eval_matrix_expression(&mut self.state, expr) {
-                Ok(out) => {
-                    self.last_display = out.display;
-                    self.last_decimal = match out.value {
-                        crate::modes::m04_matrix::MatEvalValue::Scalar(s) => Some(s.to_f64()),
-                        crate::modes::m04_matrix::MatEvalValue::Matrix(_) => None,
-                    };
-                    self.showing_result = true;
-                }
-                Err(e) => self.enter_error(e),
-            },
-            CalcMode::Vector => match eval_vector_expression(&mut self.state, expr) {
-                Ok(out) => {
-                    self.last_display = out.display;
-                    self.last_decimal = match out.value {
-                        crate::modes::m05_vector::VctEvalValue::Scalar(s) => Some(s.to_f64()),
-                        crate::modes::m05_vector::VctEvalValue::Vector(_) => None,
-                    };
-                    self.showing_result = true;
-                }
-                Err(e) => self.enter_error(e),
-            },
-            CalcMode::Verify => match eval_verify_expression(&mut self.state, expr) {
-                Ok(out) => {
-                    self.last_display = out.display.to_string();
-                    self.last_decimal = None;
-                    self.showing_result = true;
-                    self.push_history(&line, out.display);
-                }
-                Err(e) => self.enter_error(e),
-            },
-            _ => {}
+            CalcMode::Matrix => {
+                let out = eval_matrix_expression(&mut self.state, expr)?;
+                let decimal = match out.value {
+                    crate::modes::m04_matrix::MatEvalValue::Scalar(s) => Some(s.to_f64()),
+                    crate::modes::m04_matrix::MatEvalValue::Matrix(_) => None,
+                };
+                Outcome { display: out.display, decimal, real: None }
+            }
+            CalcMode::Vector => {
+                let out = eval_vector_expression(&mut self.state, expr)?;
+                let decimal = match out.value {
+                    crate::modes::m05_vector::VctEvalValue::Scalar(s) => Some(s.to_f64()),
+                    crate::modes::m05_vector::VctEvalValue::Vector(_) => None,
+                };
+                Outcome { display: out.display, decimal, real: None }
+            }
+            CalcMode::Verify => {
+                let out = eval_verify_expression(&mut self.state, expr)?;
+                Outcome { display: out.display.to_string(), decimal: None, real: None }
+            }
+            // The other modes have no line to calculate
+            _ => return Err(CasioError::new(CasioErrorCode::SyntaxError)),
+        })
+    }
+
+    /// `CALC`: asks for the value of each variable, in Calculate and Complex.
+    fn ask_calc_values(&mut self) {
+        if !matches!(self.state.mode, CalcMode::Calculate | CalcMode::Complex) {
+            return;
         }
-        if let Some(name) = store_target
-            && self.showing_result
-        {
-            self.store_result(name);
+        let expression = self.editor.to_expression_string();
+        match collect_expression_vars(&expression) {
+            Ok(vars) if vars.is_empty() => self.start_line(true, false),
+            Ok(vars) => {
+                let values = vars.iter().map(|&v| self.variable_text(v)).collect();
+                self.screen = ScreenState::CalcPrompt {
+                    expression,
+                    vars,
+                    idx: 0,
+                    values,
+                    cell_editor: ExprEditor::new(),
+                };
+            }
+            Err(e) => self.enter_error(e),
+        }
+    }
+
+    pub(super) fn variable_text(&self, slot: VarSlot) -> String {
+        let value = self.state.memory.get_var(slot);
+        if value.im.is_zero() {
+            return value.re_string();
+        }
+        format_rect_display(ComplexVal::new(value.re, value.im), &self.state.setup)
+            .unwrap_or_else(|_| value.re_string())
+    }
+
+    /// `M+` and `M−`: works out the line and adds it to `M`, in Calculate and Complex.
+    fn add_to_memory(&mut self, op: &'static str) {
+        if !matches!(self.state.mode, CalcMode::Calculate | CalcMode::Complex) {
+            return;
+        }
+        let line = if self.editor.is_empty() && self.showing_result {
+            "Ans".to_string()
+        } else {
+            self.editor.to_expression_string()
+        };
+        let sum = self.evaluate(split_store_target(&line).0, false).and_then(|out| {
+            let (value, memory) = (self.state.memory.ans, self.state.memory.independent_m);
+            let add = |m: Dec24, v: Dec24| {
+                let sum = if op == "M+" { m.add(v) } else { m.sub(v) };
+                sum.and_then(Dec24::round_casio_15)
+            };
+            let sum = (add(memory.re, value.re)?, add(memory.im, value.im)?);
+            Ok((out, StoredScalar::from_complex_dec(sum.0, sum.1)))
+        });
+        match sum {
+            Ok((out, sum)) => {
+                self.state.memory.independent_m = sum;
+                self.start_result();
+                self.show(out);
+                self.memory_op = op;
+                self.push_history(&line, &self.last_display.clone());
+            }
+            Err(e) => self.enter_error(e),
         }
     }
 
@@ -1755,13 +1905,15 @@ impl CalcEngine {
         if let Some(name) = sto_key_target(key_id)
             && let Some(val) = self.variable(name)
         {
-            let disp = format_real(&RealValue::from_dec(val.re), &self.state.setup)
-                .unwrap_or_else(|_| val.re_string());
+            let real = RealValue::from_dec(val.re);
             self.editor.set_text(name, self.state.line_syntax());
             self.start_result();
-            self.last_display = disp;
-            self.last_decimal = Some(val.re.to_f64());
-            self.showing_result = true;
+            self.show(Outcome {
+                display: format_real(&real, &self.state.setup)
+                    .unwrap_or_else(|_| val.re_string()),
+                decimal: Some(val.re.to_f64()),
+                real: Some(real),
+            });
             self.screen = ScreenState::NormalInput;
         } else {
             self.screen = ScreenState::RecallScreen;
@@ -1778,12 +1930,20 @@ const EXPONENT_CELL_WIDTH: usize = 9;
 const SCROLL_STEP: usize = 8;
 
 /// Typed right after a result, these work on `Ans`; anything else starts a new expression.
-const ANS_OPERATORS: [&str; 15] = [
+const ANS_OPERATORS: [&str; 20] = [
     "+", "-", "×", "÷", "²", "³", "⁻¹", "÷R", "•", " and ", " or ", " xor ", " xnor ", "▶r∠θ", "▶a+bi",
+    "x̂", "ŷ", "x̂₁", "x̂₂", "▸t",
 ];
 
 /// Separates an expression from its store target on the input line (`3+5→A`).
 const STORE_ARROW: char = '→';
+
+/// Statements of a line: the text between the `:` marks.
+fn statements(line: &str) -> Vec<Range<usize>> {
+    let ends = line.match_indices(':').map(|(i, _)| i).chain([line.len()]);
+    let mut start = 0;
+    ends.map(|end| std::mem::replace(&mut start, end + 1)..end).collect()
+}
 
 fn split_store_target(line: &str) -> (&str, Option<&str>) {
     match line.rsplit_once(STORE_ARROW) {
