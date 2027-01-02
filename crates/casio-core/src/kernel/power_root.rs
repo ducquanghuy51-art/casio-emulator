@@ -49,7 +49,14 @@ pub fn pow_real(base: &RealValue, exp: &RealValue) -> Result<RealValue, CasioErr
     }
 
     // 3. Handle exact rational exponent `m / q` (especially for negative bases or half-powers)
-    if let Some(ExactValue::Rational(r)) = &exp.exact {
+    let exact_exp = match exp.exact {
+        Some(ExactValue::Rational(r)) => Some(r),
+        // `2E−1`, `Ans`, or a mode that stores decimals only: a negative base needs the fraction
+        // that the 15 stored digits stand for (manual, p. 208)
+        _ if base.dec.is_negative() => ExactRational::nearest(exp.dec, 9_999, 15),
+        _ => None,
+    };
+    if let Some(r) = exact_exp {
         let m = r.num();
         let q = r.den();
 
