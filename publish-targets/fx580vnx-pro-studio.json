@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "targetId": "fx580vnx-pro-studio",
   "appName": "Casio fx-580VN X Pro Studio",
-  "description": "Mode B (multi-config): Single-model Casio fx-580VN X app with live switching across 2 Faceplates, 3 LCDs, 4 Device Shells, and 2 Backends. Excludes all other calculator models.",
+  "description": "Mode B (multi-config): Single-model Casio fx-580VN X app with live switching across 3 Faceplates, 4 LCDs, 4 Device Shells, and 2 Backends. Excludes all other calculator models.",
   "mode": "multi-config",
   "defaultSelection": {
     "model": "casio-fx580vnx",
@@ -19,7 +19,8 @@
     ],
     "faceplates": [
       "casio-fx580vnx/faceplate/hybrid-signature",
-      "casio-fx580vnx/faceplate/emulator-clean"
+      "casio-fx580vnx/faceplate/emulator-clean",
+      "casio-fx580vnx/faceplate/rune-armor"
     ],
     "lcds": [
       "casio-fx580vnx/lcd/stn-pixel-exact-192x63",

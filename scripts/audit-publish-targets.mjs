@@ -6,7 +6,7 @@
  *    into `dist/apps/<target-id>/`.
  * 2. Performs strict tree-shaking audit on built directories:
  *    - `fx580vnx-single-mobile` MUST contain 0 files and 0 text references to any excluded
- *      model or plugin (`emulator-clean`, `stn-math2d-svg`, `high-contrast-oled`,
+ *      model or plugin (`emulator-clean`, `rune-armor`, `stn-math2d-svg`, `high-contrast-oled`,
  *      `js-preview-v1`, `desktop-studio`, `tablet-split`, `compact-widget`, `demo-scientific-lite`).
  *    - `fx580vnx-pro-studio` MUST contain 0 files and 0 text references to `demo-scientific-lite`.
  * 3. Boots all 3 built apps in real headless Chrome over HTTP (`?p4smoke=1`) and verifies:
@@ -159,6 +159,7 @@ async function main() {
   // 2. Strict Tree-Shaking Audit
   const singleForbidden = [
     "emulator-clean",
+    "rune-armor",
     "stn-pixel-exact-192x63",
     "stn-math2d-svg",
     "high-contrast-oled",

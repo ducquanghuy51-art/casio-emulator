@@ -22,7 +22,8 @@
     ],
     "faceplates": [
       "casio-fx580vnx/faceplate/hybrid-signature",
-      "casio-fx580vnx/faceplate/emulator-clean"
+      "casio-fx580vnx/faceplate/emulator-clean",
+      "casio-fx580vnx/faceplate/rune-armor"
     ],
     "lcds": [
       "casio-fx580vnx/lcd/stn-classic-192x63",

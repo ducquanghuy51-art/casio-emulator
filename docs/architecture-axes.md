@@ -11,7 +11,7 @@ Máy tính được lắp từ 4 trục độc lập, mỗi trục đổi đư�
 | Trục | Vai trò | Thư mục | Hàm khởi tạo | Số bộ phận |
 | --- | --- | --- | --- | :---: |
 | Trục 1: Backend | Lõi tính toán và máy trạng thái phím | `models/<dòng-máy>/backends/` | `createBackend(opts)` | 3 |
-| Trục 2: Faceplate | Vỏ máy, phím, nhãn in; chừa khe `<lcd-slot>` | `models/<dòng-máy>/faceplates/` | `mountFaceplate(hostEl, ctx)` | 3 |
+| Trục 2: Faceplate | Vỏ máy, phím, nhãn in; chừa khe `<lcd-slot>` | `models/<dòng-máy>/faceplates/` | `mountFaceplate(hostEl, ctx)` | 4 |
 | Trục 3: LCD | Vẽ màn hình từ `DisplayFrame` | `models/<dòng-máy>/lcds/` | `mountLcd(lcdSlotEl, ctx)` | 5 |
 | Trục 4: Device Shell | Bố cục theo thiết bị, dùng chung mọi dòng máy | `shells/` | `mountShell(rootEl, ctx)` | 4 |
 
@@ -39,9 +39,18 @@ casio-emulator/
 │   │   │   ├── emulator-clean/
 │   │   │   │   ├── index.mjs
 │   │   │   │   └── plugin.manifest.json
-│   │   │   └── hybrid-signature/
+│   │   │   ├── hybrid-signature/
+│   │   │   │   ├── index.mjs
+│   │   │   │   └── plugin.manifest.json
+│   │   │   └── rune-armor/
+│   │   │       ├── chassis.mjs
+│   │   │       ├── geometry.mjs
+│   │   │       ├── glyph-data.mjs
 │   │   │       ├── index.mjs
-│   │   │       └── plugin.manifest.json
+│   │   │       ├── keycaps.mjs
+│   │   │       ├── lettering.mjs
+│   │   │       ├── plugin.manifest.json
+│   │   │       └── svg-kit.mjs
 │   │   └── lcds/  # Trục 3: LCD
 │   │       ├── high-contrast-oled/
 │   │       │   ├── index.mjs
@@ -100,6 +109,7 @@ Mỗi bộ phận gồm `plugin.manifest.json` (khai báo) và `index.mjs` (mã 
 | --- | --- | :---: | --- |
 | [`models/casio-fx580vnx/faceplates/emulator-clean`](../models/casio-fx580vnx/faceplates/emulator-clean) | Emulator Clean (Flat Matte #4B4D4A · Official PC Style) |  | [`casio-fx580vnx-ui-spec/src/faceplate-renderer.js`](../casio-fx580vnx-ui-spec/src/faceplate-renderer.js) |
 | [`models/casio-fx580vnx/faceplates/hybrid-signature`](../models/casio-fx580vnx/faceplates/hybrid-signature) | Hybrid Signature (Carbon + Chrome + 64 Vector) | ✓ | [`casio-fx580vnx-ui-spec/src/faceplate-renderer.js`](../casio-fx580vnx-ui-spec/src/faceplate-renderer.js) |
+| [`models/casio-fx580vnx/faceplates/rune-armor`](../models/casio-fx580vnx/faceplates/rune-armor) | Rune Armor (Gold · Cyan Glow · Fantasy) |  | Không |
 | [`models/demo-scientific-lite/faceplates/nordic-minimal`](../models/demo-scientific-lite/faceplates/nordic-minimal) | Nordic Minimal (24-Key Compact Slate) | ✓ | Không |
 
 ## Trục 3: LCD
@@ -154,6 +164,7 @@ Mỗi bộ phận gồm `plugin.manifest.json` (khai báo) và `index.mjs` (mã 
 | `demo-scientific-lite/backend/js-lite-v1` | ○ |  |  |
 | `casio-fx580vnx/faceplate/emulator-clean` | ○ | ○ |  |
 | `casio-fx580vnx/faceplate/hybrid-signature` | ● | ● | ● |
+| `casio-fx580vnx/faceplate/rune-armor` | ○ | ○ |  |
 | `demo-scientific-lite/faceplate/nordic-minimal` | ○ |  |  |
 | `casio-fx580vnx/lcd/high-contrast-oled` | ○ | ○ |  |
 | `casio-fx580vnx/lcd/stn-classic-192x63` | ○ | ○ | ● |

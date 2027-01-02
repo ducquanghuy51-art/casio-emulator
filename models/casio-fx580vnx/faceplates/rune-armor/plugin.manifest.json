@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "casio-fx580vnx/faceplate/rune-armor",
+  "kind": "faceplate",
+  "modelId": "casio-fx580vnx",
+  "displayName": "Rune Armor (Gold · Cyan Glow · Fantasy)",
+  "description": "Fantasy rune-armor faceplate: navy body with bevelled gold plating, glowing cyan edge lines, gem medallions, sapphire D-Pad and a dark hologram glass that re-tints any mounted LCD to cyan. 100% vector; 50 keys and all legends read from SSOT. Decoupled from LCD via <lcd-slot>.",
+  "version": "1.0.0",
+  "contractVersion": "1.0.0",
+  "entry": "./index.mjs",
+  "capabilities": ["svg-vector", "fantasy-skin", "hologram-lcd-tint", "decoupled-lcd-slot", "50-keys-ssot"]
+}

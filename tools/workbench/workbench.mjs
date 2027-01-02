@@ -53,6 +53,11 @@ export const WORKBENCH_CATALOG = {
       label: "fx-580VN X · Emulator Clean (Matte #4B4D4A)",
       load: () => import("../../models/casio-fx580vnx/faceplates/emulator-clean/index.mjs"),
     },
+    {
+      id: "casio-fx580vnx/faceplate/rune-armor",
+      label: "fx-580VN X · Rune Armor (Gold + Cyan Glow)",
+      load: () => import("../../models/casio-fx580vnx/faceplates/rune-armor/index.mjs"),
+    },
   ],
   shell: [
     {
