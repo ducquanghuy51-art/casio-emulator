@@ -197,7 +197,7 @@ fn what_follows_a_power_applies_to_all_of_it() {
     assert_eq!(result("NEG 2 POW 2 RIGHT EQ"), "-4");
 }
 
-/// Manual, p. 184: the stacks hold what waits, and nothing waits in a sum.
+/// Manual, p. 185: the stacks hold what waits, and nothing waits in a sum.
 #[test]
 fn long_sum_does_not_fill_the_stack() {
     for (mode, terms) in [("1", 60), ("2", 40)] {

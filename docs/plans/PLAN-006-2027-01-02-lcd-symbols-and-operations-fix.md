@@ -171,7 +171,7 @@ T2.2 glyph ─────▶ M4 ký hiệu 2D ─▶ M5 phím ─────�
 2. `npm run test:ssot`, `test:conformance:validate`, `cargo clippy`, `cargo test --workspace` đạt.
 3. 225 ca conformance và 36 ca golden đạt. Ca nào đổi vì hành vi cũ sai thì ghi rõ nguồn trong commit.
 4. `test:ui:lcd` đạt, 0 pixel lệch ở 194 màn hình cũ.
-5. WASM dưới 300 KB gzip (nâng từ 250 KB theo quyết định của chủ dự án, tinh gọn lại sau).
+5. WASM dưới 300 KB gzip (nâng từ 250 KB theo quyết định của chủ dự án). PLAN-007 đã đưa ngân sách về 250 KB.
 
 ## 10. Rủi ro
 

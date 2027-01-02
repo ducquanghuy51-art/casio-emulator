@@ -67,7 +67,7 @@ impl StackTracker {
     }
 
     /// Before the left operand of an operator. Only an operator that waits for its right operand is on
-    /// the command stack (manual, p. 184): `1+1+1+…` never holds more than one.
+    /// the command stack (manual, p. 185): `1+1+1+…` never holds more than one.
     #[inline]
     pub fn enter_left(&mut self, span: (usize, usize)) -> Result<(), CasioError> {
         if self.left >= MAX_LEFT_DEPTH {
