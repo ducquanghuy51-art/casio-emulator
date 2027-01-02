@@ -5,12 +5,12 @@
 //!   `ComplexVal` (`Dec24`, deg 3–4), obeying `SETUP → eqnComplexRoots`, plus parabola vertex
 //!   (`Minimum`/`Maximum`) and cubic extrema (`localMax`/`localMin`).
 
-use std::cmp::Ordering;
-
+use crate::float_text::sci16;
 use crate::kernel::dec24::Dec24;
 use crate::kernel::exact_surd::{ExactValue, RealValue};
 use crate::kernel::transcendental;
 use crate::modes::m02_complex::ComplexVal;
+use crate::modes::sort_short;
 use crate::types::{CasioError, CasioErrorCode};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -463,8 +463,25 @@ fn dec24_from_f64_seed(v: f64) -> Dec24 {
             return d;
         }
     }
-    Dec24::parse_str(&format!("{v:.15e}")).unwrap_or(Dec24::ZERO)
+    Dec24::parse_str(&sci16(v)).unwrap_or(Dec24::ZERO)
 }
+
+/// `(cos, sin)` of `2πk/n + 0.213456` for `n` = 3 and 4, where the iteration starts. As constants
+/// they spare the WASM the argument reduction of `f64::sin`.
+const START_POINTS: [[(f64, f64); 4]; 2] = [
+    [
+        (0.97730463798091, 0.21183872304421192),
+        (-0.6721100346519983, 0.7404512822057165),
+        (-0.3051946033289121, -0.952290005249928),
+        (0.0, 0.0), // not used
+    ],
+    [
+        (0.97730463798091, 0.21183872304421192),
+        (-0.21183872304421195, 0.97730463798091),
+        (-0.9773046379809102, -0.21183872304421167),
+        (0.2118387230442116, -0.9773046379809102),
+    ],
+];
 
 /// Fast IEEE-754 `f64` Aberth-Ehrlich warm-start (< 1 µs) producing 14–15 digit initial seeds.
 fn aberth_warm_start_f64(monic: &[Dec24]) -> Option<[ComplexVal; 4]> {
@@ -487,9 +504,9 @@ fn aberth_warm_start_f64(monic: &[Dec24]) -> Option<[ComplexVal; 4]> {
     let mut zr = [0.0f64; 4];
     let mut zi = [0.0f64; 4];
     for k in 0..n {
-        let angle = std::f64::consts::TAU * (k as f64) / (n as f64) + 0.213_456;
-        zr[k] = center + radius * angle.cos();
-        zi[k] = radius * angle.sin();
+        let (cos, sin) = START_POINTS[n - 3][k];
+        zr[k] = center + radius * cos;
+        zi[k] = radius * sin;
     }
 
     for _ in 0..60 {
@@ -592,9 +609,9 @@ fn aberth_ehrlich_monic(monic: &[Dec24]) -> Result<Vec<ComplexVal>, CasioError> 
         let radius = Dec24::ONE.add(max_c)?;
         let mut init = [ComplexVal::ZERO; 4];
         for (k, zk) in init.iter_mut().enumerate().take(n) {
-            let angle = std::f64::consts::TAU * (k as f64) / (n as f64) + 0.213_456;
-            let c_dec = dec24_from_f64_seed(angle.cos());
-            let s_dec = dec24_from_f64_seed(angle.sin());
+            let (cos, sin) = START_POINTS[n - 3][k];
+            let c_dec = dec24_from_f64_seed(cos);
+            let s_dec = dec24_from_f64_seed(sin);
             *zk = ComplexVal::new(center.add(radius.mul(c_dec)?)?, radius.mul(s_dec)?);
         }
         init
@@ -708,11 +725,10 @@ fn eval_horner_complex_and_deriv(
 /// - three real roots of a cubic come as smallest, largest, middle: the manual (p. 169) solves
 ///   x³+3x²-2=0 as -1-√3, -1+√3, -1, the order of the trigonometric formula.
 fn sort_roots_casio(roots: &mut [ComplexVal], coeffs: &[Dec24]) {
-    roots.sort_by(|a, b| match (a.is_real(), b.is_real()) {
-        (true, false) => Ordering::Less,
-        (false, true) => Ordering::Greater,
-        (true, true) => b.re.cmp(&a.re),
-        (false, false) => b.re.cmp(&a.re).then_with(|| b.im.cmp(&a.im)),
+    sort_short(roots, |a, b| match (a.is_real(), b.is_real()) {
+        (true, true) => a.re > b.re,
+        (false, false) => (a.re, a.im) > (b.re, b.im),
+        (a_real, _) => a_real,
     });
     let real = roots.iter().filter(|z| z.is_real()).count();
     match (coeffs.len(), real) {
@@ -725,6 +741,16 @@ fn sort_roots_casio(roots: &mut [ComplexVal], coeffs: &[Dec24]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn start_points_lie_on_the_unit_circle() {
+        for n in 3..=4 {
+            for (k, (cos, sin)) in START_POINTS[n - 3].into_iter().enumerate().take(n) {
+                let angle = std::f64::consts::TAU * (k as f64) / (n as f64) + 0.213_456;
+                assert!((cos - angle.cos()).abs() < 1e-15 && (sin - angle.sin()).abs() < 1e-15);
+            }
+        }
+    }
 
     #[test]
     fn equation_simul_and_poly4() {

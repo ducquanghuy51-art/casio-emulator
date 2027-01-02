@@ -8,9 +8,12 @@ use crate::types::{AngleUnit, CasioError, CasioErrorCode};
 
 /// High-precision 24-digit mathematical constants (rounded to 24 sig figs).
 pub const PI: Dec24 = Dec24::from_raw_normalized(314_159_265_358_979_323_846_264, -23);
+/// π as the calculator has it in its memory (manual, p. 53).
+pub const STORED_PI: Dec24 = Dec24::from_raw_normalized(314_159_265_358_980_000_000_000, -23);
 pub const TAU: Dec24 = Dec24::from_raw_normalized(628_318_530_717_958_647_692_529, -23);
 pub const HALF_PI: Dec24 = Dec24::from_raw_normalized(157_079_632_679_489_661_923_132, -23);
 pub const QUARTER_PI: Dec24 = Dec24::from_raw_normalized(785_398_163_397_448_309_615_661, -24);
+/// Stored as 2.71828182845905: p. 53 of the manual prints ...904, but p. 66 (`e-Σ(1/x!)`) needs ...905.
 pub const E: Dec24 = Dec24::from_raw_normalized(271_828_182_845_904_523_536_029, -23);
 pub const LN2: Dec24 = Dec24::from_raw_normalized(693_147_180_559_945_309_417_232, -24);
 pub const LN10: Dec24 = Dec24::from_raw_normalized(230_258_509_299_404_568_401_799, -23);

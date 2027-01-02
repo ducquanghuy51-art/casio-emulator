@@ -10,7 +10,7 @@ Sáu nhóm làm song song, mỗi nhóm trên một nhánh riêng, sau đó ghép
 
 | Nhóm | Lỗi | Tiêu chí nghiệm thu |
 | --- | --- | --- |
-| A | K-02, K-26 | `-5÷R2` ra `-2.5`, `20000000000÷R17` tính như phép chia thường (tr. 44). Ngoặc đơn chiếm chồng lệnh (tr. 184) |
+| A | K-02, K-26 | `-5÷R2` ra `-2.5`, `20000000000÷R17` tính như phép chia thường (tr. 44). Ngoặc đơn chiếm chồng lệnh (tr. 185) |
 | B | K-03, K-04 | `∫(sin(x)+cos(x))²` từ 0 đến π hiện `π` (tr. 63). `e−Σ(1/x!)` ra `2.731267×10⁻⁸` (tr. 66) |
 | C | K-05, K-06, K-07, K-27 | `INS` bọc giá trị sau con trỏ vào khuôn ở MathI (tr. 24). Con trỏ chỉ rời khuôn khi bấm phím mũi tên (tr. 23). Không tự hiện `)`. Dòng nhập có giới hạn, con trỏ đổi hình khi còn từ 10 byte |
 | D | K-08 | `Contrast` đổi độ đậm trên mọi LCD |

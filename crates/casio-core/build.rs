@@ -423,11 +423,10 @@ fn main() {
         let base_act = layer_action(layers, "base_n_blue");
         let menu_sc = k.get_opt("menu_shortcut").and_then(|v| v.as_opt_str());
         out.push_str(&format!(
-            "    KeySpec {{ enum_code: {idx}, key_id: {}, row: {}, col: {}, zone: {}, label_primary: {}, main_action: {}, shift_action: {}, alpha_action: {}, complex_action: {}, base_n_action: {}, menu_shortcut: {}, needs_hardware_check: {} }},\n",
+            "    KeySpec {{ enum_code: {idx}, key_id: {}, row: {}, col: {}, label_primary: {}, main_action: {}, shift_action: {}, alpha_action: {}, complex_action: {}, base_n_action: {}, menu_shortcut: {}, needs_hardware_check: {} }},\n",
             quote(k.get("key_id").as_str()),
             k.get("row").as_u8(),
             k.get("col").as_u8(),
-            quote(k.get("zone").as_str()),
             quote(k.get("label_primary").as_str()),
             quote_opt(main_act.as_deref()),
             quote_opt(shift_act.as_deref()),
@@ -444,14 +443,13 @@ fn main() {
     out.push_str("pub const MODES: [ModeSpec; 12] = [\n");
     for m in mode_items {
         out.push_str(&format!(
-            "    ModeSpec {{ mode_id: {}, menu_code: {}, shortcut_key_id: {}, grid_row: {}, grid_col: {}, name_en: {}, name_vi: {}, status_indicator: {} }},\n",
+            "    ModeSpec {{ mode_id: {}, menu_code: {}, shortcut_key_id: {}, grid_row: {}, grid_col: {}, name_en: {}, status_indicator: {} }},\n",
             quote(m.get("mode_id").as_str()),
             quote(m.get("menu_code").as_str()),
             quote(m.get("shortcut_key_id").as_str()),
             m.get("grid_row").as_u8(),
             m.get("grid_col").as_u8(),
             quote(m.get("name_en").as_str()),
-            quote(m.get("name_vi").as_str()),
             quote_opt(m.get("status_indicator").as_opt_str()),
         ));
     }
@@ -461,15 +459,12 @@ fn main() {
     out.push_str("pub const SCIENTIFIC_CONSTANTS: [ScientificConstant; 47] = [\n");
     for c in sc_items {
         out.push_str(&format!(
-            "    ScientificConstant {{ index: {}, category: {}, symbol: {}, lcd: {}, name_en: {}, name_vi: {}, value_str: {}, unit: {} }},\n",
+            "    ScientificConstant {{ index: {}, category: {}, symbol: {}, lcd: {}, value_str: {} }},\n",
             c.get("index").as_u8(),
             quote(c.get("category").as_str()),
             quote(c.get("symbol").as_str()),
             quote(lcd_text(c, "symbol")),
-            quote(c.get("name_en").as_str()),
-            quote(c.get("name_vi").as_str()),
             quote(c.get("value").as_num_str()),
-            quote(c.get("unit").as_str()),
         ));
     }
     out.push_str("];\n\n");

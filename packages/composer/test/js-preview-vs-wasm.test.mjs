@@ -124,6 +124,7 @@ function difference(js, wasm, erased) {
     error: frame.screen === "ErrorScreen" ? errorOf(frame) : null,
     showingResult: frame.showingResult,
     display: frame.showingResult && frame.screen === "NormalInput" ? frame.display : null,
+    lineNearlyFull: frame.screen === "NormalInput" ? frame.lineNearlyFull : null,
     resultScroll: frame.showingResult && frame.screen === "NormalInput" ? frame.resultScroll : null,
     view: ["NormalInput", "ErrorScreen"].includes(frame.screen) ? null : frame.view,
     outputLines: frame.screen.startsWith("Setup") || frame.screen === "RecallScreen" ? frame.outputLines : null,

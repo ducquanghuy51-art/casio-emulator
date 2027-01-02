@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Builds `crates/casio-wasm` for `wasm32-unknown-unknown` using `[profile.wasm-release]`,
- * optimizes with `wasm-opt -Oz` when available, copies the binary to
- * `packages/web-sdk/dist/casio_wasm.wasm`, and verifies Gate G7 footprint (< 300 KB gzip/brotli).
+ * tries `wasm-opt -Oz` when available (kept only if the gzip gets smaller), copies the binary to
+ * `packages/web-sdk/dist/casio_wasm.wasm`, and verifies Gate G7 footprint (< 250 KB gzip/brotli).
  */
 
 import { execFileSync } from "node:child_process";
@@ -19,7 +19,7 @@ const RAW_WASM = path.join(
 );
 const DIST_DIR = path.join(REPO_ROOT, "packages/web-sdk/dist");
 const DIST_WASM = path.join(DIST_DIR, "casio_wasm.wasm");
-const BUDGET_KB = 300; // DES-001 §6.1, raised from 250 by the project owner on 2027-01-02
+const BUDGET_KB = 250; // DES-001 §6.1
 const MAX_COMPRESSED_BYTES = BUDGET_KB * 1024;
 
 function run(cmd, args, opts = {}) {
@@ -95,7 +95,11 @@ function main() {
 
   fs.mkdirSync(DIST_DIR, { recursive: true });
   const rawBytes = fs.readFileSync(RAW_WASM);
-  const opt = tryWasmOpt(RAW_WASM, DIST_WASM);
+  const gzipSize = (bytes) => zlib.gzipSync(bytes, { level: 9 }).length;
+  let opt = tryWasmOpt(RAW_WASM, DIST_WASM);
+  if (opt.used && gzipSize(fs.readFileSync(DIST_WASM)) >= gzipSize(rawBytes)) {
+    opt = { used: false, reason: "wasm-opt did not make the gzip smaller" };
+  }
   if (!opt.used) {
     fs.copyFileSync(RAW_WASM, DIST_WASM);
     console.log(`[build-wasm] Copied raw rustc WASM (${opt.reason})`);

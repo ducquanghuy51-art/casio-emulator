@@ -37,7 +37,8 @@ const ENTRY_RE = /^\.\/.+\.m?js$/;
  * @property {string} [modeCode]
  * @property {string} [inputLine]
  * @property {number} [cursorIndex]
- * @property {boolean} [overwrite]
+ * @property {boolean} [overwrite] the cursor is the one of INS: `_` in LineI, `▸` in MathI
+ * @property {boolean} [lineNearlyFull] 10 bytes or less are left in the line: the cursor is a block
  * @property {boolean} [showingResult]
  * @property {string|null} [display]
  * @property {string[]} [outputLines]
@@ -50,6 +51,7 @@ const ENTRY_RE = /^\.\/.+\.m?js$/;
  * @property {Object|null} [resultMath2d]
  * @property {string} [ioFormat]
  * @property {number} [resultScroll] presses of ▶ a wide result has been scrolled by
+ * @property {number} [contrast]        LCD darkness: -1 lightest, 0 or absent default, 1 darkest
  * @property {boolean} [cursorVisible]
  * @property {boolean} [canGoBack]
  * @property {number} [pageIndex]
@@ -540,6 +542,9 @@ export function validateDisplayFrame(frame) {
   }
   if (frame.cursorIndex !== undefined && (!Number.isInteger(frame.cursorIndex) || frame.cursorIndex < 0)) {
     errors.push("DisplayFrame.cursorIndex must be a non-negative integer when provided");
+  }
+  if (frame.contrast !== undefined && !(Number.isFinite(frame.contrast) && Math.abs(frame.contrast) <= 1)) {
+    errors.push("DisplayFrame.contrast must be a number from -1 to 1 when provided");
   }
   if (frame.view !== undefined && frame.view !== null) {
     if (!isPlainObject(frame.view) || typeof frame.view.kind !== "string") {

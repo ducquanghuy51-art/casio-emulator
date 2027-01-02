@@ -25,7 +25,7 @@ use crate::types::{AngleUnit, CasioError, CasioErrorCode, VarSlot};
 
 #[derive(Debug, Clone)]
 pub enum SpecialOutput {
-    DivRem { quotient: i64, remainder: i64 },
+    DivRem { quotient: i64, remainder: Dec24 },
     Pol { r: Dec24, theta: Dec24 },
     Rec { x: Dec24, y: Dec24 },
     MultiSteps(Vec<Dec24>),
@@ -79,45 +79,49 @@ pub fn eval_expression(
     };
 
     // Detect top-level special expressions (`÷R`, `Pol`, `Rec`, sexagesimal)
+    let mut stack = StackTracker::new(state.mode);
+    stack.open_brackets(&prog.arena, root)?;
+    let mut ordinary = None;
     if let Some(ExprNode::Binary {
         op: BinOp::DivRem,
         lhs,
         rhs,
-        ..
+        span,
     }) = prog.arena.get(root)
     {
-        let lv = eval_single_expr(state, &prog.arena, *lhs, false, None)?;
-        let rv = eval_single_expr(state, &prog.arena, *rhs, false, None)?;
-        let (q, r) = div_rem(lv.dec, rv.dec)?;
-        let q_val = RealValue::from_int(q);
-        state
-            .memory
-            .push_ans_calculate(StoredScalar::from_dec(Dec24::from_i64(q)));
-        // Manual, p. 43: the quotient is kept in E and the remainder in F
-        for (slot, number) in [(VarSlot::E, q), (VarSlot::F, r)] {
-            let value = StoredScalar::from_dec(Dec24::from_i64(number));
-            state.memory.set_var(slot, value);
+        let lv = eval_node(state, &prog.arena, *lhs, &mut stack, false, None)?;
+        stack.push_command(*span)?;
+        stack.push_numeric(*span)?;
+        let rv = eval_node(state, &prog.arena, *rhs, &mut stack, false, None)?;
+        if let Some((q, r)) = quotient_and_remainder(&lv, &rv) {
+            let q_val = RealValue::from_int(q);
+            let remainder = r.to_dec24()?.round_casio_15()?;
+            let r_text = if r.is_integer() {
+                r.num().to_string()
+            } else {
+                format_real(&RealValue::from_rational(r)?, &state.setup)?
+            };
+            state.memory.push_ans_calculate(StoredScalar::from_dec(q_val.dec));
+            // Manual, p. 43: the quotient is kept in E and the remainder in F
+            for (slot, number) in [(VarSlot::E, q_val.dec), (VarSlot::F, remainder)] {
+                state.memory.set_var(slot, StoredScalar::from_dec(number));
+            }
+            return Ok(CalcEvalOutput {
+                value: q_val,
+                display: format!("{q}, R={r_text}"),
+                exact: None,
+                toggled_displays: None,
+                special: Some(SpecialOutput::DivRem { quotient: q, remainder }),
+            });
         }
-        return Ok(CalcEvalOutput {
-            value: q_val,
-            display: format!("{q}, R={r}"),
-            exact: None,
-            toggled_displays: None,
-            special: Some(SpecialOutput::DivRem {
-                quotient: q,
-                remainder: r,
-            }),
-        });
+        ordinary = Some(lv.div(&rv)?);
     }
 
-    if let Some(ExprNode::Call { name, args, .. }) = prog.arena.get(root)
+    if let Some(ExprNode::Call { name, args, span }) = prog.arena.get(root)
         && (name == "Pol" || name == "Rec")
     {
-        if args.len() != 2 {
-            return Err(CasioError::new(CasioErrorCode::ArgumentError));
-        }
-        let a = eval_single_expr(state, &prog.arena, args[0], false, None)?;
-        let b = eval_single_expr(state, &prog.arena, args[1], false, None)?;
+        stack.push_command(*span)?;
+        let (a, b) = require_2_args(state, &prog.arena, args, &mut stack, false, None)?;
         if name == "Pol" {
             let (r, th) = pol(a.dec, b.dec, state.setup.angle_unit)?;
             let r15 = r.round_casio_15()?;
@@ -154,7 +158,10 @@ pub fn eval_expression(
     }
 
     let has_sexagesimal = contains_sexagesimal(&prog.arena, root);
-    let val = eval_single_expr(state, &prog.arena, root, false, None)?;
+    let val = match ordinary {
+        Some(quotient) => quotient,
+        None => eval_single_expr(state, &prog.arena, root, false, None)?,
+    };
     let dec15 = val.dec.round_casio_15()?;
     state
         .memory
@@ -334,6 +341,8 @@ pub fn eval_solve(
 }
 
 /// Core recursive AST evaluator with explicit `StackTracker` enforcement and variable override.
+/// `in_calculus` is for the points where `∫`, `d/dx` and `SOLVE` sample a function: they are not
+/// numbers the calculator shows or stores, so they keep the full working precision.
 pub(crate) fn eval_single_expr(
     state: &mut MachineState,
     arena: &ExprArena,
@@ -346,6 +355,21 @@ pub(crate) fn eval_single_expr(
 }
 
 fn eval_node(
+    state: &mut MachineState,
+    arena: &ExprArena,
+    id: ExprId,
+    stack: &mut StackTracker,
+    in_calculus: bool,
+    bound_var: Option<(VarSlot, Dec24)>,
+) -> Result<RealValue, CasioError> {
+    stack.open_brackets(arena, id)?;
+    let value = eval_bare(state, arena, id, stack, in_calculus, bound_var)?;
+    stack.close_brackets(arena, id);
+    if in_calculus { Ok(value) } else { value.stored() }
+}
+
+/// `eval_node` without the brackets typed around the node and the rounding of its value.
+fn eval_bare(
     state: &mut MachineState,
     arena: &ExprArena,
     id: ExprId,
@@ -475,7 +499,9 @@ fn eval_node(
                 stack.leave_left();
                 stack.push_command(*span)?;
                 stack.push_numeric(*span)?;
+                stack.open_brackets(arena, *rhs)?;
                 let bv = eval_node(state, arena, *pct_inner, stack, in_calculus, bound_var)?;
+                stack.close_brackets(arena, *rhs);
                 stack.pop_numeric();
                 stack.pop_command();
                 return percent_add_sub(&lv, &bv, matches!(op, BinOp::Sub));
@@ -495,6 +521,8 @@ fn eval_node(
             stack.pop_command();
 
             let res = match op {
+                BinOp::Add if !in_calculus => lv.add_stored(&rv)?,
+                BinOp::Sub if !in_calculus => lv.add_stored(&rv.neg())?,
                 BinOp::Add => lv.add(&rv)?,
                 BinOp::Sub => lv.sub(&rv)?,
                 BinOp::Mul | BinOp::ImplicitMul => lv.mul(&rv)?,
@@ -503,8 +531,10 @@ fn eval_node(
                     if in_calculus {
                         return Err(CasioError::new(CasioErrorCode::SyntaxError));
                     }
-                    let (q, _) = div_rem(lv.dec, rv.dec)?;
-                    RealValue::from_int(q)
+                    match quotient_and_remainder(&lv, &rv) {
+                        Some((q, _)) => RealValue::from_int(q),
+                        None => lv.div(&rv)?,
+                    }
                 }
                 BinOp::Pow => pow_real(&lv, &rv)?,
                 BinOp::NPr => npr(lv.dec, rv.dec)?,
@@ -569,7 +599,7 @@ fn eval_call(
                 b,
                 tol,
             )?;
-            Ok(RealValue::from_dec(val))
+            Ok(RealValue::recover_pi(val))
         }
         "diff" => {
             if in_calculus {
@@ -597,7 +627,7 @@ fn eval_call(
                 a,
                 tol,
             )?;
-            Ok(RealValue::from_dec(val))
+            Ok(RealValue::recover_pi(val))
         }
         "sum" | "prod" => {
             if in_calculus {
@@ -627,9 +657,8 @@ fn eval_call(
             let mut acc = if is_sum { RealValue::ZERO } else { RealValue::ONE };
             for k in lo..=hi {
                 let term =
-                    eval_single_expr(state, arena, body_id, true, Some((VarSlot::X, Dec24::from_i64(k))))?;
-                acc = if is_sum { acc.add(&term)? } else { acc.mul(&term)? };
-                acc.dec.check_casio_range()?;
+                    eval_single_expr(state, arena, body_id, false, Some((VarSlot::X, Dec24::from_i64(k))))?;
+                acc = if is_sum { acc.add_stored(&term)? } else { acc.mul(&term)?.stored()? };
             }
             Ok(acc)
         }
@@ -707,7 +736,7 @@ fn eval_call(
         }
         "log_base" => {
             let (b, x) = require_2_args(state, arena, args, stack, in_calculus, bound_var)?;
-            let val = transcendental::log_base(b.dec, x.dec)?;
+            let val = transcendental::log_base(b.unrounded(), x.unrounded())?;
             // If exact integer result (e.g. log_2(16) == 4), keep clean integer
             let snapped = snap_near_int(val);
             if let Some(i) = snapped.to_i64_exact() {
@@ -929,6 +958,15 @@ fn collect_vars(arena: &ExprArena, id: ExprId, out: &mut Vec<VarSlot>) {
     }
 }
 
+/// `a ÷R b`, `None` when it is calculated as `a ÷ b`.
+fn quotient_and_remainder(a: &RealValue, b: &RealValue) -> Option<(i64, ExactRational)> {
+    let fraction = |v: &RealValue| match v.exact.clone().or(RealValue::recover_rational(v.dec).exact) {
+        Some(ExactValue::Rational(r)) => Some(r),
+        _ => None,
+    };
+    div_rem(fraction(a)?, fraction(b)?)
+}
+
 /// Converts a stored `Dec24` memory scalar into a `RealValue` without string parsing.
 /// Uses zero-allocation `ExactRational::from_int` fast path for exact integers.
 fn stored_dec_to_real(dec: Dec24) -> RealValue {
@@ -938,6 +976,12 @@ fn stored_dec_to_real(dec: Dec24) -> RealValue {
             exact: Some(ExactValue::Rational(ExactRational::from_int(i128::from(n)))),
         };
     }
-    let exact = ExactRational::from_decimal_str(&dec.to_plain_string(15)).map(ExactValue::Rational);
-    RealValue { dec, exact }
+    // A number that uses all 15 digits has most likely been cut off there, as 1/3 is
+    let exact = (dec.round_sig_figs(14) == Ok(dec))
+        .then(|| ExactRational::from_decimal_str(&dec.to_plain_string(15)))
+        .flatten();
+    RealValue {
+        dec,
+        exact: exact.map(ExactValue::Rational),
+    }
 }

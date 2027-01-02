@@ -37,6 +37,7 @@ function normalizeFrame(raw) {
       ? byteOffsetToCharIndex(frame.inputLine ?? "", frame.cursorIndex)
       : (frame.inputLine ?? "").length,
     overwrite: Boolean(frame.overwrite),
+    lineNearlyFull: Boolean(frame.lineNearlyFull),
     showingResult: Boolean(frame.showingResult),
     resultScroll: frame.resultScroll ?? 0,
     display: frame.display ?? null,
@@ -48,6 +49,7 @@ function normalizeFrame(raw) {
     selectedIndex: frame.view?.kind === "menu" ? MENU_ORDER.indexOf(frame.view.selected) : undefined,
     baseNRadix: frame.baseNRadix ?? null,
     ioFormat: frame.ioFormat,
+    contrast: frame.contrast,
     view: frame.view ?? null,
   };
   const check = validateDisplayFrame(normalized);

@@ -6,17 +6,10 @@ import * as v from "./values.mjs";
 /** The calculation is beyond what this engine can do the same as the calculator. */
 export class NotSupported extends Error {}
 
-/** Values and operations that can wait for the rest of the line (manual, p. 184), and open brackets. */
-const STACK = { values: 10, commands: 24, brackets: 32 };
-
-/** Longest line, in keys. A longer one is refused. */
-const LINE_LIMIT = 150;
-
-/** Digits an intermediate result keeps: all 24 for now. To round every step, do it here. */
-const kept = (value) => value;
-
-/** A pair of brackets around a value. To count it as a waiting command, call `waiting(node)` here. */
-const bracketed = (node) => node;
+/** Values and commands that can wait for the rest of the line (manual, p. 185). */
+const STACK = { values: 10, commands: 24 };
+/** How deep the Rust engine reads a line. */
+const DEPTH_LIMIT = 128;
 
 const syntax = (at) => new CalcError("Syntax ERROR", at);
 const argumentError = () => new CalcError("Argument ERROR");
@@ -126,11 +119,11 @@ function scan(line) {
 /**
  * Value of a line given as what each key typed. `memory` has the decimals of the variables, null for
  * one this engine cannot be sure of. The whole line is read before anything is calculated: a Syntax
- * ERROR comes before a Math ERROR. The line becomes nodes `{ at, run }`, where `at` is the part that
- * ◀ and ▶ go to after an error.
+ * ERROR comes before a Math ERROR. The line becomes nodes `{ at, run, brackets }`: the part that ◀ and ▶
+ * go to after an error, the calculation, and how many brackets were typed around it.
  */
 export function evaluate(line, memory, setup) {
-  if (line.length > LINE_LIMIT || misread(line)) throw new NotSupported();
+  if (misread(line)) throw new NotSupported();
   const parts = scan(line);
   if (parts.length === 0) throw syntax();
   let next = 0;
@@ -141,29 +134,36 @@ export function evaluate(line, memory, setup) {
 
   const root = parse(0);
   if (next < parts.length) throw syntax(position());
-  const value = root.run();
-  return { dec: stored(value.dec), exact: value.exact };
+  return valueOf(root);
 
   function push(name, at) {
     if (++waitingNow[name] > STACK[name]) throw new CalcError("Stack ERROR", at);
   }
 
-  /** Calculates `node` while the operation at `at` waits for it. */
-  function waiting(node, at = node.at) {
-    push("commands", at);
-    const result = node.run();
-    waitingNow.commands -= 1;
-    return result;
+  function node(at, run) {
+    return { at, run, brackets: 0 };
   }
 
-  function node(at, run) {
-    return { at, run: () => kept(run()) };
+  /** Each open bracket is a command of its own, and every value is kept with 15 digits. */
+  function valueOf({ at, run, brackets }) {
+    for (let n = 0; n < brackets; n += 1) push("commands", at);
+    const value = v.kept(run());
+    waitingNow.commands -= brackets;
+    return value;
+  }
+
+  /** Value of `node` while the operation at `at` waits for it. */
+  function waiting(node, at) {
+    push("commands", at);
+    const value = valueOf(node);
+    waitingNow.commands -= 1;
+    return value;
   }
 
   /** An operation on two values; the left one waits for the right one. */
   function binary(first, second, combine) {
     return node(first.at, () => {
-      const left = first.run();
+      const left = valueOf(first);
       push("values", first.at);
       const right = waiting(second, first.at);
       push("values", first.at);
@@ -174,11 +174,11 @@ export function evaluate(line, memory, setup) {
   }
 
   /** `a+b%` and `a−b%`: b% of a. */
-  function share(first, percentage, sign) {
+  function share(first, { at, percentage, brackets }, sign) {
     return node(first.at, () => {
-      const left = first.run();
+      const left = valueOf(first);
       push("values", first.at);
-      const right = waiting(percentage, first.at);
+      const right = waiting({ at, run: () => valueOf(percentage), brackets }, first.at);
       waitingNow.values -= 1;
       return v.percentOff(left, right, sign);
     });
@@ -189,19 +189,25 @@ export function evaluate(line, memory, setup) {
   }
 
   /** Up to the matching `)`, which may be left out at the end of the line. */
-  function bracket(at) {
-    depth += 1;
-    if (depth > STACK.brackets) throw new CalcError("Stack ERROR", at);
+  function bracket() {
     const inner = parse(0);
     if (key() !== undefined && key() !== ")") throw syntax(position());
     next += 1;
+    inner.brackets += 1;
+    return inner;
+  }
+
+  /** The power of `^(`, which is one command like `sin(`. */
+  function exponent() {
+    depth += 1;
+    const inner = bracket();
     depth -= 1;
-    return bracketed(inner);
+    inner.brackets -= 1;
+    return inner;
   }
 
   function callArguments() {
     const list = [];
-    depth += 1;
     if (key() !== undefined && key() !== ")") {
       list.push(parse(0));
       while (key() === ",") {
@@ -211,18 +217,18 @@ export function evaluate(line, memory, setup) {
       if (key() !== undefined && key() !== ")") throw syntax(position());
     }
     next += 1;
-    depth -= 1;
     return list;
   }
 
   function call(at, count, work) {
     const list = callArguments();
-    return node(at, () => waiting({
-      run() {
-        if (!count.includes(list.length)) throw argumentError();
-        return work(...list.map((argument) => argument.run()));
-      },
-    }, at));
+    return node(at, () => {
+      push("commands", at);
+      if (!count.includes(list.length)) throw argumentError();
+      const value = work(...list.map(valueOf));
+      waitingNow.commands -= 1;
+      return value;
+    });
   }
 
   function operand() {
@@ -246,9 +252,9 @@ export function evaluate(line, memory, setup) {
         return v.remembered(memory[part.key]);
       });
     }
-    if (part.key === "(") return bracket(at);
-    if (part.key === "e^(") return binary(constant(at, v.E), bracket(at), v.pow);
-    if (part.key === "⏨^(") return binary(constant(at, v.fraction(10)), bracket(at), v.pow);
+    if (part.key === "(") return bracket();
+    if (part.key === "e^(") return binary(constant(at, v.E), exponent(), v.pow);
+    if (part.key === "⏨^(") return binary(constant(at, v.fraction(10)), exponent(), v.pow);
     if (part.key === "log(") return call(at, [1, 2], (a, b) => (b ? v.logBase(a, b) : v.log(a)));
     if (part.key in FUNCTIONS) {
       const [count, work] = FUNCTIONS[part.key];
@@ -261,10 +267,12 @@ export function evaluate(line, memory, setup) {
   function fractionOf(first) {
     const second = parse(FRACTION + 1);
     if (key() !== "⌟") return binary(first, second, v.div);
-    if (setup.noMixedInput) throw new NotSupported();
     next += 1;
     const third = parse(FRACTION + 1);
     if (key() === "⌟") throw syntax(position());
+    // The Rust engine takes brackets around all three for the boxes of its template
+    const boxes = [first, second, third];
+    if (boxes.every(({ brackets }) => brackets > 0)) for (const box of boxes) box.brackets -= 1;
     const rest = binary(second, third, v.div);
     if (!first.negated) return binary(first, rest, v.add);
     const size = binary(first.negated, rest, v.add);
@@ -278,20 +286,28 @@ export function evaluate(line, memory, setup) {
   }
 
   function parse(minimum) {
+    if (depth >= DEPTH_LIMIT) throw new CalcError("Stack ERROR", position());
+    depth += 1;
+    const expression = parseOperators(minimum);
+    depth -= 1;
+    return expression;
+  }
+
+  function parseOperators(minimum) {
     let left = operand();
     for (;;) {
       const first = left;
       const operator = key();
       if (operator in POSTFIX) {
         next += 1;
-        left = node(first.at, () => POSTFIX[operator](first.run()));
+        left = node(first.at, () => POSTFIX[operator](valueOf(first)));
         if (operator === "%") left.percentage = first;
       } else if (operator === "^(") {
         next += 1;
-        left = binary(first, bracket(parts[next - 1].at), v.pow);
+        left = binary(first, exponent(), v.pow);
       } else if (operator === "ˣ√(") {
         next += 1;
-        const radicand = bracket(parts[next - 1].at);
+        const radicand = bracket();
         left = binary(radicand, binary(constant(first.at, v.ONE), first, v.div), v.pow);
       } else if (operator === "⌟" && minimum <= FRACTION) {
         next += 1;
@@ -301,7 +317,7 @@ export function evaluate(line, memory, setup) {
         const [strength, combine] = INFIX[operator];
         const second = parse(strength + 1);
         left = second.percentage && strength === INFIX["+"][0]
-          ? share(first, second.percentage, operator === "+" ? 1 : -1)
+          ? share(first, second, operator === "+" ? 1 : -1)
           : binary(first, second, combine);
       } else if (startsFactor() && minimum <= IMPLICIT_PRODUCT) {
         left = binary(first, parse(IMPLICIT_PRODUCT + 1), v.mul);

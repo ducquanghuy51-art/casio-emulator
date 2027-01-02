@@ -769,8 +769,12 @@ impl CalcEngine {
             ScreenState::SetupSubMenu { item, asking } => {
                 self.handle_setup_submenu(item, asking, key_id, &action);
             }
-            // The LCD contrast itself belongs to the shell; the engine only keeps the screen open
             ScreenState::Contrast => {
+                match action {
+                    KeyAction::Left => self.state.setup.adjust_contrast(-1),
+                    KeyAction::Right => self.state.setup.adjust_contrast(1),
+                    _ => {}
+                }
                 if !matches!(action, KeyAction::Ac) {
                     self.screen = ScreenState::Contrast;
                 }
@@ -858,6 +862,7 @@ impl CalcEngine {
 
     pub(super) fn handle_normal_input(&mut self, key_id: &str, action: KeyAction) {
         self.screen = ScreenState::NormalInput;
+        self.editor.begin_key(&action, self.state.is_math_input());
 
         // Pending `STO` target variable assignment (`STO + A..F/x/y/z/M`)
         if self.state.sto_active {
@@ -932,7 +937,7 @@ impl CalcEngine {
                 self.editor.delete_back();
             }
             KeyAction::ToggleIns => {
-                self.editor.toggle_overwrite();
+                self.editor.toggle_ins(self.state.is_math_input());
             }
             KeyAction::Undo => {
                 self.edit_line();
@@ -1359,10 +1364,13 @@ impl CalcEngine {
             }
         };
         // The quotient alone is stored, and shown: manual, p. 43, 5÷R2→𝑥
-        if store_target.is_some()
-            && let Some((quotient, _)) = out.display.split_once(", R=")
-        {
-            out.display = quotient.to_string();
+        if let Some((quotient, _)) = out.display.split_once(", R=") {
+            if store_target.is_some() {
+                out.display = quotient.to_string();
+            } else {
+                // `S⇔D` and `°'"` do nothing while the remainder is shown (manual, p. 44)
+                out.real = None;
+            }
         }
         steps.results.push(out.display.clone());
         self.show(out);
@@ -1970,6 +1978,7 @@ pub(super) fn sto_key_target(key_id: &str) -> Option<&'static str> {
 }
 
 pub(super) fn apply_expr_edit(editor: &mut ExprEditor, action: KeyAction, math_input: bool) {
+    editor.begin_key(&action, math_input);
     match action {
         KeyAction::InsertText(t) => editor.insert_key(t, math_input),
         KeyAction::InsertVar(slot) => editor.insert_var(slot),
@@ -1985,6 +1994,7 @@ pub(super) fn apply_expr_edit(editor: &mut ExprEditor, action: KeyAction, math_i
         KeyAction::Down => {
             editor.move_down_slot();
         }
+        KeyAction::ToggleIns => editor.toggle_ins(math_input),
         KeyAction::Undo => editor.undo(),
         KeyAction::Ac => editor.clear(),
         _ => {}

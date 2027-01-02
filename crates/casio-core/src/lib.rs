@@ -12,6 +12,7 @@
 
 pub mod conformance;
 pub mod controller;
+pub mod float_text;
 pub mod formatter;
 pub mod json;
 pub mod kernel;

@@ -5,7 +5,7 @@
  *   - MathI/MathO & MathI/DecimalO 2D input expressions (top-left) + right-aligned 2D/1D results (bottom-right)
  *   - LineI/LineO & LineI/DecimalO input with 10x3 underscore cursor `_`
  *   - Horizontal viewport scrolling with dot-matrix overflow arrows ◀ & ▶
- *   - MathI insert cursor (3x13 bar) & overwrite cursor (8x8 ▸ overlaid on character)
+ *   - MathI insert cursor (3x13 bar) & cursor after INS (8x8 ▸ overlaid on character)
  *   - SOLVE / CALC variable prompt (full-width 192x14 inverted black bar at y=49..62)
  *   - SOLVE result screen (row 2 `x=  root` at y=35, row 3 `L-R=  residual` at y=49)
  *   - Table function input prompt (`f(𝑥)=` / `g(𝑥)=`)
@@ -13,8 +13,8 @@
  */
 
 import { textCells } from "./framebuffer.mjs";
-import { LINE_BREAK, resultToLine, resultToMath2d } from "./linear-math2d.mjs";
-import { buildMathBox, findCursorX, paintBoxWithOverflow } from "./math2d-layout.mjs";
+import { LINE_BREAK, mathCursorStyle, resultToLine, resultToMath2d } from "./linear-math2d.mjs";
+import { buildMathBox, drawBlockCursor, findCursorX, paintBoxWithOverflow } from "./math2d-layout.mjs";
 import { invertRect } from "./small-text.mjs";
 
 const BOTTOM_Y = 49;
@@ -35,16 +35,11 @@ function buildInputBox(frame, atlas) {
     return buildMathBox(raw, atlas);
   }
 
+  const style = isLineI && !frame.lineNearlyFull ? "line_underscore" : mathCursorStyle(frame);
   const items = [];
-  if (frame?.overwrite && !isLineI && curIdx < chars.length) {
-    if (curIdx > 0) items.push(chars.slice(0, curIdx).join(""));
-    items.push({ type: "cursor", style: "overwrite", char: chars[curIdx] });
-    if (curIdx + 1 < chars.length) items.push(chars.slice(curIdx + 1).join(""));
-  } else {
-    if (curIdx > 0) items.push(chars.slice(0, curIdx).join(""));
-    items.push({ type: "cursor", style: isLineI ? "line_underscore" : "insert" });
-    if (curIdx < chars.length) items.push(chars.slice(curIdx).join(""));
-  }
+  if (curIdx > 0) items.push(chars.slice(0, curIdx).join(""));
+  items.push({ type: "cursor", style });
+  if (curIdx < chars.length) items.push(chars.slice(curIdx).join(""));
   return buildMathBox({ type: "row", items }, atlas);
 }
 
@@ -74,7 +69,7 @@ function autoViewport(box) {
  * `label` and the value behind it on one line of primary text, black when highlighted. `cursor` is
  * the caret position while the value is being typed.
  */
-export function paintField(fb, { label, value, cursor = null, highlighted }, y, atlas) {
+export function paintField(fb, { label, value, cursor = null, block = false, highlighted }, y, atlas) {
   const font = atlas.fonts.primary;
   const x = textCells(label).length * font.cellWidth;
   const text = String(value);
@@ -83,7 +78,10 @@ export function paintField(fb, { label, value, cursor = null, highlighted }, y, 
   // Typed text wider than the line follows the caret
   const scroll = Math.max(0, caretX + 3 - width);
   buildMathBox(cursor === null ? resultToMath2d(text) : text, atlas).paint(fb, x - scroll, y);
-  if (cursor !== null) fb.fillRect(x + caretX - scroll, y, 3, 13, 1);
+  if (cursor !== null) {
+    if (block) drawBlockCursor(fb, x + caretX - scroll, y);
+    else fb.fillRect(x + caretX - scroll, y, 3, 13, 1);
+  }
   fb.fillRect(0, y, x, 14, 0);
   fb.drawText(0, y, label, font, { transparentZero: true });
   if (highlighted) invertRect(fb, 0, y, 192, 14);
@@ -98,6 +96,7 @@ export function paintBottomLine(fb, frame, atlas) {
       inputLine: text,
       cursorVisible: cursor !== undefined && cursor !== null && cursor !== false,
       cursorIndex: Number.isInteger(cursor) ? cursor : undefined,
+      lineNearlyFull: frame.lineNearlyFull,
       autoScroll: true,
       inputArrowY: BOTTOM_Y + 2,
     }, atlas, BOTTOM_Y);
@@ -186,7 +185,7 @@ function wrapCells(cells) {
  * LineI/LineO: text rows of 17 characters, then the results right below them, aligned to the right
  * edge (31-result-lineio-eng-left-123.png; manual, pp. 20, 65, 69).
  */
-function renderLinearScreen(fb, { cells, cursor, overwrite, results, transcript = [] }, atlas) {
+function renderLinearScreen(fb, { cells, cursor, overwrite, lineNearlyFull, results, transcript = [] }, atlas) {
   const font = atlas.fonts.primary;
   const above = transcript.flatMap((done) => [
     ...wrapCells(done.cells).rows.map((row) => ({ cells: row })),
@@ -211,7 +210,8 @@ function renderLinearScreen(fb, { cells, cursor, overwrite, results, transcript 
     const x = caret.col * font.cellWidth;
     const y = (last - first) * LINE_HEIGHT;
     // `_` in overwrite mode (05-lineio-1div2-underscore-cursor.png), a bar otherwise (manual, p. 20)
-    if (overwrite) fb.fillRect(x + 1, y + 10, 10, 3, 1);
+    if (lineNearlyFull) drawBlockCursor(fb, x, y);
+    else if (overwrite) fb.fillRect(x + 1, y + 10, 10, 3, 1);
     else fb.fillRect(x, y, 3, 13, 1);
   }
 }
@@ -234,10 +234,10 @@ export function renderCalcScreen(fb, frame, atlas) {
 
   // 2. SOLVE / CALC inverted bottom prompt bar (e.g., `𝑥 =5` or `𝑥 =0`)
   if (frame?.solvePrompt || frame?.calcPrompt) {
-    const { varName = "𝑥", value = "0", cursor } = frame.solvePrompt || frame.calcPrompt;
+    const { varName = "𝑥", value = "0", cursor, block } = frame.solvePrompt || frame.calcPrompt;
     fb.fillRect(0, BOTTOM_Y, 192, 14, 0);
     // 17-solve-initial-value-prompt.png, 25-calc-var-prompt-x.png
-    paintField(fb, { label: `${varName} =`, value, cursor, highlighted: true }, BOTTOM_Y, atlas);
+    paintField(fb, { label: `${varName} =`, value, cursor, block, highlighted: true }, BOTTOM_Y, atlas);
     return;
   }
 

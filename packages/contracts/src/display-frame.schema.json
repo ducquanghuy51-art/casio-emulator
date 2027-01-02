@@ -72,6 +72,12 @@
     "baseNRadix": {
       "type": ["string", "null"]
     },
+    "contrast": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1,
+      "description": "LCD darkness set on the calculator: -1 lightest, 0 (or absent) default, 1 darkest."
+    },
     "math2d": {
       "type": ["object", "null"],
       "description": "Optional structured 2D mathematical expression AST for rich MathI/MathO LCD plugins."

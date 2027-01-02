@@ -4,7 +4,7 @@
 
 use crate::parser::tokens::{Token, TokenKind};
 use crate::types::{
-    AngleUnit, CasioError, CasioErrorCode, INVISIBLE_TIMES, MatSlot, VarSlot, VctSlot,
+    AngleUnit, CasioError, CasioErrorCode, IMPLIED_PARENTHESIS, INVISIBLE_TIMES, MatSlot, VarSlot, VctSlot,
     engineer_symbol_exp,
 };
 
@@ -27,7 +27,7 @@ fn scan_raw_tokens(input: &str, statistics: bool) -> Result<Vec<Token>, CasioErr
 
     while i < chars.len() {
         let (start, ch) = chars[i];
-        if ch.is_whitespace() || ch == INVISIBLE_TIMES {
+        if ch.is_whitespace() || matches!(ch, INVISIBLE_TIMES | IMPLIED_PARENTHESIS) {
             i += 1;
             continue;
         }

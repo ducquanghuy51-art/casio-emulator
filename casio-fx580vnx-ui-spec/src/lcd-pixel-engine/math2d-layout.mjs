@@ -8,7 +8,8 @@
  *   - Fractions (FracBox): 1 px gap above bar, 1 px bar, 2 px gap below bar; mathAxis = barY
  *   - Radicals (SqrtBox): auto-stretching diagonal hook + continuous horizontal top vinculum
  *   - Placeholders (□): 10x13 hollow box (or active 3x13 insert bar on left edge)
- *   - Cursors: MathI insert (3x13 bar), MathI overwrite (8x8 right triangle ▸), LineI underscore (10x3 _)
+ *   - Cursors: MathI insert (3x13 bar), after INS (8x8 right triangle ▸), LineI underscore (10x3 _),
+ *     10 bytes or less left (block)
  *   - Horizontal viewport clipping with exact dot-matrix overflow arrows ◀ ([2,2..9,9]) & ▶ ([183,2..190,9])
  */
 
@@ -75,7 +76,7 @@ function paintIntegralSign(fb, x, y, height) {
   paintRows(fb, x - 1, y + height - 2, ["##.##", ".###"]);
 }
 
-// 8x8 dot-matrix horizontal overflow arrows (◀ and ▶) & MathI overwrite cursor (▸)
+// 8x8 dot-matrix horizontal overflow arrows (◀ and ▶) & MathI cursor after INS (▸)
 export function drawDotArrowLeft(fb, x0, y0) {
   const widths = [2, 4, 6, 8, 8, 6, 4, 2];
   for (let dy = 0; dy < 8; dy++) {
@@ -96,6 +97,11 @@ export function drawDotArrowRight(fb, x0, y0) {
     const w = widths[dy];
     fb.fillRect(x0, y0 + dy, w, 1, 1);
   }
+}
+
+/** Cursor while 10 bytes or less are left: manual, p. 18, where it is drawn beside the text, not in a capture. */
+export function drawBlockCursor(fb, x, y, compact = false) {
+  fb.fillRect(x + 1, y, compact ? 5 : 10, compact ? 9 : 13, 1);
 }
 
 export function drawPlaceholderBox(fb, x, y, { activeCursor = false, compact = false, wideCaret = false } = {}) {
@@ -260,6 +266,7 @@ export function buildMathBox(node, atlas) {
           paint(fb, x, y) {
             if (node.active) fb.markCursor?.(x);
             drawPlaceholderBox(fb, x, y, { activeCursor, compact: true, wideCaret: Boolean(node.wideCaret) });
+            if (activeCursor && node.block) fb.fillRect(x, y, 5, 9, 1);
           },
         };
       }
@@ -270,6 +277,7 @@ export function buildMathBox(node, atlas) {
         paint(fb, x, y) {
           if (node.active) fb.markCursor?.(x);
           drawPlaceholderBox(fb, x, y, { activeCursor });
+          if (activeCursor && node.block) fb.fillRect(x, y, 11, 13, 1);
         },
       };
     }
@@ -286,16 +294,17 @@ export function buildMathBox(node, atlas) {
           },
         };
       }
-      if (style === "overwrite") {
-        const under = node.char ? buildMathBox(node.char, atlas) : { width: 11, height: 13, axis: 6, paint() {} };
+      if (style !== "insert") {
+        // Drawn over the character behind it
         return {
-          width: under.width || 11,
-          height: under.height || 13,
-          axis: under.axis ?? 6,
+          width: 0,
+          height: node.compact ? 9 : 13,
+          axis: node.compact ? 4 : 6,
           paint(fb, x, y) {
             fb.markCursor?.(x);
-            under.paint(fb, x, y);
-            if (!node.hidden) drawDotArrowRight(fb, x + 2, y + 2);
+            if (node.hidden) return;
+            if (style === "block") drawBlockCursor(fb, x, y, node.compact);
+            else drawDotArrowRight(fb, x + 2, y + (node.compact ? 0 : 2));
           },
         };
       }

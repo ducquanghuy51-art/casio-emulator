@@ -17,7 +17,7 @@ import {
   IMAGE_WIDTH_3X,
   IMAGE_HEIGHT_3X,
 } from "./framebuffer.mjs";
-import { resolveTheme } from "./themes.mjs";
+import { resolveTheme, themeAtContrast } from "./themes.mjs";
 import { inputLineToCells, inputLineToMath2d, modeSymbols, resultToMath2d } from "./linear-math2d.mjs";
 import { renderDisplayFrameToFramebuffer } from "./index.mjs";
 import { frameFromView } from "./view-frames.mjs";
@@ -189,6 +189,7 @@ function buildLinearFields(frame, inputLine, display, prefix) {
       cells: line.cells,
       cursor: showCursor ? line.cursor ?? line.cells.length : null,
       overwrite: Boolean(frame.overwrite),
+      lineNearlyFull: Boolean(frame.lineNearlyFull),
       results: [...before.map((text) => modeSymbols(text, frame.mode)), resultText(frame, display)].flatMap(resultRows),
       // Statistics, manual, p. 130: the calculations before this one
       transcript: (frame.view?.transcript ?? []).map(([expression, result]) => ({
@@ -201,7 +202,7 @@ function buildLinearFields(frame, inputLine, display, prefix) {
 
 /** `r=` and `θ=` take a row each, with the value on the right: manual, pp. 43, 68–69 */
 function resultRows(text) {
-  const pair = text.match(/^([r𝑥])=(.*),([θ𝑦])=(.*)$/u) ?? text.match(/^()(\d+),(R)=(\d+)$/);
+  const pair = text.match(/^([r𝑥])=(.*),([θ𝑦])=(.*)$/u) ?? text.match(/^()(\d+),(R)=(.+)$/);
   if (!pair) return text === "" ? [] : [{ label: "", value: text }];
   return [[pair[1], pair[2]], [pair[3], pair[4]]].map(([label, value]) => ({
     label: label && `${label}=`, value,
@@ -216,6 +217,7 @@ function buildMath2dFields(frame, inputLine, display, prefix) {
     inputLineToMath2d(inputLine, {
       cursorIndex: frame.showingResult ? null : frame.cursorIndex ?? Array.from(String(inputLine)).length,
       overwrite: Boolean(frame.overwrite),
+      lineNearlyFull: Boolean(frame.lineNearlyFull),
       hidden: frame.cursorVisible === false,
     });
   return {
@@ -312,6 +314,7 @@ export async function mountPixelExactLcd(lcdSlotEl, ctx = {}, {
   const ctx2d = canvas.getContext("2d", { alpha: false });
   const fb = new LcdFramebuffer();
   let lastOpts = {};
+  let contrast;
   let reportedThemeId = null;
 
   function compositeToCanvas(opts = {}) {
@@ -320,10 +323,11 @@ export async function mountPixelExactLcd(lcdSlotEl, ctx = {}, {
     targetSvg.setAttribute("data-lcd-theme", theme.id);
     if (theme.id !== reportedThemeId) {
       reportedThemeId = theme.id;
+      // The glass around the dots does not follow the contrast
       ctx.onBackgroundChange?.(backgroundHex(theme));
     }
     if (!ctx2d) return;
-    const rgba = fb.compositeRgba3x(atlas, theme, {
+    const rgba = fb.compositeRgba3x(atlas, themeAtContrast(theme, contrast), {
       exactMode: Boolean(opts.exactMode),
       subpixelGrid: opts.subpixelGrid !== false && !opts.exactMode,
     });
@@ -333,6 +337,7 @@ export async function mountPixelExactLcd(lcdSlotEl, ctx = {}, {
 
   function paint(rawFrame, opts = {}) {
     lastOpts = opts;
+    contrast = rawFrame?.contrast;
     const normalized = normalizePixelDisplayFrame(rawFrame);
     renderDisplayFrameToFramebuffer(fb, normalized, atlas);
     compositeToCanvas(opts);

@@ -14,6 +14,8 @@ export const ONE = whole(1);
 const TWO = whole(2);
 export const HALF = decimal(5n, -1);
 export const PI = constant("314_159_265_358_979_323_846_264", -23);
+/** π as the calculator has it in its memory (manual, p. 53). */
+export const STORED_PI = constant("314_159_265_358_980_000_000_000", -23);
 const HALF_PI = constant("157_079_632_679_489_661_923_132", -23);
 /** π/2 in two parts, to take many turns off an angle without losing digits. */
 const HALF_PI_HIGH = constant("157_079_632_679", -11);

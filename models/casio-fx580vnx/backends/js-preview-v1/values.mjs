@@ -8,8 +8,8 @@
 
 import {
   ZERO as NOTHING, abs as absolute, add as plus, decimal, div as over, inRange, less, mathError, mul as times,
-  neg as minus, parseDecimal, plainText, powInteger, same, size,
-  stored, toInteger, whole,
+  neg as minus, parseDecimal, plainText, powInteger, roundDigits, same,
+  size, stored, toInteger, topPower, truncate, whole,
 } from "./decimal.mjs";
 import * as f from "./functions.mjs";
 
@@ -162,8 +162,27 @@ export const typedNumber = (digits, exponent) => ({
   exact: exponent === undefined ? exactDecimal(digits) : null,
 });
 
-/** What is read back from a memory: the 15 digits it holds. */
-export const remembered = (dec) => ({ dec, exact: exactDecimal(plainText(dec)) });
+/**
+ * What is read back from a memory. A number that uses all 15 digits has most likely been cut off
+ * there, as 1/3 is, and stands for no fraction.
+ */
+export const remembered = (dec) => ({
+  dec,
+  exact: toInteger(dec) !== null || same(roundDigits(dec, 14), dec) ? exactDecimal(plainText(dec)) : null,
+});
+
+/**
+ * A value as the calculator keeps it, with 15 digits (manual, p. 185). The exact number stays as long
+ * as its numerator has no more digits than that.
+ */
+export function kept({ dec, exact }) {
+  if (!exact) return plain(stored(dec));
+  if (exact.pi) return { dec: stored(times(ratioDecimal(exact), f.STORED_PI)), exact };
+  if (exact.terms) return { dec: stored(rootsDecimal(exact)), exact };
+  const full = ratioDecimal(exact);
+  const fits = size(exact.n) < 10n ** 15n || (exact.d === 1n && same(full, stored(full)));
+  return { dec: stored(full), exact: fits ? exact : null };
+}
 
 const negated = (exact) => (exact.terms ? { ...exact, terms: exact.terms.map(([c, r]) => [-c, r]) } : { ...exact, n: -exact.n });
 export const neg = ({ dec, exact }) => ({ dec: minus(dec), exact: exact && negated(exact) });
@@ -180,7 +199,13 @@ function exactSum(a, b) {
   }
   return simplest(addRoots(asRoots(a), asRoots(b)));
 }
-export const add = (a, b) => ({ dec: plus(a.dec, b.dec), exact: exactly(() => exactSum(a.exact, b.exact)) });
+/** Without an exact number, a sum of which only the 15th digit is left is 0. */
+export function add(a, b) {
+  const dec = plus(a.dec, b.dec);
+  const lastDigit = Math.max(topPower(a.dec), topPower(b.dec)) - 14;
+  const residue = a.dec.m !== 0n && b.dec.m !== 0n && topPower(dec) <= lastDigit;
+  return kept({ dec: residue ? NOTHING : dec, exact: exactly(() => exactSum(a.exact, b.exact)) });
+}
 export const sub = (a, b) => add(a, neg(b));
 
 function exactProduct(a, b) {
@@ -285,16 +310,44 @@ const TANGENTS = [
   rootsValue([[2n, 1n], [1n, 3n]], 1n),
 ];
 
+/** The fraction with a denominator up to 9999 that equals x in its first 13 digits, or null. */
+function nearestRatio(x) {
+  const target = roundDigits(x, 13);
+  let rest = absolute(target);
+  let [n0, d0, n1, d1] = [0n, 1n, 1n, 0n];
+  for (;;) {
+    const units = toInteger(truncate(rest));
+    if (units === null) return null;
+    [n0, n1, d0, d1] = [n1, units * n1 + n0, d1, units * d1 + d0];
+    if (d1 > 9999n) return null;
+    const found = ratio(target.m < 0n ? -n1 : n1, d1);
+    if (same(roundDigits(ratioDecimal(found), 13), target)) return found;
+    const part = plus(rest, minus(truncate(rest)));
+    if (part.m === 0n) return null;
+    rest = over(whole(1), part);
+  }
+}
+
+/** The part of π that a stored number agrees with in all 15 digits, or null. */
+function partOfPiNear(dec) {
+  if (!same(roundDigits(dec, 15), dec)) return null;
+  const part = exactly(() => nearestRatio(over(dec, f.PI)));
+  if (!part || part.n === 0n) return null;
+  const agrees = (pi) => same(stored(times(ratioDecimal(part), pi)), dec);
+  return agrees(f.PI) || agrees(f.STORED_PI) ? part : null;
+}
+
 /** k mod 24 when the angle is k × 15°, else null. */
 function fifteens({ dec, exact }, unit) {
   const turn = (k) => Number(((k % 24n) + 24n) % 24n);
-  const multiple = (scale, d) => {
-    const k = exactly(() => mulRatios(exact, { n: scale, d }));
+  const multiple = (scale, d, of = exact) => {
+    const k = exactly(() => mulRatios(of, { n: scale, d }));
     return k?.d === 1n ? turn(k.n) : null;
   };
   if (unit === "RAD") {
     if (dec.m === 0n) return 0;
-    return exact?.pi ? multiple(12n, 1n) : null;
+    const part = exact?.pi ? exact : partOfPiNear(dec);
+    return part ? multiple(12n, 1n, part) : null;
   }
   const k = isRatio(exact) ? multiple(unit === "DEG" ? 1n : 3n, unit === "DEG" ? 15n : 50n) : null;
   if (k !== null) return k;

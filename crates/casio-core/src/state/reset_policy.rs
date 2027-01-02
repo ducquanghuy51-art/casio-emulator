@@ -49,14 +49,14 @@ impl MachineState {
         self.sto_active = false;
         match kind {
             ResetKind::SetupData => {
-                self.setup = SetupState::default();
+                self.setup.reset();
                 self.switch_mode(CalcMode::Calculate);
             }
             ResetKind::Memory => {
                 self.memory.clear_all_memory();
             }
             ResetKind::InitializeAll => {
-                self.setup = SetupState::default();
+                self.setup.reset();
                 self.memory.clear_all_memory();
                 self.mode = CalcMode::Calculate;
             }

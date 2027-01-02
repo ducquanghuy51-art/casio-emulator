@@ -3,7 +3,7 @@
 
 use crate::kernel::dec24::Dec24;
 use crate::kernel::exact_rational::{ExactRational, gcd_u128};
-use crate::kernel::transcendental::{PI, sqrt as dec_sqrt};
+use crate::kernel::transcendental::{PI, STORED_PI, sqrt as dec_sqrt};
 use crate::types::{CasioError, CasioErrorCode, FractionResult};
 
 /// A single term `coeff * sqrt(radicand)` where `radicand >= 1` is square-free.
@@ -412,6 +412,55 @@ impl RealValue {
             dec,
             exact: Self::recover_fraction(dec),
         }
+    }
+
+    /// Like [`Self::recover`], multiples of π only. All 15 digits have to agree.
+    pub fn recover_pi(dec: Dec24) -> Self {
+        let ratio = dec.div(PI).ok().and_then(|q| ExactRational::nearest(q, 9_999, 13));
+        let exact = ratio.filter(|r| {
+            let same = |pi| {
+                let multiple = r.to_dec24().and_then(|d| d.mul(pi)?.round_casio_15());
+                multiple.ok() == dec.round_casio_15().ok()
+            };
+            !r.is_zero() && (same(PI) || same(STORED_PI))
+        });
+        Self {
+            dec,
+            exact: exact.map(ExactValue::PiMultiple),
+        }
+    }
+
+    /// The value as the calculator stores it, with 15 digits (manual, p. 185). An exact form holds
+    /// as long as its numerator has no more digits than that.
+    pub fn stored(self) -> Result<Self, CasioError> {
+        let (dec, exact) = match self.exact {
+            Some(ExactValue::PiMultiple(r)) => (r.to_dec24()?.mul(STORED_PI)?, self.exact),
+            Some(ExactValue::Rational(r)) => {
+                let dec = r.to_dec24()?;
+                let fits = r.num().unsigned_abs() < 1_000_000_000_000_000
+                    || r.is_integer() && dec == dec.round_casio_15()?;
+                (dec, self.exact.filter(|_| fits))
+            }
+            Some(ExactValue::Surd(ref s)) => (s.to_dec24()?, self.exact),
+            None => (self.dec, None),
+        };
+        Ok(Self {
+            dec: dec.round_casio_15()?,
+            exact,
+        })
+    }
+
+    /// All the digits an exact form gives, to tell whether a result is a whole number.
+    pub fn unrounded(&self) -> Dec24 {
+        let exact = self.exact.as_ref().and_then(|e| e.to_dec24().ok());
+        exact.unwrap_or(self.dec)
+    }
+
+    /// Sum of two stored values, as a stored value.
+    pub fn add_stored(&self, rhs: &Self) -> Result<Self, CasioError> {
+        let sum = self.add(rhs)?;
+        let dec = self.dec.without_residue(rhs.dec, sum.dec);
+        Self { dec, ..sum }.stored()
     }
 
     fn recover_fraction(dec: Dec24) -> Option<ExactValue> {

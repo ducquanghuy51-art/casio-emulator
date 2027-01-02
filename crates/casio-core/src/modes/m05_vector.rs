@@ -279,6 +279,22 @@ fn eval_node(
     id: ExprId,
     stack: &mut StackTracker,
 ) -> Result<VctEvalValue, CasioError> {
+    stack.open_brackets(arena, id)?;
+    let value = eval_bare(state, arena, id, stack)?;
+    stack.close_brackets(arena, id);
+    Ok(match value {
+        VctEvalValue::Scalar(s) => VctEvalValue::Scalar(s.round_casio_15()?),
+        other => other,
+    })
+}
+
+/// `eval_node` without the brackets typed around the node and the rounding of its value.
+fn eval_bare(
+    state: &MachineState,
+    arena: &ExprArena,
+    id: ExprId,
+    stack: &mut StackTracker,
+) -> Result<VctEvalValue, CasioError> {
     let node = arena
         .get(id)
         .ok_or_else(|| CasioError::new(CasioErrorCode::SyntaxError))?;
@@ -293,7 +309,7 @@ fn eval_node(
             let rat = ExactRational::from_recurring(false, int_part, non_repeat, repeat)?;
             Ok(VctEvalValue::Scalar(rat.to_dec24()?))
         }
-        ExprNode::Pi { .. } => Ok(VctEvalValue::Scalar(transcendental::PI)),
+        ExprNode::Pi { .. } => Ok(VctEvalValue::Scalar(transcendental::STORED_PI)),
         ExprNode::EulerE { .. } => Ok(VctEvalValue::Scalar(transcendental::E)),
         ExprNode::ConstRef { symbol, .. } => {
             Ok(VctEvalValue::Scalar(scientific_constant_dec(symbol)?))
@@ -416,10 +432,10 @@ fn eval_binary(
             Ok(VctEvalValue::Vector(u.div_scalar(k)?))
         }
         (BinOp::Add, VctEvalValue::Scalar(a), VctEvalValue::Scalar(b)) => {
-            Ok(VctEvalValue::Scalar(a.add(b)?.check_casio_range()?))
+            Ok(VctEvalValue::Scalar(a.without_residue(b, a.add(b)?)))
         }
         (BinOp::Sub, VctEvalValue::Scalar(a), VctEvalValue::Scalar(b)) => {
-            Ok(VctEvalValue::Scalar(a.sub(b)?.check_casio_range()?))
+            Ok(VctEvalValue::Scalar(a.without_residue(b, a.sub(b)?)))
         }
         (BinOp::Mul | BinOp::ImplicitMul, VctEvalValue::Scalar(a), VctEvalValue::Scalar(b)) => {
             Ok(VctEvalValue::Scalar(a.mul(b)?.check_casio_range()?))

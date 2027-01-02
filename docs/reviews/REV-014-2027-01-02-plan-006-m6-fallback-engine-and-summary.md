@@ -27,7 +27,7 @@ Việc nó không làm được ghi ở K-25.
 
 | Lỗi | Trước | Sau |
 | --- | --- | --- |
-| Cộng hoặc nhân liền hơn 25 số | `Stack ERROR` | Tính bình thường. Chồng chỉ giữ phép tính đang chờ (tr. 184). Sửa ở Calculate, Complex, Matrix, Vector |
+| Cộng hoặc nhân liền hơn 25 số | `Stack ERROR` | Tính bình thường. Chồng chỉ giữ phép tính đang chờ (tr. 185). Sửa ở Calculate, Complex, Matrix, Vector |
 | `2^(3)²` (LineI), hoặc `2` `x^■` `3` `▶` `x²` | `512` | `64`. Lũy thừa và `x²` cùng mức, tính từ trái sang phải (tr. 183) |
 | `2` `×10ˣ` `=` | `0` | `Syntax ERROR` |
 

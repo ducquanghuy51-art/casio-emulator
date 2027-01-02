@@ -36,6 +36,9 @@ const CALCULATIONS_KEPT = 50;
 /** The Rust plugin keeps this many keys; the ones before them are lost. */
 const FOREIGN_KEYS_KEPT = 512;
 const WIDE_LINE = 16;
+/** Same limits as the Rust engine. Every key of LineI takes one byte. */
+const LINE_BYTES = 199;
+const LOW_BYTES = 10;
 
 /** Replaced, never changed in place: a refused key goes back to the state before it. */
 const initialState = () => ({
@@ -76,6 +79,9 @@ const initialState = () => ({
 
 /** Keeps two typed parts apart that would read as something else. */
 const INVISIBLE_TIMES = "\u2062";
+
+/** Stands before a bracket that the Rust engine closes by itself at the end of a template. */
+const IMPLIED_PARENTHESIS = "\u2063";
 
 /** Same spelling as the Rust engine: `E` after a number is its exponent. */
 function lineText(line) {
@@ -146,6 +152,7 @@ export function createBackend() {
       ioFormat: `LineI/${state.setup.output}`,
       cursorIndex: 0,
       overwrite: false,
+      lineNearlyFull: state.line.length >= LINE_BYTES - LOW_BYTES,
       showingResult: state.result !== null,
       resultScroll: 0,
       display: null,
@@ -358,6 +365,7 @@ export function createBackend() {
       if (continuesAns) set({ line: ["Ans"], caret: 1 });
     }
     const { line, caret } = state;
+    if (line.length >= LINE_BYTES) return true;
     return set({
       line: [...line.slice(0, caret), text, ...line.slice(caret)],
       caret: caret + 1,
@@ -376,7 +384,9 @@ export function createBackend() {
     const right = key === "KEY_RIGHT";
     if (!result) {
       if (right && atOpenTemplate()) return false;
-      return set({ caret: right ? Math.min(caret + 1, line.length) : Math.max(caret - 1, 0) });
+      // From either end of the line the caret goes on at the other one
+      const places = line.length + 1;
+      return set({ caret: (caret + (right ? 1 : places - 1)) % places });
     }
     const steps = scrollSteps(result.display);
     if (steps === 0) return edit() && set({ caret: right ? 0 : line.length });
@@ -585,7 +595,7 @@ export function createBackend() {
       const ending = mathInput ? ")".repeat(openTemplate(state.line)) : "";
       const settings = (list) => (list ?? []).filter((name) => /DEG|RAD|GRA|FIX|SCI|MEM|STO/.test(name)).join();
       if (lastFrame.screen !== own.screen || Boolean(lastFrame.showingResult) !== own.showingResult) return false;
-      if (lastFrame.inputLine !== own.inputLine + ending) return false;
+      if (lastFrame.inputLine.replaceAll(IMPLIED_PARENTHESIS, "") !== own.inputLine + ending) return false;
       if (!foreignLine && lastFrame.cursorIndex !== own.cursorIndex) return false;
       if (settings(lastFrame.indicators) !== settings(own.indicators)) return false;
     }

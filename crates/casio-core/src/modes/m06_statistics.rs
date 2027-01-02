@@ -5,6 +5,7 @@ use crate::kernel::dec24::Dec24;
 use crate::kernel::power_root::pow_real;
 use crate::kernel::exact_surd::RealValue;
 use crate::kernel::transcendental;
+use crate::modes::sort_short;
 use crate::state::MachineState;
 use crate::types::{CasioError, CasioErrorCode};
 
@@ -164,7 +165,7 @@ pub fn compute_one_var(
     };
 
     let (q1, med, q3) = if all_int_freq && total_int_n > 0 {
-        weighted_pairs.sort_by_key(|a| a.0);
+        sort_short(&mut weighted_pairs, |a, b| a.0 < b.0);
         let (q1_v, med_v, q3_v) = moore_mccabe_quartiles(&weighted_pairs, total_int_n)?;
         (
             Some(q1_v.round_casio_15()?),
