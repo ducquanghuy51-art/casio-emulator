@@ -28,8 +28,8 @@ test("js-preview-v1 calculates with the keys it has", () => {
     ["1 2 3 4 5 6 7 8 9 0 1 2 EQ", "1.23456789×10^11"],
     ["1 DIV 3 EQ SD", "0.(3)"],
     ["SHIFT MENU 2 2 SIN SHIFT EXP DIV 6 EQ", "1/2"],
-    // A double has lost these digits
-    ["LN 1 EXP NEG 1 5 PLUS SHIFT EXP MINUS SHIFT EXP EQ", "-34.53877639"],
+    // 15 digits are kept on the way (manual, p. 185): nothing is left of 10⁻¹⁵
+    ["LN 1 EXP NEG 1 5 PLUS SHIFT EXP MINUS SHIFT EXP EQ", "Math ERROR"],
   ]) {
     assert.equal(after(keys).display, expected, keys);
   }
@@ -103,6 +103,8 @@ test("js-preview-v1 refuses what the Rust engine does against the manual", () =>
     ["p. 73, Rnd on a result", "2 0 0 DIV 7 EQ SHIFT 0"],
     // RECALL changes Ans, which the Rust engine leaves alone
     ["p. 47, Ans after RECALL", "8 STO NEG 5 EQ SHIFT STO NEG PLUS 1 EQ"],
+    // 5 and then 6 on the screen; the Rust engine adds 7
+    ["p. 51, M+ on a result with Ans", "5 EQ PLUS 1 EQ MPLUS"],
     // Norm 1 on the screen, where the Rust engine shows 15 digits
     ["p. 50, 1÷3 on the RECALL screen", "1 DIV 3 STO NEG SHIFT STO"],
   ]) {

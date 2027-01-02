@@ -309,6 +309,8 @@ export function createBackend() {
   }
 
   function addToMemory(suffix) {
+    // The manual adds the value on the screen (p. 51), the Rust engine calculates with the new Ans
+    if (state.result && state.line.some((typed) => typed === "Ans" || typed === "PreAns")) return false;
     return attempt(() => {
       const value = answer(splitTarget(state.line)[0]);
       const { M, Ans } = state.memory;

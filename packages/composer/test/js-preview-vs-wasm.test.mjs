@@ -181,3 +181,23 @@ test(`js-preview-v1 agrees with the Rust engine on ${ROUNDS} random key sequence
   assert.ok(count.refused < ROUNDS / 4, `too much refused: ${JSON.stringify(count)}`);
   console.log(JSON.stringify(count));
 });
+
+test("js-preview-v1 has the limits of the Rust engine", async () => {
+  const js = createJsBackend();
+  const wasm = await createWasmBackend();
+  const times = (n, keys) => Array(n).fill(keys).join(" ");
+  for (const keys of [
+    `${times(24, "LPAREN")} 1 EQ`, `${times(25, "LPAREN")} 1 EQ LEFT`, `${times(25, "NEG")} 1 EQ`, `${times(130, "NEG")} 1 EQ`,
+    `${times(10, "1 PLUS LPAREN")} 1 EQ LEFT`, `${times(188, "1")}`, `${times(189, "1")}`, `${times(199, "1")} 2 DEL DEL 3 RIGHT LEFT`,
+    `${times(99, "1 PLUS")} 1 EQ`, `${times(99, "1 PLUS")} 1 STO NEG`, `1 ${times(198, "SQR")} EQ`, `1 2 LEFT LEFT LEFT 3 RIGHT 4`,
+  ]) {
+    js.resetAll();
+    await wasm.resetAll();
+    for (const key of LINE_INPUT.split(" ")) await wasm.pressKey(`KEY_${key}`);
+    for (const key of keys.split(" ")) {
+      const frames = [js.pressKey(`KEY_${key}`), await wasm.pressKey(`KEY_${key}`)];
+      assert.equal(difference(...frames), null, `${keys.slice(0, 60)}: ${frames.map((f) => f.display).join(" | ")}`);
+    }
+  }
+  await wasm.dispose();
+});

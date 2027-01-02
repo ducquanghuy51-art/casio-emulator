@@ -267,6 +267,24 @@ export function cbrt(x) {
   return { dec: inRange(f.cbrt(x.dec)), exact: exactly(() => exactRoot(x.exact, 1n, 3n)) };
 }
 
+/** The fraction with a denominator up to 9999 that equals x in its first `digits` digits, or null. */
+function nearestRatio(x, digits) {
+  const target = roundDigits(x, digits);
+  let rest = absolute(target);
+  let [n0, d0, n1, d1] = [0n, 1n, 1n, 0n];
+  for (;;) {
+    const units = toInteger(truncate(rest));
+    if (units === null) return null;
+    [n0, n1, d0, d1] = [n1, units * n1 + n0, d1, units * d1 + d0];
+    if (d1 > 9999n) return null;
+    const found = ratio(target.m < 0n ? -n1 : n1, d1);
+    if (same(roundDigits(ratioDecimal(found), digits), target)) return found;
+    const part = plus(rest, minus(truncate(rest)));
+    if (part.m === 0n) return null;
+    rest = over(whole(1), part);
+  }
+}
+
 export function pow(x, y) {
   if (x.dec.m === 0n) {
     if (y.dec.m > 0n) return ZERO;
@@ -284,11 +302,14 @@ export function pow(x, y) {
     return { dec, exact };
   }
   const positive = () => f.exp(times(y.dec, f.ln(absolute(x.dec))));
-  if (!isRatio(y.exact)) {
+  let power = isRatio(y.exact) ? y.exact : null;
+  // A negative base needs the fraction that 15 stored digits stand for: (−8)^(2ᴇ−1)
+  if (!power && x.dec.m < 0n) power = exactly(() => nearestRatio(y.dec, 15));
+  if (!power) {
     if (x.dec.m < 0n) throw mathError();
     return plain(inRange(positive()));
   }
-  const { n: m, d: q } = y.exact;
+  const { n: m, d: q } = power;
   if (q === 2n && size(m) === 1n) return m < 0n ? div(ONE, sqrt(x)) : sqrt(x);
   // (−8)^(1⌟3) = −2: a root of a negative number needs an odd index
   if (x.dec.m < 0n && q % 2n === 0n) throw mathError();
@@ -310,28 +331,10 @@ const TANGENTS = [
   rootsValue([[2n, 1n], [1n, 3n]], 1n),
 ];
 
-/** The fraction with a denominator up to 9999 that equals x in its first 13 digits, or null. */
-function nearestRatio(x) {
-  const target = roundDigits(x, 13);
-  let rest = absolute(target);
-  let [n0, d0, n1, d1] = [0n, 1n, 1n, 0n];
-  for (;;) {
-    const units = toInteger(truncate(rest));
-    if (units === null) return null;
-    [n0, n1, d0, d1] = [n1, units * n1 + n0, d1, units * d1 + d0];
-    if (d1 > 9999n) return null;
-    const found = ratio(target.m < 0n ? -n1 : n1, d1);
-    if (same(roundDigits(ratioDecimal(found), 13), target)) return found;
-    const part = plus(rest, minus(truncate(rest)));
-    if (part.m === 0n) return null;
-    rest = over(whole(1), part);
-  }
-}
-
 /** The part of π that a stored number agrees with in all 15 digits, or null. */
 function partOfPiNear(dec) {
   if (!same(roundDigits(dec, 15), dec)) return null;
-  const part = exactly(() => nearestRatio(over(dec, f.PI)));
+  const part = exactly(() => nearestRatio(over(dec, f.PI), 13));
   if (!part || part.n === 0n) return null;
   const agrees = (pi) => same(stored(times(ratioDecimal(part), pi)), dec);
   return agrees(f.PI) || agrees(f.STORED_PI) ? part : null;
