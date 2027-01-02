@@ -9,6 +9,7 @@ use crate::kernel::exact_surd::RealValue;
 use crate::modes::m09_equation_func::{
     eval_poly_deriv_real, eval_poly_real, find_all_roots_with_multiplicity,
 };
+use crate::modes::sort_short;
 use crate::state::SetupState;
 use crate::types::{CasioError, CasioErrorCode, DecimalMark};
 
@@ -122,7 +123,7 @@ pub fn solve_inequality(
         })
         .map(|z| z.re)
         .collect();
-    raw_reals.sort();
+    sort_short(&mut raw_reals, |a, b| a < b);
 
     // Cluster nearby real roots to recover exact multiplicity & polish via P^{(m-1)}(r) = 0
     let cluster_tol = Dec24::from_i128_exp(1, -6)?;
@@ -163,7 +164,7 @@ pub fn solve_inequality(
         }
         distinct_roots.push(r15);
     }
-    distinct_roots.sort();
+    sort_short(&mut distinct_roots, |a, b| a < b);
 
     let k = distinct_roots.len();
     let want_pos = op.want_positive();

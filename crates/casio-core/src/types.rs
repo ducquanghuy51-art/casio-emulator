@@ -58,35 +58,47 @@ impl fmt::Display for CasioErrorCode {
 
 /// Structured engine error carrying an optional byte/token span for `[◀]`/`[▶]` cursor jump.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CasioError {
+pub struct ErrorInfo {
     pub code: CasioErrorCode,
     pub span: Option<(usize, usize)>,
     pub detail: Option<String>,
 }
 
+/// One pointer wide: every `?` copies it, which was a large part of the WASM code.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CasioError(Box<ErrorInfo>);
+
 impl CasioError {
-    pub const fn new(code: CasioErrorCode) -> Self {
-        Self {
-            code,
-            span: None,
-            detail: None,
-        }
+    #[cold]
+    #[inline(never)]
+    fn build(code: CasioErrorCode, span: Option<(usize, usize)>, detail: Option<String>) -> Self {
+        Self(Box::new(ErrorInfo { code, span, detail }))
     }
 
-    pub const fn with_span(code: CasioErrorCode, start: usize, end: usize) -> Self {
-        Self {
-            code,
-            span: Some((start, end)),
-            detail: None,
-        }
+    pub fn new(code: CasioErrorCode) -> Self {
+        Self::build(code, None, None)
+    }
+
+    pub fn with_span(code: CasioErrorCode, start: usize, end: usize) -> Self {
+        Self::build(code, Some((start, end)), None)
     }
 
     pub fn with_detail(code: CasioErrorCode, detail: impl Into<String>) -> Self {
-        Self {
-            code,
-            span: None,
-            detail: Some(detail.into()),
-        }
+        Self::build(code, None, Some(detail.into()))
+    }
+}
+
+impl std::ops::Deref for CasioError {
+    type Target = ErrorInfo;
+
+    fn deref(&self) -> &ErrorInfo {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for CasioError {
+    fn deref_mut(&mut self) -> &mut ErrorInfo {
+        &mut self.0
     }
 }
 

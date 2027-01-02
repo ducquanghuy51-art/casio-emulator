@@ -4,6 +4,8 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
+use crate::float_text;
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum JsonValue {
     Null,
@@ -99,7 +101,7 @@ impl JsonValue {
                     } else if n.fract() == 0.0 && n.abs() < 9_007_199_254_740_992.0 {
                         out.push_str(&format!("{}", *n as i64));
                     } else {
-                        out.push_str(&format!("{n}"));
+                        out.push_str(&float_text::shortest(*n));
                     }
                 } else {
                     out.push_str("null");
@@ -406,9 +408,7 @@ impl<'a> JsonParser<'a> {
             .get(start..self.pos)
             .ok_or_else(|| self.err("Number slice error"))?;
         let s = std::str::from_utf8(slice).map_err(|_| self.err("Non-UTF8 number"))?;
-        let n = s
-            .parse::<f64>()
-            .map_err(|_| self.err("Failed to parse f64"))?;
+        let n = float_text::parse(s).ok_or_else(|| self.err("Failed to parse f64"))?;
         if !n.is_finite() {
             return Err(self.err("Non-finite JSON number"));
         }

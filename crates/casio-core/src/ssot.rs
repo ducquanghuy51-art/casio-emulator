@@ -1,6 +1,7 @@
 //! Compile-time Single Source of Truth (SSOT) tables generated from
 //! `casio-fx580vnx-kb/02-core-data/*.json`.
 //!
+//! Only what the code reads is generated: an unused field would still fill the WASM.
 //! Zero runtime JSON parsing overhead; 100% locked to Casio fx-580VN X hardware specs.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -9,7 +10,6 @@ pub struct KeySpec {
     pub key_id: &'static str,
     pub row: u8,
     pub col: u8,
-    pub zone: &'static str,
     pub label_primary: &'static str,
     pub main_action: Option<&'static str>,
     pub shift_action: Option<&'static str>,
@@ -28,7 +28,6 @@ pub struct ModeSpec {
     pub grid_row: u8,
     pub grid_col: u8,
     pub name_en: &'static str,
-    pub name_vi: &'static str,
     pub status_indicator: Option<&'static str>,
 }
 
@@ -39,10 +38,7 @@ pub struct ScientificConstant {
     pub symbol: &'static str,
     /// Symbol as drawn in the `CONST` menu (`c₀`, `mₚ`).
     pub lcd: &'static str,
-    pub name_en: &'static str,
-    pub name_vi: &'static str,
     pub value_str: &'static str,
-    pub unit: &'static str,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

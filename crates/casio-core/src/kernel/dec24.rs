@@ -809,7 +809,7 @@ impl Dec24 {
             return 0.0;
         }
         let s = self.to_sci_string(17);
-        s.parse::<f64>().unwrap_or(0.0)
+        crate::float_text::parse(&s).unwrap_or(0.0)
     }
 
     /// Formats normalized scientific string with `sig_figs` significant digits (1..=24).

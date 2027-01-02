@@ -2,6 +2,7 @@
 //! 1. `Normal PD`, 2. `Normal CD`, 3. `Inverse Normal` (Left tail, Acklam seed + Halley on `Dec24`),
 //! 4. `Binomial PD`, 5. `Binomial CD`, 6. `Poisson PD`, 7. `Poisson CD` (List ≤ 45 & Variable).
 
+use crate::float_text::sci16;
 use crate::kernel::dec24::Dec24;
 use crate::kernel::transcendental;
 use crate::types::{CasioError, CasioErrorCode};
@@ -252,7 +253,7 @@ pub fn inverse_normal(area: Dec24, sigma: Dec24, mu: Dec24) -> Result<Dec24, Cas
     let q = if upper_side { Dec24::ONE.sub(area)? } else { area };
 
     let z_seed_f64 = acklam_inv_norm_f64(q.to_f64().clamp(1e-300, 0.5));
-    let mut z = Dec24::parse_str(&format!("{z_seed_f64:.15e}"))?;
+    let mut z = Dec24::parse_str(&sci16(z_seed_f64))?;
     let eps = Dec24::from_i128_exp(1, -21)?;
 
     for _ in 0..6 {
