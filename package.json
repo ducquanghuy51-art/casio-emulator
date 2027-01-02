@@ -47,7 +47,9 @@
     "test:platform:contracts": "node --test packages/composer/test/*.test.mjs && npm run test:platform:p1 && npm run test:platform:p2",
     "docs:axes": "node scripts/gen-architecture-axes.mjs",
     "docs:axes:check": "node scripts/gen-architecture-axes.mjs --check",
-    "test:platform": "npm run docs:axes:check && npm run test:platform:contracts && npm run test:platform:p3 && npm run test:platform:p4",
+    "plan:006": "node scripts/plan-progress.mjs",
+    "plan:006:check": "node scripts/plan-progress.mjs --check",
+    "test:platform": "npm run docs:axes:check && npm run plan:006:check && npm run test:platform:contracts && npm run test:platform:p3 && npm run test:platform:p4",
     "test:all": "npm run test:m6",
     "test:everything": "npm run test:all && npm run test:ui:visual && npm run test:platform"
   }

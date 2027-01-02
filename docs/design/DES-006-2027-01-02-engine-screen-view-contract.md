@@ -1,0 +1,86 @@
+# DES-006: Hợp đồng dữ liệu màn hình giữa engine và LCD
+
+- **Mã tài liệu:** `DES-006` · **Ngày:** `2027-01-02`
+- **Nguồn vấn đề:** [`REV-008`](../reviews/REV-008-2027-01-02-lcd-symbols-and-operations-audit.md)
+- **Bổ sung cho:** [`DES-001`](DES-001-2026-12-31-backend-engine-and-strict-testing.md) (engine), [`DES-005`](DES-005-2027-01-02-pixel-exact-fx580vnx-lcd-engine.md) (LCD)
+- **Kế hoạch thực thi:** [`PLAN-006`](../plans/PLAN-006-2027-01-02-lcd-symbols-and-operations-fix.md)
+
+## 1. Nguyên nhân gốc
+
+Ba lỗi lớn của REV-008 có chung một gốc: engine chỉ gửi **chữ đã ghép sẵn** (`inputLine`, `outputLines`), còn bộ vẽ cần **dữ liệu có cấu trúc**.
+
+| Engine gửi | Bộ vẽ cần | Hậu quả |
+| --- | --- | --- |
+| `screen: "MatrixGrid"`, `"MatA (2×2) [1,1] = 0"` | `screen: "MatrixEditor"`, `cells`, `activeRow`, `activeCol` | Màn hình trống `[DEC]` |
+| `integrate(x²,0,1)` | Nút tích phân 2D | Hiện chữ |
+| `M` cho cả biến và mêga | Hai ký hiệu khác nhau | Ra sai số |
+
+Các cổng `L1–L5` không bắt được vì dùng khung hình viết tay. Trong kho ảnh chính hãng còn 64 ảnh toàn màn hình chưa cổng nào so, đúng vào các ký hiệu đang thiếu.
+
+## 2. Quyết định
+
+### Q1. Engine gửi thêm trường `view`
+
+Mỗi khung hình có thêm `view`: dữ liệu của màn hình, không phải cách vẽ.
+
+```json
+{ "screen": "MatrixGrid",
+  "view": { "kind": "matrixEditor", "name": "MatA",
+            "cells": [["1","2"],["3","4"]], "row": 0, "col": 1, "typing": null } }
+```
+
+| `kind` | Dùng cho | Dữ liệu chính |
+| --- | --- | --- |
+| `list` | `SETUP`, `OPTN`, `CONST`, `CONV`, chọn loại | `items`, `page`, `pages`, `columns`, `canGoBack`, `prompt` |
+| `dialog` | `RESET`, `Contrast` | `name`, `step`, `target` |
+| `recall` | `RECALL` | `vars` |
+| `menu` | `MENU` | `selected` |
+| `idle` | Vừa vào chế độ | `modeLabel` |
+| `prompt` | `CALC`, `SOLVE` | `expression`, `variable`, `value` |
+| `matrixEditor`, `matrixResult` | Matrix, Vector | `name`, `cells`, `row`, `col` |
+| `table` | Statistics, Table | `headers`, `rows`, `row`, `col` |
+| `form` | Distribution, Table Range | `title`, `fields`, `active` |
+| `simul`, `poly`, `ratio` | Lưới hệ số Equation, Inequality, Ratio | `coefficients`, `relation`, `active` |
+| `result` | Nghiệm, cực trị, thống kê, hồi quy | `heading`, `label`, `value`, `index`, `count` |
+
+Quy tắc:
+- Các trường cũ giữ nguyên, nên CLI, C FFI, 225 ca conformance và 36 ca golden không đổi.
+- `view` do Rust tạo ngay từ `ScreenState`. Lớp JavaScript chỉ đổi tên trường, **không tách chuỗi** để đoán dữ liệu.
+- Chữ trên menu lấy từ `casio-fx580vnx-kb/02-core-data/`, không chép thêm bảng mới.
+- Màn hình nào bộ vẽ không nhận ra thì hiện tên màn hình và ghi cảnh báo, không hiện `[DEC]`.
+
+*Đã cân nhắc và loại:* để JavaScript tách `outputLines`. Nhanh hơn lúc đầu, nhưng mỗi lần đổi chữ trong engine lại làm hỏng màn hình mà không báo lỗi.
+
+### Q2. Biểu thức nhập vẫn là chuỗi một dòng
+
+`linear-math2d.mjs` đã đổi chuỗi thành phân số, căn, lũy thừa và đặt con trỏ đúng ô (cổng `L6`). Thêm các nút còn thiếu vào đó:
+
+| Chuỗi của engine | Nút mới |
+| --- | --- |
+| `integrate(f,a,b)`, `diff(f,a)` | `integral`, `derivative` |
+| `sum(f,a,b)`, `prod(f,a,b)` | `bigop` |
+| `log_base(a,b)`, `∛(a)`, căn bậc n | `logbase`, `root` |
+| `asin(` … `atanh(` | Chữ `sin⁻¹(` … |
+
+Căn bậc n cần chuỗi riêng. Hiện engine ghi `(16)^(1/(4))`, không phân biệt được với người dùng tự gõ số mũ `1/4`.
+
+### Q3. Mỗi ký hiệu một mã riêng
+
+| Ký hiệu | Hiện nay | Đổi thành |
+| --- | --- | --- |
+| Hỗn số | Dấu cách | `a⌟b⌟c` |
+| Tiền tố kỹ thuật | `M`, `E`, `k`… | Chữ đậm `𝐌`, `𝐄`, `𝐤`… (bộ font đã dùng `𝐤`) |
+| Độ, phút, giây | Chỉ `°` | `°`, `′`, `″` theo thứ tự bấm |
+| Hằng số, đổi đơn vị | `CONST(h)`, `CONV(in>cm)` | Giữ chuỗi nội bộ, bộ vẽ hiện `h`, `in▸cm` |
+
+Chữ thường `M`, `E` khi người dùng bấm `ALPHA` luôn là biến.
+
+### Q4. Nghiệm thu bằng ảnh chính hãng, từ phím bấm
+
+`tests/lcd-e2e/rev008-checks.mjs` bấm phím trên engine thật, vẽ bằng bộ vẽ thật, rồi so từng pixel với ảnh chính hãng. Chỗ nào không có ảnh thì kiểm tra giá trị hoặc kiểm tra đã vẽ đủ ký tự. `scripts/plan-progress.mjs` dùng bộ này để ghi tiến độ vào kế hoạch.
+
+## 3. Giới hạn
+
+- **Kích thước WASM:** REV-007 đo được 215,05 KB gzip, ngân sách là 250 KB. `view` phải nằm trong phần còn lại.
+- **Nhãn menu tiếng Việt:** kho ảnh chỉ có bản tiếng Anh. `label_vi` trong KB là bản mô tả, không phải chữ trên máy. Không hiện menu tiếng Việt khi chưa có nguồn.
+- **Hành vi chưa có nguồn:** cách `►` nhảy từ cột cuối sang hàng dưới trong `MENU`, và `ENG←` lần bấm đầu. Giữ `NEEDS_HARDWARE_CHECK`.

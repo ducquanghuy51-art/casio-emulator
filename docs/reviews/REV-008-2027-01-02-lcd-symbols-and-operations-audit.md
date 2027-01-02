@@ -3,6 +3,7 @@
 - **Mã tài liệu:** `REV-008` · **Ngày:** `2027-01-02` · **Commit được rà:** `be95999`
 - **Kế hoạch tham chiếu:** [`PLAN-005`](../plans/PLAN-005-2027-01-02-pixel-exact-lcd-implementation.md) (LCD), [`PLAN-001`](../plans/PLAN-001-2026-12-31-backend-engine-implementation.md) (backend)
 - **Phạm vi:** báo cáo, **chưa sửa lỗi nào**.
+- **Kế hoạch sửa và tiến độ:** [`PLAN-006`](../plans/PLAN-006-2027-01-02-lcd-symbols-and-operations-fix.md)
 - **Kết luận:** **CHƯA ĐẠT.** Lõi tính toán phần lớn đúng, nhưng LCD mặc định (Pixel-Exact, và OLED dùng chung bộ vẽ) bỏ trống 33/40 loại màn hình. Ngoài ra có 4 thao tác trả giá trị sai mà không báo lỗi (A2) và nhiều phím chưa dùng được (mục 3).
 
 ## 1. Cách đo
@@ -54,7 +55,7 @@ Hai dòng cuối có chung nguyên nhân: tiền tố kỹ thuật và biến d�
 | Độ phút giây `°′″` | Phím luôn chèn `°`, không có phím nào ra `′` `″`. `2°30′` báo `Syntax ERROR`. Không đổi được kết quả `2.5` → `2°30′0″` |
 | Số tuần hoàn | Vỏ máy in ở `ALPHA` `√` nhưng phím đó không có tác dụng. Engine (theo `keymap.json`) đặt ở `ALPHA` `x²`. Ghi chú ảnh chính hãng trong `keycaps-matrix.json` xác nhận vị trí **trên √**, nên `keymap.json` cần rà lại |
 | Đa câu lệnh `:` | Chỉ hiện kết quả cuối, không dừng ở từng câu |
-| `CALC` với phép gán `y=x²` | `Syntax ERROR`; KB ghi là hợp lệ |
+| Bấm `=` lần nữa sau kết quả `CALC` | Không hỏi lại giá trị biến như KB ghi; với `y=x²` còn báo `Syntax ERROR`. Lần tính đầu vẫn đúng *(đã đính chính: bản đầu ghi nhầm là `CALC` với phép gán bị lỗi)* |
 | `CALC`, `M+`, `M−` trong Complex | Không có tác dụng; KB ghi là hỗ trợ |
 | Mũi tên và `=` trong `MENU` | Không di chuyển, không chọn được; chỉ dùng được phím tắt `1–9, A–C` |
 | `SETUP` › Digit Separator | Chỉ áp dụng cho số thập phân; số nguyên `1234568` không tách nhóm |

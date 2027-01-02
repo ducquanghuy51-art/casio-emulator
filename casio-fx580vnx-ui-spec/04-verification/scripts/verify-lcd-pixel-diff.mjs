@@ -32,7 +32,7 @@ import { normalizePixelDisplayFrame } from "../../src/lcd-pixel-engine/dom-canva
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SPEC_ROOT = path.resolve(__dirname, "../..");
 const ASSETS_DIR = path.join(SPEC_ROOT, "02-extracted-blueprint/lcd-assets");
-const REF_ROOT = path.join(SPEC_ROOT, "00-official-sources/lcd-references");
+export const REF_ROOT = path.join(SPEC_ROOT, "00-official-sources/lcd-references");
 
 function readJson(p) {
   return JSON.parse(fs.readFileSync(p, "utf8"));
@@ -41,7 +41,7 @@ function readJson(p) {
 /**
  * Minimal spec-compliant 8-bit PNG decoder (color types 0, 2, 3, 4, 6; non-interlaced).
  */
-function decodePngRgba(filePath) {
+export function decodePngRgba(filePath) {
   const buf = fs.readFileSync(filePath);
   if (buf.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
     throw new Error(`Invalid PNG signature: ${filePath}`);
@@ -137,7 +137,7 @@ function decodePngRgba(filePath) {
   return { width, height, rgba };
 }
 
-function compareRegion(actualRgba, expectedRgba, x0, y0, x1, y1, maxChannelTol = 0) {
+export function compareRegion(actualRgba, expectedRgba, x0, y0, x1, y1, maxChannelTol = 0) {
   let diffPixels = 0;
   let totalAbsErr = 0;
   let count = 0;
@@ -1104,14 +1104,19 @@ const GATE_L5_MODES_AND_GRIDS = [
   }],
 ];
 
-function main() {
-  const atlas = compileLcdAtlas({
+/** Font, annunciator and menu-tile atlas extracted from the official captures. */
+export function loadLcdAtlas() {
+  return compileLcdAtlas({
     annunciatorsJson: readJson(path.join(ASSETS_DIR, "annunciators-3x-alpha.json")),
     menuTilesJson: readJson(path.join(ASSETS_DIR, "menu-tiles-1bit.json")),
     primaryFontJson: readJson(path.join(ASSETS_DIR, "font-primary-11x13.json")),
     compactFontJson: readJson(path.join(ASSETS_DIR, "font-compact-6x9.json")),
     miniFontJson: readJson(path.join(ASSETS_DIR, "font-mini-6x7.json")),
   });
+}
+
+function main() {
+  const atlas = loadLcdAtlas();
 
   const manifest = readJson(path.join(REF_ROOT, "MANIFEST.json"));
   let failures = 0;
@@ -1186,4 +1191,4 @@ function main() {
   if (failures > 0) process.exit(1);
 }
 
-main();
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();
