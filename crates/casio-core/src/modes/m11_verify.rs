@@ -2,7 +2,7 @@
 //! strict syntax validation (no missing operator, no opposing directions, no nested relation
 //! inside parentheses), without mutating `Ans` or variables.
 
-use crate::kernel::dec24::Dec24;
+use crate::kernel::exact_surd::RealValue;
 use crate::modes::m01_calculate::eval_single_expr;
 use crate::parser::ast::{BinOp, ExprArena, ExprId, ExprNode};
 use crate::parser::parser::{Statement, parse_program};
@@ -49,7 +49,7 @@ pub fn eval_verify_expression(
     }
 
     // Evaluate all sub-expressions first (validates syntax & math errors across the whole chain)
-    let mut values: Vec<Dec24> = Vec::with_capacity(segments.len());
+    let mut values: Vec<RealValue> = Vec::with_capacity(segments.len());
     for seg in &segments {
         let trimmed = seg.trim();
         if trimmed.is_empty() {
@@ -65,24 +65,22 @@ pub fn eval_verify_expression(
         if contains_forbidden_in_verify(&prog.arena, root) {
             return Err(CasioError::new(CasioErrorCode::SyntaxError));
         }
-        let val = eval_single_expr(state, &prog.arena, root, false, None)?
-            .dec
-            .round_casio_15()?;
-        values.push(val);
+        values.push(eval_single_expr(state, &prog.arena, root, false, None)?);
     }
 
     // Compare each adjacent pair `(values[i], ops[i], values[i+1])`
     let mut all_true = true;
     for (i, &op) in ops.iter().enumerate() {
-        let a = values[i];
-        let b = values[i + 1];
+        let (a, b) = (&values[i], &values[i + 1]);
+        // Two sides are equal when the calculator's own subtraction gives 0
+        let equal = a.add_stored(&b.neg()).is_ok_and(|d| d.dec.is_zero());
         let ok = match op {
-            RelOp::Eq => a == b,
-            RelOp::Ne => a != b,
-            RelOp::Gt => a > b,
-            RelOp::Lt => a < b,
-            RelOp::Ge => a >= b,
-            RelOp::Le => a <= b,
+            RelOp::Eq => equal,
+            RelOp::Ne => !equal,
+            RelOp::Gt => !equal && a.dec > b.dec,
+            RelOp::Lt => !equal && a.dec < b.dec,
+            RelOp::Ge => equal || a.dec > b.dec,
+            RelOp::Le => equal || a.dec < b.dec,
         };
         if !ok {
             all_true = false;

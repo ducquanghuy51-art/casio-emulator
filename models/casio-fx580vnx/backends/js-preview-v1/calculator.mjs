@@ -24,8 +24,24 @@ function gcd(a, b) {
   return a;
 }
 
-/** Exact value n/d. */
+/** The Rust engine rounds every number that has no exact form to 15 digits. */
+const STORED_ERROR = 5e-15;
+
+/** Value n/d: exact as long as the Rust engine keeps it so. */
 function exact(n, d = 1n) {
+  const x = ratio(n, d);
+  if ((abs(x.n) < 10n ** 15n && x.d < 10n ** 15n) || hasStoredDigits(x)) return x;
+  const { v } = toApprox(x);
+  return approx(v, Math.abs(v) * EPS);
+}
+
+/** Whether 15 digits are enough to write an exact value. */
+function hasStoredDigits({ n, d }) {
+  const scaled = abs(n) * 10n ** 120n;
+  return scaled % d === 0n && (scaled / d).toString().replace(/0+$/, "").length <= 15;
+}
+
+function ratio(n, d) {
   if (d === 0n) throw math();
   if (abs(n) >= LIMIT * abs(d)) throw math();
   if (bits(n) > EXACT_BITS || bits(d) > EXACT_BITS) throw new NotSupported();
@@ -35,8 +51,9 @@ function exact(n, d = 1n) {
   return { n: n / g, d: d / g };
 }
 
-/** Value v, off by at most `err`. */
+/** Value v, off by at most `err` before it is stored. */
 function approx(v, err) {
+  err += Math.abs(v) * STORED_ERROR;
   if (Number.isNaN(v) || Math.abs(v) >= 1e100) throw math();
   // The sign, or whether it is zero, would be a guess
   if (!(err < Math.abs(v) * 1e-6) || Math.abs(v) < 1e-98) throw new NotSupported();
@@ -60,7 +77,7 @@ function toApprox(x) {
   const shift = Math.max(0, 64 - bits(x.n) + bits(x.d));
   if (shift > 1000) throw new NotSupported();
   const v = ratioToNumber(x.n, x.d);
-  return { v, err: Math.abs(v) * EPS };
+  return { v, err: Math.abs(v) * (hasStoredDigits(x) ? EPS : STORED_ERROR + EPS) };
 }
 
 /** Result of a function of doubles with slope `slope` at x. */
@@ -93,7 +110,11 @@ const div = (a, b) => mul(a, inverse(b));
 function powInteger(x, k) {
   const e = abs(k);
   if (e * BigInt(Math.max(bits(x.n), bits(x.d))) > BigInt(EXACT_BITS * 2)) return null;
-  return k < 0n ? exact(x.d ** e, x.n ** e) : exact(x.n ** e, x.d ** e);
+  const power = k < 0n ? exact(x.d ** e, x.n ** e) : exact(x.n ** e, x.d ** e);
+  if (e <= 20n || hasStoredDigits(x)) return power;
+  // The Rust engine raises the rounded base here
+  const { v, err } = toApprox(power);
+  return approx(v, err + Math.abs(v) * Number(e) * STORED_ERROR);
 }
 
 function pow(a, b) {
@@ -170,14 +191,16 @@ const SINE = [exact(0n), exact(1n, 2n), null, exact(1n), null, exact(1n, 2n)];
 /** Twelfths of a turn in an exact angle, or null when it is not a whole number of them. */
 function twelfths(x, unit) {
   if (!isExact(x) || unit === "RAD") return isZero(x) ? 0 : null;
-  const t = exact(x.n * 12n, x.d * TURN[unit]);
+  const t = ratio(x.n * 12n, x.d * TURN[unit]);
   return t.d === 1n ? Number(((t.n % 12n) + 12n) % 12n) : null;
 }
 
 /** An exact angle within one turn: a double could not hold 10¹⁵ + 0.1 degrees. */
 function withinTurn(x, unit) {
-  const a = isExact(x) && unit !== "RAD" ? toApprox(exact(x.n % (TURN[unit] * x.d), x.d)) : toApprox(x);
-  return { v: a.v * radians(unit), err: a.err * radians(unit) + Math.abs(a.v * radians(unit)) * EPS * 2 };
+  const whole = toApprox(x);
+  const a = isExact(x) && unit !== "RAD" ? toApprox(ratio(x.n % (TURN[unit] * x.d), x.d)) : whole;
+  const err = a.err + (isExact(x) && hasStoredDigits(x) ? 0 : whole.err);
+  return { v: a.v * radians(unit), err: err * radians(unit) + Math.abs(a.v * radians(unit)) * EPS * 2 };
 }
 
 /** The calculator takes angles up to about nine digits only, by unit. */
@@ -203,7 +226,7 @@ const cos = (x, unit) => sin(x, unit, 1);
 function tan(x, unit) {
   checkAngle(x, unit);
   if (isExact(x) && unit !== "RAD") {
-    const eighths = exact(x.n * 8n, x.d * TURN[unit]);
+    const eighths = ratio(x.n * 8n, x.d * TURN[unit]);
     if (eighths.d === 1n) {
       const at = ((eighths.n % 4n) + 4n) % 4n;
       if (at === 2n) throw math();
@@ -396,7 +419,7 @@ export function evaluate(line, ans, unit) {
     }
     if (key === "π") return () => approx(Math.PI, EPS * 2);
     if (key === "e") return () => approx(Math.E, EPS * 2);
-    if (key === "Ans") return () => ans;
+    if (key === "Ans") return () => (isExact(ans) && !hasStoredDigits(ans) ? toApprox(ans) : ans);
     if (key === "e^(" || key === "⏨^(") {
       const power = argument();
       return key === "e^(" ? () => exponential(sides(() => null, power)[1]) : () => pow(...sides(() => exact(10n), power));

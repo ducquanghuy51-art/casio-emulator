@@ -341,6 +341,8 @@ pub fn eval_solve(
 }
 
 /// Core recursive AST evaluator with explicit `StackTracker` enforcement and variable override.
+/// `in_calculus` is for the points where `∫`, `d/dx` and `SOLVE` sample a function: they are not
+/// numbers the calculator shows or stores, so they keep the full working precision.
 pub(crate) fn eval_single_expr(
     state: &mut MachineState,
     arena: &ExprArena,
@@ -361,12 +363,13 @@ fn eval_node(
     bound_var: Option<(VarSlot, Dec24)>,
 ) -> Result<RealValue, CasioError> {
     stack.open_brackets(arena, id)?;
-    let value = eval_unbracketed(state, arena, id, stack, in_calculus, bound_var)?;
+    let value = eval_bare(state, arena, id, stack, in_calculus, bound_var)?;
     stack.close_brackets(arena, id);
-    Ok(value)
+    if in_calculus { Ok(value) } else { value.stored() }
 }
 
-fn eval_unbracketed(
+/// `eval_node` without the brackets typed around the node and the rounding of its value.
+fn eval_bare(
     state: &mut MachineState,
     arena: &ExprArena,
     id: ExprId,
@@ -518,6 +521,8 @@ fn eval_unbracketed(
             stack.pop_command();
 
             let res = match op {
+                BinOp::Add if !in_calculus => lv.add_stored(&rv)?,
+                BinOp::Sub if !in_calculus => lv.add_stored(&rv.neg())?,
                 BinOp::Add => lv.add(&rv)?,
                 BinOp::Sub => lv.sub(&rv)?,
                 BinOp::Mul | BinOp::ImplicitMul => lv.mul(&rv)?,
@@ -594,7 +599,7 @@ fn eval_call(
                 b,
                 tol,
             )?;
-            Ok(RealValue::from_dec(val))
+            Ok(RealValue::recover_pi(val))
         }
         "diff" => {
             if in_calculus {
@@ -622,7 +627,7 @@ fn eval_call(
                 a,
                 tol,
             )?;
-            Ok(RealValue::from_dec(val))
+            Ok(RealValue::recover_pi(val))
         }
         "sum" | "prod" => {
             if in_calculus {
@@ -652,9 +657,8 @@ fn eval_call(
             let mut acc = if is_sum { RealValue::ZERO } else { RealValue::ONE };
             for k in lo..=hi {
                 let term =
-                    eval_single_expr(state, arena, body_id, true, Some((VarSlot::X, Dec24::from_i64(k))))?;
-                acc = if is_sum { acc.add(&term)? } else { acc.mul(&term)? };
-                acc.dec.check_casio_range()?;
+                    eval_single_expr(state, arena, body_id, false, Some((VarSlot::X, Dec24::from_i64(k))))?;
+                acc = if is_sum { acc.add_stored(&term)? } else { acc.mul(&term)?.stored()? };
             }
             Ok(acc)
         }
@@ -732,7 +736,7 @@ fn eval_call(
         }
         "log_base" => {
             let (b, x) = require_2_args(state, arena, args, stack, in_calculus, bound_var)?;
-            let val = transcendental::log_base(b.dec, x.dec)?;
+            let val = transcendental::log_base(b.unrounded(), x.unrounded())?;
             // If exact integer result (e.g. log_2(16) == 4), keep clean integer
             let snapped = snap_near_int(val);
             if let Some(i) = snapped.to_i64_exact() {
@@ -972,6 +976,12 @@ fn stored_dec_to_real(dec: Dec24) -> RealValue {
             exact: Some(ExactValue::Rational(ExactRational::from_int(i128::from(n)))),
         };
     }
-    let exact = ExactRational::from_decimal_str(&dec.to_plain_string(15)).map(ExactValue::Rational);
-    RealValue { dec, exact }
+    // A number that uses all 15 digits has most likely been cut off there, as 1/3 is
+    let exact = (dec.round_sig_figs(14) == Ok(dec))
+        .then(|| ExactRational::from_decimal_str(&dec.to_plain_string(15)))
+        .flatten();
+    RealValue {
+        dec,
+        exact: exact.map(ExactValue::Rational),
+    }
 }

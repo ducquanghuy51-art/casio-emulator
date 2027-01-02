@@ -2,7 +2,7 @@
 //! plus exact inverse trigonometric outputs for special values, grounded in
 //! `casio-fx580vnx-kb/03-specs/modes/01-calculate.md`.
 
-use crate::kernel::dec24::Dec24;
+use crate::kernel::dec24::{CASIO_INTERNAL_DIGITS, Dec24};
 use crate::kernel::domain_guard;
 use crate::kernel::exact_rational::ExactRational;
 use crate::kernel::exact_surd::{ExactSurd, ExactValue, RealValue};
@@ -28,7 +28,13 @@ fn detect_multiple_of_15_deg(val: &RealValue, unit: AngleUnit) -> Option<i64> {
             None
         }
         AngleUnit::Radian => {
-            if let Some(ExactValue::PiMultiple(r)) = &val.exact {
+            // A stored number can stand for a multiple of π that has lost its exact form (`sin(Ans)`)
+            let stored = match &val.exact {
+                Some(ExactValue::PiMultiple(_)) => None,
+                _ if val.dec.round_sig_figs(CASIO_INTERNAL_DIGITS).ok()? != val.dec => None,
+                _ => RealValue::recover_pi(val.dec).exact,
+            };
+            if let Some(ExactValue::PiMultiple(r)) = stored.as_ref().or(val.exact.as_ref()) {
                 // r * π = k * (π / 12) => 12 * r must be integer
                 let scaled = r.mul(ExactRational::from_int(12))?;
                 if scaled.is_integer() {

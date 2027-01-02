@@ -89,6 +89,14 @@ impl ComplexVal {
         Ok(Self { re, im }.snap_tiny_noise())
     }
 
+    /// [`Dec24::without_residue`] of both parts.
+    fn without_residue(self, rhs: Self, sum: Self) -> Self {
+        Self {
+            re: self.re.without_residue(rhs.re, sum.re),
+            im: self.im.without_residue(rhs.im, sum.im),
+        }
+    }
+
     #[allow(clippy::should_implement_trait)]
     pub fn mul(self, rhs: Self) -> Result<Self, CasioError> {
         let re = self
@@ -453,8 +461,8 @@ fn eval_unbracketed(
             stack.pop_command();
 
             match op {
-                BinOp::Add => lv.add(rv),
-                BinOp::Sub => lv.sub(rv),
+                BinOp::Add => lv.add(rv).map(|sum| lv.without_residue(rv, sum)),
+                BinOp::Sub => lv.sub(rv).map(|sum| lv.without_residue(rv, sum)),
                 BinOp::Mul | BinOp::ImplicitMul => lv.mul(rv),
                 BinOp::Div | BinOp::Frac => lv.div(rv),
                 BinOp::PolarAngle => {

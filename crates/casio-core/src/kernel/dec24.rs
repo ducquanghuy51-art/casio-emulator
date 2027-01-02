@@ -464,6 +464,17 @@ impl Dec24 {
             .check_casio_range()
     }
 
+    /// `sum` of the stored numbers `self` and `rhs`, or `0` if only its 15th digit is left:
+    /// `e-Σ(1/x!)` is 0 for x = 0..15 and 2.731267×10⁻⁸ for x = 0..10 (manual, p. 66).
+    pub fn without_residue(self, rhs: Self, sum: Self) -> Self {
+        let last_digit = self.sci_exp().max(rhs.sci_exp()) - (CASIO_INTERNAL_DIGITS as i32 - 1);
+        if !self.is_zero() && !rhs.is_zero() && sum.sci_exp() <= last_digit {
+            Self::ZERO
+        } else {
+            sum
+        }
+    }
+
     /// Rounds to `places` digits after the decimal point (`Fix n`) using `ROUND_HALF_UP`.
     pub fn round_decimal_places(self, places: u8) -> Result<Self, CasioError> {
         if self.is_zero() {
