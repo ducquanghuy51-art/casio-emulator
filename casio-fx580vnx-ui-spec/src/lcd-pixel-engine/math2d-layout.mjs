@@ -320,15 +320,16 @@ export function buildMathBox(node, atlas) {
       const whole = buildMathBox(node.whole, atlas);
       const frac = buildMathBox({ type: "frac", num: node.num, den: node.den, marginL: 0, marginR: 0 }, atlas);
       const gap = node.gap ?? 1;
+      const marginL = node.marginL ?? 0;
       const maxAbove = Math.max(whole.axis, frac.axis);
       const maxBelow = Math.max(whole.height - whole.axis, frac.height - frac.axis);
       return {
-        width: whole.width + gap + frac.width,
+        width: marginL + whole.width + gap + frac.width,
         height: maxAbove + maxBelow,
         axis: maxAbove,
         paint(fb, x, y) {
-          whole.paint(fb, x, y + (maxAbove - whole.axis));
-          frac.paint(fb, x + whole.width + gap, y + (maxAbove - frac.axis));
+          whole.paint(fb, x + marginL, y + (maxAbove - whole.axis));
+          frac.paint(fb, x + marginL + whole.width + gap, y + (maxAbove - frac.axis));
         },
       };
     }

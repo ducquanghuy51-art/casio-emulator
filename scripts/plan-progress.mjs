@@ -94,6 +94,10 @@ const KINDS = {
     const ok = frame.screen !== "ErrorScreen" && (check.want instanceof RegExp ? check.want.test(got) : got === check.want);
     return ok ? null : `ra "${got}", cần ${check.want}`;
   },
+  async line(check) {
+    const got = String((await press(check.keys[0])).inputLine);
+    return got === check.want ? null : `dòng nhập là "${got}", cần ${check.want}`;
+  },
   async drawn(check) {
     const frame = await press(check.keys[0]);
     const placeholder = dots({ screen: "UnmappedScreen", baseNRadix: frame.baseNRadix, indicators: [] });
@@ -128,11 +132,14 @@ async function runTask(id) {
   return results;
 }
 
-/** Plan checkbox of a manual task: "- [x] **T5.7**", "- [ ] **T5.7** (chờ nguồn)". */
+/** Put off by the project owner: listed, but not counted as work to do. */
+const DEFERRED = "Tạm hoãn";
+
+/** Plan checkbox of a manual task: "- [x] **T4.7**", "- [ ] **T5.7** (tạm hoãn)". */
 function manualState(plan, id) {
-  const m = plan.match(new RegExp(`^- \\[([ x])\\] \\*\\*${id.replace(".", "\\.")}\\*\\*( \\(chờ nguồn\\))?`, "m"));
+  const m = plan.match(new RegExp(`^- \\[([ x])\\] \\*\\*${id.replace(".", "\\.")}\\*\\*( \\(tạm hoãn\\))?`, "m"));
   if (!m) throw new Error(`${PLAN_REL} has no checkbox for manual task ${id}`);
-  return m[1] === "x" ? "Xong" : m[2] ? "Chờ nguồn" : "Chưa làm";
+  return m[1] === "x" ? "Xong" : m[2] ? DEFERRED : "Chưa làm";
 }
 
 const bar = (ok, n) => "█".repeat(Math.floor((ok / n) * 10)).padEnd(10, "░");
@@ -145,7 +152,7 @@ async function measure(plan) {
   const detail = [];
   const sum = { ok: 0, n: 0, done: 0, tasks: 0 };
   for (const [mid, title, tasks] of MILESTONES) {
-    const ms = { ok: 0, n: 0, done: 0 };
+    const ms = { ok: 0, n: 0, done: 0, tasks: tasks.length };
     for (const [id, name, manual] of tasks) {
       if (!plan.includes(`**${id}**`)) throw new Error(`${PLAN_REL} does not describe task ${id}`);
       let state;
@@ -161,13 +168,14 @@ async function measure(plan) {
         state = ok === results.length ? "Xong" : ok > 0 ? "Một phần" : "Chưa đạt";
       }
       if (state === "Xong") ms.done++;
+      if (state === DEFERRED) ms.tasks--;
       detail.push(`| ${id} | ${name} | ${count} | ${state} |`);
     }
-    summary.push(`| **${mid}** ${title} | ${ms.done}/${tasks.length} | ${ms.n ? `${ms.ok}/${ms.n}` : "—"} | ${ms.n ? `\`${bar(ms.ok, ms.n)}\`` : "—"} |`);
+    summary.push(`| **${mid}** ${title} | ${ms.done}/${ms.tasks} | ${ms.n ? `${ms.ok}/${ms.n}` : "—"} | ${ms.n ? `\`${bar(ms.ok, ms.n)}\`` : "—"} |`);
     sum.ok += ms.ok;
     sum.n += ms.n;
     sum.done += ms.done;
-    sum.tasks += tasks.length;
+    sum.tasks += ms.tasks;
   }
   const body = [
     "", `**Tổng: ${sum.done}/${sum.tasks} việc xong · ${sum.ok}/${sum.n} kiểm tra đạt (${Math.floor((sum.ok / sum.n) * 100)}%)**`, "",

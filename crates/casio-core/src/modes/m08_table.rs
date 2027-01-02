@@ -67,10 +67,10 @@ pub fn generate_table(
     }
 
     // Parse `f(x)` (and optional `g(x)`) ONCE before iterating rows
-    let (f_arena, f_root) = parse_table_expr(f_expr, state.setup.engineer_symbol)?;
+    let (f_arena, f_root) = parse_table_expr(f_expr)?;
     let g_parsed = match (state.setup.table_mode, g_expr) {
         (TableMode::DualFxGx, Some(ge)) if !ge.trim().is_empty() => {
-            Some(parse_table_expr(ge, state.setup.engineer_symbol)?)
+            Some(parse_table_expr(ge)?)
         }
         _ => None,
     };
@@ -100,11 +100,11 @@ pub fn eval_table_row_at(
     g_expr: Option<&str>,
     x_val: Dec24,
 ) -> Result<TableRow, CasioError> {
-    let (f_arena, f_root) = parse_table_expr(f_expr, state.setup.engineer_symbol)?;
+    let (f_arena, f_root) = parse_table_expr(f_expr)?;
     let fx = eval_table_cell(state, &f_arena, f_root, x_val);
     let gx = match g_expr {
         Some(ge) if !ge.trim().is_empty() => {
-            let (ga, gr) = parse_table_expr(ge, state.setup.engineer_symbol)?;
+            let (ga, gr) = parse_table_expr(ge)?;
             Some(eval_table_cell(state, &ga, gr, x_val))
         }
         _ => None,
@@ -114,9 +114,8 @@ pub fn eval_table_row_at(
 
 fn parse_table_expr(
     input: &str,
-    engineer_symbol: bool,
 ) -> Result<(ExprArena, ExprId), CasioError> {
-    let prog = parse_program(input, engineer_symbol)?;
+    let prog = parse_program(input)?;
     if prog.statements.len() != 1 {
         return Err(CasioError::new(CasioErrorCode::SyntaxError));
     }

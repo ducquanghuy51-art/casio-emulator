@@ -209,7 +209,35 @@ PRIMARY_FONT_SOURCES = [
     ("modes-and-editors/60-ineq-deg4-sign-select.png", 0, 0, "1:ax⁴+bx³+•••+e>0"),
     ("modes-and-editors/80-basen-result-hex-ff.png", 170, 28, "𝐅𝐅"),
     ("modes-and-editors/86-dist-normal-pd-input.png", 11, 32, "σ"),
+    # Engineer symbols are bold, unlike the variables M, E, P…
+    ("modes-and-editors/22-optn-engineer-symbol.png", 0, 0,  "1:𝐦"),
+    ("modes-and-editors/22-optn-engineer-symbol.png", 66, 0,  "2:𝛍"),
+    ("modes-and-editors/22-optn-engineer-symbol.png", 132, 0,  "3:𝐧"),
+    ("modes-and-editors/22-optn-engineer-symbol.png", 0, 16, "4:𝐩"),
+    ("modes-and-editors/22-optn-engineer-symbol.png", 66, 16, "5:𝐟"),
+    ("modes-and-editors/22-optn-engineer-symbol.png", 132, 16, "6:𝐤"),
+    ("modes-and-editors/22-optn-engineer-symbol.png", 0, 32, "7:𝐌"),
+    ("modes-and-editors/22-optn-engineer-symbol.png", 66, 32, "8:𝐆"),
+    ("modes-and-editors/22-optn-engineer-symbol.png", 132, 32, "9:𝐓"),
+    ("modes-and-editors/22-optn-engineer-symbol.png", 0, 48, "A:𝐏"),
+    ("modes-and-editors/22-optn-engineer-symbol.png", 66, 48, "B:𝐄"),
 ]
+
+# Glyphs that only appear in the official manual (00-official-sources/manuals/fx-580VNX_VI.pdf), whose
+# LCD pictures are scaled by 1.675. Sampled at cell centres; the neighbouring known glyphs in the same
+# picture come out with 0 wrong pixels. Page numbers are the printed ones.
+MANUAL_GLYPHS = {
+    "→": ("p.49, 4×6→𝑥", [
+        "...........", "...........", ".......#...", ".......##..", ".......###.", ".##########",
+        ".##########", ".......###.", ".......##..", ".......#...", "...........", "...........",
+        "...........",
+    ]),
+    "⌟": ("p.34, 2⌟3+1⌟2", [
+        "...........", "...........", "...........", ".........#.", ".........#.", ".........#.",
+        ".........#.", ".........#.", ".........#.", ".........#.", ".........#.", "..########.",
+        "...........",
+    ]),
+}
 
 # Compact 6x9 fixed-pitch font sources (x = x_start + col * 6, y = y0, w = 6, h = 9)
 # Format: (relative_png, x_start, y0, exact_string)
@@ -447,6 +475,9 @@ def extract_primary_font():
     dm_dist = get_dm("modes-and-editors/86-dist-normal-pd-input.png")
     mu_bits = [[1 - dm_dist[48 + dy][11 + dx] for dx in range(11)] for dy in range(13)]
     record_glyph("μ", mu_bits, "modes-and-editors/86-dist-normal-pd-input.png@(11,48,inv)")
+
+    for ch, (origin, rows) in MANUAL_GLYPHS.items():
+        record_glyph(ch, [[int(c == "#") for c in row] for row in rows], f"fx-580VNX_VI.pdf {origin}")
 
     # Extract ' ' (space) cleanly as 11x13 zeros if not already recorded
     if " " not in glyphs:

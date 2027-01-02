@@ -7,7 +7,7 @@
 //! - L7 : `ImplicitMul` (`2π`, `2(1+2)`)  -> (40, 41)  <-- tighter than `÷`!
 //! - L6 : `CONV(...)` postfix             -> 50        <-- lower than unary minus (L5)!
 //! - L5 : Unary `-`, `+`                  -> prefix 60 <-- lower than `^` / `²` (L3)!
-//! - L4 : Fraction `/`                    -> (70, 71)
+//! - L4 : Fraction `/`, `⌟`               -> (70, 71)
 //! - L3 : Power `^` (right-assoc)         -> (81, 80)  <-- tighter than unary minus (`-2^2 = -4`)!
 //!   Postfix `²`, `³`, `⁻¹`, `!`, `%`, `°/r/g`, SI prefixes -> 85
 
@@ -35,9 +35,8 @@ pub struct ParsedProgram {
 
 pub fn parse_expression(
     input: &str,
-    engineer_symbol_on: bool,
 ) -> Result<(ExprArena, ExprId), CasioError> {
-    let prog = parse_program(input, engineer_symbol_on)?;
+    let prog = parse_program(input)?;
     if prog.statements.len() != 1 {
         return Err(CasioError::new(CasioErrorCode::SyntaxError));
     }
@@ -49,9 +48,8 @@ pub fn parse_expression(
 
 pub fn parse_program(
     input: &str,
-    engineer_symbol_on: bool,
 ) -> Result<ParsedProgram, CasioError> {
-    let tokens = tokenize(input, engineer_symbol_on)?;
+    let tokens = tokenize(input)?;
     let mut parser = PrattParser {
         tokens,
         pos: 0,
@@ -111,6 +109,9 @@ pub fn parse_program(
         statements,
     })
 }
+
+/// Left binding power of fractions (Level 4).
+const FRAC_BP: u8 = 70;
 
 struct PrattParser {
     tokens: Vec<Token>,
@@ -189,6 +190,14 @@ impl PrattParser {
                 continue;
             }
 
+            if matches!(tok.kind, TokenKind::FracMark) {
+                if FRAC_BP < min_bp {
+                    break;
+                }
+                lhs = self.parse_frac_mark(lhs)?;
+                continue;
+            }
+
             // 2. Check infix binary operators
             let Some((l_bp, r_bp, bin_op)) = infix_binding_power(&tok.kind) else {
                 break;
@@ -198,17 +207,54 @@ impl PrattParser {
             }
             self.advance();
             let rhs = self.parse_bp(r_bp)?;
-            let l_span = self.arena.get(lhs).map_or((0, 0), ExprNode::span);
-            let r_span = self.arena.get(rhs).map_or((0, 0), ExprNode::span);
-            lhs = self.arena.alloc(ExprNode::Binary {
-                op: bin_op,
-                lhs,
-                rhs,
-                span: (l_span.0, r_span.1),
-            });
+            lhs = self.alloc_binary(bin_op, lhs, rhs);
         }
 
         Ok(lhs)
+    }
+
+    /// `a⌟b` is a fraction, `w⌟n⌟d` a mixed fraction. A negative whole part negates the whole
+    /// number, as it is read: `(-2)⌟1⌟3` is −2⅓.
+    fn parse_frac_mark(&mut self, first: ExprId) -> Result<ExprId, CasioError> {
+        self.advance();
+        let second = self.parse_bp(FRAC_BP + 1)?;
+        if !matches!(self.peek().kind, TokenKind::FracMark) {
+            return Ok(self.alloc_binary(BinOp::Frac, first, second));
+        }
+        self.advance();
+        let third = self.parse_bp(FRAC_BP + 1)?;
+        if matches!(self.peek().kind, TokenKind::FracMark) {
+            let bad = self.peek();
+            return Err(CasioError::with_span(
+                CasioErrorCode::SyntaxError,
+                bad.start,
+                bad.end,
+            ));
+        }
+        let frac = self.alloc_binary(BinOp::Frac, second, third);
+        let Some(ExprNode::Unary { op: UnaryOp::Neg, operand, span }) = self.arena.get(first)
+        else {
+            return Ok(self.alloc_binary(BinOp::Add, first, frac));
+        };
+        let (whole, start) = (*operand, span.0);
+        let operand = self.alloc_binary(BinOp::Add, whole, frac);
+        let end = self.arena.get(frac).map_or(start, |n| n.span().1);
+        Ok(self.arena.alloc(ExprNode::Unary {
+            op: UnaryOp::Neg,
+            operand,
+            span: (start, end),
+        }))
+    }
+
+    fn alloc_binary(&mut self, op: BinOp, lhs: ExprId, rhs: ExprId) -> ExprId {
+        let start = self.arena.get(lhs).map_or(0, |n| n.span().0);
+        let end = self.arena.get(rhs).map_or(0, |n| n.span().1);
+        self.arena.alloc(ExprNode::Binary {
+            op,
+            lhs,
+            rhs,
+            span: (start, end),
+        })
     }
 
     fn parse_prefix(&mut self) -> Result<ExprId, CasioError> {
@@ -427,7 +473,7 @@ fn infix_binding_power(kind: &TokenKind) -> Option<(u8, u8, BinOp)> {
         TokenKind::NCr => Some((30, 31, BinOp::NCr)),
         TokenKind::PolarAngle => Some((30, 31, BinOp::PolarAngle)),
         TokenKind::ImplicitMul => Some((40, 41, BinOp::ImplicitMul)),
-        TokenKind::FracSlash => Some((70, 71, BinOp::Frac)),
+        TokenKind::FracSlash => Some((FRAC_BP, FRAC_BP + 1, BinOp::Frac)),
         TokenKind::Pow => Some((81, 80, BinOp::Pow)),
         _ => None,
     }

@@ -4,7 +4,9 @@
 use crate::kernel::dec24::{CASIO_DISPLAY_DIGITS, Dec24};
 use crate::kernel::exact_surd::{ExactValue, RealValue};
 use crate::state::SetupState;
-use crate::types::{CasioError, DecimalMark, InputOutputFormat, NumberFormat};
+use crate::types::{
+    CasioError, DecimalMark, InputOutputFormat, NumberFormat, engineer_symbol_suffix,
+};
 
 /// Implements Casio `Rnd(x)`: rounds the internal numeric value directly according to
 /// active `NumberFormat` (`Fix n`, `Sci n`, or 10 significant digits in `Norm 1/2`).
@@ -110,28 +112,13 @@ fn try_format_engineer(
     let rounded = val.round_sig_figs(CASIO_DISPLAY_DIGITS)?;
     let se = rounded.sci_exp();
     let eng_exp = se.div_euclid(3) * 3;
-    let prefix = match eng_exp {
-        -15 => Some("f"),
-        -12 => Some("p"),
-        -9 => Some("n"),
-        -6 => Some("μ"),
-        -3 => Some("m"),
-        0 => Some(""),
-        3 => Some("k"),
-        6 => Some("M"),
-        9 => Some("G"),
-        12 => Some("T"),
-        15 => Some("P"),
-        18 => Some("E"),
-        _ => None,
-    };
-    let Some(sym) = prefix else {
+    let Some(sym) = engineer_symbol_suffix(eng_exp) else {
         return Ok(None);
     };
     // Divide value by 10^eng_exp
     let scaled = Dec24::from_i128_exp(rounded.mantissa(), (rounded.exp() as i32) - eng_exp)?;
     let mut base = format_plain_sig(scaled, CASIO_DISPLAY_DIGITS, setup.digit_separator, dec_char)?;
-    base.push_str(sym);
+    base.push_str(&sym);
     Ok(Some(base))
 }
 

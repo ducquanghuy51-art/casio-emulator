@@ -6,7 +6,7 @@
   "cell_height": 13,
   "chars_per_row": 17,
   "list_row_pitch": 16,
-  "count": 117,
+  "count": 129,
   "glyphs": {
     " ": {
       "width": 11,
@@ -513,6 +513,11 @@
       "height": 13,
       "bits_b64": "AAAAAAAAAAABgBgBgDAGAYBg"
     },
+    "→": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAABADAHP/f+A4BgCAAAAAA"
+    },
     "−": {
       "width": 11,
       "height": 13,
@@ -538,6 +543,11 @@
       "height": 13,
       "bits_b64": "OAfAPgHwDgfD4fA4AAD/n/AA"
     },
+    "⌟": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAAgBACAEAIAQAgBH+AA"
+    },
     "▶": {
       "width": 11,
       "height": 13,
@@ -558,15 +568,60 @@
       "height": 13,
       "bits_b64": "PgRAiBED4AAAAAAAAAAAAAAA"
     },
+    "𝐄": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "f+cM4JyDkH4OQcg4BwThv/AA"
+    },
     "𝐅": {
       "width": 11,
       "height": 13,
       "bits_b64": "f+eM8J5DyH8PIeQ8B4DwPwAA"
     },
+    "𝐆": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "D6ec4bgXAOAce4NwZwzzh9AA"
+    },
+    "𝐌": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "YeQ4zxnjPH+P8W4txbiHO/AA"
+    },
+    "𝐏": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "f4c445xzjnOP4cA4BwDgPgAA"
+    },
+    "𝐓": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "f83ZOQcA4BwDgHAOAcA4D4AA"
+    },
+    "𝐟": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "B8HcOAcD+BwDgHAOAcA4H8AA"
+    },
     "𝐤": {
       "width": 11,
       "height": 13,
       "bits_b64": "eAcA4BzziHIOgfg7h3DnPfAA"
+    },
+    "𝐦": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAADbnbu3du7d27t3bu3AA"
+    },
+    "𝐧": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAADuD+HOOcc45xzjnPfAA"
+    },
+    "𝐩": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAD3D3HHOOcc457juHAfA"
     },
     "𝑒": {
       "width": 11,
@@ -592,6 +647,11 @@
       "width": 11,
       "height": 13,
       "bits_b64": "AAAAAA/zHAcBwDAOA4DjP8AA"
+    },
+    "𝛍": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAA9w7h3HcO4dx9zgHAfA"
     }
   }
 }

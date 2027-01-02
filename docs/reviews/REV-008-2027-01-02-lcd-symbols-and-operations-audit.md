@@ -59,11 +59,13 @@ Hai dòng cuối có chung nguyên nhân: tiền tố kỹ thuật và biến d�
 | `CALC`, `M+`, `M−` trong Complex | Không có tác dụng; KB ghi là hỗ trợ |
 | Mũi tên và `=` trong `MENU` | Không di chuyển, không chọn được; chỉ dùng được phím tắt `1–9, A–C` |
 | `SETUP` › Digit Separator | Chỉ áp dụng cho số thập phân; số nguyên `1234568` không tách nhóm |
-| `SETUP` › Language: Tiếng Việt | Menu vẫn là tiếng Anh |
+| `SETUP` › Language: Tiếng Việt | Menu vẫn là tiếng Anh. *Tạm hoãn theo yêu cầu của chủ dự án.* |
 | `OPTN` Statistics trang 2 | Lặp lại trang 1. **Không có** `Σx Σx² Σy Σxy…`, `x̄ σx sx…` để gọi trong biểu thức, `x̂ ŷ`, và `P( Q( R( ▶t` |
 | Bảng 1-Variable | Thiếu `Σx, Σx², σ²x, σx, s²x, sx` |
 
-**Nghi vấn, cần máy thật:** lần bấm `SHIFT` `ENG` (`←`) đầu tiên cho cùng kết quả với `ENG` (`123` → `123×10⁰`).
+**Đã xác nhận là lỗi (2027-01-02):** lần bấm `SHIFT` `ENG` (`←`) đầu tiên ra `123×10⁰`; máy thật ra `0.123×10³` (ảnh của chủ dự án, `31-result-lineio-eng-left-123.png`, khớp PDF tr. 40).
+
+**Phát hiện thêm khi làm M1**, đã sửa trong `PLAN-006`: `2⌟1⌟3` ở LineI ra `2/3` thay vì `7/3`; `STO` `M+` cộng dồn vào `M` thay vì ghi đè; `STO` không nhận phím `x`; `RECALL` một biến rồi `STO` sang biến khác thì lưu `Ans`, không phải giá trị đang hiện.
 
 ## 4. Mức C — Tính đúng nhưng ký hiệu hiện sai (Pixel-Exact / OLED)
 

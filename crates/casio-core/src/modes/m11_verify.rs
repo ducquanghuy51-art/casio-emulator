@@ -55,7 +55,7 @@ pub fn eval_verify_expression(
         if trimmed.is_empty() {
             return Err(CasioError::new(CasioErrorCode::SyntaxError));
         }
-        let prog = parse_program(trimmed, state.setup.engineer_symbol)?;
+        let prog = parse_program(trimmed)?;
         if prog.statements.len() != 1 {
             return Err(CasioError::new(CasioErrorCode::SyntaxError));
         }

@@ -3251,7 +3251,7 @@
     },
     "calc_results_and_errors": {
       "description": "Horizontal overflow arrows, insert/overwrite/LineI cursors, 2D & formatted Calculate results, and Error screen layout",
-      "count": 30,
+      "count": 31,
       "screens": [
         {
           "order": 1,
@@ -3751,6 +3751,22 @@
           "size_bytes": 4753,
           "sha256": "7920d5575b9a223a339b70899eac1faa5670960ebbf0493a956cf6e980fd661f",
           "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 31,
+          "id": "31_result_lineio_eng_left_123",
+          "token": "1 2 3 = SHIFT ENG",
+          "active_annunciators": [
+            "IND_DEG"
+          ],
+          "description": "LineI/LineO: 123 then the first SHIFT ENG (←) -> 0.123×10³, result right-aligned on text row 2",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/31-result-lineio-eng-left-123.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3886,
+          "sha256": "91ca44cf43ad766d69e16944abbc1d3b2293505c63b0c02da6fdc99cf5038e1b",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02; same values as fx-580VNX_VI.pdf p.40, example 2"
         }
       ]
     },
@@ -5840,9 +5856,9 @@
   },
   "summary": {
     "root_directory": "casio-fx580vnx-ui-spec/00-official-sources/lcd-references/",
-    "tier_a_pixel_exact_3x_count": 255,
+    "tier_a_pixel_exact_3x_count": 256,
     "tier_b_manual_web_count": 51,
-    "total_lcd_reference_files": 306,
+    "total_lcd_reference_files": 307,
     "related_zone_crop": "casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png",
     "coverage_inventory_doc": "docs/lcd-reference-inventory.md"
   }

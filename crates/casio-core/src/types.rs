@@ -539,3 +539,31 @@ pub struct VirtualDisplayFrame {
     pub error_code: Option<CasioErrorCode>,
     pub scroll: ScrollFlags,
 }
+
+/// The 11 engineer symbols in `OPTN` › Engineer Symbol order, with their power of ten. The calculator
+/// writes them bold, which keeps `𝐌` (mega) and `𝐄` (exa) apart from the variables `M` and `E`.
+pub const ENGINEER_SYMBOLS: [(char, i32); 11] = [
+    ('𝐦', -3),
+    ('𝛍', -6),
+    ('𝐧', -9),
+    ('𝐩', -12),
+    ('𝐟', -15),
+    ('𝐤', 3),
+    ('𝐌', 6),
+    ('𝐆', 9),
+    ('𝐓', 12),
+    ('𝐏', 15),
+    ('𝐄', 18),
+];
+
+pub fn engineer_symbol_exp(symbol: char) -> Option<i32> {
+    ENGINEER_SYMBOLS.iter().find(|(c, _)| *c == symbol).map(|&(_, e)| e)
+}
+
+/// Suffix for `×10^exp` when Engineer Symbol is On: `""` for 10^0, `None` when no symbol exists.
+pub fn engineer_symbol_suffix(exp: i32) -> Option<String> {
+    if exp == 0 {
+        return Some(String::new());
+    }
+    ENGINEER_SYMBOLS.iter().find(|(_, e)| *e == exp).map(|(c, _)| c.to_string())
+}

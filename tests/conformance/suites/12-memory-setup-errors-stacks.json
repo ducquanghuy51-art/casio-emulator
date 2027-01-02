@@ -193,7 +193,7 @@
     {
       "id": "FMT-005",
       "mode": "Calculate",
-      "description": "Engineer Symbol On parses and formats SI prefixes: 5k + 500m = 5.0005k (5000.5)",
+      "description": "Engineer Symbol On parses and formats SI prefixes: 5k + 500m = 5.0005𝐤 (5000.5)",
       "setup": {
         "engineerSymbol": "On"
       },
@@ -202,6 +202,7 @@
       },
       "expect": {
         "status": "ok",
+        "display": "5.0005𝐤",
         "decimal": 5000.5,
         "tolerance": 1e-12
       },

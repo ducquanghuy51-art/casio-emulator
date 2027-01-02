@@ -374,7 +374,7 @@ pub fn eval_matrix_expression(
     state: &mut MachineState,
     input: &str,
 ) -> Result<MatrixEvalOutput, CasioError> {
-    let prog = parse_program(input, state.setup.engineer_symbol)?;
+    let prog = parse_program(input)?;
     if prog.statements.len() != 1 {
         return Err(CasioError::new(CasioErrorCode::SyntaxError));
     }

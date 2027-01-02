@@ -12,9 +12,9 @@
 
 ---
 
-## 1. Tổng Quan Kho Dữ Liệu Đã Tổng Hợp (306 Tệp Ảnh Gốc)
+## 1. Tổng Quan Kho Dữ Liệu Đã Tổng Hợp (307 Tệp Ảnh Gốc)
 
-Toàn bộ ảnh gốc đối chiếu LCD (bao gồm **255 ảnh chụp pixel-exact mới** từ phần mềm giả lập chính hãng Casio fx-580VN X và **51 ảnh minh họa từ hướng dẫn trực tuyến chính hãng Casio** trước đây nằm rải ở `00-official-sources/lcd-screens/`) đã được gom về **một thư mục duy nhất** [`00-official-sources/lcd-references/`](../casio-fx580vnx-ui-spec/00-official-sources/lcd-references/), khóa SHA-256 toàn phần và xác thực qua `npm run test:ui:integrity`:
+Toàn bộ ảnh gốc đối chiếu LCD (bao gồm **256 ảnh chụp pixel-exact mới** từ phần mềm giả lập chính hãng Casio fx-580VN X và **51 ảnh minh họa từ hướng dẫn trực tuyến chính hãng Casio** trước đây nằm rải ở `00-official-sources/lcd-screens/`) đã được gom về **một thư mục duy nhất** [`00-official-sources/lcd-references/`](../casio-fx580vnx-ui-spec/00-official-sources/lcd-references/), khóa SHA-256 toàn phần và xác thực qua `npm run test:ui:integrity`:
 
 | Hạng mục | Thư mục con trong `lcd-references/` | Số tệp | Độ phân giải | Chất lượng / Vai trò đối chiếu |
 | --- | --- | ---: | --- | --- |
@@ -25,18 +25,18 @@ Toàn bộ ảnh gốc đối chiếu LCD (bao gồm **255 ảnh chụp pixel-ex
 | **Tier A — 05** | `shift-keys/` | 38 | `582×219` (`3×`) | **Pixel-exact** — Toàn bộ phím vàng `SHIFT`, **đủ 6/6 nhóm hằng số `CONST` (47 hằng số)**, `CONV` (`Energy`, `Power` & 3 trang chính), `RECALL`, `RESET`, `INS`, `Pol/Rec`, `nPr/nCr`, `%`, ... |
 | **Tier A — 06** | `primary-keys/` | 20 | `582×219` (`3×`) | **Pixel-exact** — Toàn bộ phím trắng chính (`OPTN`, tích phân 2D, `x`, phân số 2D, căn 2D, `□²`, `□^□`, `log_□(□)`, `ln(`, `(-)`, `°`, `□⁻¹`, `sin/cos/tan`, `STO`, `(`, `)`, `×10`, `Ans`) |
 | **Tier A — 07** | `setup-and-indicators/` | 36 | `582×219` (`3×`) | **Pixel-exact** — Đủ 100% 4 trang `SETUP` (14/14 menu con), 6 hộp thoại `RESET` (Xác nhận + Hoàn tất), và tổ hợp kích hoạt **17/17 chỉ báo phần cứng** trên thanh trạng thái |
-| **Tier A — 08** | `calc-results-and-errors/` | 30 | `582×219` (`3×`) | **Pixel-exact** — Tràn ngang (`◀`/`▶`), con trỏ chèn/đè (`▸`)/`LineI` (`_`)/tử phân số `1|`, kết quả 2D căn/phân số/hỗn số `2 1/3`, DMS `1°30′0″`, `Rec(2,60)`, thập phân tuần hoàn `0.₍142857₎`, khoa học `×10¹⁵`, Engineer Symbol `1,2𝐤` (`IND_ENG_SYM`), `÷R`, `FACT`, `Pol`, `Disp` `[||]`, **6 màn hình lỗi** (`Math`, `Syntax`, `Dimension`, `Variable`, `Cannot Solve`, `Range`), `SOLVE` prompt + `L-R=0`, `CALC` prompt `𝑥 =0` + result, idle có lịch sử `▲` |
+| **Tier A — 08** | `calc-results-and-errors/` | 31 | `582×219` (`3×`) | **Pixel-exact** — Tràn ngang (`◀`/`▶`), con trỏ chèn/đè (`▸`)/`LineI` (`_`)/tử phân số `1|`, kết quả 2D căn/phân số/hỗn số `2 1/3`, DMS `1°30′0″`, `Rec(2,60)`, thập phân tuần hoàn `0.₍142857₎`, khoa học `×10¹⁵`, Engineer Symbol `1,2𝐤` (`IND_ENG_SYM`), `÷R`, `FACT`, `Pol`, `Disp` `[||]`, **6 màn hình lỗi** (`Math`, `Syntax`, `Dimension`, `Variable`, `Cannot Solve`, `Range`), `SOLVE` prompt + `L-R=0`, `CALC` prompt `𝑥 =0` + result, idle có lịch sử `▲`, `ENG←` ở LineI `0.123×10³` |
 | **Tier A — 09** | `modes-and-editors/` | 89 | `582×219` (`3×`) | **Pixel-exact** — Phủ trọn **12/12 chế độ** (`Complex` 2D `a+bi`/`r∠θ` + `OPTN`, `Base-N` `[Dec]/[Hex]/[Bin] 32-bit/[Oct]` + `OPTN`, `Matrix` + `MatAns`, `Vector` `Dimension?`/`VctA`/`VctAns` + `OPTN`, `Statistics 1-Var` + `Norm Dist`, `Distribution` `Normal PD` form + `p=`, `Table`, `Equation/Func` Hệ PT 2–4 ẩn + Đa thức 2–3 + cực trị 2D, `Inequality` bậc 2–4, `Verify` `OPTN`/`True`/`False`, `Ratio` `A:B=X:D` + kết quả `X=4`) |
 | **Tier B — 10** | `manual-official-web/` *(gộp từ `lcd-screens/`)* | 51 | `331×130`, `98×47`, biểu đồ | **Minh họa chính hãng** từ `support.casio.com/global/vi/fx/manual/fx-580VNX_VI/` (33 màn hình mẫu, 12 icon MENU tách rời, 6 sơ đồ chú thích phần cứng/luồng thao tác) |
-| **Tổng cộng** | **`lcd-references/`** | **306** | **255 Tier A + 51 Tier B** | **100% khóa SHA-256** (`0` lỗi điểm ảnh dot-matrix trên 255/255 ảnh Tier A) |
+| **Tổng cộng** | **`lcd-references/`** | **307** | **256 Tier A + 51 Tier B** | **100% khóa SHA-256** (`0` lỗi điểm ảnh dot-matrix trên 256/256 ảnh Tier A) |
 
 > **Ghi chú tệp liên quan ngoài thư mục:** Ảnh cắt khung vỏ + màn hình LCD [`casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png`](../casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png) vẫn giữ nguyên tại `01-zone-crops/` để phục vụ Gate V2/V4 kiểm định mặt máy (faceplate), đồng thời được tham chiếu trong `MANIFEST.json`.
 
 ---
 
-## 2. Quy Cách Phần Cứng Đã Đo Đạc & Khóa Chuẩn Từ 255 Ảnh Tier A
+## 2. Quy Cách Phần Cứng Đã Đo Đạc & Khóa Chuẩn Từ 256 Ảnh Tier A
 
-Tất cả 255/255 ảnh Tier A đều đạt **0 lỗi điểm ảnh** theo thông số hình học đo trực tiếp:
+Tất cả 256/256 ảnh Tier A đều đạt **0 lỗi điểm ảnh** theo thông số hình học đo trực tiếp:
 
 1. **Kích thước ảnh & lưới logic:** `582 × 219 px` = tỷ lệ nguyên chính xác **`3×`** của lưới logic **`194 × 73`**:
    - **Lề ngoài:** `1 px` logic (`3 px` ảnh) ở cạnh trái (`x=0..2`), cạnh phải (`x=579..581`) và cạnh đáy (`y=216..218`).
@@ -72,7 +72,7 @@ Tất cả 255/255 ảnh Tier A đều đạt **0 lỗi điểm ảnh** theo th�
 
 | # | Phân nhóm | Mục tiêu đối chiếu (theo SSOT) | Đã có (Tier A / Tier B) | Trạng thái | Phần còn thiếu cần bổ sung (nếu muốn phủ 100%) |
 | :---: | --- | --- | --- | :---: | --- |
-| A1 | **17 chỉ báo phần cứng** | 17/17 điện cực trên top-bar (`status-indicators.json`) | **17/17** vị trí & mask `3×` (Gate L1: `255/255` ảnh **0 px lệch**) | ✅ Đủ Tier A | Không thiếu |
+| A1 | **17 chỉ báo phần cứng** | 17/17 điện cực trên top-bar (`status-indicators.json`) | **17/17** vị trí & mask `3×` (Gate L1: `256/256` ảnh **0 px lệch**) | ✅ Đủ Tier A | Không thiếu |
 | A2 | **Menu chính 12 Mode** | 12 ô `1..9, A..C`, 2 trang lưới `4×2`, thanh chân | **12/12** (`menu/01..12`, Gate L2a **0 px lệch**) + `12` icon Tier B | ✅ Đủ Tier A | Không thiếu (Tiếng Việt xem nhóm D) |
 | A3 | **Màn hình vào 12 Mode** | Trạng thái ngay khi chọn từng mode `1..C` | **14/14** (`mode-entry/01..14`, Gate L2b + L4 `14/14` **0 px lệch**) | ✅ Đủ Tier A | Không thiếu |
 | A4 | **Phím bấm & Khuôn 2D** | Chữ số, phép toán, phím trắng, `SHIFT`, `ALPHA` | **74 ảnh** (`chars-and-modifiers/` 3, `primary-keys/` 20, `shift-keys/` 38 gồm **6/6 `CONST`**, `alpha-keys/` 13; Gate L4 **0 px lệch**) | ✅ Đủ Tier A | Phụ: Các submenu còn lại của `CONV` (Length/Area/Volume/Mass/Velocity/Pressure/Temp); `RECALL` khi biến ≠ 0 |
@@ -117,6 +117,6 @@ Tất cả 255/255 ảnh Tier A đều đạt **0 lỗi điểm ảnh** theo th�
 ## 4. Kết Luận Mức Độ Sẵn Sàng & Kết Quả Kiểm Định (`DES-005` / `PLAN-005`)
 
 - **Phủ đủ 12/12 chế độ ở mức 0 sai số pixel (`M-LCD-1` → `M-LCD-5` PASS 100%):**
-  - **Gate L1:** `255/255` thanh chỉ báo `17/17` điện cực trên top-bar (`diffPixels = 0`, `maxMAE = 0.00000/255`).
+  - **Gate L1:** `256/256` thanh chỉ báo `17/17` điện cực trên top-bar (`diffPixels = 0`, `maxMAE = 0.00000/255`).
   - **Gates L2a–L5:** **194/194 màn hình đầy đủ `582×219`** (`24,726,852 / 24,726,852` điểm ảnh khớp tuyệt đối **0.0000% sai lệch**, **0 sai lệch đảo màu Light ↔ Dark**).
   - Toàn bộ bộ tài nguyên JSON không mất dữ liệu (`17` chỉ báo `3×`, `12` ô MENU, `3` bộ font `primary_11x13` / `compact_6x9` / `mini_6x7`) chỉ nặng **`41.8 KB`** với **0 xung đột ký tự**.

@@ -39,19 +39,32 @@ class LinearParser {
 
   parseFraction() {
     const start = this.pos;
-    let node = this.chars[start] === "/" ? null : this.parseOperand();
-    while (this.chars[this.pos] === "/") {
+    const first = this.chars[start];
+    let node = first === "/" || first === "⌟" ? null : this.parseOperand();
+    for (;;) {
       const slash = this.pos;
-      this.pos += 1;
-      const next = this.chars[this.pos];
-      const den = next === undefined || next === ")" || this.isOperator(next) ? null : this.parseOperand();
-      node = { kind: "frac", start, end: this.pos, slash, num: node, den };
+      const mark = this.chars[slash];
+      if (mark !== "/" && mark !== "⌟") return node;
+      const second = this.parseFractionOperand();
+      if (mark === "⌟" && this.chars[this.pos] === "⌟") {
+        const slash2 = this.pos;
+        const den = this.parseFractionOperand();
+        node = { kind: "mixedInput", start, end: this.pos, slash, slash2, whole: node, num: second, den };
+      } else {
+        node = { kind: "frac", start, end: this.pos, slash, num: node, den: second };
+      }
     }
-    return node;
+  }
+
+  /** Operand after a "/" or "⌟" mark, or null when nothing was typed there yet. */
+  parseFractionOperand() {
+    this.pos += 1;
+    const next = this.chars[this.pos];
+    return next === undefined || next === ")" || this.isOperator(next) ? null : this.parseOperand();
   }
 
   isOperator(ch) {
-    return "+-−×÷=≠<>≤≥,:; /".includes(ch);
+    return "+-−×÷=≠<>≤≥,:; /⌟→".includes(ch);
   }
 
   parseOperand() {
@@ -254,6 +267,12 @@ class Math2dEmitter {
     return this.row([item], lo, hi, compact);
   }
 
+  /** Typing after "1/2" extends the denominator; after "1/(2)" or "1/π" it does not. */
+  denominatorSlot(den, start, end, compact) {
+    const hi = !den || den.isNumber ? end : den.kind === "group" ? den.hi : end - 1;
+    return this.fractionSlot(den, start, hi, compact);
+  }
+
   base(item, at, compact) {
     if (!item) return { type: "placeholder", active: this.takeCursor(at, at), compact };
     return { type: "row", items: this.node(item, compact) };
@@ -261,19 +280,21 @@ class Math2dEmitter {
 
   node(item, compact) {
     switch (item.kind) {
-      case "frac": {
-        const num = this.fractionSlot(item.num, item.start, item.slash, compact);
-        const denStart = item.slash + 1;
-        // Typing after "1/2" extends the denominator; after "1/(2)" or "1/π" it does not.
-        const den = item.den;
-        const denEnd = !den || den.isNumber ? item.end : den.kind === "group" ? den.hi : item.end - 1;
+      case "frac":
         return [{
           type: "frac",
           ...(this.isResult ? { marginL: 0 } : {}),
-          num,
-          den: this.fractionSlot(den, denStart, denEnd, compact),
+          num: this.fractionSlot(item.num, item.start, item.slash, compact),
+          den: this.denominatorSlot(item.den, item.slash + 1, item.end, compact),
         }];
-      }
+      case "mixedInput":
+        return [{
+          type: "mixed_frac",
+          marginL: 2, // shift-keys/01-shift-mixed-fraction.png
+          whole: this.fractionSlot(item.whole, item.start, item.slash, compact),
+          num: this.fractionSlot(item.num, item.slash + 1, item.slash2, compact),
+          den: this.denominatorSlot(item.den, item.slash2 + 1, item.end, compact),
+        }];
       case "mixed":
         return [{
           type: "mixed_frac",

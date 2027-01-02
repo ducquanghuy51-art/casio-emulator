@@ -47,7 +47,7 @@ pub fn eval_expression(
     input: &str,
     sd_toggles: Option<usize>,
 ) -> Result<CalcEvalOutput, CasioError> {
-    let prog = parse_program(input, state.setup.engineer_symbol)?;
+    let prog = parse_program(input)?;
     if prog.statements.len() > 1 {
         let mut step_vals = Vec::with_capacity(prog.statements.len());
         let mut last_val = RealValue::ZERO;
@@ -206,7 +206,7 @@ pub fn eval_calc(
     for &(slot, v) in vars {
         state.memory.set_var(slot, StoredScalar::from_dec(v));
     }
-    let prog = parse_program(input, state.setup.engineer_symbol)?;
+    let prog = parse_program(input)?;
     let mut last_val = RealValue::ZERO;
     for stmt in &prog.statements {
         match stmt {
@@ -254,7 +254,7 @@ pub fn eval_solve(
     for &(slot, v) in seeds {
         state.memory.set_var(slot, StoredScalar::from_dec(v));
     }
-    let prog = parse_program(equation, state.setup.engineer_symbol)?;
+    let prog = parse_program(equation)?;
     if prog.statements.len() != 1 {
         return Err(CasioError::new(CasioErrorCode::SyntaxError));
     }

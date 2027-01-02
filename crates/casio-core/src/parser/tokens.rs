@@ -48,6 +48,7 @@ pub enum TokenKind {
     ImplicitMul, // auto-inserted at Level 7 (higher than ÷ Level 10!)
     Div,         // ÷
     FracSlash,   // / (fraction bar at Level 4 or division; exact rational preservation)
+    FracMark,    // ⌟ (linear fraction `7⌟3` and mixed fraction `2⌟1⌟3`, Level 4)
     DivRem,      // ÷R (Euclidean division with remainder, Level 10)
     Pow,         // ^ (Level 3)
     NPr,         // P (Level 8)

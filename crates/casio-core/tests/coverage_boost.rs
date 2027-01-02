@@ -349,7 +349,7 @@ fn boost_parser_lexer_ast_stack_tracker() {
         "GCD(12,18)+LCM(4,6)+Pol(3,4)+Rec(5,0)+Rnd(1.234)",
         "A=5:B=A+1:2B",
     ] {
-        let toks = tokenize(expr, true).unwrap_or_else(|e| panic!("lex failed on '{expr}': {e}"));
+        let toks = tokenize(expr).unwrap_or_else(|e| panic!("lex failed on '{expr}': {e}"));
         assert!(!toks.is_empty());
     }
 
@@ -380,8 +380,8 @@ fn boost_parser_lexer_ast_stack_tracker() {
         "Rec(1)",
         "A=1:B=2",
     ] {
-        let _ = parse_expression(bad, false);
-        let _ = parse_program(bad, false);
+        let _ = parse_expression(bad);
+        let _ = parse_program(bad);
     }
 
     // StackTracker explicit boundary tests across all 4 hardware stacks
@@ -716,8 +716,8 @@ fn boost_parser_kernel_and_modes_deep() {
         "x=5",
         "1:2:3",
     ] {
-        let _ = parse_program(expr, true);
-        let _ = parse_expression(expr, true);
+        let _ = parse_program(expr);
+        let _ = parse_expression(expr);
     }
     for bad in [
         "1▶bad",
@@ -732,8 +732,8 @@ fn boost_parser_kernel_and_modes_deep() {
         "CONST(c0",
         "CONV(in>cm",
     ] {
-        let _ = parse_program(bad, false);
-        let _ = parse_expression(bad, false);
+        let _ = parse_program(bad);
+        let _ = parse_expression(bad);
     }
 
     // 2. ExactTrig exact-rational branches (0, ±1, ±1/2, non-special rational) across Deg/Rad/Gra

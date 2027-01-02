@@ -3,7 +3,7 @@
 - **Mã kế hoạch:** `PLAN-006` · **Ngày lập:** `2027-01-02`
 - **Thiết kế:** [`DES-006`](../design/DES-006-2027-01-02-engine-screen-view-contract.md)
 - **Vấn đề cần sửa:** [`REV-008`](../reviews/REV-008-2027-01-02-lcd-symbols-and-operations-audit.md)
-- **Báo cáo đầu ra bắt buộc:** `docs/reviews/REV-009-…`
+- **Báo cáo:** mỗi mốc một báo cáo trong `docs/reviews/`. M1: [`REV-009`](../reviews/REV-009-2027-01-02-plan-006-m1-silent-wrong-values.md)
 
 ## 1. Tiến độ
 
@@ -14,24 +14,24 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 - Chống lệch: `npm run plan:006:check` nằm trong `test:platform`, báo lỗi khi bảng không khớp thực tế (kể cả khi có phần đã xong bị hỏng lại).
 
 <!-- progress:begin -->
-**Tổng: 1/37 việc xong · 63/300 kiểm tra đạt (21%)**
+**Tổng: 5/36 việc xong · 83/311 kiểm tra đạt (26%)**
 
 | Mốc | Việc xong | Kiểm tra đạt | |
 | --- | :---: | :---: | --- |
 | **M0** Đo lường | 1/1 | — | — |
-| **M1** Giá trị sai không báo lỗi | 0/3 | 2/11 | `█░░░░░░░░░` |
+| **M1** Giá trị sai không báo lỗi | 3/3 | 17/17 | `██████████` |
 | **M2** Menu và danh sách | 0/7 | 2/94 | `░░░░░░░░░░` |
 | **M3** Lưới nhập, form, kết quả | 0/9 | 6/80 | `░░░░░░░░░░` |
-| **M4** Ký hiệu toán 2D | 0/7 | 49/88 | `█████░░░░░` |
-| **M5** Phím và phép toán còn thiếu | 0/8 | 4/22 | `█░░░░░░░░░` |
+| **M4** Ký hiệu toán 2D | 0/7 | 50/89 | `█████░░░░░` |
+| **M5** Phím và phép toán còn thiếu | 1/7 | 8/26 | `███░░░░░░░` |
 | **M6** Engine dự phòng và nghiệm thu | 0/2 | 0/5 | `░░░░░░░░░░` |
 
 | Mã | Việc | Kiểm tra đạt | Trạng thái |
 | --- | --- | :---: | --- |
 | T0.1 | Bộ đo tiến độ và baseline | kiểm tay | Xong |
-| T1.1 | `STO` tính biểu thức trước khi lưu | 1/4 | Một phần |
-| T1.2 | Khuôn nhập hỗn số | 0/3 | Chưa đạt |
-| T1.3 | Tách tiền tố kỹ thuật khỏi biến | 1/4 | Một phần |
+| T1.1 | `STO` tính biểu thức trước khi lưu | 8/8 | Xong |
+| T1.2 | Khuôn nhập hỗn số | 4/4 | Xong |
+| T1.3 | Tách tiền tố kỹ thuật khỏi biến | 5/5 | Xong |
 | T2.1 | Trường `view` trong khung hình engine | 0/4 | Chưa đạt |
 | T2.2 | Trích glyph còn thiếu, lưới menu nhỏ | 0/7 | Chưa đạt |
 | T2.3 | `SETUP` và `RESET` | 0/28 | Chưa đạt |
@@ -52,8 +52,8 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | T4.2 | `log_a` `∛` `ⁿ√` và các khuôn mũ | 7/15 | Một phần |
 | T4.3 | Ký hiệu một dòng trên từng phím | 31/45 | Một phần |
 | T4.4 | Cuộn dòng dài | 3/6 | Một phần |
-| T4.5 | Chế độ LineI | 0/3 | Chưa đạt |
-| T4.6 | Định dạng kết quả | 8/11 | Một phần |
+| T4.5 | Chế độ LineI | 0/4 | Chưa đạt |
+| T4.6 | Định dạng kết quả | 9/11 | Một phần |
 | T4.7 | LCD Classic và Math2D | kiểm tay | Chưa làm |
 | T5.1 | Độ phút giây `°′″` | 0/3 | Chưa đạt |
 | T5.2 | Số tuần hoàn | 1/3 | Một phần |
@@ -61,10 +61,10 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | T5.4 | Lặp lại `CALC`; `CALC`, `M±` trong Complex | 1/6 | Một phần |
 | T5.5 | Biến thống kê trong biểu thức | 0/3 | Chưa đạt |
 | T5.6 | Tách nhóm chữ số | 1/2 | Một phần |
-| T5.7 | Menu tiếng Việt | kiểm tay | Chờ nguồn |
-| T5.8 | `ENG←` lần bấm đầu | kiểm tay | Chờ nguồn |
+| T5.7 | Menu tiếng Việt | kiểm tay | Tạm hoãn |
+| T5.8 | `ENG←` lần bấm đầu | 4/4 | Xong |
 | T6.1 | `js-preview-v1` không trả số sai | 0/5 | Chưa đạt |
-| T6.2 | Chạy đủ cổng kiểm định, viết REV-009 | kiểm tay | Chưa làm |
+| T6.2 | Chạy đủ cổng kiểm định, viết báo cáo | kiểm tay | Chưa làm |
 
 <!-- progress:end -->
 
@@ -74,17 +74,18 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | Ngày | Việc xong | Kiểm tra đạt |
 | --- | :---: | :---: |
 | 2027-01-02 | 1/37 | 63/300 |
+| 2027-01-02 | 5/36 | 82/310 |
+| 2027-01-02 | 5/36 | 83/311 |
 <!-- progress-log:end -->
 
 ### Việc kiểm tay
 
-Đánh dấu `[x]` khi xong; bảng trên đọc từ đây.
+Đánh dấu `[x]` khi xong, `(tạm hoãn)` khi chủ dự án chưa cần; bảng trên đọc từ đây.
 
 - [x] **T0.1** Bộ đo `tests/lcd-e2e/` và `scripts/plan-progress.mjs`, baseline đã ghi.
 - [ ] **T4.7** LCD Classic và Math2D: chụp trong trình duyệt các ca của M4, không còn chữ thô, không cắt mép.
-- [ ] **T5.7** (chờ nguồn) Menu tiếng Việt: cần ảnh chụp menu tiếng Việt của máy thật hoặc trình giả lập chính hãng.
-- [ ] **T5.8** (chờ nguồn) `SHIFT` `ENG` lần đầu trên `123`: cần kết quả máy thật.
-- [ ] **T6.2** `npm run test:everything` đạt và có `REV-009`.
+- [ ] **T5.7** (tạm hoãn) Menu tiếng Việt: chủ dự án chưa cần (2027-01-02). Không tính vào tổng số việc.
+- [ ] **T6.2** `npm run test:everything` đạt và có báo cáo tổng kết.
 
 ## 2. Thứ tự
 
@@ -97,15 +98,15 @@ T2.2 glyph ─────▶ M4 ký hiệu 2D ─▶ M5 phím ─────�
 
 - M1 làm trước vì người dùng nhận số sai mà không biết.
 - T2.1 và T2.2 là nền của M2, M3, M4.
-- Mỗi mốc kết thúc bằng một commit, chạy lại `plan:006` và các cổng ở mục 9.
+- Mỗi mốc kết thúc bằng một commit và một báo cáo `REV`, chạy lại `plan:006` và các cổng ở mục 9.
 
 Đường dẫn viết tắt: `engine/` = `crates/casio-core/src/`, `lcd/` = `casio-fx580vnx-ui-spec/src/lcd-pixel-engine/`.
 
 ## 3. M1 — Giá trị sai không báo lỗi
 
-- **T1.1** `STO` tính biểu thức đang nhập trước khi lưu; biểu thức lỗi thì báo lỗi và không ghi biến. Sửa nhánh `sto_active` trong `handle_normal_input` (`engine/controller/engine.rs`), dùng lại `execute_normal_expression`.
-- **T1.2** Thêm khuôn hỗn số ba ô (`TemplateKind` trong `engine/controller/keymap.rs`, `editor.rs`), mã `a⌟b⌟c` trong `engine/parser/lexer.rs`, nút `mixed_frac` ở đầu vào trong `lcd/linear-math2d.mjs`.
-- **T1.3** Menu Engineer Symbol chèn ký tự đậm; bộ tách từ coi ký tự đậm luôn là tiền tố, chữ thường `M`, `E` luôn là biến, không phụ thuộc cài đặt. Đổi cả phần ghi kết quả (`engine/formatter/output.rs`) và các ca conformance liên quan.
+- **T1.1** `STO` tính biểu thức đang nhập trước khi lưu, dòng nhập thành `3+5→A`; biểu thức lỗi thì báo lỗi và không ghi biến. Nhận cả phím `x`; `STO` `M+` ghi đè `M` thay vì cộng dồn. Nguồn: PDF tr. 49. Sửa nhánh `sto_active` trong `handle_normal_input` (`engine/controller/engine.rs`), dùng lại `execute_normal_expression`.
+- **T1.2** Thêm khuôn hỗn số ba ô (`TemplateKind` trong `engine/controller/keymap.rs`, `editor.rs`), mã `a⌟b⌟c` trong `engine/parser/lexer.rs`, nút `mixed_frac` ở đầu vào trong `lcd/linear-math2d.mjs`. Ở LineI, phím phân số chèn `⌟`: `2⌟1⌟3` là hỗn số (trước đây ra `2/3`). Nguồn: PDF tr. 34.
+- **T1.3** Menu Engineer Symbol chèn ký tự đậm; bộ tách từ coi ký tự đậm luôn là tiền tố, chữ thường `M`, `E` luôn là biến, không phụ thuộc cài đặt. Đổi cả phần ghi kết quả (`engine/formatter/output.rs`) và các ca conformance liên quan. Nguồn: PDF tr. 41, ảnh `22-optn-engineer-symbol.png`.
 
 ## 4. M2 — Menu và danh sách
 
@@ -147,13 +148,13 @@ T2.2 glyph ─────▶ M4 ký hiệu 2D ─▶ M5 phím ─────�
 - **T5.4** `=` sau kết quả `CALC` thì hỏi lại giá trị; cho `CALC`, `M+`, `M−` chạy trong Complex.
 - **T5.5** Gọi `Σx`, `x̄`, `σx`, `x̂`, `ŷ`, `P(`, `Q(`, `R(`, `▸t` trong biểu thức Statistics.
 - **T5.6** Tách nhóm chữ số cho cả số nguyên.
-- **T5.7** Menu tiếng Việt khi chọn `Tiếng Việt`.
-- **T5.8** `ENG←` lần bấm đầu.
+- **T5.7** Menu tiếng Việt khi chọn `Tiếng Việt`. **Tạm hoãn** theo yêu cầu của chủ dự án.
+- **T5.8** `ENG←` lần bấm đầu dịch ngay: `123` → `0.123×10³`; khi Engineer Symbol bật, `ENG` lần đầu cũng dịch ngay: `1.024𝐌` → `1024𝐤`. Làm cùng M1 vì đã có nguồn: ảnh của chủ dự án và PDF tr. 40–42.
 
 ## 8. M6 — Engine dự phòng và nghiệm thu
 
 - **T6.1** `js-preview-v1` báo "không hỗ trợ" cho phím nó không làm được, thay vì bỏ qua rồi trả số sai.
-- **T6.2** Chạy toàn bộ cổng, viết `REV-009`, cập nhật live preview.
+- **T6.2** Chạy toàn bộ cổng, viết báo cáo tổng kết, cập nhật live preview.
 
 ## 9. Điều kiện xong của mỗi mốc
 
@@ -170,4 +171,6 @@ T2.2 glyph ─────▶ M4 ký hiệu 2D ─▶ M5 phím ─────�
 | Đổi mã tiền tố kỹ thuật, hỗn số làm hỏng ca cũ | Làm trong M1, chạy đủ conformance và golden trước khi sang M2 |
 | Chuỗi phím tôi chọn cho một ảnh có thể khác thao tác lúc chụp | Kiểm tra cho phép nhiều chuỗi phím; sửa chuỗi phải kèm lý do trong commit, không nới ngưỡng pixel |
 | Ký hiệu không có ảnh mẫu (`x̂`, `ŷ`, kết quả hồi quy) | Ghép từ glyph đã trích, ghi `NEEDS_HARDWARE_CHECK` |
+| `x²` ngay sau phân số hoặc hỗn số đang áp vào mẫu số (`(2)/(3)²` = 2/9), cả phép tính lẫn màn hình; chưa có nguồn cho máy thật | Giữ nguyên tới khi có kết quả máy thật |
+| Phần nguyên âm trong khuôn hỗn số được hiểu là −(2⅓); chưa có nguồn | Ghi `NEEDS_HARDWARE_CHECK`, kiểm khi có máy thật |
 | WASM vượt ngân sách | Đo sau T2.1; nhãn dùng chung một bảng |

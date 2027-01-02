@@ -6,6 +6,7 @@
  *                            The caret may be in either blink phase. Several key sequences may be given
  *                            when the capture does not say which one was used; one of them must match.
  *   val(name, keys, want)    the last result line must equal `want` (string) or match it (RegExp).
+ *   line(name, keys, want)   the input line sent by the engine must equal `want`.
  *   drawn(name, keys)        for screens without an official capture: the LCD must draw something other
  *                            than the unmapped-screen placeholder, with no missing glyph.
  *   sym(name, keys)          the expression must not show engine-internal names such as "integrate(".
@@ -15,6 +16,7 @@
  */
 const img = (png, ...keys) => ({ kind: "img", name: png, keys });
 const val = (name, keys, want, extra = {}) => ({ kind: "val", name, keys: [keys], want, ...extra });
+const line = (name, keys, want) => ({ kind: "line", name, keys: [keys], want });
 const drawn = (name, keys) => ({ kind: "drawn", name, keys: [keys] });
 const sym = (name, keys) => ({ kind: "sym", name, keys: [keys] });
 const ind = (name, keys, on = [], off = []) => ({ kind: "ind", name, keys: [keys], on, off });
@@ -79,11 +81,11 @@ export const MILESTONES = [
     ["T5.5", "Biến thống kê trong biểu thức"],
     ["T5.6", "Tách nhóm chữ số"],
     ["T5.7", "Menu tiếng Việt", "manual"],
-    ["T5.8", "`ENG←` lần bấm đầu", "manual"],
+    ["T5.8", "`ENG←` lần bấm đầu"],
   ]],
   ["M6", "Engine dự phòng và nghiệm thu", [
     ["T6.1", "`js-preview-v1` không trả số sai"],
-    ["T6.2", "Chạy đủ cổng kiểm định, viết REV-009", "manual"],
+    ["T6.2", "Chạy đủ cổng kiểm định, viết báo cáo", "manual"],
   ]],
 ];
 
@@ -94,17 +96,23 @@ export const TASKS = {
     val("Ans cũ = 5, 3+4 STO A rồi gọi A", "5 EQ AC 3 PLUS 4 STO NEG AC ALPHA NEG EQ", "7"),
     val("3+4 STO x rồi gọi x", "3 PLUS 4 STO LPAREN AC X EQ", "7"),
     val("5 = STO A vẫn đúng", "5 EQ STO NEG AC ALPHA NEG EQ", "5"),
+    val("4×6 STO phím x (PDF tr. 49)", "4 MUL 6 STO X AC X EQ", "24"),
+    line("Dòng nhập 3+5→A (PDF tr. 49)", "3 PLUS 5 STO NEG", "3+5→A"),
+    val("7 STO M ghi đè M = 5", "5 MPLUS AC 7 STO MPLUS AC ALPHA MPLUS EQ", "7"),
+    val("RECALL A = 5 rồi STO B", "5 STO NEG AC 9 EQ SHIFT STO NEG STO DMS AC ALPHA DMS EQ", "5"),
   ],
   "T1.2": [
     img("shift-keys/01-shift-mixed-fraction.png", "SHIFT FRAC"),
     val("2 1/3 nhập bằng khuôn hỗn số", "SHIFT FRAC 2 RIGHT 1 RIGHT 3 EQ", "7/3"),
     val("2 1/3 + 1", "SHIFT FRAC 2 RIGHT 1 RIGHT 3 RIGHT PLUS 1 EQ", "10/3"),
+    val("2⌟1⌟3 ở LineI (PDF tr. 34)", "SHIFT MENU 1 3 2 FRAC 1 FRAC 3 EQ", /^7[/⌟]3$/),
   ],
   "T1.3": [
     val("5M (mêga), Engineer Symbol Off", "5 OPTN 3 7 EQ", /^5000000$|^5×10\^6$/),
     val("5E (êxa), Engineer Symbol Off", "5 OPTN 3 DMS EQ", "5×10^18"),
     val("2M với biến M = 5, Engineer Symbol On", "5 EQ STO MPLUS SHIFT MENU 4 1 AC 2 ALPHA MPLUS EQ", "10"),
     val("2M với biến M = 5, Engineer Symbol Off", "5 EQ STO MPLUS AC 2 ALPHA MPLUS EQ", "10"),
+    val("999k + 25k, Engineer Symbol On (PDF tr. 41)", "SHIFT MENU 4 1 9 9 9 OPTN 3 6 PLUS 2 5 OPTN 3 6 EQ", "1.024𝐌"),
   ],
 
   // ---- M2: menus and lists -----------------------------------------------------------------
@@ -393,6 +401,7 @@ export const TASKS = {
     img("calc-results-and-errors/28-result-rec-2-60.png", "SHIFT MINUS 2 SHIFT RPAREN 6 0 RPAREN EQ"),
   ],
   "T4.5": [
+    img("calc-results-and-errors/31-result-lineio-eng-left-123.png", "SHIFT MENU 1 3 1 2 3 EQ SHIFT ENG"),
     img("calc-results-and-errors/05-lineio-1div2-underscore-cursor.png", "SHIFT MENU 1 3 1 DIV 2"),
     drawn("√(2) ở LineI", "SHIFT MENU 1 3 SQRT 2 RPAREN EQ"),
     drawn("∛(8) ở LineI", "SHIFT MENU 1 3 SHIFT SQRT 8 RPAREN EQ"),
@@ -445,6 +454,12 @@ export const TASKS = {
   "T5.6": [
     val("Tách nhóm số nguyên 1234567+1", "SHIFT MENU DOWN*2 4 1 1 2 3 4 5 6 7 PLUS 1 EQ", "1,234,568"),
     val("Tách nhóm không đổi khi tắt", "1 2 3 4 5 6 7 PLUS 1 EQ", "1234568"),
+  ],
+  "T5.8": [
+    val("123 = SHIFT ENG (ảnh chụp, PDF tr. 40)", "1 2 3 EQ SHIFT ENG", "0.123×10^3"),
+    val("123 = SHIFT ENG hai lần (PDF tr. 40)", "1 2 3 EQ SHIFT ENG SHIFT ENG", "0.000123×10^6"),
+    val("1234 = ENG (PDF tr. 40)", "1 2 3 4 EQ ENG", "1.234×10^3"),
+    val("999k + 25k = ENG, Engineer Symbol On (PDF tr. 41)", "SHIFT MENU 4 1 9 9 9 OPTN 3 6 PLUS 2 5 OPTN 3 6 EQ ENG", "1024𝐤"),
   ],
 
   // ---- M6: fallback engine ------------------------------------------------------------------

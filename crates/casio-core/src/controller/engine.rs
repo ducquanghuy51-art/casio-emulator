@@ -37,8 +37,9 @@ use crate::ssot::{METRIC_CONVERSIONS, SCIENTIFIC_CONSTANTS};
 use crate::state::{MachineState, MatrixData, ResetKind, StoredScalar, VectorData};
 use crate::types::{
     AngleUnit, BaseNRadix, CalcMode, CasioError, CasioErrorCode, ComplexFormat, DecimalMark,
-    FractionResult, InputOutputFormat, MatSlot, MultiLineFont, NumberFormat, ScrollFlags,
-    StatusIndicatorId, TableMode, UiLanguage, VarSlot, VctSlot, VirtualDisplayFrame,
+    ENGINEER_SYMBOLS, FractionResult, InputOutputFormat, MatSlot, MultiLineFont, NumberFormat,
+    ScrollFlags, StatusIndicatorId, TableMode, UiLanguage, VarSlot, VctSlot, VirtualDisplayFrame,
+    engineer_symbol_suffix,
 };
 
 #[derive(Debug, Clone)]
@@ -1263,9 +1264,8 @@ impl CalcEngine {
         // Pending `STO` target variable assignment (`STO + A..F/x/y/z/M`)
         if self.state.sto_active {
             self.state.sto_active = false;
-            if let Some(slot) = sto_key_to_var(key_id) {
-                let val = self.state.memory.ans;
-                self.state.memory.set_var(slot, val);
+            if let Some(name) = sto_key_target(key_id) {
+                self.store_into(name);
                 return;
             }
         }
@@ -1313,7 +1313,8 @@ impl CalcEngine {
                 };
             }
             KeyAction::ToggleSto => {
-                self.state.sto_active = true;
+                // Verify has no assignment
+                self.state.sto_active = self.state.mode != CalcMode::Verify;
             }
             KeyAction::RecallPrompt => {
                 self.screen = ScreenState::RecallScreen;
@@ -1464,7 +1465,7 @@ impl CalcEngine {
             KeyAction::CalcPrompt => {
                 if self.state.mode == CalcMode::Calculate {
                     let expr = self.editor.to_expression_string();
-                    match collect_expression_vars(&expr, self.state.setup.engineer_symbol) {
+                    match collect_expression_vars(&expr) {
                         Ok(vars) if vars.is_empty() => {
                             self.execute_normal_expression(false);
                         }
@@ -1488,7 +1489,7 @@ impl CalcEngine {
             KeyAction::SolvePrompt => {
                 if self.state.mode == CalcMode::Calculate {
                     let eq = self.editor.to_expression_string();
-                    match find_first_equation_var(&eq, self.state.setup.engineer_symbol) {
+                    match find_first_equation_var(&eq) {
                         Ok(target) => {
                             let cur = self.state.memory.get_var(target).re_string();
                             self.screen = ScreenState::SolvePrompt {
@@ -1505,12 +1506,13 @@ impl CalcEngine {
             }
             KeyAction::MPlus | KeyAction::MMinus => {
                 if self.state.mode == CalcMode::Calculate {
-                    let expr = if self.editor.is_empty() && self.showing_result {
+                    let line = if self.editor.is_empty() && self.showing_result {
                         self.state.memory.ans.re_string()
                     } else {
                         self.editor.to_expression_string()
                     };
-                    match eval_expression(&mut self.state, &expr, None) {
+                    let expr = split_store_target(&line).0;
+                    match eval_expression(&mut self.state, expr, None) {
                         Ok(out) => {
                             let cur_m = self.state.memory.independent_m.re;
                             let next = if matches!(action, KeyAction::MPlus) {
@@ -1610,9 +1612,13 @@ impl CalcEngine {
         if dec.is_zero() {
             return;
         }
+        // The first `ENG` after a plain result only rewrites it (1234 → 1.234×10³). `ENG←`, or `ENG`
+        // on a result already shown with an engineer symbol, shifts at once (123 → 0.123×10³).
+        let natural = dec.sci_exp().div_euclid(3) * 3;
         let base_exp = match self.eng_exp {
             Some(e) => e + delta_exp,
-            None => dec.sci_exp().div_euclid(3) * 3,
+            None if delta_exp > 0 || self.state.setup.engineer_symbol => natural + delta_exp,
+            None => natural,
         };
         if !(-99..=99).contains(&base_exp) {
             return;
@@ -1623,8 +1629,57 @@ impl CalcEngine {
         }
     }
 
+    /// `STO` + variable: a shown result is stored as is, otherwise the expression is completed to
+    /// `3+5→A`, evaluated, and stored only when it succeeds.
+    fn store_into(&mut self, name: &str) {
+        let line = self.editor.to_expression_string();
+        if self.showing_result || line.is_empty() {
+            // `RECALL` shows a variable without making it `Ans`
+            match self.variable(&line) {
+                Some(value) => self.set_variable(name, value),
+                None => self.store_result(name),
+            }
+            return;
+        }
+        let expr = split_store_target(&line).0;
+        self.editor.set_text(&format!("{expr}{STORE_ARROW}{name}"));
+        self.execute_normal_expression(false);
+    }
+
+    fn store_result(&mut self, name: &str) {
+        let memory = &self.state.memory;
+        let value = match self.state.mode {
+            CalcMode::BaseN => StoredScalar::from_dec(Dec24::from_i64(memory.base_n_ans.into())),
+            // A matrix or vector result has no scalar value to store
+            CalcMode::Matrix | CalcMode::Vector
+                if self.showing_result && self.last_decimal.is_none() =>
+            {
+                return;
+            }
+            _ => memory.ans,
+        };
+        self.set_variable(name, value);
+    }
+
+    /// Value of `A`–`F`, `x`, `y`, `z` or `M`; `None` for any other text.
+    fn variable(&self, name: &str) -> Option<StoredScalar> {
+        if name == "M" {
+            return Some(self.state.memory.independent_m);
+        }
+        VarSlot::parse(name).map(|slot| *self.state.memory.get_var(slot))
+    }
+
+    fn set_variable(&mut self, name: &str, value: StoredScalar) {
+        match VarSlot::parse(name) {
+            Some(slot) => self.state.memory.set_var(slot, value),
+            None => self.state.memory.independent_m = value,
+        }
+    }
+
     fn execute_normal_expression(&mut self, approx_decimal: bool) {
-        let expr = self.editor.to_expression_string();
+        let line = self.editor.to_expression_string();
+        let (expr, store_target) = split_store_target(&line);
+        self.showing_result = false;
         self.last_error = None;
         self.sd_cycle.clear();
         self.sd_idx = 0;
@@ -1637,7 +1692,7 @@ impl CalcEngine {
                 if approx_decimal {
                     self.state.setup.input_output = InputOutputFormat::MathIDecimalO;
                 }
-                let res = eval_expression(&mut self.state, &expr, None);
+                let res = eval_expression(&mut self.state, expr, None);
                 if approx_decimal {
                     self.state.setup.input_output = prev_io;
                 }
@@ -1649,7 +1704,7 @@ impl CalcEngine {
                         self.mixed_toggle_showing_mixed =
                             self.state.setup.fraction_result == FractionResult::Mixed;
                         self.showing_result = true;
-                        self.push_history(&expr, &out.display);
+                        self.push_history(&line, &out.display);
                         if let Ok(cycle) = sd_toggle_cycle(&out.value, &self.state.setup) {
                             self.sd_cycle = cycle;
                             self.sd_idx = 0;
@@ -1659,30 +1714,30 @@ impl CalcEngine {
                     Err(e) => self.enter_error(e),
                 }
             }
-            CalcMode::Complex => match eval_complex_expression(&mut self.state, &expr) {
+            CalcMode::Complex => match eval_complex_expression(&mut self.state, expr) {
                 Ok(out) => {
                     self.last_display = out.display.clone();
                     self.last_decimal = Some(out.value.re.to_f64());
                     self.last_real = None;
                     self.showing_result = true;
-                    self.push_history(&expr, &out.display);
+                    self.push_history(&line, &out.display);
                 }
                 Err(e) => self.enter_error(e),
             },
             CalcMode::BaseN => {
                 let radix = self.state.memory.base_n_radix;
-                match eval_base_n_expression(&mut self.state, &expr, radix, None) {
+                match eval_base_n_expression(&mut self.state, expr, radix, None) {
                     Ok(out) => {
                         self.last_display = out.display.clone();
                         self.last_decimal = Some(f64::from(out.value));
                         self.last_real = None;
                         self.showing_result = true;
-                        self.push_history(&expr, &out.display);
+                        self.push_history(&line, &out.display);
                     }
                     Err(e) => self.enter_error(e),
                 }
             }
-            CalcMode::Matrix => match eval_matrix_expression(&mut self.state, &expr) {
+            CalcMode::Matrix => match eval_matrix_expression(&mut self.state, expr) {
                 Ok(out) => {
                     self.last_display = out.display;
                     self.last_decimal = match out.value {
@@ -1693,7 +1748,7 @@ impl CalcEngine {
                 }
                 Err(e) => self.enter_error(e),
             },
-            CalcMode::Vector => match eval_vector_expression(&mut self.state, &expr) {
+            CalcMode::Vector => match eval_vector_expression(&mut self.state, expr) {
                 Ok(out) => {
                     self.last_display = out.display;
                     self.last_decimal = match out.value {
@@ -1704,7 +1759,7 @@ impl CalcEngine {
                 }
                 Err(e) => self.enter_error(e),
             },
-            CalcMode::Verify => match eval_verify_expression(&mut self.state, &expr) {
+            CalcMode::Verify => match eval_verify_expression(&mut self.state, expr) {
                 Ok(out) => {
                     self.last_display = out.display.to_string();
                     self.last_decimal = None;
@@ -1713,6 +1768,11 @@ impl CalcEngine {
                 Err(e) => self.enter_error(e),
             },
             _ => {}
+        }
+        if let Some(name) = store_target
+            && self.showing_result
+        {
+            self.store_result(name);
         }
     }
 
@@ -1971,7 +2031,7 @@ impl CalcEngine {
                 }
                 (0, 3) => {
                     self.screen = ScreenState::CalcOptnSub {
-                        kind: CalcOptnSubKind::EngineerSymbol { page: 0 },
+                        kind: CalcOptnSubKind::EngineerSymbol,
                         return_to: Box::new(return_to),
                     };
                 }
@@ -3806,45 +3866,22 @@ impl CalcEngine {
                     };
                 }
             }
-            CalcOptnSubKind::EngineerSymbol { page } => match action {
-                KeyAction::Down => {
+            CalcOptnSubKind::EngineerSymbol => {
+                let index = match key_id {
+                    "KEY_NEG" => Some(9),  // A
+                    "KEY_DMS" => Some(10), // B
+                    _ => digit_key_value(key_id).and_then(|d| usize::from(d).checked_sub(1)),
+                };
+                if let Some((symbol, _)) = index.and_then(|i| ENGINEER_SYMBOLS.get(i)) {
+                    self.screen = return_to;
+                    self.editor.insert_text(symbol.encode_utf8(&mut [0u8; 4]));
+                } else {
                     self.screen = ScreenState::CalcOptnSub {
-                        kind: CalcOptnSubKind::EngineerSymbol {
-                            page: (page + 1).min(1),
-                        },
+                        kind,
                         return_to: Box::new(return_to),
                     };
                 }
-                KeyAction::Up => {
-                    self.screen = ScreenState::CalcOptnSub {
-                        kind: CalcOptnSubKind::EngineerSymbol {
-                            page: page.saturating_sub(1),
-                        },
-                        return_to: Box::new(return_to),
-                    };
-                }
-                _ => {
-                    const SYMS_P0: [&str; 6] = ["m", "μ", "n", "p", "f", "k"];
-                    const SYMS_P1: [&str; 5] = ["M", "G", "T", "P", "E"];
-                    let chosen = digit_key_value(key_id).and_then(|d| {
-                        let idx = usize::from(d).checked_sub(1)?;
-                        if page == 0 {
-                            SYMS_P0.get(idx).copied()
-                        } else {
-                            SYMS_P1.get(idx).copied()
-                        }
-                    });
-                    if let Some(sym) = chosen {
-                        self.screen = return_to;
-                        self.editor.insert_text(sym);
-                    } else {
-                        self.screen = ScreenState::CalcOptnSub {
-                            kind,
-                            return_to: Box::new(return_to),
-                        };
-                    }
-                }
-            },
+            }
         }
     }
 
@@ -3961,20 +3998,12 @@ impl CalcEngine {
             self.screen = ScreenState::NormalInput;
             return;
         }
-        if let Some(slot) = sto_key_to_var(key_id) {
-            let val = *self.state.memory.get_var(slot);
+        if let Some(name) = sto_key_target(key_id)
+            && let Some(val) = self.variable(name)
+        {
             let disp = format_real(&RealValue::from_dec(val.re), &self.state.setup)
                 .unwrap_or_else(|_| val.re_string());
-            self.editor.set_text(slot.name());
-            self.last_display = disp;
-            self.last_decimal = Some(val.re.to_f64());
-            self.showing_result = true;
-            self.screen = ScreenState::NormalInput;
-        } else if key_id == "KEY_MPLUS" {
-            let val = self.state.memory.independent_m;
-            let disp = format_real(&RealValue::from_dec(val.re), &self.state.setup)
-                .unwrap_or_else(|_| val.re_string());
-            self.editor.set_text("M");
+            self.editor.set_text(name);
             self.last_display = disp;
             self.last_decimal = Some(val.re.to_f64());
             self.showing_result = true;
@@ -4045,17 +4074,29 @@ impl CalcEngine {
     }
 }
 
-fn sto_key_to_var(key_id: &str) -> Option<VarSlot> {
+/// Separates an expression from its store target on the input line (`3+5→A`).
+const STORE_ARROW: char = '→';
+
+fn split_store_target(line: &str) -> (&str, Option<&str>) {
+    match line.rsplit_once(STORE_ARROW) {
+        Some((expr, name)) if name == "M" || VarSlot::parse(name).is_some() => (expr, Some(name)),
+        _ => (line, None),
+    }
+}
+
+/// Variable named by the key pressed after `STO`.
+fn sto_key_target(key_id: &str) -> Option<&'static str> {
     match key_id {
-        "KEY_NEG" => Some(VarSlot::A),
-        "KEY_DMS" => Some(VarSlot::B),
-        "KEY_INV" => Some(VarSlot::C),
-        "KEY_SIN" => Some(VarSlot::D),
-        "KEY_COS" => Some(VarSlot::E),
-        "KEY_TAN" => Some(VarSlot::F),
-        "KEY_LPAREN" => Some(VarSlot::X),
-        "KEY_RPAREN" => Some(VarSlot::Y),
-        "KEY_SD" => Some(VarSlot::Z),
+        "KEY_NEG" => Some("A"),
+        "KEY_DMS" => Some("B"),
+        "KEY_INV" => Some("C"),
+        "KEY_SIN" => Some("D"),
+        "KEY_COS" => Some("E"),
+        "KEY_TAN" => Some("F"),
+        "KEY_X" | "KEY_LPAREN" => Some("x"),
+        "KEY_RPAREN" => Some("y"),
+        "KEY_SD" => Some("z"),
+        "KEY_MPLUS" => Some("M"),
         _ => None,
     }
 }
@@ -4086,7 +4127,7 @@ fn eval_cell_scalar(state: &mut MachineState, raw: &str) -> String {
     if let Ok(d) = Dec24::parse_str(trimmed) {
         return d.to_plain_string(15);
     }
-    if let Ok(prog) = parse_program(trimmed, state.setup.engineer_symbol)
+    if let Ok(prog) = parse_program(trimmed)
         && prog.statements.len() == 1
         && let Statement::Expr(root) = prog.statements[0]
         && let Ok(rv) = crate::modes::m01_calculate::eval_single_expr(state, &prog.arena, root, false, None)
@@ -4096,8 +4137,8 @@ fn eval_cell_scalar(state: &mut MachineState, raw: &str) -> String {
     trimmed.to_string()
 }
 
-fn find_first_equation_var(equation: &str, engineer_symbol: bool) -> Result<VarSlot, CasioError> {
-    let prog = parse_program(equation, engineer_symbol)?;
+fn find_first_equation_var(equation: &str) -> Result<VarSlot, CasioError> {
+    let prog = parse_program(equation)?;
     if prog.statements.len() != 1 {
         return Err(CasioError::new(CasioErrorCode::SyntaxError));
     }
@@ -4145,8 +4186,8 @@ fn collect_vars(arena: &ExprArena, id: ExprId, out: &mut Vec<VarSlot>) {
     }
 }
 
-fn collect_expression_vars(expr: &str, engineer_symbol: bool) -> Result<Vec<VarSlot>, CasioError> {
-    let prog = parse_program(expr, engineer_symbol)?;
+fn collect_expression_vars(expr: &str) -> Result<Vec<VarSlot>, CasioError> {
+    let prog = parse_program(expr)?;
     let mut vars = Vec::new();
     for stmt in &prog.statements {
         match stmt {
@@ -4172,25 +4213,10 @@ fn format_eng_shifted(
     if dec_char == ',' {
         mant = mant.replace('.', ",");
     }
-    if setup.engineer_symbol {
-        let sym = match eng_exp {
-            -15 => Some("f"),
-            -12 => Some("p"),
-            -9 => Some("n"),
-            -6 => Some("μ"),
-            -3 => Some("m"),
-            0 => Some(""),
-            3 => Some("k"),
-            6 => Some("M"),
-            9 => Some("G"),
-            12 => Some("T"),
-            15 => Some("P"),
-            18 => Some("E"),
-            _ => None,
-        };
-        if let Some(s) = sym {
-            return Some(format!("{mant}{s}"));
-        }
+    if setup.engineer_symbol
+        && let Some(symbol) = engineer_symbol_suffix(eng_exp)
+    {
+        return Some(format!("{mant}{symbol}"));
     }
     Some(format!("{mant}×10^{eng_exp}"))
 }
@@ -4416,25 +4442,15 @@ fn calc_optn_sub_lines(kind: CalcOptnSubKind) -> (String, Vec<String>, bool, boo
             false,
             false,
         ),
-        CalcOptnSubKind::EngineerSymbol { page } => {
-            if page == 0 {
-                (
-                    "Engineer Sym (1/2)".to_string(),
-                    vec![
-                        "1:m  2:μ  3:n".to_string(),
-                        "4:p  5:f  6:k".to_string(),
-                    ],
-                    false,
-                    true,
-                )
-            } else {
-                (
-                    "Engineer Sym (2/2)".to_string(),
-                    vec!["1:M  2:G  3:T".to_string(), "4:P  5:E".to_string()],
-                    true,
-                    false,
-                )
-            }
+        CalcOptnSubKind::EngineerSymbol => {
+            // 1–9, A, B in rows of three, each cell six characters wide
+            let cells: Vec<String> = ENGINEER_SYMBOLS
+                .iter()
+                .zip("123456789AB".chars())
+                .map(|((symbol, _), key)| format!("{key}:{symbol}"))
+                .collect();
+            let rows = cells.chunks(3).map(|row| row.join("   ")).collect();
+            ("Engineer Symbol".to_string(), rows, false, false)
         }
     }
 }

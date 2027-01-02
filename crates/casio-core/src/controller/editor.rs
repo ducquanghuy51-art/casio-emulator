@@ -145,7 +145,7 @@ impl ExprEditor {
                 TemplateKind::Pow => "^(",
                 TemplateKind::ExpE => "e^(",
                 TemplateKind::Exp10 => "10^(",
-                TemplateKind::Frac => "/",
+                TemplateKind::Frac | TemplateKind::MixedFrac => "⌟",
                 TemplateKind::LogBase => "log_base(",
                 TemplateKind::NthRoot => "^(1/",
                 TemplateKind::Integrate => "integrate(",
@@ -180,7 +180,10 @@ impl ExprEditor {
             | TemplateKind::Exp10
             | TemplateKind::Abs => 1,
             TemplateKind::Diff | TemplateKind::LogBase | TemplateKind::NthRoot | TemplateKind::Frac => 2,
-            TemplateKind::Integrate | TemplateKind::Sum | TemplateKind::Prod => 3,
+            TemplateKind::MixedFrac
+            | TemplateKind::Integrate
+            | TemplateKind::Sum
+            | TemplateKind::Prod => 3,
         };
 
         let suffix = self.buf.split_off(self.cursor);
@@ -195,34 +198,34 @@ impl ExprEditor {
         });
     }
 
-    /// Moves down to denominator slot if inside a 2D fraction template (returns `true` if handled).
+    /// Moves from numerator to denominator inside a 2D fraction (returns `true` if handled).
     pub fn move_down_slot(&mut self) -> bool {
-        if let Some(top) = self.templates.last_mut()
-            && top.kind == TemplateKind::Frac
-            && top.current_slot == 0
-        {
-            top.slots[0] = std::mem::take(&mut self.buf);
-            top.current_slot = 1;
-            self.buf = std::mem::take(&mut top.slots[1]);
-            self.cursor = self.buf.len();
-            return true;
-        }
-        false
+        self.move_between_fraction_slots(0, 1)
     }
 
-    /// Moves up to numerator slot if inside a 2D fraction template (returns `true` if handled).
+    /// Moves from denominator to numerator inside a 2D fraction (returns `true` if handled).
     pub fn move_up_slot(&mut self) -> bool {
-        if let Some(top) = self.templates.last_mut()
-            && top.kind == TemplateKind::Frac
-            && top.current_slot == 1
-        {
-            top.slots[1] = std::mem::take(&mut self.buf);
-            top.current_slot = 0;
-            self.buf = std::mem::take(&mut top.slots[0]);
-            self.cursor = self.buf.len();
-            return true;
+        self.move_between_fraction_slots(1, 0)
+    }
+
+    /// `from` and `to`: 0 = numerator, 1 = denominator.
+    fn move_between_fraction_slots(&mut self, from: usize, to: usize) -> bool {
+        let Some(top) = self.templates.last_mut() else {
+            return false;
+        };
+        let numerator = match top.kind {
+            TemplateKind::Frac => 0,
+            TemplateKind::MixedFrac => 1, // slot 0 is the whole part
+            _ => return false,
+        };
+        if top.current_slot != numerator + from {
+            return false;
         }
-        false
+        top.slots[numerator + from] = std::mem::take(&mut self.buf);
+        top.current_slot = numerator + to;
+        self.buf = std::mem::take(&mut top.slots[numerator + to]);
+        self.cursor = self.buf.len();
+        true
     }
 
     /// Moves cursor right or advances to the next slot / exits the active 2D template!
@@ -341,6 +344,15 @@ fn render_template_with_cursor(
                 1 + inner_cursor
             } else {
                 1 + s0.len() + ")/(".len() + inner_cursor
+            };
+            (text, off)
+        }
+        TemplateKind::MixedFrac => {
+            let text = format!("({s0})⌟({s1})⌟({s2})");
+            let off = match active_slot {
+                0 => 1 + inner_cursor,
+                1 => 1 + s0.len() + ")⌟(".len() + inner_cursor,
+                _ => 1 + s0.len() + s1.len() + 2 * ")⌟(".len() + inner_cursor,
             };
             (text, off)
         }

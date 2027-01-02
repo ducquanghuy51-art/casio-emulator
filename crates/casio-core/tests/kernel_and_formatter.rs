@@ -487,17 +487,17 @@ fn formatter_fix_sci_norm_rnd_eng_decimal_mark_and_status_bar() {
     let big = Dec24::parse_str("1234567.89").unwrap();
     assert_eq!(format_decimal(big, &setup).unwrap(), "1.234.567,89");
 
-    // Engineer Symbol: 2500 -> 2.5k, 0.0000047 -> 4.7μ
+    // Engineer Symbol: 2500 -> 2.5𝐤, 0.0000047 -> 4.7𝛍 (bold on the LCD)
     setup.decimal_mark = DecimalMark::Dot;
     setup.digit_separator = false;
     setup.engineer_symbol = true;
     assert_eq!(
         format_decimal(Dec24::from_i64(2500), &setup).unwrap(),
-        "2.5k"
+        "2.5𝐤"
     );
     assert_eq!(
         format_decimal(Dec24::parse_str("0.0000047").unwrap(), &setup).unwrap(),
-        "4.7μ"
+        "4.7𝛍"
     );
 
     // DecimalO disables exact √/fraction display

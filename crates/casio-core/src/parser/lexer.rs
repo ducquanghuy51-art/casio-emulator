@@ -3,16 +3,18 @@
 //! and automatic insertion of Level-7 `ImplicitMul`.
 
 use crate::parser::tokens::{Token, TokenKind};
-use crate::types::{AngleUnit, CasioError, CasioErrorCode, MatSlot, VarSlot, VctSlot};
+use crate::types::{
+    AngleUnit, CasioError, CasioErrorCode, MatSlot, VarSlot, VctSlot, engineer_symbol_exp,
+};
 
-pub fn tokenize(input: &str, engineer_symbol_on: bool) -> Result<Vec<Token>, CasioError> {
-    let mut raw = scan_raw_tokens(input, engineer_symbol_on)?;
+pub fn tokenize(input: &str) -> Result<Vec<Token>, CasioError> {
+    let mut raw = scan_raw_tokens(input)?;
     insert_implicit_multiplication(&mut raw);
     raw.push(Token::new(TokenKind::Eof, input.len(), input.len()));
     Ok(raw)
 }
 
-fn scan_raw_tokens(input: &str, engineer_symbol_on: bool) -> Result<Vec<Token>, CasioError> {
+fn scan_raw_tokens(input: &str) -> Result<Vec<Token>, CasioError> {
     let mut tokens: Vec<Token> = Vec::with_capacity(input.len() / 2 + 4);
     let chars: Vec<(usize, char)> = input.char_indices().collect();
     let mut i = 0usize;
@@ -164,6 +166,11 @@ fn scan_raw_tokens(input: &str, engineer_symbol_on: bool) -> Result<Vec<Token>, 
                 i += 1;
                 continue;
             }
+            '⌟' => {
+                tokens.push(Token::new(TokenKind::FracMark, start, start + ch.len_utf8()));
+                i += 1;
+                continue;
+            }
             '∫' => {
                 tokens.push(Token::new(
                     TokenKind::Func("integrate".to_string()),
@@ -248,10 +255,16 @@ fn scan_raw_tokens(input: &str, engineer_symbol_on: bool) -> Result<Vec<Token>, 
             _ => {}
         }
 
+        if let Some(exp) = engineer_symbol_exp(ch) {
+            tokens.push(Token::new(TokenKind::EngPrefix(exp), start, start + ch.len_utf8()));
+            i += 1;
+            continue;
+        }
+
         // 3. Identifiers, multi-char functions, CONST(...), CONV(...), variables, nPr/nCr, SI prefixes
         if ch.is_ascii_alphabetic() {
             let (tok, next_i) =
-                scan_identifier(input, &chars, i, tokens.last(), engineer_symbol_on)?;
+                scan_identifier(input, &chars, i, tokens.last())?;
             tokens.push(tok);
             i = next_i;
             continue;
@@ -408,7 +421,6 @@ fn scan_identifier(
     chars: &[(usize, char)],
     start_i: usize,
     prev: Option<&Token>,
-    engineer_symbol_on: bool,
 ) -> Result<(Token, usize), CasioError> {
     let start_byte = chars[start_i].0;
 
@@ -577,7 +589,8 @@ fn scan_identifier(
         ));
     }
 
-    // SI engineering prefixes (Level 3 postfix)
+    // Plain-text spellings of SI prefixes. `M` and `E` are always variables here: the calculator
+    // writes those prefixes bold (`𝐌`, `𝐄`), which `engineer_symbol_exp` handles.
     if prev_is_value {
         let si_exp = match ch {
             'f' => Some(-15),
@@ -585,11 +598,9 @@ fn scan_identifier(
             'n' => Some(-9),
             'm' => Some(-3),
             'k' => Some(3),
-            'M' if engineer_symbol_on => Some(6),
             'G' => Some(9),
             'T' => Some(12),
             'P' => Some(15),
-            'E' if engineer_symbol_on => Some(18),
             _ => None,
         };
         if let Some(e) = si_exp {

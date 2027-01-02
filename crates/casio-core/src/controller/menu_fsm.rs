@@ -36,7 +36,7 @@ pub enum SetupSubKind {
 pub enum CalcOptnSubKind {
     Hyperbolic,
     AngleUnit,
-    EngineerSymbol { page: u8 },
+    EngineerSymbol,
 }
 
 #[derive(Debug, Clone, PartialEq)]
