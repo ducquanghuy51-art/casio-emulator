@@ -178,6 +178,10 @@ export async function mountFaceplate(hostEl, ctx = {}) {
     lcdLogicalSize: { width: logicalSize.width, height: logicalSize.height },
     svg: mounted.svg,
     keyCount: mounted.keyCount,
+    setLcdBackground(hex) {
+      mounted.setLcdBackground(hex);
+    },
+
     flashKey(keyId) {
       mounted.flashKey(keyId);
     },

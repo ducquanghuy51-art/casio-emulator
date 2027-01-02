@@ -366,24 +366,6 @@ export async function mountLcd(lcdSlotEl, ctx = {}) {
       opts
     );
 
-    // Subtle "2D" watermark badge in top-right status gutter
-    contentLayer.append(
-      el(
-        "text",
-        {
-          x: 189.5,
-          y: 7.7,
-          "text-anchor": "end",
-          fill: t.ink,
-          opacity: "0.55",
-          "font-family": "Arial, sans-serif",
-          "font-size": "6.2",
-          "font-weight": "700",
-        },
-        "2D"
-      )
-    );
-
     // 1. 2D Input Expression (top-left)
     const inputStr = frame.inputLine || "";
     const inSize = inputStr.length > 16 ? 9.4 : 11.2;

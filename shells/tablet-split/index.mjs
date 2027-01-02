@@ -67,7 +67,7 @@ function ensureStyles() {
     }
     .sh-tab-presenter {
       width: 100%;
-      aspect-ratio: 192 / 63;
+      aspect-ratio: var(--lcd-aspect, 192 / 63);
       border-radius: 6px;
       overflow: hidden;
       border: 1.5px solid #475569;

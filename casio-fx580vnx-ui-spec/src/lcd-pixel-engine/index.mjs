@@ -49,6 +49,7 @@ export {
   drawDotArrowRight,
   drawPlaceholderBox,
 } from "./math2d-layout.mjs";
+export { inputLineToMath2d, resultToMath2d } from "./linear-math2d.mjs";
 export { renderCalcScreen } from "./screen-calc.mjs";
 export {
   renderMatrixVectorScreen,

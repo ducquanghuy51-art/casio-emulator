@@ -12,7 +12,7 @@
  *   - Multi-statement Disp indicator (`IND_DISP`)
  */
 
-import { buildMathBox, paintBoxWithOverflow } from "./math2d-layout.mjs";
+import { buildMathBox, findCursorX, paintBoxWithOverflow } from "./math2d-layout.mjs";
 
 function buildInputBox(frame, atlas) {
   // Structured 2D AST takes precedence when supplied
@@ -53,6 +53,19 @@ function buildResultBox(frame, atlas) {
 }
 
 /**
+ * Horizontal viewport for an expression wider than the 192 px matrix. Reproduces the official
+ * captures 01-overflow-both-arrows (scroll 8) and 03-overflow-left-arrow (scroll 56).
+ */
+function autoViewport(box) {
+  const cursorX = findCursorX(box);
+  const fits = box.width <= 192 && (cursorX === null || cursorX <= 189);
+  if (fits) return { scrollX: 0, showLeft: false, showRight: false };
+  const maxScroll = Math.max(0, box.width - 175);
+  const scrollX = cursorX === null ? 0 : Math.min(maxScroll, Math.max(0, cursorX - 168));
+  return { scrollX, showLeft: scrollX > 0, showRight: scrollX < maxScroll };
+}
+
+/**
  * Renders full-width 192x14 inverted black bar at y = 49..62 used by SOLVE & CALC variable prompts.
  */
 function paintInvertedPromptBar(fb, promptSpec, atlas) {
@@ -76,9 +89,13 @@ export function renderCalcScreen(fb, frame, atlas) {
   const inputBox = buildInputBox(frame, atlas);
   const inputX = frame?.inputX ?? 0;
   const inputY = frame?.inputY ?? 0;
-  const scrollX = frame?.inputScrollX ?? 0;
-  const showLeft = Boolean(frame?.inputOverflowLeft);
-  const showRight = Boolean(frame?.inputOverflowRight);
+  const { scrollX, showLeft, showRight } = frame?.autoScroll
+    ? autoViewport(inputBox)
+    : {
+        scrollX: frame?.inputScrollX ?? 0,
+        showLeft: Boolean(frame?.inputOverflowLeft),
+        showRight: Boolean(frame?.inputOverflowRight),
+      };
 
   if (showLeft || showRight || scrollX > 0) {
     paintBoxWithOverflow(fb, inputBox, inputX, inputY, {
@@ -128,6 +145,10 @@ export function renderCalcScreen(fb, frame, atlas) {
           arrowY: resY + 2,
         });
       } else {
+        // Tall input + tall result can exceed 63 rows: the result stays readable on top
+        if (frame?.autoScroll && inputY + inputBox.height > resY) {
+          fb.fillRect(resX - 2, resY - 1, resBox.width + 2, resBox.height + 2, 0);
+        }
         resBox.paint(fb, resX, resY);
       }
     }

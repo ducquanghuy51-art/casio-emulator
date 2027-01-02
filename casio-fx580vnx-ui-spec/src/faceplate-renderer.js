@@ -248,6 +248,8 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
   const gl = z2.lcd_glass_viewport.px;
   const dm = z2.active_dot_matrix_area.px;
 
+  // STN LCD glass substrate (#D6E5DA)
+  const lcdGlass = el("rect", { x: gl.x, y: gl.y, width: gl.w, height: gl.h, rx: gl.rx, ry: gl.ry, fill: "url(#lcdGlassGrad)", stroke: "#48524C", "stroke-width": "0.6" });
   const z2Group = el("g", { id: "zone-z2" });
   z2Group.append(
     // Glossy outer bezel
@@ -257,8 +259,7 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
     el("path", { d: `M ${bz.x + bz.w - 1.5},${bz.y + bz.h - 9.0} L ${gl.x + gl.w - 1.5},${gl.y + gl.h - 1.5}`, stroke: palette.surfaces.lcd_bezel.corner_specular_hex, "stroke-width": "1.2", opacity: "0.42" }),
     // Inner recessed bevel lip around LCD glass
     el("rect", { x: lip.x, y: lip.y, width: lip.w, height: lip.h, rx: lip.rx, ry: lip.ry, fill: "#050607" }),
-    // STN LCD glass substrate (#D6E5DA)
-    el("rect", { x: gl.x, y: gl.y, width: gl.w, height: gl.h, rx: gl.rx, ry: gl.ry, fill: "url(#lcdGlassGrad)", stroke: "#48524C", "stroke-width": "0.6" })
+    lcdGlass
   );
 
   // Nested 192x63 logical coordinate SVG for crisp pixel-locked LCD content
@@ -661,6 +662,11 @@ export function mountAuthenticFaceplate(hostElement, { geometry, palette, keycap
     keyCount: keyElements.size,
     renderLcd(frame, opts = {}) {
       renderDisplayFrame(lcdSvg, frame, lcdTokens, opts);
+    },
+    /** Tints the glass around the dot matrix to the mounted LCD's background (null = STN default). */
+    setLcdBackground(hex) {
+      const stn = palette.surfaces.lcd_stn.background_hex.toLowerCase();
+      lcdGlass.setAttribute("fill", hex && hex.toLowerCase() !== stn ? hex : "url(#lcdGlassGrad)");
     },
     flashKey(keyId) {
       const node = keyElements.get(keyId);

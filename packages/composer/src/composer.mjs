@@ -22,6 +22,16 @@ import {
 } from "../../contracts/src/index.mjs";
 import { resolvePublishTarget } from "./preset-loader.mjs";
 
+/** True when the host forbids WebAssembly (strict CSP) or lacks it, as opposed to a broken module. */
+function isWasmBlocked() {
+  try {
+    new WebAssembly.Module(new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]));
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 export class CalcComposer {
   /**
    * @param {{
@@ -186,6 +196,7 @@ export class CalcComposer {
       logicalSize,
       role: "primary",
       options: this._pluginOpts.lcd,
+      onBackgroundChange: (hex) => this._faceplate?.setLcdBackground?.(hex),
     });
     assertLcdContract(primary, `${lcdId} (primary)`);
     this._primaryLcd = primary;
@@ -205,7 +216,35 @@ export class CalcComposer {
     }
   }
 
+  /**
+   * Mounts `backendId`. When the host blocks WebAssembly and the target sets
+   * `runtime.allowCspFallback`, mounts an included "csp-safe" backend instead.
+   */
   async _mountBackend(backendId, initialState = null) {
+    try {
+      await this._createBackend(backendId, initialState);
+      this._selection.backend = backendId;
+    } catch (err) {
+      const fallbackId = this.targetConfig.runtime?.allowCspFallback && isWasmBlocked()
+        ? this._findCspSafeBackend(backendId)
+        : null;
+      if (!fallbackId) throw err;
+      console.warn(`[CalcComposer] WebAssembly is blocked here; '${backendId}' replaced by '${fallbackId}'.`, err);
+      await this._createBackend(fallbackId, initialState);
+      this._selection.backend = fallbackId;
+    }
+  }
+
+  _findCspSafeBackend(excludedId) {
+    const candidate = this.availableOptions.backends.find(({ id }) => {
+      if (id === excludedId) return false;
+      const { manifest } = this._registry.getPlugin(id, PLUGIN_KINDS.BACKEND, this._selection.model);
+      return manifest.capabilities?.includes("csp-safe");
+    });
+    return candidate?.id ?? null;
+  }
+
+  async _createBackend(backendId, initialState) {
     const { factory, manifest } = this._registry.getPlugin(
       backendId,
       PLUGIN_KINDS.BACKEND,
@@ -233,6 +272,7 @@ export class CalcComposer {
     if (this._primaryLcd) {
       this._primaryLcd.destroy();
       this._primaryLcd = null;
+      this._faceplate?.setLcdBackground?.(null);
     }
   }
 
@@ -284,11 +324,16 @@ export class CalcComposer {
     await this._mountShell(this._selection.shell);
     await this._mountFaceplate(this._selection.faceplate);
     await this._mountLcds(this._selection.lcd);
-    await this._mountBackend(this._selection.backend, null);
+    const requestedBackend = this._selection.backend;
+    await this._mountBackend(requestedBackend, null);
 
     this._mounted = true;
-    const frame = await this._backend.getFrame();
-    return this._renderFrame(frame);
+    const frame = this._renderFrame(await this._backend.getFrame());
+    // The shell was mounted before a CSP fallback could change the backend: refresh its switcher
+    if (this._selection.backend !== requestedBackend) {
+      this._notifySwap("backend", this._selection.backend);
+    }
+    return frame;
   }
 
   async pressKey(keyId) {
@@ -401,12 +446,11 @@ export class CalcComposer {
     const snapshot = await this._backend.exportState();
     await this._disposeBackend();
 
-    this._selection.backend = backendId;
     await this._mountBackend(backendId, snapshot);
 
     const frame = await this._backend.getFrame();
     this._renderFrame(frame);
-    this._notifySwap("backend", backendId);
+    this._notifySwap("backend", this._selection.backend);
     return frame;
   }
 

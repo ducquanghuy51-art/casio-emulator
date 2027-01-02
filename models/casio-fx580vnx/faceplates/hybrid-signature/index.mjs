@@ -127,6 +127,10 @@ export async function mountFaceplate(hostEl, ctx = {}) {
     svg: mounted.svg,
     keyCount: mounted.keyCount,
 
+    setLcdBackground(hex) {
+      mounted.setLcdBackground(hex);
+    },
+
     flashKey(keyId) {
       mounted.flashKey(keyId);
     },

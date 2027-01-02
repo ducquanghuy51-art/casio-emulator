@@ -12,6 +12,18 @@ export const PLUGIN_ID = "casio-fx580vnx/backend/rust-wasm-v1";
 export const MODEL_ID = "casio-fx580vnx";
 export const CONTRACT = CONTRACT_VERSION;
 
+/** casio-core reports the cursor as a UTF-8 byte offset; DisplayFrame consumers index characters. */
+function byteOffsetToCharIndex(text, byteOffset) {
+  let bytes = 0;
+  let index = 0;
+  for (const ch of text) {
+    if (bytes >= byteOffset) break;
+    bytes += new TextEncoder().encode(ch).length;
+    index += 1;
+  }
+  return index;
+}
+
 function normalizeFrame(raw) {
   const frame = raw?.frame ?? raw ?? {};
   const normalized = {
@@ -19,7 +31,9 @@ function normalizeFrame(raw) {
     mode: frame.mode || "Calculate",
     modeCode: frame.modeCode || "1",
     inputLine: frame.inputLine ?? "",
-    cursorIndex: Number.isInteger(frame.cursorIndex) ? frame.cursorIndex : (frame.inputLine ?? "").length,
+    cursorIndex: Number.isInteger(frame.cursorIndex)
+      ? byteOffsetToCharIndex(frame.inputLine ?? "", frame.cursorIndex)
+      : (frame.inputLine ?? "").length,
     overwrite: Boolean(frame.overwrite),
     showingResult: Boolean(frame.showingResult),
     display: frame.display ?? null,

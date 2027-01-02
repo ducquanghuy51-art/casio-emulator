@@ -20,10 +20,14 @@ import { fileURLToPath } from "node:url";
 import {
   compileLcdAtlas,
   LcdFramebuffer,
+  inputLineToMath2d,
   renderDisplayFrameToRgba3x,
+  resultToMath2d,
   IMAGE_WIDTH_3X,
   IMAGE_HEIGHT_3X,
 } from "../../src/lcd-pixel-engine/index.mjs";
+
+import { normalizePixelDisplayFrame } from "../../src/lcd-pixel-engine/dom-canvas-adapter.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SPEC_ROOT = path.resolve(__dirname, "../..");
@@ -678,6 +682,103 @@ const GATE_L4_CALC_AND_2D_MATH = [
   }],
 ];
 
+/**
+ * Gate L6: the same official screens, fed exactly what a backend sends (linear text, character
+ * cursor, IND_SCROLL_V + scroll flags) instead of a hand-written math2d tree.
+ */
+const SCROLL_UP = { up: true, down: false, left: false, right: false };
+const typed = (inputLine, cursorIndex, extra = {}) => ({
+  screen: "NormalInput", inputLine, cursorIndex, showingResult: false, display: "0", outputLines: [],
+  indicators: ["IND_DEG", "IND_MATH"], ...extra,
+});
+const answered = (inputLine, display, extra = {}) => ({
+  screen: "NormalInput", inputLine, cursorIndex: 0, showingResult: true, display, outputLines: [display],
+  indicators: ["IND_DEG", "IND_MATH", "IND_SCROLL_V"], scroll: SCROLL_UP, ...extra,
+});
+const withHistory = { indicators: ["IND_DEG", "IND_MATH", "IND_SCROLL_V", "IND_SCROLL_H"], scroll: SCROLL_UP };
+
+const BACKEND_FRAME_CASES = [
+  ["primary-keys/04-primary-fraction-2d.png", typed("()/()", 1)],
+  ["primary-keys/05-primary-sqrt-2d.png", typed("√()", 2)],
+  ["primary-keys/09-primary-ln.png", typed("ln(", 3)],
+  ["shift-keys/15-shift-abs-2d.png", typed("Abs()", 4)],
+  ["calc-results-and-errors/24-frac-2d-num-1-cursor.png", typed("(1)/()", 2)],
+  ["calc-results-and-errors/16-solve-equation-input.png", typed("x²-x=0", 6)],
+  ["calc-results-and-errors/01-overflow-both-arrows-insert.png", typed("885500178886677555555", 16, withHistory)],
+  ["calc-results-and-errors/04-overflow-both-arrows-overwrite.png", typed("885500178886677555555", 16, { ...withHistory, overwrite: true })],
+  ["calc-results-and-errors/02-overflow-right-arrow-only.png", typed("885500178886677555555", 0, { ...withHistory, cursorVisible: false })],
+  ["calc-results-and-errors/06-result-recurring-1div7.png", answered("1÷7", "0.(142857)")],
+  ["calc-results-and-errors/07-result-scientific-2pow50.png", answered("2^(50)", "1.125899907×10^15")],
+  ["calc-results-and-errors/08-result-2d-nested-sqrt-frac.png", answered("√(2+1/2)", "√10/2")],
+  ["calc-results-and-errors/09-result-2d-sqrt-plus-frac.png", answered("√(2)+1/2", "(1+2√2)/2")],
+  ["calc-results-and-errors/11-result-prime-fact-360.png", answered("360", "2^3×3^2×5")],
+  ["calc-results-and-errors/12-result-pol-3-4.png", answered("Pol(3,4)", "r=5,θ=53.13010235")],
+  ["calc-results-and-errors/19-calc-result-with-scroll-up.png", answered("x²-x", "30")],
+  ["calc-results-and-errors/26-result-mixed-fraction-2-1-3.png", answered("7÷3", "2 1/3")],
+].map(([ref, frame]) => [ref, normalizePixelDisplayFrame(frame)]);
+
+/** Operand binding and cursor slots that no official capture covers. */
+function runLinearMath2dChecks() {
+  const show = (n) => {
+    if (typeof n === "string") return n;
+    switch (n.type) {
+      case "row": return n.items.map(show).join("");
+      case "text": return n.value;
+      case "cursor": return n.style === "overwrite" ? `▸${n.char}` : "|";
+      case "placeholder": return n.active ? "■" : "□";
+      case "frac": return `{${show(n.num)}/${show(n.den)}}`;
+      case "mixed_frac": return `${show(n.whole)}{${show(n.num)}/${show(n.den)}}`;
+      case "sqrt": return `√[${show(n.inner)}]`;
+      case "sup": return `${show(n.base)}^[${show(n.exp)}]`;
+      case "abs": return `abs[${show(n.inner)}]`;
+      case "paren": return `(${show(n.inner)}${n.closed ? ")" : ""}`;
+      case "sci_exp": return `${n.mantissa}e${n.exponent}`;
+      default: throw new Error(`Unexpected node ${n.type}`);
+    }
+  };
+  const input = (line, cursorIndex, overwrite) => show(inputLineToMath2d(line, { cursorIndex, overwrite }));
+  const result = (text) => show(resultToMath2d(text));
+  const checks = [
+    [input("1/2+1/3"), "{1/2}+{1/3}"],
+    [input("2π/3"), "2{π/3}"],
+    [input("sin(30)/2"), "{sin(30)/2}"],
+    [input("sin⁻¹(1)/2"), "{sin^[-1](1)/2}"],
+    [input("Asin(30)"), "Asin(30)"],
+    [input("2^(5)/3²"), "{2^[5]/3^[2]}"],
+    [input("1/2/3"), "{{1/2}/3}"],
+    [input("(1+2)/(3)"), "{1+2/3}"],
+    [input("(1/2)^(2)"), "({1/2})^[2]"],
+    [input("5!/2"), "{5!/2}"],
+    [input("-1/2"), "-{1/2}"],
+    [input("1E5+1"), "1E5+1"],
+    [input("sin(3"), "sin(3"],
+    [input("4⁻¹"), "4^[-1]"],
+    [input("", 0), "|"],
+    [input("1/", 2), "{1/■}"],
+    [input("1/2", 3), "{1/2|}"],
+    [input("1/2+", 4), "{1/2}+|"],
+    [input("1/2", 1), "{1|/2}"],
+    [input("1/2", 0), "|{1/2}"],
+    [input("(1)/(2)", 7), "{1/2}|"],
+    [input("(1)/(2)", 6), "{1/2|}"],
+    [input("2^()", 3), "2^[■]"],
+    [input("√(2)", 4), "√[2]|"],
+    [input("√(2)", 3), "√[2|]"],
+    [input("123", 1, true), "1▸23"],
+    [result("5/6"), "{5/6}"],
+    [result("-3√2/2"), "-{3√[2]/2}"],
+    [result("(√6-√2)/4"), "{√[6]-√[2]/4}"],
+    [result("(1/2)π"), "{1/2}π"],
+    [result("-2 1/3"), "-2{1/3}"],
+    [result("1+√2"), "1+√[2]"],
+    [result("-1.5×10^-12"), "-1.5e-12"],
+  ];
+  const bad = checks.filter(([got, want]) => got !== want);
+  for (const [got, want] of bad) console.error(`[FAIL][L6] linear math: got ${got}, want ${want}`);
+  console.log(`[${bad.length ? "FAIL" : "PASS"}] Gate L6b (operand binding & cursor slots): ${checks.length - bad.length}/${checks.length}`);
+  return bad.length;
+}
+
 function runFullFrameSuite(gateLabel, cases, atlas, { maxAllowedDiffPct = 0 } = {}) {
   let diffTotal = 0;
   let dualityTotal = 0;
@@ -1068,6 +1169,10 @@ function main() {
 
   // --- Gate L5: 46 Grids, Matrix/MatAns, Vector/VctAns, Stat, Table, Ratio, Dist, Base-N, Verify, Complex, Simul, Poly, Ineq ---
   failures += runFullFrameSuite("Gate L5 (46/46 All 12 Modes Grids/Tables/Eqn/Ineq 582x219)", GATE_L5_MODES_AND_GRIDS, atlas);
+
+  // Gate L6: official screens driven by backend-format frames
+  failures += runFullFrameSuite("Gate L6a (Backend text frames -> 2D Math 582x219)", BACKEND_FRAME_CASES, atlas);
+  failures += runLinearMath2dChecks();
 
   const totalFullFrames =
     menuCases.length +

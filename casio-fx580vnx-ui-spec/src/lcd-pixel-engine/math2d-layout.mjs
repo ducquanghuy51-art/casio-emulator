@@ -56,6 +56,7 @@ export function drawDotArrowRight(fb, x0, y0) {
 }
 
 export function drawPlaceholderBox(fb, x, y, { activeCursor = false, compact = false } = {}) {
+  if (activeCursor) fb.markCursor?.(x);
   if (compact) {
     // Exact 5x9 compact superscript placeholder box from 07-primary-power-2d.png
     if (activeCursor) {
@@ -121,6 +122,31 @@ function paintRadical(fb, x, y, innerW, innerH) {
   fb.setPixel(hx + 2, b + 5, 1);
 }
 
+/** Parenthesis stretched to enclose 2D content taller than one text line. */
+function paintTallParen(fb, x, y, height, isOpen) {
+  const px = (col) => (isOpen ? x + 3 + col : x + 7 - col);
+  const curve = [4, 3, 2, 1, 1];
+  for (let dy = 0; dy < height; dy++) {
+    const fromEdge = Math.min(dy, height - 1 - dy);
+    const col = curve[fromEdge] ?? 0;
+    fb.setPixel(px(col), y + dy, 1);
+    fb.setPixel(px(col + 1), y + dy, 1);
+  }
+}
+
+/**
+ * X position of the cursor inside a box painted at x = 0, or null when it holds no cursor.
+ */
+export function findCursorX(box) {
+  let cursorX = null;
+  const noop = () => {};
+  box.paint({
+    markCursor(x) { cursorX = x; },
+    setPixel: noop, fillRect: noop, drawHLine: noop, drawVLine: noop, blit1Bit: noop, drawText: noop,
+  }, 0, 0);
+  return cursorX;
+}
+
 /**
  * Builds a measurable & paintable 2D Box from a structured Math2D AST node.
  */
@@ -145,10 +171,12 @@ export function buildMathBox(node, atlas) {
 
   switch (node.type) {
     case "text": {
-      const font = node.compact ? atlas.fonts.compact : atlas.fonts.primary;
       const chars = Array.from(String(node.value || ""));
+      // The compact ROM font has no √ π × ( ) etc.: fall back to the primary font, never to blanks
+      const compact = Boolean(node.compact) && chars.every((ch) => atlas.fonts.compact.glyphs.has(ch));
+      const font = compact ? atlas.fonts.compact : atlas.fonts.primary;
       const width = chars.length * font.cellWidth;
-      const axis = node.compact ? 4 : 6;
+      const axis = compact ? 4 : 6;
       return {
         width,
         height: font.cellHeight,
@@ -202,8 +230,20 @@ export function buildMathBox(node, atlas) {
           height: under.height || 13,
           axis: under.axis ?? 6,
           paint(fb, x, y) {
+            fb.markCursor?.(x);
             under.paint(fb, x, y);
             drawDotArrowRight(fb, x + 2, y + 2);
+          },
+        };
+      }
+      if (node.compact) {
+        return {
+          width: 0,
+          height: 9,
+          axis: 4,
+          paint(fb, x, y) {
+            fb.markCursor?.(x);
+            fb.fillRect(x, y, 2, 9, 1);
           },
         };
       }
@@ -214,6 +254,7 @@ export function buildMathBox(node, atlas) {
         height: 13,
         axis: 6,
         paint(fb, x, y) {
+          fb.markCursor?.(x);
           fb.fillRect(x, y, 3, 13, 1);
         },
       };
@@ -318,7 +359,8 @@ export function buildMathBox(node, atlas) {
       const exp = expText !== null
         ? buildMathBox({ type: "text", value: expText, compact: true }, atlas)
         : buildMathBox(node.exp, atlas);
-      const lift = node.lift ?? 4;
+      // A 9 px exponent is lifted 4 px; taller ones (fractions, roots) rise so they keep the same overlap
+      const lift = node.lift ?? Math.max(4, exp.height - 5);
       const padLeft = node.padLeft ?? 1;
       const padRight = node.padRight ?? 1;
       const totalW = base.width + padLeft + exp.width + padRight;
@@ -331,6 +373,28 @@ export function buildMathBox(node, atlas) {
         paint(fb, x, y) {
           base.paint(fb, x, y + lift);
           exp.paint(fb, x + base.width + padLeft, y);
+        },
+      };
+    }
+
+    case "paren": {
+      const inner = buildMathBox(node.inner, atlas);
+      if (inner.height < 26) {
+        const mark = (value) => ({ type: "text", value, compact: node.compact });
+        return buildMathBox(
+          { type: "row", items: [mark("("), node.inner, ...(node.closed ? [mark(")")] : [])] },
+          atlas
+        );
+      }
+      const markW = atlas.fonts.primary.cellWidth;
+      return {
+        width: markW + inner.width + (node.closed ? markW : 0),
+        height: inner.height,
+        axis: inner.axis,
+        paint(fb, x, y) {
+          paintTallParen(fb, x, y, inner.height, true);
+          inner.paint(fb, x + markW, y);
+          if (node.closed) paintTallParen(fb, x + markW + inner.width, y, inner.height, false);
         },
       };
     }
@@ -410,6 +474,7 @@ export function paintBoxWithOverflow(fb, box, x, y, {
 
   // Render onto a temporary clipped proxy so scrolled glyphs never bleed into the arrow gutters
   const proxy = {
+    markCursor() {},
     setPixel(px, py, v) {
       if (px >= clipMinX && px <= clipMaxX) fb.setPixel(px, py, v);
     },

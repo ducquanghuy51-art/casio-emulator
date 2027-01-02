@@ -135,10 +135,15 @@ const ENTRY_RE = /^\.\/.+\.m?js$/;
  * @property {{ width: number, height: number }} lcdLogicalSize
  * @property {(keyId: string) => void} [flashKey]
  * @property {(keyId: string, active: boolean) => void} [setHighlight]
+ * @property {(hex: string|null) => void} [setLcdBackground] - Tints the glass around the slot; null restores the default.
  * @property {() => void} destroy
  */
 
 /**
+ * Mount context may carry `onBackgroundChange(hex)`: an LCD calls it with its background colour on
+ * mount and after a theme change. In an HTML slot an LCD may set the CSS variable `--lcd-aspect`
+ * ("194 / 73") so the host frame matches its proportions.
+ *
  * @typedef {Object} LcdInstance
  * @property {(frame: DisplayFrame, opts?: Object) => void} render
  * @property {(themeId: string) => void} [setTheme]

@@ -99,7 +99,7 @@ function ensureStyles() {
     }
     .sh-desk-presenter {
       width: 100%;
-      aspect-ratio: 192 / 63;
+      aspect-ratio: var(--lcd-aspect, 192 / 63);
       border-radius: 8px;
       overflow: hidden;
       border: 2px solid #334155;

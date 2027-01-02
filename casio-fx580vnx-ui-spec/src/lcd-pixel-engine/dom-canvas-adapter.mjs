@@ -18,6 +18,7 @@ import {
   IMAGE_HEIGHT_3X,
 } from "./framebuffer.mjs";
 import { resolveTheme } from "./themes.mjs";
+import { inputLineToMath2d, resultToMath2d } from "./linear-math2d.mjs";
 import { renderDisplayFrameToFramebuffer } from "./index.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -46,6 +47,10 @@ function resolveThemeAlias(themeId, fallback) {
   return fallback;
 }
 
+function backgroundHex(theme) {
+  return `#${theme.bg.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
 function elSvg(tag, attrs = {}) {
   const n = document.createElementNS(SVG_NS, tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -55,9 +60,25 @@ function elSvg(tag, attrs = {}) {
 }
 
 /**
+ * SSOT indicators IND_SCROLL_V / IND_SCROLL_H cover a direction pair, while the glass has separate
+ * ▲, ▼ and ◀ electrodes. ▲/▼ follow `scroll`; horizontal overflow is drawn in the dot matrix instead.
+ */
+function toHardwareIndicators({ indicators, scroll }) {
+  if (!Array.isArray(indicators) || !indicators.includes("IND_SCROLL_V")) return indicators;
+  const out = indicators.filter((id) => id !== "IND_SCROLL_V");
+  if (scroll?.up ?? true) out.push("IND_SCROLL_UP");
+  if (scroll?.down ?? !scroll) out.push("IND_SCROLL_DOWN");
+  return out;
+}
+
+/**
  * Normalizes backend / legacy workbench DisplayFrame objects into pixel-exact engine frames.
  */
-export function normalizePixelDisplayFrame(rawFrame) {
+export function normalizePixelDisplayFrame(backendFrame) {
+  const rawFrame =
+    backendFrame && typeof backendFrame === "object"
+      ? { ...backendFrame, indicators: toHardwareIndicators(backendFrame) }
+      : backendFrame;
   if (!rawFrame || typeof rawFrame !== "object") {
     return { screen: "ModeIdle", indicators: ["IND_MATH", "IND_DEG"] };
   }
@@ -140,10 +161,29 @@ export function normalizePixelDisplayFrame(rawFrame) {
       screen: "NormalInput",
       inputLine,
       display,
+      autoScroll: true,
+      ...(rawFrame.indicators?.includes("IND_MATH") ? buildMath2dFields(rawFrame, inputLine, display) : {}),
     };
   }
 
   return rawFrame;
+}
+
+/** MathI/MathO content arrives as linear text; supply the 2D trees unless the backend already did. */
+function buildMath2dFields(frame, inputLine, display) {
+  const showCursor = frame.cursorVisible ?? !frame.showingResult;
+  const result = display ?? frame.outputLines?.[0] ?? null;
+  return {
+    math2d:
+      frame.math2d ??
+      inputLineToMath2d(inputLine, {
+        cursorIndex: showCursor ? frame.cursorIndex ?? Array.from(String(inputLine)).length : null,
+        overwrite: Boolean(frame.overwrite),
+      }),
+    resultMath2d:
+      frame.resultMath2d ??
+      (frame.showingResult && result !== null && result !== "" ? resultToMath2d(result) : undefined),
+  };
 }
 
 const atlasCache = new Map();
@@ -200,6 +240,8 @@ export async function mountPixelExactLcd(lcdSlotEl, ctx = {}, {
       style: "width:100%;height:100%;display:block;",
     });
     lcdSlotEl.replaceChildren(targetSvg);
+    // The glass is 194x73 (annunciator strip + dot matrix): let the host frame match it, without side bars
+    lcdSlotEl.style.setProperty("--lcd-aspect", `${LCD_LOGICAL_WIDTH} / ${LCD_LOGICAL_HEIGHT}`);
     ownsSvg = true;
   }
 
@@ -208,7 +250,7 @@ export async function mountPixelExactLcd(lcdSlotEl, ctx = {}, {
     y: 0,
     width: LCD_LOGICAL_WIDTH,
     height: LCD_LOGICAL_HEIGHT,
-    fill: resolveTheme(themeId).bgHex,
+    fill: backgroundHex(resolveTheme(themeId)),
   });
 
   const fo = elSvg("foreignObject", {
@@ -229,13 +271,17 @@ export async function mountPixelExactLcd(lcdSlotEl, ctx = {}, {
 
   const ctx2d = canvas.getContext("2d", { alpha: false });
   const fb = new LcdFramebuffer();
-  let lastFrame = null;
   let lastOpts = {};
+  let reportedThemeId = null;
 
   function compositeToCanvas(opts = {}) {
     const theme = resolveTheme(themeId);
-    bgRect.setAttribute("fill", theme.bgHex);
+    bgRect.setAttribute("fill", backgroundHex(theme));
     targetSvg.setAttribute("data-lcd-theme", theme.id);
+    if (theme.id !== reportedThemeId) {
+      reportedThemeId = theme.id;
+      ctx.onBackgroundChange?.(backgroundHex(theme));
+    }
     if (!ctx2d) return;
     const rgba = fb.compositeRgba3x(atlas, theme, {
       exactMode: Boolean(opts.exactMode),
@@ -246,7 +292,6 @@ export async function mountPixelExactLcd(lcdSlotEl, ctx = {}, {
   }
 
   function paint(rawFrame, opts = {}) {
-    lastFrame = rawFrame;
     lastOpts = opts;
     const normalized = normalizePixelDisplayFrame(rawFrame);
     renderDisplayFrameToFramebuffer(fb, normalized, atlas);
@@ -277,7 +322,10 @@ export async function mountPixelExactLcd(lcdSlotEl, ctx = {}, {
       return fb;
     },
     destroy() {
-      if (ownsSvg) targetSvg.remove();
+      if (ownsSvg) {
+        targetSvg.remove();
+        lcdSlotEl.style.removeProperty("--lcd-aspect");
+      }
       else targetSvg.replaceChildren();
     },
   };
