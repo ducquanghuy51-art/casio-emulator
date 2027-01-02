@@ -84,7 +84,7 @@ export function renderListMenu(fb, frame, atlas) {
   const isCompact = frame?.font === "compact";
   const font = isCompact ? atlas.fonts.compact : atlas.fonts.primary;
   const rowPitch = frame?.rowPitch ?? (isCompact ? 10 : 16);
-  const defaultRightX = isCompact ? 97 : 99;
+  const defaultRightX = frame?.rightColX ?? (isCompact ? 97 : 99);
   const defaultLeftX = isCompact ? 1 : 0;
 
   const rows = Array.isArray(frame?.rows)

@@ -1,7 +1,7 @@
 {
   "model": "Casio fx-580VN X",
   "schema_version": "1.0.0",
-  "updated_at": "2027-01-02T03:20:30.829865+00:00",
+  "updated_at": "2027-01-02T04:01:11.545392+00:00",
   "capture_format": {
     "image_dimensions_px": {
       "width": 582,
@@ -3756,7 +3756,7 @@
     },
     "modes_and_editors": {
       "description": "Mode-specific wizards, grid editors, OPTN menus, and results (Matrix, Vector, Statistics, Table, Equation, Inequality, Verify, Ratio, CALC/SOLVE)",
-      "count": 71,
+      "count": 87,
       "screens": [
         {
           "order": 1,
@@ -4883,6 +4883,256 @@
           "size_bytes": 5083,
           "sha256": "13c2ca01792d83066f221193df6b956b8431b2480381f86f4d361fb4dacf36c3",
           "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 72,
+          "id": "72_verify_optn_p1",
+          "token": "Verify mode OPTN page 1 (1",
+          "active_annunciators": [],
+          "description": "Verify mode OPTN page 1 (1:= 2:≠ 3:> 4:< 5:≥ 6:≤)",
+          "path": "00-official-sources/lcd-references/modes-and-editors/72-verify-optn-p1.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4076,
+          "sha256": "278732d8f6ded994d20d2bc02fdb4a3a21c9231f61f4f1dc0e30822d1f127c2b",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 73,
+          "id": "73_verify_result_true",
+          "token": "Verify mode result",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "Verify mode result: 2+3=5 -> True",
+          "path": "00-official-sources/lcd-references/modes-and-editors/73-verify-result-true.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4538,
+          "sha256": "abcfbd54aaf3e0a57ed2f84d89c325e6df1d24384657b88466e1382bf244126c",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 74,
+          "id": "74_verify_result_false",
+          "token": "Verify mode result",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "Verify mode result: 2+3=6 -> False",
+          "path": "00-official-sources/lcd-references/modes-and-editors/74-verify-result-false.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4654,
+          "sha256": "4c201ad0cefc22db85619ef8eb575252f06e6684a34adcadd7d5fed276b0970a",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 75,
+          "id": "75_ratio_editor_active_d",
+          "token": "Ratio editor A",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG"
+          ],
+          "description": "Ratio editor A:B=X:D (2:3 = X:6, active D=6)",
+          "path": "00-official-sources/lcd-references/modes-and-editors/75-ratio-editor-active-d.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4167,
+          "sha256": "dfb0dca79e39a4ebdf027365d6155ff4247676c40396ecd70f90fa808a2210b2",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 76,
+          "id": "76_ratio_editor_active_a",
+          "token": "Ratio editor A",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG"
+          ],
+          "description": "Ratio editor A:B=X:D (0:0 = X:0, active A=0)",
+          "path": "00-official-sources/lcd-references/modes-and-editors/76-ratio-editor-active-a.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4117,
+          "sha256": "6d68f7800718539a1c4c88a1593bfba2a6510131c82b1c95c31679815692292d",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 77,
+          "id": "77_complex_result_rect_2d",
+          "token": "Complex mode 2D rectangular result",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_COMPLEX_RECT",
+            "IND_SCROLL_UP"
+          ],
+          "description": "Complex mode 2D rectangular result: (1+i)÷2 -> 1/2+1/2 i",
+          "path": "00-official-sources/lcd-references/modes-and-editors/77-complex-result-rect-2d.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4985,
+          "sha256": "e832da83066a4bab374eee2228195b7043b2f9474a484a5abee5fead70bd2952",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 78,
+          "id": "78_complex_result_polar_2d",
+          "token": "Complex mode 2D polar result",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_COMPLEX_RECT",
+            "IND_SCROLL_UP"
+          ],
+          "description": "Complex mode 2D polar result: Ans▶r∠θ -> (√2/2)∠45",
+          "path": "00-official-sources/lcd-references/modes-and-editors/78-complex-result-polar-2d.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5215,
+          "sha256": "cadd0f8360f6fdf422157172d7f89cfb5f448fc58e30910303a55c0660b5e284",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 79,
+          "id": "79_basen_result_dec_255",
+          "token": "Base-N mode [Dec] result",
+          "active_annunciators": [
+            "IND_SCROLL_UP"
+          ],
+          "description": "Base-N mode [Dec] result: 255 -> 255",
+          "path": "00-official-sources/lcd-references/modes-and-editors/79-basen-result-dec-255.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3867,
+          "sha256": "be46e989b0ae935db468e293b52371f923785bfa41fdaa4d5fa0e9341212df43",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 80,
+          "id": "80_basen_result_hex_ff",
+          "token": "Base-N mode [Hex] result",
+          "active_annunciators": [
+            "IND_SCROLL_UP"
+          ],
+          "description": "Base-N mode [Hex] result: 255 -> 000000FF",
+          "path": "00-official-sources/lcd-references/modes-and-editors/80-basen-result-hex-ff.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4011,
+          "sha256": "64e635807cfb5594f2208770e8cc702a51d59fac3b6120772951be7e3ea91e1b",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 81,
+          "id": "81_basen_result_bin_32bit",
+          "token": "Base-N mode [Bin] 32-bit 2-line result",
+          "active_annunciators": [
+            "IND_SCROLL_UP"
+          ],
+          "description": "Base-N mode [Bin] 32-bit 2-line result: 255",
+          "path": "00-official-sources/lcd-references/modes-and-editors/81-basen-result-bin-32bit.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5249,
+          "sha256": "5ecacc3b80a40b48584d4177a311a402067949a33212188f582c78394801daea",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 82,
+          "id": "82_basen_result_oct_377",
+          "token": "Base-N mode [Oct] result",
+          "active_annunciators": [
+            "IND_SCROLL_UP"
+          ],
+          "description": "Base-N mode [Oct] result: 255 -> 00000000377",
+          "path": "00-official-sources/lcd-references/modes-and-editors/82-basen-result-oct-377.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4171,
+          "sha256": "07a92efadd22a6d1eabe8e7c6fd7a4d555aeafc42f9a02e9c1603cb8703d117a",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 83,
+          "id": "83_vector_dimension_prompt",
+          "token": "83-vector-dimension-prompt",
+          "active_annunciators": [
+            "IND_SCROLL_LEFT"
+          ],
+          "description": "Vector mode VctA Dimension? Select 2~3 prompt",
+          "path": "00-official-sources/lcd-references/modes-and-editors/83-vector-dimension-prompt.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4600,
+          "sha256": "5bfe4d02e7baf7a38365abed294defb93b3ee9ef1e208d75f6b6bdee173f99ad",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 84,
+          "id": "84_vector_editor_vcta_3d",
+          "token": "84-vector-editor-vcta-3d",
+          "active_annunciators": [
+            "IND_DEG"
+          ],
+          "description": "Vector editor VctA 3D column [0, 0, 0]",
+          "path": "00-official-sources/lcd-references/modes-and-editors/84-vector-editor-vcta-3d.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3608,
+          "sha256": "008092d169b632a7b7c77f7ae99d636bbc212b3c62619351e2095ce290419be6",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 85,
+          "id": "85_vector_result_vctans_3d",
+          "token": "85-vector-result-vctans-3d",
+          "active_annunciators": [
+            "IND_DEG"
+          ],
+          "description": "Vector result VctAns 3D column [2, 4, 6]",
+          "path": "00-official-sources/lcd-references/modes-and-editors/85-vector-result-vctans-3d.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3737,
+          "sha256": "5ef63a4c194494fe063162f1bba55fa2d985be68bc99a3acfca2e35aad878e49",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 86,
+          "id": "86_dist_normal_pd_input",
+          "token": "86-dist-normal-pd-input",
+          "active_annunciators": [
+            "IND_DEG"
+          ],
+          "description": "Distribution Normal PD parameter editor (x=2, σ=3, μ=4)",
+          "path": "00-official-sources/lcd-references/modes-and-editors/86-dist-normal-pd-input.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4313,
+          "sha256": "ddc5bd4900580c760a0b464fc8f6a54564f5ed7ae744838f1716579cabf875d0",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 87,
+          "id": "87_dist_normal_pd_result",
+          "token": "87-dist-normal-pd-result",
+          "active_annunciators": [
+            "IND_DEG"
+          ],
+          "description": "Distribution Normal PD result (p= 0.1064826685)",
+          "path": "00-official-sources/lcd-references/modes-and-editors/87-dist-normal-pd-result.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4106,
+          "sha256": "a2fdab062d3fc18f3871e42259a6c2c4f7b30c1a4be7f219e47dfe8ef722454a",
+          "verified_dotmatrix_192x63_errors": 0
         }
       ]
     },
@@ -5559,9 +5809,9 @@
   },
   "summary": {
     "root_directory": "casio-fx580vnx-ui-spec/00-official-sources/lcd-references/",
-    "tier_a_pixel_exact_3x_count": 237,
+    "tier_a_pixel_exact_3x_count": 253,
     "tier_b_manual_web_count": 51,
-    "total_lcd_reference_files": 288,
+    "total_lcd_reference_files": 304,
     "related_zone_crop": "casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png",
     "coverage_inventory_doc": "docs/lcd-reference-inventory.md"
   }

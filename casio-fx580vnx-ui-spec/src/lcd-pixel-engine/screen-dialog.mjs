@@ -108,9 +108,15 @@ export function renderModeIdle(fb, frame, atlas) {
     fb.fillRect(0, 0, 3, 13, 1);
   }
   if (frame?.modeLabelBottomRight) {
-    const label = String(frame.modeLabelBottomRight);
-    const x = Math.max(0, 192 - label.length * font.cellWidth);
-    fb.drawText(x, 49, label, font, { transparentZero: true });
+    const lines = Array.isArray(frame.modeLabelBottomRight)
+      ? frame.modeLabelBottomRight
+      : [String(frame.modeLabelBottomRight)];
+    const startY = lines.length === 1 ? 49 : 49 - (lines.length - 1) * 14;
+    for (let i = 0; i < lines.length; i++) {
+      const label = String(lines[i]);
+      const x = Math.max(0, 192 - Array.from(label).length * font.cellWidth);
+      fb.drawText(x, startY + i * 14, label, font, { transparentZero: true });
+    }
   }
 }
 

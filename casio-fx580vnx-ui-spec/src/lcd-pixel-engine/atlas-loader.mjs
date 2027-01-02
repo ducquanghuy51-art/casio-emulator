@@ -29,7 +29,7 @@ export function unpackBits1Bit(b64, width, height) {
   return out;
 }
 
-export function compileLcdAtlas({ annunciatorsJson, menuTilesJson, primaryFontJson, compactFontJson }) {
+export function compileLcdAtlas({ annunciatorsJson, menuTilesJson, primaryFontJson, compactFontJson, miniFontJson = null }) {
   const annunciators = new Map();
   for (const [id, spec] of Object.entries(annunciatorsJson.annunciators || {})) {
     annunciators.set(id, {
@@ -57,6 +57,7 @@ export function compileLcdAtlas({ annunciatorsJson, menuTilesJson, primaryFontJs
   }
 
   function compileFont(fontJson) {
+    if (!fontJson) return null;
     const glyphs = new Map();
     for (const [ch, g] of Object.entries(fontJson.glyphs || {})) {
       glyphs.set(ch, {
@@ -86,6 +87,7 @@ export function compileLcdAtlas({ annunciatorsJson, menuTilesJson, primaryFontJs
     fonts: {
       primary: compileFont(primaryFontJson),
       compact: compileFont(compactFontJson),
+      mini: compileFont(miniFontJson),
     },
   };
 }
@@ -102,13 +104,14 @@ export async function loadLcdAtlasFromUrl(assetsBaseUrl) {
     "menu-tiles-1bit.json",
     "font-primary-11x13.json",
     "font-compact-6x9.json",
+    "font-mini-6x7.json",
   ];
-  const [annunciatorsJson, menuTilesJson, primaryFontJson, compactFontJson] = await Promise.all(
+  const [annunciatorsJson, menuTilesJson, primaryFontJson, compactFontJson, miniFontJson] = await Promise.all(
     files.map(async (name) => {
       const resp = await fetch(new URL(name, base));
       if (!resp.ok) throw new Error(`Failed to fetch LCD asset ${name}: HTTP ${resp.status}`);
       return resp.json();
     })
   );
-  return compileLcdAtlas({ annunciatorsJson, menuTilesJson, primaryFontJson, compactFontJson });
+  return compileLcdAtlas({ annunciatorsJson, menuTilesJson, primaryFontJson, compactFontJson, miniFontJson });
 }

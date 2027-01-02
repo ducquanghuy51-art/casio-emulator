@@ -198,6 +198,17 @@ PRIMARY_FONT_SOURCES = [
     ("calc-results-and-errors/06-result-recurring-1div7.png", 192 - 10 * 11, 49, "0.₍142857₎"),
     ("primary-keys/10-primary-negation.png", 0, 0, "−"),
     ("primary-keys/11-primary-dms-deg.png", 0, 0, "◦"),
+    ("modes-and-editors/72-verify-optn-p1.png", 88, 0,  "2:≠"),
+    ("modes-and-editors/72-verify-optn-p1.png", 0,  16, "3:>"),
+    ("modes-and-editors/72-verify-optn-p1.png", 88, 16, "4:<"),
+    ("modes-and-editors/72-verify-optn-p1.png", 0,  32, "5:≥"),
+    ("modes-and-editors/72-verify-optn-p1.png", 88, 32, "6:≤"),
+    ("modes-and-editors/38-eqn-poly2-root-x1.png", 0, 14, "x₁="),
+    ("modes-and-editors/44-eqn-poly3-root-x2-left.png", 0, 14, "x₂="),
+    ("modes-and-editors/46-eqn-poly3-root-x3-left.png", 0, 14, "x₃="),
+    ("modes-and-editors/60-ineq-deg4-sign-select.png", 0, 0, "1:ax⁴+bx³+•••+e>0"),
+    ("modes-and-editors/80-basen-result-hex-ff.png", 170, 28, "𝐅𝐅"),
+    ("modes-and-editors/86-dist-normal-pd-input.png", 11, 32, "σ"),
 ]
 
 # Compact 6x9 fixed-pitch font sources (x = x_start + col * 6, y = y0, w = 6, h = 9)
@@ -236,6 +247,41 @@ COMPACT_FONT_SOURCES = [
     ("shift-keys/36-shift-const-physico-chem.png", 2, 20, "7:c"),
     ("shift-keys/37-shift-const-adopted-values.png", 62, 0, "2:atm"),
     ("primary-keys/12-primary-reciprocal-2d.png", 12, 0, "-1"),
+    # M-LCD-4: Stat 1-Var Calc, Ratio, Simul, Poly & Ineq compact_6x9 glyphs
+    ("modes-and-editors/13-stat-1var-calc-results-p1.png", 37, 0,  "ẋ"),
+    ("modes-and-editors/13-stat-1var-calc-results-p1.png", 37, 10, "Σx"),
+    ("modes-and-editors/13-stat-1var-calc-results-p1.png", 37, 20, "Σx²"),
+    ("modes-and-editors/13-stat-1var-calc-results-p1.png", 37, 30, "σ²x"),
+    ("modes-and-editors/13-stat-1var-calc-results-p1.png", 37, 50, "s²x"),
+    ("modes-and-editors/13-stat-1var-calc-results-p1.png", 79, 0,  "=2.5"),
+    ("modes-and-editors/75-ratio-editor-active-d.png", 135, 20, "X∶"),
+    ("modes-and-editors/37-eqn-poly2-editor-init.png", 1, 0, "ax²+bx+c"),
+    ("modes-and-editors/42-eqn-poly3-editor-init.png", 1, 0, "ax³+bx²+cx+d"),
+    ("modes-and-editors/52-ineq-deg2-gt-editor-empty.png", 1, 0, "ax²+bx+c>0"),
+    ("modes-and-editors/55-ineq-deg2-ge-editor-filled.png", 1, 0, "ax²+bx+c≥0"),
+    ("modes-and-editors/61-ineq-deg4-gt-editor-empty.png", 1, 0, "ax⁴+bx³+cx²+dx+e>0"),
+    ("modes-and-editors/24-eqn-simul2-grid-init.png", 113, 14, "y"),
+    ("modes-and-editors/31-eqn-simul3-grid-left.png", 175, 14, "z"),
+]
+
+# Mini 6x7 fixed-pitch font sources for Matrix/Vector/Stat/Table spreadsheet cells
+# Format: (relative_png, x_start, y0, exact_string)
+MINI_FONT_SOURCES = [
+    ("modes-and-editors/03-matrix-editor-2x2.png", 1, 1, "MatA="),
+    ("modes-and-editors/85-vector-result-vctans-3d.png", 1, 1, "VctAns="),
+    ("modes-and-editors/84-vector-editor-vcta-3d.png", 52, 20, "0"),
+    ("modes-and-editors/85-vector-result-vctans-3d.png", 52, 20, "4"),
+    ("modes-and-editors/85-vector-result-vctans-3d.png", 52, 30, "6"),
+    ("modes-and-editors/08-stat-1var-table-empty.png", 12, 10, "1"),
+    ("modes-and-editors/08-stat-1var-table-empty.png", 12, 20, "2"),
+    ("modes-and-editors/08-stat-1var-table-empty.png", 12, 30, "3"),
+    ("modes-and-editors/08-stat-1var-table-empty.png", 12, 40, "4"),
+    ("modes-and-editors/08-stat-1var-table-empty.png", 37, 1, "x"),
+    ("modes-and-editors/19-table-output-3col-grid.png", 38, 1, "𝑥"),
+    ("modes-and-editors/19-table-output-3col-grid.png", 94, 10, "7"),
+    ("modes-and-editors/19-table-output-3col-grid.png", 94, 20, "8"),
+    ("modes-and-editors/19-table-output-3col-grid.png", 94, 30, "9"),
+    ("modes-and-editors/19-table-output-3col-grid.png", 130, 40, "12"),
 ]
 
 
@@ -397,6 +443,11 @@ def extract_primary_font():
             # Extract '.', '×' from known positions verified on 01-digits-ops-normal.png
             break
 
+    # Extract 'μ' from inverted row 3 of 86-dist-normal-pd-input.png (x=11, y=48)
+    dm_dist = get_dm("modes-and-editors/86-dist-normal-pd-input.png")
+    mu_bits = [[1 - dm_dist[48 + dy][11 + dx] for dx in range(11)] for dy in range(13)]
+    record_glyph("μ", mu_bits, "modes-and-editors/86-dist-normal-pd-input.png@(11,48,inv)")
+
     # Extract ' ' (space) cleanly as 11x13 zeros if not already recorded
     if " " not in glyphs:
         record_glyph(" ", [[0] * 11 for _ in range(13)], "synthetic:blank")
@@ -468,6 +519,53 @@ def extract_compact_font():
     }
 
 
+def extract_mini_font():
+    dm_cache = {}
+    def get_dm(rel):
+        if rel not in dm_cache:
+            dm_cache[rel] = load_dotmatrix(rel)
+        return dm_cache[rel]
+
+    glyphs = {}
+    sources_map = {}
+    conflicts = []
+
+    for rel, x_start, y0, text in MINI_FONT_SOURCES:
+        dm = get_dm(rel)
+        for i, ch in enumerate(text):
+            x0 = x_start + i * 6
+            bits = [[dm[y0 + dy][x0 + dx] for dx in range(6)] for dy in range(7)]
+            packed = pack_bits(bits)
+            origin = f"{rel}@({x0},{y0})"
+            if ch in glyphs:
+                if glyphs[ch]["bits_b64"] != packed:
+                    conflicts.append((ch, sources_map[ch], origin))
+            else:
+                glyphs[ch] = {"width": 6, "height": 7, "bits_b64": packed}
+                sources_map[ch] = origin
+
+    if " " not in glyphs:
+        glyphs[" "] = {"width": 6, "height": 7, "bits_b64": pack_bits([[0] * 6 for _ in range(7)])}
+
+    if conflicts:
+        print("[ERROR] Mini font extraction conflicts detected:", file=sys.stderr)
+        for ch, src_a, src_b in conflicts:
+            print(f"  char={ch!r}: {src_a} vs {src_b}", file=sys.stderr)
+        sys.exit(1)
+
+    return {
+        "model": "Casio fx-580VN X",
+        "schema_version": "1.0.0",
+        "font_id": "mini_6x7",
+        "cell_width": 6,
+        "cell_height": 7,
+        "chars_per_row": 32,
+        "row_pitch": 10,
+        "count": len(glyphs),
+        "glyphs": dict(sorted(glyphs.items(), key=lambda kv: ord(kv[0]))),
+    }
+
+
 def write_json(path: pathlib.Path, obj: dict) -> dict:
     txt = json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
     path.write_text(txt, encoding="utf-8")
@@ -485,12 +583,14 @@ def main():
     tiles = extract_menu_tiles()
     f_primary = extract_primary_font()
     f_compact = extract_compact_font()
+    f_mini = extract_mini_font()
 
     files_meta = {
         "annunciators": write_json(OUT_DIR / "annunciators-3x-alpha.json", anns),
         "menu_tiles": write_json(OUT_DIR / "menu-tiles-1bit.json", tiles),
         "font_primary_11x13": write_json(OUT_DIR / "font-primary-11x13.json", f_primary),
         "font_compact_6x9": write_json(OUT_DIR / "font-compact-6x9.json", f_compact),
+        "font_mini_6x7": write_json(OUT_DIR / "font-mini-6x7.json", f_mini),
     }
 
     manifest = {
@@ -503,6 +603,7 @@ def main():
             "menu_tiles": tiles["count"],
             "font_primary_11x13_glyphs": f_primary["count"],
             "font_compact_6x9_glyphs": f_compact["count"],
+            "font_mini_6x7_glyphs": f_mini["count"],
         },
         "files": files_meta,
     }
@@ -514,6 +615,7 @@ def main():
     print(f"  - Menu tiles (48x24 x2)  : {tiles['count']}/12 ({files_meta['menu_tiles']['size_bytes']} B)")
     print(f"  - Primary font (11x13)   : {f_primary['count']} glyphs, 0 conflicts ({files_meta['font_primary_11x13']['size_bytes']} B)")
     print(f"  - Compact font (6x9)     : {f_compact['count']} glyphs, 0 conflicts ({files_meta['font_compact_6x9']['size_bytes']} B)")
+    print(f"  - Mini font (6x7)        : {f_mini['count']} glyphs, 0 conflicts ({files_meta['font_mini_6x7']['size_bytes']} B)")
     print(f"  - Total JSON footprint   : {total_bytes:,} bytes ({total_bytes/1024:.1f} KB)")
 
 

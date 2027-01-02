@@ -705,12 +705,303 @@ function runFullFrameSuite(gateLabel, cases, atlas, { maxAllowedDiffPct = 0 } = 
   return failed;
 }
 
+const GATE_L5_MODES_AND_GRIDS = [
+  // Matrix (Mode 4)
+  ["modes-and-editors/01-matrix-rows-prompt.png", {
+    screen: "ListMenu", canGoBack: true,
+    rows: ["MatA", "Number of Rows?", "", "Select 1~4"],
+  }],
+  ["modes-and-editors/02-matrix-cols-prompt.png", {
+    screen: "ListMenu", canGoBack: true,
+    rows: ["MatA", "Number of", { text: "Columns?", x: 55 }, "Select 1~4"],
+  }],
+  ["modes-and-editors/03-matrix-editor-2x2.png", {
+    screen: "MatrixEditor", title: "MatA=", indicators: ["IND_DEG"],
+    cells: [["0", "0"], ["0", "0"]], activeRow: 0, activeCol: 0, activeValue: "0",
+  }],
+  ["modes-and-editors/04-matrix-calc-idle.png", {
+    screen: "ModeIdle", indicators: ["IND_DEG"], modeLabelBottomRight: "Matrix",
+  }],
+
+  // Vector (Mode 5)
+  ["modes-and-editors/83-vector-dimension-prompt.png", {
+    screen: "ListMenu", canGoBack: true,
+    rows: ["VctA", "Dimension?", "", "Select 2~3"],
+  }],
+  ["modes-and-editors/84-vector-editor-vcta-3d.png", {
+    screen: "VectorEditor", title: "VctA=", indicators: ["IND_DEG"],
+    cells: [["0"], ["0"], ["0"]], activeRow: 0, activeCol: 0, activeValue: "0",
+  }],
+  ["modes-and-editors/85-vector-result-vctans-3d.png", {
+    screen: "VectorAns", title: "VctAns=", indicators: ["IND_DEG"],
+    cells: [["2"], ["4"], ["6"]], activeRow: 0, activeCol: 0, activeValue: "2",
+  }],
+
+  // Statistics 1-Var (Mode 6)
+  ["modes-and-editors/08-stat-1var-table-empty.png", {
+    screen: "StatTable", indicators: ["IND_DEG"], headers: ["x"],
+    rows: [[""], [""], [""], [""]], activeRow: 0, activeCol: 0, activeValue: "",
+  }],
+  ["modes-and-editors/10-stat-1var-table-row1-eq-2.png", {
+    screen: "StatTable", indicators: ["IND_DEG"], headers: ["x"],
+    rows: [["2"], [""], [""], [""]], activeRow: 1, activeCol: 0, activeValue: "",
+  }],
+  ["modes-and-editors/11-stat-1var-calc-idle.png", {
+    screen: "ModeIdle", indicators: ["IND_DEG"], cursorVisible: true,
+    modeLabelBottomRight: ["Statistics", "1-Variable"],
+  }],
+  ["modes-and-editors/13-stat-1var-calc-results-p1.png", {
+    screen: "StatCalcResults", indicators: ["IND_SCROLL_LEFT"],
+    pageIndex: 0, totalPages: 3,
+    rows: [
+      { label: "ẋ", value: "2.5" },
+      { label: "Σx", value: "5" },
+      { label: "Σx²", value: "13" },
+      { label: "σ²x", value: "0.25" },
+      { label: "σx", value: "0.5" },
+      { label: "s²x", value: "0.5" },
+    ],
+  }],
+
+  // Distribution (Mode 7)
+  ["modes-and-editors/86-dist-normal-pd-input.png", {
+    screen: "ParamForm", indicators: ["IND_DEG"], title: "Normal PD",
+    fields: [" x    :2", " σ    :3", " μ    :4"], activeIndex: 2,
+  }],
+  ["modes-and-editors/87-dist-normal-pd-result.png", {
+    screen: "NormalInput", inputLine: "p=", showingResult: true, display: "0.1064826685",
+    indicators: ["IND_DEG"],
+  }],
+
+  // Table (Mode 8)
+  ["modes-and-editors/18-table-range-dialog.png", {
+    screen: "ParamForm", indicators: ["IND_MATH", "IND_DEG"], title: "Table Range",
+    fields: [" Start:1", " End  :5", " Step :1"], activeIndex: 0,
+  }],
+  ["modes-and-editors/19-table-output-3col-grid.png", {
+    screen: "TableGrid", indicators: ["IND_MATH", "IND_DEG"],
+    headers: ["𝑥", "f(𝑥)", "g(𝑥)"],
+    rows: [["1", "7", "0"], ["2", "8", "2"], ["3", "9", "6"], ["4", "10", "12"]],
+    activeRow: 0, activeCol: 0, activeValue: "1",
+  }],
+
+  // Complex 2D Results (Mode 2)
+  ["modes-and-editors/77-complex-result-rect-2d.png", {
+    screen: "NormalInput", inputLine: "(1+𝑖)÷2", showingResult: true,
+    indicators: ["IND_MATH", "IND_DEG", "IND_COMPLEX_RECT", "IND_SCROLL_UP"],
+    resultMath2d: {
+      type: "row",
+      items: [
+        { type: "frac", marginL: 0, marginR: 0, num: "1", den: "2" },
+        "+",
+        { type: "frac", marginL: 1, marginR: 0, num: "1", den: "2" },
+        "𝑖",
+      ],
+    },
+  }],
+  ["modes-and-editors/78-complex-result-polar-2d.png", {
+    screen: "NormalInput", inputLine: "Ans▸r∠θ", showingResult: true,
+    indicators: ["IND_MATH", "IND_DEG", "IND_COMPLEX_RECT", "IND_SCROLL_UP"],
+    resultMath2d: {
+      type: "row",
+      items: [
+        { type: "frac", marginL: 0, num: { type: "sqrt", inner: "2" }, den: "2" },
+        "∠45",
+      ],
+    },
+  }],
+
+  // Base-N [Dec]/[Hex]/[Bin] 32-bit/[Oct] (Mode 3)
+  ["modes-and-editors/79-basen-result-dec-255.png", {
+    screen: "BaseN", baseTag: "[Dec]", inputLine: "255", display: "255",
+    indicators: ["IND_SCROLL_UP"],
+  }],
+  ["modes-and-editors/80-basen-result-hex-ff.png", {
+    screen: "BaseN", baseTag: "[Hex]", inputLine: "255", display: "000000𝐅𝐅",
+    indicators: ["IND_SCROLL_UP"],
+  }],
+  ["modes-and-editors/81-basen-result-bin-32bit.png", {
+    screen: "BaseN", baseTag: "[Bin]", inputLine: "255",
+    binRows: [["0000", "0000", "0000", "0000"], ["0000", "0000", "1111", "1111"]],
+    indicators: ["IND_SCROLL_UP"],
+  }],
+  ["modes-and-editors/82-basen-result-oct-377.png", {
+    screen: "BaseN", baseTag: "[Oct]", inputLine: "255", display: "00000000377",
+    indicators: ["IND_SCROLL_UP"],
+  }],
+
+  // Verify (Mode B)
+  ["modes-and-editors/72-verify-optn-p1.png", {
+    screen: "ListMenu", pageIndex: 0, totalPages: 2, rightColX: 88,
+    rows: [{ left: "1:=", right: "2:≠" }, { left: "3:>", right: "4:<" }, { left: "5:≥", right: "6:≤" }],
+  }],
+  ["modes-and-editors/73-verify-result-true.png", {
+    screen: "NormalInput", inputLine: "2+3=5", showingResult: true, display: "True",
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+  ["modes-and-editors/74-verify-result-false.png", {
+    screen: "NormalInput", inputLine: "2+3=6", showingResult: true, display: "False",
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+
+  // Ratio (Mode C)
+  ["modes-and-editors/75-ratio-editor-active-d.png", {
+    screen: "RatioEditor", indicators: ["IND_MATH", "IND_DEG"],
+    variant: "A:B=X:D", cells: ["2", "3", "6"], activeIndex: 2, activeValue: "6",
+  }],
+  ["modes-and-editors/76-ratio-editor-active-a.png", {
+    screen: "RatioEditor", indicators: ["IND_MATH", "IND_DEG"],
+    variant: "A:B=X:D", cells: ["0", "0", "0"], activeIndex: 0, activeValue: "0",
+  }],
+
+  // Equation/Func: Simul 2-3 unknowns + Polynomial deg 2-3 + Roots + Extrema (Mode 9)
+  ["modes-and-editors/23-eqn-simul-unknowns-prompt.png", {
+    screen: "ListMenu", canGoBack: true,
+    rows: ["Simul Equation", "Number of", { text: "Unknowns?", x: 55 }, "Select 2~4"],
+  }],
+  ["modes-and-editors/24-eqn-simul2-grid-init.png", {
+    screen: "SimulGrid", indicators: ["IND_MATH", "IND_DEG"],
+    activeRow: 0, activeCol: 0, activeValue: "0",
+    rows: [
+      [
+        { value: "0", suffix: [{ x: 52, text: "x" }, { x: 65, text: "+" }] },
+        { value: "0", suffix: [{ x: 113, text: "y" }, { x: 121, text: "=" }] },
+        { value: "0" },
+      ],
+      [
+        { value: "0", suffix: [{ x: 52, text: "x" }, { x: 65, text: "+" }] },
+        { value: "0", suffix: [{ x: 113, text: "y" }, { x: 121, text: "=" }] },
+        { value: "0" },
+      ],
+    ],
+  }],
+  ["modes-and-editors/29-eqn-simul2-root-x.png", {
+    screen: "EquationResult", indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_DOWN"],
+    headerLines: [{ text: "x=", x: 0, y: 0 }], display: "−1",
+  }],
+  ["modes-and-editors/30-eqn-simul2-root-y.png", {
+    screen: "EquationResult", indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+    headerLines: [{ text: "y=", x: 0, y: 0 }], display: "2",
+  }],
+  ["modes-and-editors/31-eqn-simul3-grid-left.png", {
+    screen: "SimulGrid", indicators: ["IND_MATH", "IND_DEG"],
+    activeRow: 0, activeCol: 0, activeValue: "0",
+    rows: [
+      [
+        { value: "0", suffix: [{ x: 52, text: "x" }, { x: 65, text: "+" }] },
+        { value: "0", suffix: [{ x: 113, text: "y" }, { x: 127, text: "+" }] },
+        { value: "0", suffix: [{ x: 175, text: "z" }] },
+      ],
+      [
+        { value: "0", suffix: [{ x: 52, text: "x" }, { x: 65, text: "+" }] },
+        { value: "0", suffix: [{ x: 113, text: "y" }, { x: 127, text: "+" }] },
+        { value: "0", suffix: [{ x: 175, text: "z" }] },
+      ],
+      [
+        { value: "0", suffix: [{ x: 52, text: "x" }, { x: 65, text: "+" }] },
+        { value: "0", suffix: [{ x: 113, text: "y" }, { x: 127, text: "+" }] },
+        { value: "0", suffix: [{ x: 175, text: "z" }] },
+      ],
+    ],
+  }],
+  ["modes-and-editors/36-eqn-poly-degree-prompt.png", {
+    screen: "ListMenu", canGoBack: true,
+    rows: ["Polynomial", "Degree?", "", "Select 2~4"],
+  }],
+  ["modes-and-editors/37-eqn-poly2-editor-init.png", {
+    screen: "PolyEditor", indicators: ["IND_MATH", "IND_DEG", "IND_COMPLEX_RECT"],
+    template: "ax²+bx+c", activeRow: 0, activeCol: 0, activeValue: "0",
+    coeffRows: [
+      {
+        cols: [
+          { value: "0", suffix: "x²+" },
+          { value: "0", suffix: "x +" },
+          { value: "0" },
+        ],
+      },
+    ],
+  }],
+  ["modes-and-editors/38-eqn-poly2-root-x1.png", {
+    screen: "EquationResult", indicators: ["IND_MATH", "IND_DEG", "IND_COMPLEX_RECT", "IND_SCROLL_DOWN"],
+    headerLines: ["ax²+bx+c=0", "x₁="], display: "−1",
+  }],
+  ["modes-and-editors/39-eqn-poly2-root-x2.png", {
+    screen: "EquationResult", indicators: ["IND_MATH", "IND_DEG", "IND_COMPLEX_RECT", "IND_SCROLL_DOWN", "IND_SCROLL_UP"],
+    headerLines: ["ax²+bx+c=0", "x₂="], display: "−2",
+  }],
+  ["modes-and-editors/40-eqn-poly2-min-x.png", {
+    screen: "EquationResult", indicators: ["IND_MATH", "IND_DEG", "IND_COMPLEX_RECT", "IND_SCROLL_DOWN", "IND_SCROLL_UP"],
+    headerLines: ["Min of y=ax²+bx+c", "x="],
+    resultMath2d: { type: "row", items: ["−", { type: "frac", marginL: 1, num: "3", den: "2" }] },
+  }],
+  ["modes-and-editors/41-eqn-poly2-min-y.png", {
+    screen: "EquationResult", indicators: ["IND_MATH", "IND_DEG", "IND_COMPLEX_RECT", "IND_SCROLL_UP"],
+    headerLines: ["Min of y=ax²+bx+c", "y="],
+    resultMath2d: { type: "row", items: ["−", { type: "frac", marginL: 1, num: "1", den: "4" }] },
+  }],
+  ["modes-and-editors/42-eqn-poly3-editor-init.png", {
+    screen: "PolyEditor", indicators: ["IND_MATH", "IND_DEG", "IND_COMPLEX_RECT"],
+    template: "ax³+bx²+cx+d", activeRow: 0, activeCol: 0, activeValue: "0",
+    coeffRows: [
+      {
+        cols: [
+          { value: "0", suffix: "x³+" },
+          { value: "0", suffix: "x²+" },
+          { value: "0", suffix: "x" },
+        ],
+      },
+      { prefix: "+", cols: [{ value: "0" }] },
+    ],
+  }],
+  ["modes-and-editors/47-eqn-poly3-local-max-x.png", {
+    screen: "EquationResult", indicators: ["IND_MATH", "IND_DEG", "IND_COMPLEX_RECT", "IND_SCROLL_DOWN", "IND_SCROLL_UP"],
+    headerLines: ["Local Max of", "y=ax³+bx²+cx+d", "x="],
+    resultMath2d: {
+      type: "frac", marginL: 0,
+      num: { type: "row", items: ["−3-", { type: "sqrt", inner: "3" }] },
+      den: "3",
+    },
+  }],
+
+  // Inequality deg 2-4 (Mode A)
+  ["modes-and-editors/51-ineq-deg2-sign-select.png", {
+    screen: "ListMenu", canGoBack: true,
+    rows: ["1:ax²+bx+c>0", "2:ax²+bx+c<0", "3:ax²+bx+c≥0", "4:ax²+bx+c≤0"],
+  }],
+  ["modes-and-editors/52-ineq-deg2-gt-editor-empty.png", {
+    screen: "IneqEditor", indicators: ["IND_MATH", "IND_DEG"],
+    template: "ax²+bx+c>0", activeRow: 0, activeCol: 0, activeValue: "0",
+    coeffRows: [
+      {
+        cols: [
+          { value: "0", suffix: "x²+" },
+          { value: "0", suffix: "x +" },
+          { value: "0", suffix: [{ x: 178, text: ">" }, { x: 186, text: "0" }] },
+        ],
+      },
+    ],
+  }],
+  ["modes-and-editors/53-ineq-solution-all-real.png", {
+    screen: "EquationResult", indicators: ["IND_MATH", "IND_DEG"],
+    headerLines: [], display: "All Real Numbers",
+  }],
+  ["modes-and-editors/54-ineq-deg2-gt-solution.png", {
+    screen: "EquationResult", indicators: ["IND_MATH", "IND_DEG"],
+    headerLines: ["x<a,b<x"], display: "x<1,5<x",
+  }],
+  ["modes-and-editors/60-ineq-deg4-sign-select.png", {
+    screen: "ListMenu", canGoBack: true,
+    rows: ["1:ax⁴+bx³+•••+e>0", "2:ax⁴+bx³+•••+e<0", "3:ax⁴+bx³+•••+e≥0", "4:ax⁴+bx³+•••+e≤0"],
+  }],
+];
+
 function main() {
   const atlas = compileLcdAtlas({
     annunciatorsJson: readJson(path.join(ASSETS_DIR, "annunciators-3x-alpha.json")),
     menuTilesJson: readJson(path.join(ASSETS_DIR, "menu-tiles-1bit.json")),
     primaryFontJson: readJson(path.join(ASSETS_DIR, "font-primary-11x13.json")),
     compactFontJson: readJson(path.join(ASSETS_DIR, "font-compact-6x9.json")),
+    miniFontJson: readJson(path.join(ASSETS_DIR, "font-mini-6x7.json")),
   });
 
   const manifest = readJson(path.join(REF_ROOT, "MANIFEST.json"));
@@ -764,16 +1055,20 @@ function main() {
   // --- Gate L3b: 29/29 Errors, OPTN, CONST/CONV, RECALL, Prompts ---
   failures += runFullFrameSuite("Gate L3b (29/29 Errors/OPTN/CONST/CONV/RECALL 582x219)", GATE_L3B_ERRORS_OPTN_DIALOGS, atlas);
 
-  // --- Gate L4: 47 Calc, 2D Math, Cursors, SOLVE/CALC, DMS, Mixed Frac, Eng Symbol ---
+  // --- Gate L4: 59 Calc, 2D Math, Overflow, Cursors, SOLVE/CALC, DMS, Mixed Frac, Eng Symbol ---
   failures += runFullFrameSuite("Gate L4 (59/59 Calc/2D Math/Overflow/Cursors/SOLVE/CALC 582x219)", GATE_L4_CALC_AND_2D_MATH, atlas);
+
+  // --- Gate L5: 44 Grids, Matrix, Vector, Stat, Table, Ratio, Dist, Base-N, Verify, Complex, Simul, Poly, Ineq ---
+  failures += runFullFrameSuite("Gate L5 (44/44 All 12 Modes Grids/Tables/Eqn/Ineq 582x219)", GATE_L5_MODES_AND_GRIDS, atlas);
 
   const totalFullFrames =
     menuCases.length +
     GATE_L2B_MODE_ENTRY.length +
     GATE_L3A_SETUP_AND_RESET.length +
     GATE_L3B_ERRORS_OPTN_DIALOGS.length +
-    GATE_L4_CALC_AND_2D_MATH.length;
-  console.log(`[${failures === 0 ? "PASS" : "FAIL"}] TOTAL M-LCD-3 COVERAGE: ${totalFullFrames} full 582x219 screens + ${l1Count} top-bars verified (failures=${failures})`);
+    GATE_L4_CALC_AND_2D_MATH.length +
+    GATE_L5_MODES_AND_GRIDS.length;
+  console.log(`[${failures === 0 ? "PASS" : "FAIL"}] TOTAL M-LCD-4 COVERAGE: ${totalFullFrames} full 582x219 screens + ${l1Count} top-bars verified (failures=${failures})`);
 
   if (failures > 0) process.exit(1);
 }

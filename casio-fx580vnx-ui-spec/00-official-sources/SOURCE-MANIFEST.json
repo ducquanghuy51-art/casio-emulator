@@ -3185,6 +3185,246 @@
       "dimensions": "582x219",
       "verified_model": "fx-580VN X",
       "note": "Ordered LCD light-mode golden reference (calc-results-and-errors #30): 1200 -> 1,2k (E) - Engineer Symbol On + Decimal Mark Comma result: 1200 -> 1,2k (bold k suffix, IND_ENG_SYM E active)"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/72-verify-optn-p1.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "278732d8f6ded994d20d2bc02fdb4a3a21c9231f61f4f1dc0e30822d1f127c2b",
+      "size_bytes": 4076,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-72-verify-optn-p1"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/73-verify-result-true.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "abcfbd54aaf3e0a57ed2f84d89c325e6df1d24384657b88466e1382bf244126c",
+      "size_bytes": 4538,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-73-verify-result-true"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/74-verify-result-false.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "4c201ad0cefc22db85619ef8eb575252f06e6684a34adcadd7d5fed276b0970a",
+      "size_bytes": 4654,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-74-verify-result-false"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/75-ratio-editor-active-d.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "dfb0dca79e39a4ebdf027365d6155ff4247676c40396ecd70f90fa808a2210b2",
+      "size_bytes": 4167,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-75-ratio-editor-active-d"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/76-ratio-editor-active-a.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "6d68f7800718539a1c4c88a1593bfba2a6510131c82b1c95c31679815692292d",
+      "size_bytes": 4117,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-76-ratio-editor-active-a"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/77-complex-result-rect-2d.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "e832da83066a4bab374eee2228195b7043b2f9474a484a5abee5fead70bd2952",
+      "size_bytes": 4985,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-77-complex-result-rect-2d"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/78-complex-result-polar-2d.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "cadd0f8360f6fdf422157172d7f89cfb5f448fc58e30910303a55c0660b5e284",
+      "size_bytes": 5215,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-78-complex-result-polar-2d"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/79-basen-result-dec-255.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "be46e989b0ae935db468e293b52371f923785bfa41fdaa4d5fa0e9341212df43",
+      "size_bytes": 3867,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-79-basen-result-dec-255"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/80-basen-result-hex-ff.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "64e635807cfb5594f2208770e8cc702a51d59fac3b6120772951be7e3ea91e1b",
+      "size_bytes": 4011,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-80-basen-result-hex-ff"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/81-basen-result-bin-32bit.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "5ecacc3b80a40b48584d4177a311a402067949a33212188f582c78394801daea",
+      "size_bytes": 5249,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-81-basen-result-bin-32bit"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/82-basen-result-oct-377.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "07a92efadd22a6d1eabe8e7c6fd7a4d555aeafc42f9a02e9c1603cb8703d117a",
+      "size_bytes": 4171,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-82-basen-result-oct-377"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/83-vector-dimension-prompt.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "5bfe4d02e7baf7a38365abed294defb93b3ee9ef1e208d75f6b6bdee173f99ad",
+      "size_bytes": 4600,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-83-vector-dimension-prompt"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/84-vector-editor-vcta-3d.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "008092d169b632a7b7c77f7ae99d636bbc212b3c62619351e2095ce290419be6",
+      "size_bytes": 3608,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-84-vector-editor-vcta-3d"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/85-vector-result-vctans-3d.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "5ef63a4c194494fe063162f1bba55fa2d985be68bc99a3acfca2e35aad878e49",
+      "size_bytes": 3737,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-85-vector-result-vctans-3d"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/86-dist-normal-pd-input.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "ddc5bd4900580c760a0b464fc8f6a54564f5ed7ae744838f1716579cabf875d0",
+      "size_bytes": 4313,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-86-dist-normal-pd-input"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/87-dist-normal-pd-result.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T01:07:40.013689+00:00",
+      "sha256": "a2fdab062d3fc18f3871e42259a6c2c4f7b30c1a4be7f219e47dfe8ef722454a",
+      "size_bytes": 4106,
+      "dimensions": [
+        582,
+        219
+      ],
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
+      "id": "lcd-ref-modes-and-editors-87-dist-normal-pd-result"
     }
   ],
   "rejected_low_res_or_watermarked_candidates": [

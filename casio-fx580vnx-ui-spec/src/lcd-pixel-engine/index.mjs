@@ -50,22 +50,57 @@ export {
   drawPlaceholderBox,
 } from "./math2d-layout.mjs";
 export { renderCalcScreen } from "./screen-calc.mjs";
+export {
+  renderMatrixVectorScreen,
+  renderDataTableScreen,
+  renderStatCalcResultsScreen,
+  renderParamFormScreen,
+  renderRatioEditorScreen,
+  renderBaseNScreen,
+} from "./screen-grids.mjs";
+export {
+  renderSimulGridScreen,
+  renderPolyIneqEditorScreen,
+  renderEquationResultScreen,
+} from "./screen-equations.mjs";
 
 import { LcdFramebuffer } from "./framebuffer.mjs";
 import { renderMainMenu } from "./screen-menu.mjs";
 import { renderListMenu } from "./screen-list.mjs";
 import { renderDialogScreen, renderModeIdle } from "./screen-dialog.mjs";
 import { renderCalcScreen } from "./screen-calc.mjs";
+import {
+  renderMatrixVectorScreen,
+  renderDataTableScreen,
+  renderStatCalcResultsScreen,
+  renderParamFormScreen,
+  renderRatioEditorScreen,
+  renderBaseNScreen,
+} from "./screen-grids.mjs";
+import {
+  renderSimulGridScreen,
+  renderPolyIneqEditorScreen,
+  renderEquationResultScreen,
+} from "./screen-equations.mjs";
 
 /**
  * Renders a DisplayFrame into an LcdFramebuffer instance.
- * Supported screen archetypes (M-LCD-1 + M-LCD-2 + M-LCD-3):
+ * Supported screen archetypes (M-LCD-1 + M-LCD-2 + M-LCD-3 + M-LCD-4):
  *   - MainMenu (12 modes, 2 pages, 0-pixel-diff)
  *   - ListMenu / SetupMenu (SETUP 1..4 pages, OPTN, Mode Entry, CONST/CONV, inline prompts)
  *   - ErrorScreen / ErrorOverlay (all 10 official fx-580VN X errors)
  *   - DialogScreen (ResetConfirm, ResetDone, Contrast, RecallTable)
  *   - NormalInput / CalcScreen (MathI/MathO 2D, LineI, cursors, overflow, SOLVE/CALC, Disp)
- *   - ModeIdle (Calculate/Complex/Base-N/Matrix/Verify idle states)
+ *   - MatrixEditor / VectorEditor / MatrixAns / VectorAns (mini_6x7 brackets + bottom preview)
+ *   - StatTable / TableGrid (mini_6x7 vertical column tables + bottom preview)
+ *   - StatCalcResults (6-row compact_6x9 results + scrollbar)
+ *   - ParamForm (Table Range, Distribution Normal PD/CD/etc.)
+ *   - RatioEditor (inline underlined compact_6x9 ratio form)
+ *   - BaseN ([Dec]/[Hex]/[Bin] 32-bit/[Oct])
+ *   - SimulGrid (2-4 equation curly brace grid)
+ *   - PolyEditor / IneqEditor (deg 2-4 coeff grid)
+ *   - EquationResult (Simul/Poly/Extrema/Inequality 1D & 2D results with overflow)
+ *   - ModeIdle (Calculate/Complex/Base-N/Matrix/Statistics/Verify idle states)
  */
 export function renderDisplayFrameToFramebuffer(fb, frame, atlas) {
   if (!frame) {
@@ -99,6 +134,47 @@ export function renderDisplayFrameToFramebuffer(fb, frame, atlas) {
     case "SolveResult":
     case "CalcPrompt":
       renderCalcScreen(fb, frame, atlas);
+      return fb;
+
+    case "MatrixEditor":
+    case "VectorEditor":
+    case "MatrixAns":
+    case "VectorAns":
+      renderMatrixVectorScreen(fb, frame, atlas);
+      return fb;
+
+    case "StatTable":
+    case "TableGrid":
+      renderDataTableScreen(fb, frame, atlas);
+      return fb;
+
+    case "StatCalcResults":
+      renderStatCalcResultsScreen(fb, frame, atlas);
+      return fb;
+
+    case "ParamForm":
+      renderParamFormScreen(fb, frame, atlas);
+      return fb;
+
+    case "RatioEditor":
+      renderRatioEditorScreen(fb, frame, atlas);
+      return fb;
+
+    case "BaseN":
+      renderBaseNScreen(fb, frame, atlas);
+      return fb;
+
+    case "SimulGrid":
+      renderSimulGridScreen(fb, frame, atlas);
+      return fb;
+
+    case "PolyEditor":
+    case "IneqEditor":
+      renderPolyIneqEditorScreen(fb, frame, atlas);
+      return fb;
+
+    case "EquationResult":
+      renderEquationResultScreen(fb, frame, atlas);
       return fb;
 
     case "ModeIdle":

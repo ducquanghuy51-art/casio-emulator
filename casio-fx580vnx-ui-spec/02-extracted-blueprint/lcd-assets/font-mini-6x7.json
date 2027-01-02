@@ -1,0 +1,117 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "font_id": "mini_6x7",
+  "cell_width": 6,
+  "cell_height": 7,
+  "chars_per_row": 32,
+  "row_pitch": 10,
+  "count": 21,
+  "glyphs": {
+    " ": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "AAAAAAAA"
+    },
+    "0": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "ORRRRROA"
+    },
+    "1": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "EMEEEEOA"
+    },
+    "2": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "ORBCEIfA"
+    },
+    "3": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "ORBGBROA"
+    },
+    "4": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "CGKKSfCA"
+    },
+    "6": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "GIQeRROA"
+    },
+    "7": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "fRCCEEEA"
+    },
+    "8": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "ORRORROA"
+    },
+    "9": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "ORRPBCMA"
+    },
+    "=": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "AA+A+AAA"
+    },
+    "A": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "IUii+iiA"
+    },
+    "M": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "i22qqiiA"
+    },
+    "V": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "iiiUUIIA"
+    },
+    "a": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "AAcCeieA"
+    },
+    "c": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "AAcggicA"
+    },
+    "n": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "AAsyiiiA"
+    },
+    "s": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "AAegcC8A"
+    },
+    "t": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "QQ8QQSMA"
+    },
+    "x": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "AARKEKRA"
+    },
+    "𝑥": {
+      "width": 6,
+      "height": 7,
+      "bits_b64": "AASsIakA"
+    }
+  }
+}
