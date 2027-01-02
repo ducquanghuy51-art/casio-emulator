@@ -93,7 +93,7 @@ fn integrals_and_derivatives_show_multiples_of_pi() {
     assert_eq!(result(&format!("{RADIAN} INT SIN X RPAREN RIGHT 0 RIGHT {PI_KEY} EQ")), "2");
 
     assert_eq!(result(&format!("{RADIAN} INT SIN X RPAREN SQR RIGHT 0 RIGHT {PI_KEY} EQ")), "(1/2)π");
-    assert_eq!(result(&format!("{RADIAN} SHIFT INT {PI_KEY} X SQR RIGHT 1 EQ")), "2π");
+    assert_eq!(result(&format!("{RADIAN} SHIFT INT {PI_KEY} X SQR RIGHT 1 EQ")), "6.283185307");
     // Manual, p. 65
     assert_eq!(result(&format!("{RADIAN} SHIFT INT SIN X RPAREN RIGHT {PI_KEY} FRAC 2 EQ")), "0");
     // LineO has no π form

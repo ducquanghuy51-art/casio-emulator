@@ -169,7 +169,11 @@ pub fn eval_expression(
     };
     let dec15 = val.dec.round_casio_15()?;
     // `LineO` shows a fraction first only when one was typed: 1⌟7, but 1÷7 is 0.1428571429 (p. 28)
-    let as_decimal = matches!(
+    // d/d𝑥(π𝑥²) at 1 is 6.283185307 in MathO as well; `S⇔D` changes it to 2π
+    let has_derivative = any_node(&prog.arena, root, true, &mut |node| {
+        matches!(node, ExprNode::Call { name, .. } if name == "diff")
+    });
+    let as_decimal = has_derivative || matches!(
         state.setup.input_output,
         InputOutputFormat::LineILineO | InputOutputFormat::LineIDecimalO
     ) && !any_node(&prog.arena, root, true, &mut |node| match memory_read(state, node) {

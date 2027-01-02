@@ -1,7 +1,7 @@
 {
   "model": "Casio fx-580VN X",
   "schema_version": "1.0.0",
-  "updated_at": "2027-01-02T14:00:00+00:00",
+  "updated_at": "2027-01-02T15:00:00+00:00",
   "capture_format": {
     "image_dimensions_px": {
       "width": 582,
@@ -3251,7 +3251,7 @@
     },
     "calc_results_and_errors": {
       "description": "Horizontal overflow arrows, insert/overwrite/LineI cursors, 2D & formatted Calculate results, and Error screen layout",
-      "count": 49,
+      "count": 53,
       "screens": [
         {
           "order": 1,
@@ -4081,6 +4081,78 @@
           "dimensions": "582x219",
           "size_bytes": 3998,
           "sha256": "8288a09d5f07e5bb12cca6594d6e0ce8e3e4c6974bbcc7f723e9cbe9a3ade232",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 50,
+          "id": "50_result_e_negative_difference",
+          "token": "𝑒−2.71828182859",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "e−2.71828182859 = −1.3096×10⁻¹⁰, a negative exponent of two digits",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/50-result-e-negative-difference.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5450,
+          "sha256": "55c600d615de60e28e8d27b973081960200e534ab0de03750b724b29f939ca46",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 51,
+          "id": "51_result_derivative_of_pi",
+          "token": "d/d𝑥(π𝑥²)|𝑥=1",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "d/dx(πx²) at 1 = 6.283185307, not 2π",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/51-result-derivative-of-pi.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5455,
+          "sha256": "42bb5e3999f2d51efa2da628f10cb688e067b1d2b07961346626d116aaa91f97",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 52,
+          "id": "52_result_mixed_negative",
+          "token": "−2⅓",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "Mixed number −2 1/3 = −7/3",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/52-result-mixed-negative.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4415,
+          "sha256": "2fb40946108097d07c8e011e6a436a12acbd1edeb7b3c4c9eb2d3f1885e671d8",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 53,
+          "id": "53_result_remainder_none",
+          "token": "1÷R(3/7)",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "1÷R(3/7) = 7/3: an ordinary division",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/53-result-remainder-none.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4583,
+          "sha256": "93d26fa9926930cd6f9f34852ad7e123bc1257a6cd25c9389bc8813c5461c77e",
           "verified_dotmatrix_192x63_errors": 0,
           "provenance": "Capture supplied by the project owner on 2027-01-02"
         }
@@ -6186,9 +6258,9 @@
   },
   "summary": {
     "root_directory": "casio-fx580vnx-ui-spec/00-official-sources/lcd-references/",
-    "tier_a_pixel_exact_3x_count": 275,
+    "tier_a_pixel_exact_3x_count": 279,
     "tier_b_manual_web_count": 51,
-    "total_lcd_reference_files": 326,
+    "total_lcd_reference_files": 330,
     "related_zone_crop": "casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png",
     "coverage_inventory_doc": "docs/lcd-reference-inventory.md"
   }

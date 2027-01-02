@@ -319,9 +319,13 @@ fn integrals_have_ten_right_digits() {
 
 /// Capture 39-result-integral-one-third, and the manual, p. 64, in LineI.
 #[test]
-fn integrals_and_derivatives_give_fractions() {
+fn integrals_give_fractions_and_derivatives_decimals() {
     assert_eq!(result("INT X SQR RIGHT 0 RIGHT 1 EQ"), "1/3");
-    assert_eq!(result("SHIFT INT 1 FRAC X RIGHT RIGHT 3 EQ"), "-1/9");
+    // Capture 51-result-derivative-of-pi
+    assert_eq!(result("SHIFT INT SHIFT EXP X SQR RIGHT 1 EQ"), "6.283185307");
+    assert_eq!(result("SHIFT INT 1 FRAC X RIGHT RIGHT 3 EQ"), "-0.1111111111");
+    assert_eq!(result("SHIFT INT 1 FRAC X RIGHT RIGHT 3 EQ SD"), "-1/9");
+    assert_eq!(result("1 PLUS SHIFT INT X SQR DIV 4 RIGHT 1 EQ"), "1.5");
     let comma = "SHIFT RPAREN";
     assert_eq!(
         result(&format!("{LINE_I} INT 1 FRAC X SQR {comma} 1 {comma} 5 {comma} 1 EXP NEG 7 RPAREN EQ")),
@@ -329,9 +333,13 @@ fn integrals_and_derivatives_give_fractions() {
     );
 }
 
-/// Manual, p. 44: the remainder may be a positive fraction.
+/// Captures 46-result-remainder-decimal and 53-result-remainder-none: a decimal remainder is shown,
+/// but there is none for numbers whose decimals do not end.
 #[test]
-fn remainder_can_be_a_fraction() {
+fn remainder_can_be_a_decimal() {
+    assert_eq!(result(&format!("1 {DIV_R} LPAREN 3 FRAC 7 RIGHT RPAREN EQ")), "7/3");
+    assert_eq!(result(&format!("7 FRAC 3 RIGHT {DIV_R} 2 EQ")), "7/6");
+    assert_eq!(result(&format!("1 {DIV_R} LPAREN 1 FRAC 3 RIGHT RPAREN EQ")), "3");
     assert_eq!(result(&format!("5 DOT 5 {DIV_R} 2 EQ")), "2, R=1.5");
     assert_eq!(result(&format!("5 DOT 5 {DIV_R} 2 EQ AC ALPHA TAN EQ")), "3/2");
     assert_eq!(result(&format!("1 {DIV_R} FRAC 3 DOWN 1 0 RIGHT EQ")), "3, R=0.1");

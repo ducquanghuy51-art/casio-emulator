@@ -486,9 +486,10 @@ export function buildMathBox(node, atlas) {
       const body = buildMathBox({ type: "paren", inner: node.body, closed: true }, atlas);
       const at = buildMathBox({ type: "row", items: [compactText("𝑥="), node.at] }, atlas);
       const head = buildMathBox({ type: "row", items: [{ type: "box", box: operator }, { type: "box", box: body }] }, atlas);
-      const bodyTop = head.axis - body.axis;
-      // The bar keeps its length beside a fraction: manual, p. 65, at π⁄2
-      const atAxis = bodyTop + body.height + 2;
+      // The bar keeps its place and length beside an exponent (51-result-derivative-of-pi.png) and
+      // a fraction (manual, p. 65, at π⁄2)
+      const barTop = head.axis - 6;
+      const atAxis = head.axis + 9;
       const atY = Math.max(0, atAxis - at.axis);
       return {
         width: head.width + 7 + at.width,
@@ -496,7 +497,7 @@ export function buildMathBox(node, atlas) {
         axis: head.axis,
         paint(fb, x, y) {
           head.paint(fb, x, y);
-          fb.fillRect(x + head.width + 1, y + bodyTop, 2, atAxis + 7 - bodyTop, 1);
+          fb.fillRect(x + head.width + 1, y + barTop, 2, 22, 1);
           at.paint(fb, x + head.width + 7, y + atY);
         },
       };

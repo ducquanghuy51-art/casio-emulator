@@ -387,6 +387,17 @@ impl ExactRational {
 
     /// Casio fx-580VN X 10-character fraction display rule:
     /// Total characters (integer + numerator + denominator + separator(s), excluding minus sign) <= 10.
+    /// True for a number whose decimals end, like 3/10 but not 3/7.
+    pub fn has_finite_decimals(self) -> bool {
+        let mut rest = self.den;
+        for factor in [2, 5] {
+            while rest % factor == 0 {
+                rest /= factor;
+            }
+        }
+        rest.unsigned_abs() == 1
+    }
+
     pub fn fits_casio_10_chars(self, style: FractionResult) -> bool {
         if self.den == 1 {
             return self.num.unsigned_abs().to_string().len() <= 10;

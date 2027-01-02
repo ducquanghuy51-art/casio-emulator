@@ -7,7 +7,7 @@ use crate::kernel::exact_rational::{ExactRational, gcd_u128};
 use crate::kernel::exact_surd::RealValue;
 use crate::kernel::transcendental;
 use crate::ssot::{ConversionKind, find_constant, find_conversion};
-use crate::types::{AngleUnit, CasioError, CasioErrorCode, FractionResult};
+use crate::types::{AngleUnit, CasioError, CasioErrorCode};
 
 /// Exact factorial `n!` (`0 <= n <= 69`).
 pub fn factorial(x: Dec24) -> Result<RealValue, CasioError> {
@@ -110,17 +110,19 @@ pub fn lcm_casio(a: Dec24, b: Dec24) -> Result<RealValue, CasioError> {
 
 /// Division with remainder `a ÷R b`: `(quotient, remainder)` with `a = q * b + r` and `0 <= r < b`.
 /// `None` when it is an ordinary division (manual, p. 44): a value is too large, or the quotient is
-/// not a positive integer. A remainder of 0 is shown: 6÷R2 is `3, R=0` on the calculator.
+/// not a positive integer. A remainder of 0 is shown: 6÷R2 is `3, R=0` on the calculator. So is a
+/// decimal one, but numbers without end have none: 1÷R(3/7) is 7/3.
 pub fn div_rem(a: ExactRational, b: ExactRational) -> Option<(i64, ExactRational)> {
     const LIMIT: i128 = 10_000_000_000;
-    let fits = |v: ExactRational| v.num() > 0 && v.num() / v.den() < LIMIT;
+    let fits = |v: ExactRational| v.num() > 0 && v.num() / v.den() < LIMIT && v.has_finite_decimals();
     if !fits(a) || !fits(b) {
         return None;
     }
     let ratio = a.div(b).ok()??;
     let quotient = ExactRational::from_int(ratio.num() / ratio.den());
     let remainder = a.sub(quotient.mul(b)?)?;
-    (fits(quotient) && remainder.fits_casio_10_chars(FractionResult::Improper))
+    let shown = remainder.to_dec24().ok()?;
+    (fits(quotient) && shown.round_sig_figs(10).ok()? == shown)
         .then_some((quotient.num() as i64, remainder))
 }
 

@@ -28,6 +28,10 @@ for (const [name, keys] of [
   ["calc-results-and-errors/47-result-remainder-ten-digits", "9*10 ALPHA FRAC 7 EQ"],
   ["calc-results-and-errors/48-result-remainder-eleven-digits", "1 0*10 ALPHA FRAC 7 EQ"],
   ["calc-results-and-errors/49-recall-after-remainder", "5 ALPHA FRAC 2 EQ AC NEG 5 ALPHA FRAC 2 EQ SHIFT STO"],
+  ["calc-results-and-errors/50-result-e-negative-difference", "ALPHA EXP MINUS 2 DOT 7 1 8 2 8 1 8 2 8 5 9 EQ"],
+  ["calc-results-and-errors/51-result-derivative-of-pi", "SHIFT INT SHIFT EXP X SQR RIGHT 1 EQ"],
+  ["calc-results-and-errors/52-result-mixed-negative", "SHIFT FRAC NEG 2 RIGHT 1 RIGHT 3 EQ"],
+  ["calc-results-and-errors/53-result-remainder-none", "1 ALPHA FRAC LPAREN 3 FRAC 7 RIGHT RPAREN EQ"],
   // The last page of OPTN in each mode
   ["modes-and-editors/07-matrix-optn-p3", "MENU 2 OPTN DOWN*2"],
   ["modes-and-editors/69-basen-optn-p2", "MENU 3 OPTN DOWN"],

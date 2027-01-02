@@ -3658,6 +3658,50 @@
       "dimensions": "582x219",
       "verified_model": "fx-580VN X",
       "note": "Supplied by the project owner on 2027-01-02: RECALL after 5÷R2 and −5÷R2: E=2 and F=1 stay"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/50-result-e-negative-difference.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T15:00:00+00:00",
+      "sha256": "55c600d615de60e28e8d27b973081960200e534ab0de03750b724b29f939ca46",
+      "size_bytes": 5450,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: e−2.71828182859 = −1.3096×10⁻¹⁰, a negative exponent of two digits"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/51-result-derivative-of-pi.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T15:00:00+00:00",
+      "sha256": "42bb5e3999f2d51efa2da628f10cb688e067b1d2b07961346626d116aaa91f97",
+      "size_bytes": 5455,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: d/dx(πx²) at 1 = 6.283185307, not 2π"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/52-result-mixed-negative.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T15:00:00+00:00",
+      "sha256": "2fb40946108097d07c8e011e6a436a12acbd1edeb7b3c4c9eb2d3f1885e671d8",
+      "size_bytes": 4415,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: Mixed number −2 1/3 = −7/3"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/53-result-remainder-none.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T15:00:00+00:00",
+      "sha256": "93d26fa9926930cd6f9f34852ad7e123bc1257a6cd25c9389bc8813c5461c77e",
+      "size_bytes": 4583,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: 1÷R(3/7) = 7/3: an ordinary division"
     }
   ],
   "rejected_low_res_or_watermarked_candidates": [

@@ -15,10 +15,10 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 
 | Mã | Bấm | Mô phỏng đang hiện | Ảnh chốt điều gì |
 | --- | --- | --- | --- |
-| A8 | `SHIFT` `∫` `π` `x` `x²` `▶` `1` `=` | `2π` | Dạng π của đạo hàm |
 | A9 | `π` `=` `Ans` `=`, rồi `π` `STO` `A` `SHIFT` `STO` (2 ảnh) | `3.141592654`, `A=3.14159265` | `Ans` và biến có giữ dạng π không. Căn và phân số thì có (sách tr. 49) |
-| **A29** | `𝑒` `−` `2.718281828459` `=`, rồi `𝑒` `−` `2.7182818284589` `=` (2 ảnh) | `0` và `1.4×10⁻¹³` | Hiệu nhỏ đến mức nào thì máy cho bằng 0 (K-33) |
-| **A30** | `1` `÷R` (`3` `▭/▭` `7` `▶`) `=` | `2, R=0.1428571429` | Số dư vô hạn tuần hoàn hiện mấy chữ số |
+| **A29** | `𝑒` `−` `2.718281828459` `=` (số cuối là `459`), rồi `𝑒` `−` `2.7182818284589` `=` (2 ảnh) | `0` và `1.4×10⁻¹³` | Hiệu nhỏ đến mức nào thì máy cho bằng 0 (K-33) |
+| **A31** | `1` `÷R` `(` `2` `▭/▭` `5` `▶` `)` `=` | `2, R=0.2` | Số chia là phân số nhưng thập phân hữu hạn có số dư không (K-38) |
+| **A32** | `SHIFT` `∫` `x` `x²` `÷` `4` `▶` `1` `=`, rồi bấm `S⇔D` (2 ảnh) | `0.5`, rồi `1/2` | `d/dx` có hiện phân số không (K-34) |
 | A11 | `π` `−` `3.14159265358` `=` | `9.8×10⁻¹²` | Số chữ số của π |
 | A12 | `10` `x^■` `15` `▶` `+` `1` `−` `10` `x^■` `15` `=` | `0` | Số nguyên dài hơn 15 chữ số |
 | A13 | `SHIFT` `MENU` `2` `2`, rồi `π` `=` `sin` `Ans` `=` | `0` | `sin` của π đã làm tròn |
@@ -32,7 +32,6 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | A22 | `2` `°'"` `=`, rồi `2` `°'"` `20` `°'"` `30` `=` (2 ảnh) | `2`, `Syntax ERROR` | Nhập độ thiếu phút, thiếu dấu cuối (K-20) |
 | A23 | `1+1` `ALPHA` `∫` `=` (dấu `:` ở cuối) | `Syntax ERROR` | Câu lệnh rỗng (K-23) |
 | A24 | `MENU` `3` `log■□`, `1010` `OPTN` `4` `1100` `OPTN` `3` `0101` `=` | `1110` | `and` ưu tiên hơn `or` |
-| A25 | Khuôn hỗn số `SHIFT` `▭/▭`, nhập `−2`, `1`, `3`, `=` | `-7/3` | Phần nguyên âm là −(2⅓) hay −2+⅓ |
 | A26 | `1` `÷` `3` `=` `STO` `A`, `1.23456789×10⁻²⁰` `STO` `B`, `√2+√3` `STO` `C`, rồi `SHIFT` `STO` | `A=1⌟3`, `B=1.234×10⁻²⁰`, `C=√(3)+√(2)` | Giá trị dài bị cắt thế nào trên màn hình `RECALL` |
 | A27 | `SHIFT` `MENU` `1` `3`, rồi `√` `2` `)` `STO` `A`, `SHIFT` `STO` | `A=1.41421356` | Ở LineI/LineO biến có giữ căn không |
 
@@ -80,6 +79,7 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | C15 | `SHIFT` `MENU` `1` `3`, rồi `SHIFT` `MENU` và cuộn hết các trang | Có mục `MultiLine Font` không |
 | C16 | **Video ngắn:** `SHIFT` `MENU` `▲` `2`, giữ `◀` tới hết, rồi bấm `▶` từng cái tới hết và đếm | Số nấc và độ đậm của `Contrast`. Mô phỏng có 17 nấc |
 | C17 | Để `Contrast` ở nấc đậm nhất, chụp; `AC`, chụp; `SHIFT` `AC` rồi `ON`, chụp | Độ đậm có giữ khi tắt máy không |
+| **C19** | `SHIFT` `∫` `1` `▭/▭` `x` `▶` `▶` `3` `=` | Vạch đứng và `𝑥=3` cao hay thấp khi biểu thức là phân số |
 
 ## Đã có ảnh
 
@@ -92,6 +92,9 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | A3 | 2027-01-02 | `9999999999÷R7` ra `1428571428, R=3`; từ `10¹⁰` là phép chia thường |
 | A4 | 2027-01-02 | `−5÷R2` không đổi E và F |
 | A10 | 2027-01-02 | Ở Calculate `𝑒−2.7182818` cũng ra `2.845904×10⁻⁸` |
+| A8 | 2027-01-02 | `d/dx(πx²)` tại 1 ra `6.283185307`, không hiện `2π` |
+| A25 | 2027-01-02 | `−2⅓` ra `-7/3` |
+| A30 | 2027-01-02 | `1÷R(3/7)` ra `7/3`, phép chia thường |
 | A7 | 2027-01-02 | `∫1/(1+x²)` từ 0 đến 1 hiện `(1/4)π` |
 | A14 | 2027-01-02 | Ở Complex `𝑒−2.7182818` ra `2.845904×10⁻⁸` |
 | A28 | 2027-01-02 | `∫√x` từ 0 đến 1 ra `0.6666666667`, không hiện `2/3` |

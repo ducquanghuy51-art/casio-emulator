@@ -25,7 +25,7 @@ Hiện không có mục nào.
 | K-11 | Inverse Normal với `Area = 1` cho `9.99×10⁹⁹`, suy từ ảnh `Area = 0`. |
 | K-12 | Con trỏ đặt sát mép phải: biểu thức bắt đầu cuộn khi con trỏ vượt cột 190. |
 | K-13 | Chữ số mũ rất nhỏ trong ô bảng ngoài số `3`, và chữ hex đậm `A` `C` `D` trong ô đang gõ. |
-| K-14 | Khuôn lồng nhau không có trong sách: cận của `∫` `Σ` `∏` là phân số, `∫` trong tử số. |
+| K-14 | Khuôn lồng nhau không có trong sách: `d/dx` của phân số (C19), cận của `∫` `Σ` `∏` là phân số, `∫` trong tử số. |
 | K-15 | Ký hiệu hằng số còn thiếu chữ cỡ lớn (`ε`, `ħ`, chỉ số dưới). |
 | K-17 | `S⇔D` trên màn hình nghiệm; góc dạng cực khi dùng Radian. |
 | K-18 | Con trỏ khi đang gõ trong thanh đen của form. |
@@ -38,10 +38,11 @@ Hiện không có mục nào.
 | K-31 | Dòng nhập chứa 199 byte. Khuôn nhập chiếm 1 byte cộng 2 byte mỗi ô, phím khác chiếm 1 byte. Sách chỉ nói con trỏ đổi hình khi còn từ 10 byte trở xuống. |
 | K-32 | `INS` ở MathI: với khuôn hai ô (`log■□`, `■√□`) giá trị vào ô thứ hai; không có giá trị sau con trỏ thì phím này không có tác dụng; số mũ phía sau không được bọc theo. |
 | K-33 | `Σ` không có dạng phân số thì cộng các số hạng đã cắt còn 14 chữ số. Đây là cách duy nhất tìm được khớp cả PDF tr. 66 (`2.731267×10⁻⁸`) lẫn ảnh `𝑒−2.7182818`. Hiệu chỉ còn chữ số thứ 15 thì thành `0`; ảnh A29 sẽ cho biết ngưỡng. |
-| K-34 | `∫` `d/dx` hiện phân số có mẫu tới 9999 hoặc bội của π khi 15 chữ số khớp; ảnh có `1/3`, `(1/4)π`, và `0.6666666667` cho `∫√x`. Biến nhớ và `Ans` giữ phân số và căn, còn π chỉ giữ số thập phân; suy từ hình PDF tr. 49 (`B=√(2)`, `C=3.14159265`). |
+| K-34 | `∫` hiện phân số có mẫu tới 9999 hoặc bội của π khi 15 chữ số khớp; ảnh có `1/3`, `(1/4)π`, và `0.6666666667` cho `∫√x`. `d/dx` luôn ra số thập phân: ảnh có `6.283185307` cho `π𝑥²`, chưa có ảnh với kết quả là phân số (A32). Biến nhớ và `Ans` giữ phân số và căn, còn π chỉ giữ số thập phân; suy từ hình PDF tr. 49 (`B=√(2)`, `C=3.14159265`). |
 | K-35 | `Contrast` có 8 nấc mỗi bên; độ đậm của từng nấc là ước lượng. |
 | K-36 | Màn hình `RECALL` cắt mỗi giá trị sau 10 ký tự, `×10` chiếm 2 ký tự. Chữ số mũ ngoài `0` và `1` vẽ theo nét của hai số đó. |
 | K-37 | `ALPHA` `AC` không có tác dụng. Chọn lại đúng `Input/Output` cũ không xóa lịch sử. Hàm gõ sau kết quả không tự lấy `Ans`, trừ `Rnd`. |
+| K-38 | `÷R` chỉ cho số dư khi cả hai số có phần thập phân hữu hạn và số dư có tối đa 10 chữ số. Ảnh có `5.5÷R2` và `1÷R(3/7)`; có thể máy từ chối mọi phân số (A31). |
 
 Ảnh cần chụp cho từng mục: [`hardware-photos-needed.md`](hardware-photos-needed.md).
 
@@ -104,3 +105,6 @@ Hiện không có mục nào.
 | Ảnh 2027-01-02 | Số mũ âm của `×10ⁿ` trên LCD | Dấu trừ chiếm hẳn một ô và chỉ dày một chấm; trong ảnh dấu trừ nằm trên số `10`, dày hai chấm, `×10` viết sát lại |
 | Ảnh 2027-01-02 | `𝑒−2.7182818` ở Calculate | `2.845905×10⁻⁸`; ảnh hiện `2.845904×10⁻⁸` |
 | Ảnh 2027-01-02 | Số dư không nguyên: `5.5÷R2` | `2, R=3/2`; ảnh hiện `2, R=1.5` |
+| Ảnh 2027-01-02 | `1÷R(3/7)` | `2, R=0.1428571429`; ảnh hiện `7/3` |
+| Ảnh 2027-01-02 | `d/dx(π𝑥²)` tại 1 | `2π`; ảnh hiện `6.283185307` |
+| Ảnh 2027-01-02 | Vạch đứng của `d/dx` khi biểu thức có số mũ | Dài thêm 4 chấm phía trên |
