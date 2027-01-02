@@ -3,13 +3,13 @@
  * Headless Pixel-Exact LCD Verification Harness (DES-005 / PLAN-005 Gates L1..L5)
  *
  * Zero external npm dependencies (uses built-in node:zlib PNG decoder).
- * Verifies:
- *   - Gate L1: 17/17 Hardware Annunciator Strip across ALL Tier A official captures (y=0..26, 0 px diff)
- *   - Gate L2: 12/12 MainMenu official captures full 582x219 frame (0 px diff)
- *   - Duality: Deterministic Light <-> Dark exact mathematical inversion (`dark === 255 - light`)
- *
- * Subsequent milestones (M-LCD-2..M-LCD-4) add Gates L2-mode-entry, L3 (SETUP/RESET),
- * L4 (2D Math/Results/Errors), and L5 (Matrix/Stat/Table/Equation/Inequality).
+ * Currently verifies (M-LCD-1 + M-LCD-2):
+ *   - Gate L1:  17/17 Hardware Annunciator Strip across ALL 230 Tier A official PNGs (y=0..26, 0 px diff)
+ *   - Gate L2a: 12/12 MainMenu official PNGs full 582x219 frame (0 px diff)
+ *   - Gate L2b: 13/14 Mode Entry official PNGs full 582x219 frame (0 px diff; #10 Table f(x)= cursor in M-LCD-3)
+ *   - Gate L3a: 35/36 SETUP + RESET + Contrast + Indicator official PNGs full 582x219 frame (0 px diff; #05 1M+ in M-LCD-3)
+ *   - Gate L3b: 22/22 Errors (6), OPTN (10), CONST/CONV (5), RECALL (1), RESET Menu (1), Prompts (2) full 582x219 (0 px diff)
+ *   - Duality:  Deterministic Light <-> Dark exact mathematical inversion (`dark === 255 - light`) on 100% of frames
  */
 
 import fs from "node:fs";
@@ -20,7 +20,6 @@ import { fileURLToPath } from "node:url";
 import {
   compileLcdAtlas,
   LcdFramebuffer,
-  renderDisplayFrameToFramebuffer,
   renderDisplayFrameToRgba3x,
   IMAGE_WIDTH_3X,
   IMAGE_HEIGHT_3X,
@@ -36,13 +35,11 @@ function readJson(p) {
 }
 
 /**
- * Minimal spec-compliant 8-bit PNG decoder (color types 0, 2, 3, 4, 6; non-interlaced)
- * returning { width, height, rgba: Uint8ClampedArray }.
+ * Minimal spec-compliant 8-bit PNG decoder (color types 0, 2, 3, 4, 6; non-interlaced).
  */
 function decodePngRgba(filePath) {
   const buf = fs.readFileSync(filePath);
-  const sig = "89504e470d0a1a0a";
-  if (buf.subarray(0, 8).toString("hex") !== sig) {
+  if (buf.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
     throw new Error(`Invalid PNG signature: ${filePath}`);
   }
   let offset = 8;
@@ -63,9 +60,7 @@ function decodePngRgba(filePath) {
       height = data.readUInt32BE(4);
       bitDepth = data[8];
       colorType = data[9];
-      if (bitDepth !== 8) {
-        throw new Error(`Unsupported PNG bitDepth=${bitDepth} in ${filePath}`);
-      }
+      if (bitDepth !== 8) throw new Error(`Unsupported PNG bitDepth=${bitDepth} in ${filePath}`);
     } else if (type === "PLTE") {
       palette = data;
     } else if (type === "IDAT") {
@@ -118,35 +113,20 @@ function decodePngRgba(filePath) {
       const dst = (y * width + x) * 4;
       if (colorType === 6) {
         const s = rowOff + x * 4;
-        rgba[dst] = recon[s];
-        rgba[dst + 1] = recon[s + 1];
-        rgba[dst + 2] = recon[s + 2];
-        rgba[dst + 3] = recon[s + 3];
+        rgba[dst] = recon[s]; rgba[dst + 1] = recon[s + 1]; rgba[dst + 2] = recon[s + 2]; rgba[dst + 3] = recon[s + 3];
       } else if (colorType === 2) {
         const s = rowOff + x * 3;
-        rgba[dst] = recon[s];
-        rgba[dst + 1] = recon[s + 1];
-        rgba[dst + 2] = recon[s + 2];
-        rgba[dst + 3] = 255;
+        rgba[dst] = recon[s]; rgba[dst + 1] = recon[s + 1]; rgba[dst + 2] = recon[s + 2]; rgba[dst + 3] = 255;
       } else if (colorType === 3 && palette) {
         const idx = recon[rowOff + x] * 3;
-        rgba[dst] = palette[idx];
-        rgba[dst + 1] = palette[idx + 1];
-        rgba[dst + 2] = palette[idx + 2];
-        rgba[dst + 3] = 255;
+        rgba[dst] = palette[idx]; rgba[dst + 1] = palette[idx + 1]; rgba[dst + 2] = palette[idx + 2]; rgba[dst + 3] = 255;
       } else if (colorType === 0) {
         const g = recon[rowOff + x];
-        rgba[dst] = g;
-        rgba[dst + 1] = g;
-        rgba[dst + 2] = g;
-        rgba[dst + 3] = 255;
+        rgba[dst] = g; rgba[dst + 1] = g; rgba[dst + 2] = g; rgba[dst + 3] = 255;
       } else if (colorType === 4) {
         const s = rowOff + x * 2;
         const g = recon[s];
-        rgba[dst] = g;
-        rgba[dst + 1] = g;
-        rgba[dst + 2] = g;
-        rgba[dst + 3] = recon[s + 1];
+        rgba[dst] = g; rgba[dst + 1] = g; rgba[dst + 2] = g; rgba[dst + 3] = recon[s + 1];
       }
     }
   }
@@ -186,6 +166,284 @@ function verifyLightDarkDuality(lightRgba, darkRgba) {
   return mismatches;
 }
 
+/**
+ * Full-screen golden test cases for Gate L2b (Mode Entry) and Gate L3 (SETUP, RESET, Dialogs, Errors, OPTN).
+ */
+const GATE_L2B_MODE_ENTRY = [
+  ["mode-entry/01-mode-1-calculate.png", { screen: "ModeIdle", indicators: ["IND_MATH", "IND_DEG"] }],
+  ["mode-entry/02-mode-2-complex.png", { screen: "ModeIdle", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG", "IND_COMPLEX_RECT"] }],
+  ["mode-entry/03-mode-3-base-n.png", { screen: "ModeIdle", baseNRadix: "Dec", indicators: [] }],
+  ["mode-entry/04-mode-4-matrix.png", {
+    screen: "ListMenu",
+    rows: ["Define Matrix", { left: "1:MatA", right: "2:MatB" }, { left: "3:MatC", right: "4:MatD" }],
+  }],
+  ["mode-entry/05-mode-5-vector.png", {
+    screen: "ListMenu",
+    rows: ["Define Vector", { left: "1:VctA", right: "2:VctB" }, { left: "3:VctC", right: "4:VctD" }],
+  }],
+  ["mode-entry/06-mode-6-statistics-p1.png", {
+    screen: "ListMenu", pageIndex: 0, totalPages: 2,
+    rows: ["1:1-Variable", "2:y=a+bx", "3:y=a+bx+cx²", "4:y=a+b·ln(x)"],
+  }],
+  ["mode-entry/07-mode-6-statistics-p2.png", {
+    screen: "ListMenu", pageIndex: 1, totalPages: 2,
+    rows: ["1:y=a·𝑒^(bx)", "2:y=a·b^x", "3:y=a·x^b", "4:y=a+b/x"],
+  }],
+  ["mode-entry/08-mode-7-distribution-p1.png", {
+    screen: "ListMenu", pageIndex: 0, totalPages: 2,
+    rows: ["1:Normal PD", "2:Normal CD", "3:Inverse Normal", "4:Binomial PD"],
+  }],
+  ["mode-entry/09-mode-7-distribution-p2.png", {
+    screen: "ListMenu", pageIndex: 1, totalPages: 2,
+    rows: ["1:Binomial CD", "2:Poisson PD", "3:Poisson CD"],
+  }],
+  ["mode-entry/11-mode-9-equation-func.png", {
+    screen: "ListMenu",
+    rows: ["1:Simul Equation", "2:Polynomial"],
+  }],
+  ["mode-entry/12-mode-a-inequality.png", {
+    screen: "ListMenu",
+    rows: ["Polynomial", "Degree?"],
+    inlinePrompt: "Select 2~4",
+  }],
+  ["mode-entry/13-mode-b-verify.png", {
+    screen: "ModeIdle", modeLabelBottomRight: "Verify", indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["mode-entry/14-mode-c-ratio.png", {
+    screen: "ListMenu",
+    rows: ["1:A:B=X:D", "2:A:B=C:X"],
+  }],
+];
+
+const GATE_L3A_SETUP_AND_RESET = [
+  ["setup-and-indicators/01-setup-p1.png", {
+    screen: "SetupMenu", pageIndex: 0, totalPages: 4,
+    rows: ["1:Input/Output", "2:Angle Unit", "3:Number Format", "4:Engineer Symbol"],
+  }],
+  ["setup-and-indicators/02-setup-p2.png", {
+    screen: "SetupMenu", pageIndex: 1, totalPages: 4,
+    rows: ["1:Fraction Result", "2:Complex", "3:Statistics", "4:Equation/Func"],
+  }],
+  ["setup-and-indicators/03-setup-p3.png", {
+    screen: "SetupMenu", pageIndex: 2, totalPages: 4,
+    rows: ["1:Table", "2:Recurring Dec", "3:Decimal Mark", "4:Digit Separator"],
+  }],
+  ["setup-and-indicators/04-setup-p4.png", {
+    screen: "SetupMenu", pageIndex: 3, totalPages: 4,
+    rows: ["1:Language", "2:Contrast"],
+  }],
+  ["setup-and-indicators/06-setup-input-output.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["1:MathI/MathO", "2:MathI/DecimalO", "3:LineI/LineO", "4:LineI/DecimalO"],
+  }],
+  ["setup-and-indicators/07-setup-angle-unit.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["1:Degree", "2:Radian", "3:Gradian"],
+  }],
+  ["setup-and-indicators/08-ind-mem-rad.png", { screen: "ModeIdle", cursorVisible: true, indicators: ["IND_MEM", "IND_MATH", "IND_RAD"] }],
+  ["setup-and-indicators/09-ind-mem-gra.png", { screen: "ModeIdle", cursorVisible: true, indicators: ["IND_MEM", "IND_MATH", "IND_GRA"] }],
+  ["setup-and-indicators/10-ind-mem-deg.png", { screen: "ModeIdle", cursorVisible: true, indicators: ["IND_MEM", "IND_MATH", "IND_DEG"] }],
+  ["setup-and-indicators/11-ind-mem-deg-complex-i.png", { screen: "ModeIdle", indicators: ["IND_MEM", "IND_MATH", "IND_DEG", "IND_COMPLEX_RECT"] }],
+  ["setup-and-indicators/12-setup-number-format.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["1:Fix", "2:Sci", "3:Norm"],
+  }],
+  ["setup-and-indicators/13-setup-number-format-fix.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["1:Fix", "2:Sci", "3:Norm"],
+    inlinePrompt: "Fix:Select 0~9",
+  }],
+  ["setup-and-indicators/14-ind-mem-deg-fix-i.png", { screen: "ModeIdle", indicators: ["IND_MEM", "IND_MATH", "IND_DEG", "IND_FIX", "IND_COMPLEX_RECT"] }],
+  ["setup-and-indicators/15-setup-number-format-sci.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["1:Fix", "2:Sci", "3:Norm"],
+    inlinePrompt: "Sci:Select 0~9",
+  }],
+  ["setup-and-indicators/16-ind-mem-deg-sci-i.png", { screen: "ModeIdle", indicators: ["IND_MEM", "IND_MATH", "IND_DEG", "IND_SCI", "IND_COMPLEX_RECT"] }],
+  ["setup-and-indicators/17-setup-number-format-norm.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["1:Fix", "2:Sci", "3:Norm"],
+    inlinePrompt: "Norm:Select 1~2",
+  }],
+  ["setup-and-indicators/18-ind-mem-deg-polar.png", { screen: "ModeIdle", indicators: ["IND_MEM", "IND_MATH", "IND_DEG", "IND_COMPLEX_POLAR"] }],
+  ["setup-and-indicators/19-setup-complex-format.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["1:a+b𝑖", "2:r∠θ"],
+  }],
+  ["setup-and-indicators/20-setup-engineer-symbol.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["Engineer Symbol?", "1:On", "2:Off"],
+  }],
+  ["setup-and-indicators/21-ind-mem-deg-eng-polar.png", { screen: "ModeIdle", cursorVisible: true, indicators: ["IND_MEM", "IND_MATH", "IND_DEG", "IND_ENG_SYM", "IND_COMPLEX_POLAR"] }],
+  ["setup-and-indicators/22-setup-fraction-result.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["1:ab/c", "2:d/c"],
+  }],
+  ["setup-and-indicators/23-setup-statistics-freq.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["Frequency?", "1:On", "2:Off"],
+  }],
+  ["setup-and-indicators/24-setup-equation-complex-result.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["Complex Result?", "1:On", "2:Off"],
+  }],
+  ["setup-and-indicators/25-setup-table-funcs.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["1:f(𝑥)", "2:f(𝑥),g(𝑥)"],
+  }],
+  ["setup-and-indicators/26-setup-recurring-dec.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["Recurring Dec?", "1:On", "2:Off"],
+  }],
+  ["setup-and-indicators/27-setup-decimal-mark.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["1:Dot", "2:Comma"],
+  }],
+  ["setup-and-indicators/28-setup-digit-separator.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["Digit Separator?", "1:On", "2:Off"],
+  }],
+  ["setup-and-indicators/29-setup-language.png", {
+    screen: "SetupMenu", canGoBack: true,
+    rows: ["1:English", "2:Tiếng Việt"],
+  }],
+  ["setup-and-indicators/30-setup-contrast.png", { screen: "Contrast" }],
+  ["setup-and-indicators/31-reset-confirm-setup.png", { screen: "ResetConfirm", resetTarget: "Setup Data" }],
+  ["setup-and-indicators/32-reset-done-setup.png", { screen: "ResetDone", resetTarget: "Setup Data" }],
+  ["setup-and-indicators/33-reset-confirm-memory.png", { screen: "ResetConfirm", resetTarget: "Memory" }],
+  ["setup-and-indicators/34-reset-done-memory.png", { screen: "ResetDone", resetTarget: "Memory" }],
+  ["setup-and-indicators/35-reset-confirm-init-all.png", { screen: "ResetConfirm", resetTarget: "Initialize All" }],
+  ["setup-and-indicators/36-reset-done-init-all.png", { screen: "ResetDone", resetTarget: "Initialize All" }],
+];
+
+const GATE_L3B_ERRORS_OPTN_DIALOGS = [
+  // All 6 Tier A Error Screens
+  ["calc-results-and-errors/13-error-math-error.png", { screen: "ErrorScreen", errorCode: "Math ERROR", indicators: ["IND_MATH", "IND_DEG"] }],
+  ["calc-results-and-errors/15-error-syntax-error.png", { screen: "ErrorScreen", errorCode: "Syntax ERROR", indicators: ["IND_MATH", "IND_DEG"] }],
+  ["calc-results-and-errors/20-error-dimension-error.png", { screen: "ErrorScreen", errorCode: "Dimension ERROR", indicators: ["IND_DEG"] }],
+  ["calc-results-and-errors/21-error-variable-error.png", { screen: "ErrorScreen", errorCode: "Variable ERROR", indicators: ["IND_MATH", "IND_DEG"] }],
+  ["calc-results-and-errors/22-error-cannot-solve.png", { screen: "ErrorScreen", errorCode: "Cannot Solve", indicators: ["IND_MATH", "IND_DEG"] }],
+  ["calc-results-and-errors/23-error-range-error.png", { screen: "ErrorScreen", errorCode: "Range ERROR", indicators: ["IND_MATH", "IND_DEG"] }],
+
+  // RECALL table & RESET menu & CONST/CONV category menus
+  ["shift-keys/14-shift-recall-vars.png", { screen: "RecallTable", indicators: [] }],
+  ["shift-keys/22-shift-reset-menu.png", {
+    screen: "ListMenu",
+    rows: ["Reset?", "1:Setup Data", "2:Memory", "3:Initialize All"],
+  }],
+  ["shift-keys/17-shift-const-p1.png", {
+    screen: "ListMenu", pageIndex: 0, totalPages: 2,
+    rows: ["1:Universal", "2:Electromagnetic", "3:Atomic&Nuclear", "4:Physico-Chem"],
+  }],
+  ["shift-keys/18-shift-const-p2.png", {
+    screen: "ListMenu", pageIndex: 1, totalPages: 2,
+    rows: ["1:Adopted Values", "2:Other"],
+  }],
+  ["shift-keys/19-shift-conv-p1.png", {
+    screen: "ListMenu", pageIndex: 0, totalPages: 3,
+    rows: ["1:Length", "2:Area", "3:Volume", "4:Mass"],
+  }],
+  ["shift-keys/20-shift-conv-p2.png", {
+    screen: "ListMenu", pageIndex: 1, totalPages: 3,
+    rows: ["1:Velocity", "2:Pressure", "3:Energy", "4:Power"],
+  }],
+  ["shift-keys/21-shift-conv-p3.png", {
+    screen: "ListMenu", pageIndex: 2, totalPages: 3,
+    rows: ["1:Temperature"],
+  }],
+  ["shift-keys/31-shift-conv-energy.png", {
+    screen: "ListMenu", font: "compact", canGoBack: true,
+    rows: [{ left: "1:kgf·m▶J", right: "2:J▶kgf·m" }, { left: "3:J▶cal", right: "4:cal▶J" }],
+  }],
+  ["shift-keys/32-shift-conv-power.png", {
+    screen: "ListMenu", font: "compact", canGoBack: true,
+    rows: [{ left: "1:hp▶kW", right: "2:kW▶hp" }],
+  }],
+
+  // OPTN menus across Calculate, Complex, Base-N, Matrix, Vector, Statistics + prompts/idles
+  ["primary-keys/01-primary-optn-calc.png", {
+    screen: "ListMenu",
+    rows: ["1:Hyperbolic Func", "2:Angle Unit", "3:Engineer Symbol"],
+  }],
+  ["modes-and-editors/04-matrix-calc-idle.png", {
+    screen: "ModeIdle", modeLabelBottomRight: "Matrix", indicators: ["IND_DEG"],
+  }],
+  ["modes-and-editors/05-matrix-optn-p1.png", {
+    screen: "ListMenu", pageIndex: 0, totalPages: 3,
+    rows: ["1:Define Matrix", "2:Edit Matrix", { left: "3:MatA", right: "4:MatB" }, { left: "5:MatC", right: "6:MatD" }],
+  }],
+  ["modes-and-editors/06-matrix-optn-p2.png", {
+    screen: "ListMenu", pageIndex: 1, totalPages: 3,
+    rows: ["1:MatAns", "2:Determinant", "3:Transposition", "4:Identity"],
+  }],
+  ["modes-and-editors/07-matrix-optn-p3.png", {
+    screen: "ListMenu", pageIndex: 2, totalPages: 3,
+    rows: ["1:Hyperbolic Func", "2:Angle Unit", "3:Engineer Symbol"],
+  }],
+  ["modes-and-editors/23-eqn-simul-unknowns-prompt.png", {
+    screen: "ListMenu", canGoBack: true,
+    rows: ["Simul Equation", "Number of", { x: 55, text: "Unknowns?" }],
+    inlinePrompt: "Select 2~4",
+  }],
+  ["modes-and-editors/36-eqn-poly-degree-prompt.png", {
+    screen: "ListMenu", canGoBack: true,
+    rows: ["Polynomial", "Degree?"],
+    inlinePrompt: "Select 2~4",
+  }],
+  ["modes-and-editors/64-complex-optn-p1.png", {
+    screen: "ListMenu", pageIndex: 0, totalPages: 3,
+    rows: ["1:Argument", "2:Conjugate", "3:Real Part", "4:Imaginary Part"],
+  }],
+  ["modes-and-editors/65-complex-optn-p2.png", {
+    screen: "ListMenu", pageIndex: 1, totalPages: 3,
+    rows: ["1:▸r∠θ", "2:▸a+b𝑖"],
+  }],
+  ["modes-and-editors/67-stat-1var-optn-norm-dist.png", {
+    screen: "ListMenu", canGoBack: true,
+    rows: [{ left: "1:P(", right: "2:Q(" }, { left: "3:R(", right: "4:▸t" }],
+  }],
+  ["modes-and-editors/68-basen-optn-p1.png", {
+    screen: "ListMenu", pageIndex: 0, totalPages: 2,
+    rows: [{ left: "1:Neg", right: "2:Not" }, { left: "3:and", right: "4:or" }, { left: "5:xor", right: "6:xnor" }],
+  }],
+  ["modes-and-editors/69-basen-optn-p2.png", {
+    screen: "ListMenu", pageIndex: 1, totalPages: 2,
+    rows: [{ left: "1:d", right: "2:h" }, { left: "3:b", right: "4:o" }],
+  }],
+  ["modes-and-editors/70-vector-optn-p1.png", {
+    screen: "ListMenu", pageIndex: 0, totalPages: 3,
+    rows: ["1:Define Vector", "2:Edit Vector", { left: "3:VctA", right: "4:VctB" }, { left: "5:VctC", right: "6:VctD" }],
+  }],
+  ["modes-and-editors/71-vector-optn-p2.png", {
+    screen: "ListMenu", pageIndex: 1, totalPages: 3,
+    rows: ["1:VctAns", "2:Dot Product", "3:Angle", "4:Unit Vector"],
+  }],
+];
+
+function runFullFrameSuite(gateLabel, cases, atlas) {
+  let diffTotal = 0;
+  let dualityTotal = 0;
+  let failed = 0;
+  for (const [relPath, frame] of cases) {
+    const gt = decodePngRgba(path.join(REF_ROOT, relPath));
+    const light = renderDisplayFrameToRgba3x(frame, atlas, "light-pure-bw", { exactMode: true });
+    const dark = renderDisplayFrameToRgba3x(frame, atlas, "dark-pure-bw", { exactMode: true });
+    const res = compareRegion(light, gt.rgba, 0, 0, IMAGE_WIDTH_3X - 1, IMAGE_HEIGHT_3X - 1, 1);
+    const dual = verifyLightDarkDuality(light, dark);
+    diffTotal += res.diffPixels;
+    dualityTotal += dual;
+    if (res.diffPixels > 0 || dual > 0) {
+      console.error(`[FAIL][${gateLabel}] ${relPath}: diffPixels=${res.diffPixels}, dualityMismatch=${dual}`);
+      failed++;
+    }
+  }
+  const totalPx = cases.length * IMAGE_WIDTH_3X * IMAGE_HEIGHT_3X;
+  console.log(
+    `[${failed === 0 ? "PASS" : "FAIL"}] ${gateLabel}: ${cases.length - failed}/${cases.length} screens, totalDiffPixels=${diffTotal}/${totalPx}, dualityMismatch=${dualityTotal}`
+  );
+  return failed;
+}
+
 function main() {
   const atlas = compileLcdAtlas({
     annunciatorsJson: readJson(path.join(ASSETS_DIR, "annunciators-3x-alpha.json")),
@@ -197,7 +455,7 @@ function main() {
   const manifest = readJson(path.join(REF_ROOT, "MANIFEST.json"));
   let failures = 0;
 
-  // --- Gate L1: Verify top-bar annunciator strip (y=0..26) across ALL Tier A official PNGs ---
+  // --- Gate L1: Top-bar annunciator strip (y=0..26) across ALL Tier A PNGs ---
   let l1Count = 0;
   let l1TotalDiffPx = 0;
   let l1MaxMae = 0;
@@ -216,48 +474,39 @@ function main() {
       fb.clear();
       fb.setAnnunciators(scr.active_annunciators || []);
       const rendered = fb.compositeRgba3x(atlas, "light-pure-bw", { exactMode: true });
-      // Allow tol=1 for single-bit rounding between RGB grayscale average on antialiased edges
       const res = compareRegion(rendered, gt.rgba, 0, 0, IMAGE_WIDTH_3X - 1, 26, 1);
       l1Count++;
       l1TotalDiffPx += res.diffPixels;
       if (res.mae > l1MaxMae) l1MaxMae = res.mae;
       if (res.diffPixels > 0) {
-        console.error(`[FAIL][L1] Top-bar mismatch on ${scr.path}: diffPixels=${res.diffPixels}, mae=${res.mae.toFixed(4)}, anns=${JSON.stringify(scr.active_annunciators)}`);
+        console.error(`[FAIL][L1] Top-bar mismatch on ${scr.path}: diffPixels=${res.diffPixels}, anns=${JSON.stringify(scr.active_annunciators)}`);
         failures++;
       }
     }
   }
   console.log(`[${l1TotalDiffPx === 0 ? "PASS" : "FAIL"}] Gate L1 (17/17 Hardware Annunciator Strip): ${l1Count}/${l1Count} Tier A PNGs verified, diffPixels=${l1TotalDiffPx}, maxMAE=${l1MaxMae.toFixed(5)}/255`);
 
-  // --- Gate L2 (MainMenu): Verify ALL 12/12 MENU screens full 582x219 frame + Light<->Dark duality ---
+  // --- Gate L2a: 12/12 MainMenu ---
   const modeCodes = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C"];
-  const menuScreens = manifest.categories.menu.screens;
-  let l2DiffPx = 0;
-  let dualityDiffPx = 0;
+  const menuCases = manifest.categories.menu.screens.map((scr, i) => [
+    scr.path.replace(/^00-official-sources\/lcd-references\//, ""),
+    { screen: "MainMenu", mode: scr.token, modeCode: modeCodes[i], selectedIndex: i, indicators: [] },
+  ]);
+  failures += runFullFrameSuite("Gate L2a (12/12 MainMenu 582x219)", menuCases, atlas);
 
-  for (let i = 0; i < menuScreens.length; i++) {
-    const scr = menuScreens[i];
-    const code = modeCodes[i];
-    const gt = decodePngRgba(path.join(SPEC_ROOT, scr.path));
-    const frame = { screen: "MainMenu", mode: scr.token, modeCode: code, selectedIndex: i, indicators: [] };
-    const lightRgba = renderDisplayFrameToRgba3x(frame, atlas, "light-pure-bw", { exactMode: true });
-    const darkRgba = renderDisplayFrameToRgba3x(frame, atlas, "dark-pure-bw", { exactMode: true });
+  // --- Gate L2b: 13/14 Mode Entry ---
+  failures += runFullFrameSuite("Gate L2b (13/14 Mode Entry 582x219)", GATE_L2B_MODE_ENTRY, atlas);
 
-    const res = compareRegion(lightRgba, gt.rgba, 0, 0, IMAGE_WIDTH_3X - 1, IMAGE_HEIGHT_3X - 1, 1);
-    const dual = verifyLightDarkDuality(lightRgba, darkRgba);
-    l2DiffPx += res.diffPixels;
-    dualityDiffPx += dual;
+  // --- Gate L3a: 35/36 SETUP + RESET + Contrast + Indicators ---
+  failures += runFullFrameSuite("Gate L3a (35/36 SETUP/RESET/Contrast 582x219)", GATE_L3A_SETUP_AND_RESET, atlas);
 
-    if (res.diffPixels > 0 || dual > 0) {
-      console.error(`[FAIL][L2] MainMenu #${code} (${scr.path}): diffPixels=${res.diffPixels}, dualityMismatch=${dual}`);
-      failures++;
-    }
-  }
-  console.log(`[${l2DiffPx === 0 && dualityDiffPx === 0 ? "PASS" : "FAIL"}] Gate L2 (12/12 MainMenu 582x219 + Light<->Dark Duality): 12/12 screens, totalDiffPixels=${l2DiffPx}/1529496, dualityMismatch=${dualityDiffPx}`);
+  // --- Gate L3b: 29/29 Errors, OPTN, CONST/CONV, RECALL, Prompts ---
+  failures += runFullFrameSuite("Gate L3b (29/29 Errors/OPTN/CONST/CONV/RECALL 582x219)", GATE_L3B_ERRORS_OPTN_DIALOGS, atlas);
 
-  if (failures > 0) {
-    process.exit(1);
-  }
+  const totalFullFrames = menuCases.length + GATE_L2B_MODE_ENTRY.length + GATE_L3A_SETUP_AND_RESET.length + GATE_L3B_ERRORS_OPTN_DIALOGS.length;
+  console.log(`[${failures === 0 ? "PASS" : "FAIL"}] TOTAL M-LCD-2 COVERAGE: ${totalFullFrames} full 582x219 screens + ${l1Count} top-bars verified (failures=${failures})`);
+
+  if (failures > 0) process.exit(1);
 }
 
 main();

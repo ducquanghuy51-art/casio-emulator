@@ -3020,6 +3020,94 @@
       "dimensions": "582x219",
       "verified_model": "fx-580VN X",
       "note": "Ordered LCD light-mode golden reference (modes-and-editors #67): Stat>Norm Dist - Statistics 1-Var OPTN > Norm Dist 2-column primary-font menu: 1:P(, 2:Q(, 3:R(, 4:▶t + ◀"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/68-basen-optn-p1.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T02:55:11.883158+00:00",
+      "sha256": "37e9d601ee5898af12d111c4bb802ab9fafdd374331c69aac3f437b27797027a",
+      "size_bytes": 4721,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes-and-editors #68): Base-N OPTN p1/2 - Base-N OPTN page 1/2 (2-col primary): 1:Neg, 2:Not, 3:and, 4:or, 5:xor, 6:xnor + 2-page scrollbar"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/69-basen-optn-p2.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T02:55:11.883158+00:00",
+      "sha256": "7a85abc6ad8ed810ecbac290fa1d6a98cab43d3502deb3b007c1168fffeaebcd",
+      "size_bytes": 3627,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes-and-editors #69): Base-N OPTN p2/2 - Base-N OPTN page 2/2 (2-col primary): 1:d, 2:h, 3:b, 4:o + 2-page scrollbar"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/70-vector-optn-p1.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T02:55:11.883158+00:00",
+      "sha256": "560593f096730e651d54d73c0e15cb57af39ef97043a43c790dd4d1b4d8f1f87",
+      "size_bytes": 5700,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes-and-editors #70): Vector OPTN p1/3 - Vector OPTN page 1/3: 1:Define Vector, 2:Edit Vector, 3:VctA, 4:VctB, 5:VctC, 6:VctD + 3-page scrollbar"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/71-vector-optn-p2.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T02:55:11.883158+00:00",
+      "sha256": "13c2ca01792d83066f221193df6b956b8431b2480381f86f4d361fb4dacf36c3",
+      "size_bytes": 5083,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (modes-and-editors #71): Vector OPTN p2/3 - Vector OPTN page 2/3: 1:VctAns, 2:Dot Product, 3:Angle, 4:Unit Vector + 3-page scrollbar"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/20-error-dimension-error.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T02:55:11.883158+00:00",
+      "sha256": "ad28b15d717fabbbcb7cb9ae36faabfff59f40d5d7aaa7b9c167860915632c62",
+      "size_bytes": 5127,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (calc-results-and-errors #20): Dimension ERROR - Dimension ERROR screen: row 0 left-aligned, blank row 1, [AC]  :Cancel, [◀][▶]:Goto (IND_DEG only)"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/21-error-variable-error.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T02:55:11.883158+00:00",
+      "sha256": "3d9697f080b2e78fc9f9958adc7ae40f59792be37bc75eac93ae88e8e9a6fa0a",
+      "size_bytes": 5668,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (calc-results-and-errors #21): Variable ERROR - Variable ERROR screen: row 0 left-aligned, blank row 1, [AC]  :Cancel, [◀][▶]:Goto (IND_MATH, IND_DEG)"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/22-error-cannot-solve.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T02:55:11.883158+00:00",
+      "sha256": "df294aa7ecd678a1662766a31b6b1a9eef7e04214f6bfafaa3b90b7a8d2cefc3",
+      "size_bytes": 5571,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (calc-results-and-errors #22): Cannot Solve - Cannot Solve screen: row 0 left-aligned, blank row 1, [AC]  :Cancel, [◀][▶]:Goto (IND_MATH, IND_DEG)"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/23-error-range-error.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T02:55:11.883158+00:00",
+      "sha256": "001498eee99168a64fbc3e6450fed307ad80f3ef1e5cc0700820ca68db530e00",
+      "size_bytes": 5603,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Ordered LCD light-mode golden reference (calc-results-and-errors #23): Range ERROR - Range ERROR screen: row 0 left-aligned, blank row 1, [AC]  :Cancel, [◀][▶]:Goto (IND_MATH, IND_DEG)"
     }
   ],
   "rejected_low_res_or_watermarked_candidates": [

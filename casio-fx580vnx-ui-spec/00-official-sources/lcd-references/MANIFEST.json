@@ -1,7 +1,7 @@
 {
   "model": "Casio fx-580VN X",
   "schema_version": "1.0.0",
-  "updated_at": "2027-01-02T02:34:23.028233+00:00",
+  "updated_at": "2027-01-02T02:55:11.883158+00:00",
   "capture_format": {
     "image_dimensions_px": {
       "width": 582,
@@ -3251,7 +3251,7 @@
     },
     "calc_results_and_errors": {
       "description": "Horizontal overflow arrows, insert/overwrite/LineI cursors, 2D & formatted Calculate results, and Error screen layout",
-      "count": 19,
+      "count": 23,
       "screens": [
         {
           "order": 1,
@@ -3569,12 +3569,75 @@
           "size_bytes": 4395,
           "sha256": "352ef1e985a7e79b2885cb78ccf71be95f628f3ae9f196fce84a2806d8eeb3a7",
           "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 20,
+          "id": "20_error_dimension_error",
+          "token": "Dimension ERROR",
+          "active_annunciators": [
+            "IND_DEG"
+          ],
+          "description": "Dimension ERROR screen: row 0 left-aligned, blank row 1, [AC]  :Cancel, [◀][▶]:Goto (IND_DEG only)",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/20-error-dimension-error.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5127,
+          "sha256": "ad28b15d717fabbbcb7cb9ae36faabfff59f40d5d7aaa7b9c167860915632c62",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 21,
+          "id": "21_error_variable_error",
+          "token": "Variable ERROR",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG"
+          ],
+          "description": "Variable ERROR screen: row 0 left-aligned, blank row 1, [AC]  :Cancel, [◀][▶]:Goto (IND_MATH, IND_DEG)",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/21-error-variable-error.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5668,
+          "sha256": "3d9697f080b2e78fc9f9958adc7ae40f59792be37bc75eac93ae88e8e9a6fa0a",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 22,
+          "id": "22_error_cannot_solve",
+          "token": "Cannot Solve",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG"
+          ],
+          "description": "Cannot Solve screen: row 0 left-aligned, blank row 1, [AC]  :Cancel, [◀][▶]:Goto (IND_MATH, IND_DEG)",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/22-error-cannot-solve.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5571,
+          "sha256": "df294aa7ecd678a1662766a31b6b1a9eef7e04214f6bfafaa3b90b7a8d2cefc3",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 23,
+          "id": "23_error_range_error",
+          "token": "Range ERROR",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG"
+          ],
+          "description": "Range ERROR screen: row 0 left-aligned, blank row 1, [AC]  :Cancel, [◀][▶]:Goto (IND_MATH, IND_DEG)",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/23-error-range-error.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5603,
+          "sha256": "001498eee99168a64fbc3e6450fed307ad80f3ef1e5cc0700820ca68db530e00",
+          "verified_dotmatrix_192x63_errors": 0
         }
       ]
     },
     "modes_and_editors": {
       "description": "Mode-specific wizards, grid editors, OPTN menus, and results (Matrix, Vector, Statistics, Table, Equation, Inequality, Verify, Ratio, CALC/SOLVE)",
-      "count": 67,
+      "count": 71,
       "screens": [
         {
           "order": 1,
@@ -4649,6 +4712,58 @@
           "size_bytes": 4037,
           "sha256": "2b8e30807f03c44f1c8dc4eb9755fb1affa79f1bb3359e8f78c8eab527c5eadb",
           "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 68,
+          "id": "68_basen_optn_p1",
+          "token": "Base-N OPTN p1/2",
+          "active_annunciators": [],
+          "description": "Base-N OPTN page 1/2 (2-col primary): 1:Neg, 2:Not, 3:and, 4:or, 5:xor, 6:xnor + 2-page scrollbar",
+          "path": "00-official-sources/lcd-references/modes-and-editors/68-basen-optn-p1.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4721,
+          "sha256": "37e9d601ee5898af12d111c4bb802ab9fafdd374331c69aac3f437b27797027a",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 69,
+          "id": "69_basen_optn_p2",
+          "token": "Base-N OPTN p2/2",
+          "active_annunciators": [],
+          "description": "Base-N OPTN page 2/2 (2-col primary): 1:d, 2:h, 3:b, 4:o + 2-page scrollbar",
+          "path": "00-official-sources/lcd-references/modes-and-editors/69-basen-optn-p2.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3627,
+          "sha256": "7a85abc6ad8ed810ecbac290fa1d6a98cab43d3502deb3b007c1168fffeaebcd",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 70,
+          "id": "70_vector_optn_p1",
+          "token": "Vector OPTN p1/3",
+          "active_annunciators": [],
+          "description": "Vector OPTN page 1/3: 1:Define Vector, 2:Edit Vector, 3:VctA, 4:VctB, 5:VctC, 6:VctD + 3-page scrollbar",
+          "path": "00-official-sources/lcd-references/modes-and-editors/70-vector-optn-p1.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5700,
+          "sha256": "560593f096730e651d54d73c0e15cb57af39ef97043a43c790dd4d1b4d8f1f87",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 71,
+          "id": "71_vector_optn_p2",
+          "token": "Vector OPTN p2/3",
+          "active_annunciators": [],
+          "description": "Vector OPTN page 2/3: 1:VctAns, 2:Dot Product, 3:Angle, 4:Unit Vector + 3-page scrollbar",
+          "path": "00-official-sources/lcd-references/modes-and-editors/71-vector-optn-p2.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5083,
+          "sha256": "13c2ca01792d83066f221193df6b956b8431b2480381f86f4d361fb4dacf36c3",
+          "verified_dotmatrix_192x63_errors": 0
         }
       ]
     },
@@ -5325,9 +5440,9 @@
   },
   "summary": {
     "root_directory": "casio-fx580vnx-ui-spec/00-official-sources/lcd-references/",
-    "tier_a_pixel_exact_3x_count": 222,
+    "tier_a_pixel_exact_3x_count": 230,
     "tier_b_manual_web_count": 51,
-    "total_lcd_reference_files": 273,
+    "total_lcd_reference_files": 281,
     "related_zone_crop": "casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png",
     "coverage_inventory_doc": "docs/lcd-reference-inventory.md"
   }

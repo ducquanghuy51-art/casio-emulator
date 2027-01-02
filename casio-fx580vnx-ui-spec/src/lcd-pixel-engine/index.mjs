@@ -32,16 +32,30 @@ export {
 } from "./framebuffer.mjs";
 
 export { renderMainMenu, resolveMenuCode } from "./screen-menu.mjs";
+export { renderListMenu, drawListScrollbar } from "./screen-list.mjs";
+export {
+  renderDialogScreen,
+  renderErrorScreen,
+  renderResetConfirm,
+  renderResetDone,
+  renderContrastScreen,
+  renderRecallTable,
+  renderModeIdle,
+} from "./screen-dialog.mjs";
 
 import { LcdFramebuffer } from "./framebuffer.mjs";
 import { renderMainMenu } from "./screen-menu.mjs";
+import { renderListMenu } from "./screen-list.mjs";
+import { renderDialogScreen, renderModeIdle } from "./screen-dialog.mjs";
 
 /**
  * Renders a DisplayFrame into an LcdFramebuffer instance.
- * M-LCD-1 supports:
- *   - MainMenu (12 modes, 2 pages, exact 0-pixel-diff)
- *   - Annunciator-only / Idle frame (for Gate L1 & initial idle verification)
- * Subsequent milestones (M-LCD-2..M-LCD-4) plug in ListMenu, DialogScreen, NormalInput, GridEditor, EquationEditor.
+ * Supported screen archetypes (M-LCD-1 + M-LCD-2):
+ *   - MainMenu (12 modes, 2 pages, 0-pixel-diff)
+ *   - ListMenu / SetupMenu (SETUP 1..4 pages, OPTN, Mode Entry, CONST/CONV, inline prompts)
+ *   - ErrorScreen / ErrorOverlay (all 10 official fx-580VN X errors)
+ *   - DialogScreen (ResetConfirm, ResetDone, Contrast, RecallTable)
+ *   - ModeIdle (Calculate/Complex/Base-N/Matrix/Verify idle states)
  */
 export function renderDisplayFrameToFramebuffer(fb, frame, atlas) {
   if (!frame) {
@@ -49,17 +63,34 @@ export function renderDisplayFrameToFramebuffer(fb, frame, atlas) {
     return fb;
   }
 
-  if (frame.screen === "MainMenu") {
-    renderMainMenu(fb, frame, atlas);
-    return fb;
-  }
+  switch (frame.screen) {
+    case "MainMenu":
+      renderMainMenu(fb, frame, atlas);
+      return fb;
 
-  // Baseline idle / annunciator frame
-  fb.clear();
-  if (Array.isArray(frame.indicators)) {
-    fb.setAnnunciators(frame.indicators);
+    case "ListMenu":
+    case "SetupMenu":
+      renderListMenu(fb, frame, atlas);
+      return fb;
+
+    case "ErrorScreen":
+    case "ErrorOverlay":
+    case "DialogScreen":
+    case "ResetConfirm":
+    case "ResetDone":
+    case "Contrast":
+    case "RecallTable":
+      renderDialogScreen(fb, frame, atlas);
+      return fb;
+
+    case "ModeIdle":
+      renderModeIdle(fb, frame, atlas);
+      return fb;
+
+    default:
+      renderModeIdle(fb, frame, atlas);
+      return fb;
   }
-  return fb;
 }
 
 /**
