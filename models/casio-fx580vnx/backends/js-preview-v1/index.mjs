@@ -2,108 +2,76 @@
  * Plugin: casio-fx580vnx/backend/js-preview-v1
  *
  * Fallback for hosts that block WebAssembly: plain JavaScript, no eval, no Function, no WASM.
- * Calculate mode only, in LineI/LineO, where every key types one symbol and nothing depends on the
- * 2D templates. A key or a calculation outside that shows `Not Supported`; it is never skipped, so a
+ * Calculate mode only, in LineI, where every key types one symbol and nothing depends on the 2D
+ * templates. A key or a calculation outside that shows `Not Supported`; it is never skipped, so a
  * result on the screen always belongs to the keys that were pressed.
  * `packages/composer/test/js-preview-vs-wasm.test.mjs` compares it with the Rust engine.
+ *
+ * keys.mjs: what keys type, SETUP · calculator.mjs: reads a line · values.mjs, functions.mjs,
+ * decimal.mjs: numbers · format.mjs: results as text.
  */
 
 import { CONTRACT_VERSION } from "../../../../packages/contracts/src/index.mjs";
-import { CalcError, NotSupported, ZERO, evaluate, resultForms } from "./calculator.mjs";
+import { NotSupported, evaluate } from "./calculator.mjs";
+import { CalcError, ZERO, add, plainText, stored, sub } from "./decimal.mjs";
+import {
+  decimalText, engineeringPower, otherFraction, resultForms, resultText, scrollSteps, shiftedText,
+} from "./format.mjs";
+import {
+  CONTINUES_ANS, DIFFERENT_IN_MATHI, INITIAL_SETUP, LINE_INPUT, SETUP_PAGES, TEMPLATES, TYPED, VARIABLES,
+  VARIABLE_OF_KEY,
+} from "./keys.mjs";
+import { plain } from "./values.mjs";
 
 export const PLUGIN_ID = "casio-fx580vnx/backend/js-preview-v1";
 export const MODEL_ID = "casio-fx580vnx";
 export const CONTRACT = CONTRACT_VERSION;
 export const NOT_SUPPORTED = "Not Supported";
 
-/** SETUP → Input/Output → LineI/LineO, which another engine needs to replay keys typed here. */
-const LINE_INPUT = ["KEY_SHIFT", "KEY_MENU", "KEY_1", "KEY_3"];
-
-/** What each key types, in the spelling of the Rust engine. A key that is not here is refused. */
-const TYPED = {
-  main: {
-    ...Object.fromEntries(Array.from("0123456789", (digit) => [`KEY_${digit}`, digit])),
-    KEY_DOT: ".",
-    KEY_PLUS: "+",
-    KEY_MINUS: "-",
-    KEY_MUL: "×",
-    KEY_DIV: "÷",
-    KEY_LPAREN: "(",
-    KEY_RPAREN: ")",
-    KEY_NEG: "−",
-    KEY_FRAC: "⌟",
-    KEY_SQRT: "√(",
-    KEY_SQR: "²",
-    KEY_POW: "^(",
-    KEY_INV: "⁻¹",
-    KEY_LN: "ln(",
-    KEY_SIN: "sin(",
-    KEY_COS: "cos(",
-    KEY_TAN: "tan(",
-    KEY_EXP: "ᴇ",
-    KEY_ANS: "Ans",
-  },
-  shift: {
-    KEY_SQRT: "∛(",
-    KEY_SQR: "³",
-    KEY_LOG_BASE: "⏨^(",
-    KEY_LN: "e^(",
-    KEY_NEG: "log(",
-    KEY_INV: "!",
-    KEY_SIN: "asin(",
-    KEY_COS: "acos(",
-    KEY_TAN: "atan(",
-    KEY_LPAREN: "Abs(",
-    KEY_MUL: "𝑷",
-    KEY_DIV: "𝑪",
-    KEY_EXP: "π",
-    KEY_ANS: "%",
-  },
-  alpha: { KEY_EXP: "e" },
-};
-
-/** After a result these go on from `Ans`; anything else starts a new line. */
-const CONTINUES_ANS = new Set(["+", "-", "×", "÷", "²", "³", "⁻¹", "^(", "⌟"]);
-
 const MENU_ORDER = "123456789ABC";
+const MENU_COLUMNS = 4;
 const MENU_KEYS = { KEY_NEG: "A", KEY_DMS: "B", KEY_INV: "C" };
-const MENU_STEPS = { KEY_RIGHT: 1, KEY_LEFT: 11, KEY_DOWN: 4, KEY_UP: 8 };
+/** Former calculations that ▲ goes back through. */
+const CALCULATIONS_KEPT = 50;
+/** The Rust plugin keeps this many keys; the ones before them are lost. */
+const FOREIGN_KEYS_KEPT = 512;
+const WIDE_LINE = 16;
 
-/** The SETUP lists this engine can use, and what their items do. */
-const LISTS = {
-  setup: {
-    screen: "SetupMenu",
-    rows: ["1:Input/Output", "2:Angle Unit", "3:Number Format", "4:Engineer Symbol"],
-    choose: { KEY_1: { list: "format" }, KEY_2: { list: "angle" } },
-  },
-  format: {
-    screen: "SetupSubMenu",
-    rows: ["1:MathI/MathO", "2:MathI/DecimalO", "3:LineI/LineO", "4:LineI/DecimalO"],
-    choose: { KEY_3: {} },
-  },
-  angle: {
-    screen: "SetupSubMenu",
-    rows: ["1:Degree", "2:Radian", "3:Gradian"],
-    choose: { KEY_1: { unit: "DEG" }, KEY_2: { unit: "RAD" }, KEY_3: { unit: "GRA" } },
-  },
-};
-
+/** Replaced, never changed in place: a refused key goes back to the state before it. */
 const initialState = () => ({
-  /** "line", "menu", "list" or "error" */
+  /** "line", "menu", "setup", "recall" or "error" */
   screen: "line",
-  list: null,
+  layer: "main",
   error: null,
+  /** Where ◀ and ▶ put the caret after an error, when it is known. */
+  errorAt: undefined,
+  menuIndex: 0,
+  /** Open list of SETUP: its page, the item chosen on it, and the option that asks for a digit. */
+  page: 0,
+  item: null,
+  asking: null,
+  setup: INITIAL_SETUP,
   /** What each key typed, and the caret between two of them. */
   line: [],
   caret: 0,
-  /** Forms of the result on the screen, or null while a line is being typed. */
-  forms: null,
-  form: 0,
-  ans: ZERO,
-  unit: "DEG",
-  layer: "main",
-  menuIndex: 0,
-  history: [],
+  /** What is shown under the line, or null while it is being typed. */
+  result: null,
+  sto: false,
+  /** Decimals of Ans, PreAns and the variables. Null: this engine cannot be sure of the value. */
+  memory: Object.fromEntries(["Ans", "PreAns", ...VARIABLES].map((name) => [name, ZERO])),
+  /** Former calculations `{ line, display, value }`, and the one on the screen. */
+  calculations: [],
+  calculationIndex: null,
+  /** The manual says older ones are erased (p. 45), the Rust engine still shows them. */
+  olderInDoubt: false,
+  /** Every key so far, for another engine to replay. */
+  keys: LINE_INPUT,
+  /** While the keys of another engine are replayed: they were typed in MathI. */
+  mathInput: false,
+  /** The line has keys that do something else in MathI, and was typed there. */
+  foreignLine: false,
+  /** Such a line was calculated: the other engine may show an error instead, until AC. */
+  inDoubt: false,
 });
 
 /** Keeps two typed parts apart that would read as something else. */
@@ -115,192 +83,456 @@ function lineText(line) {
   for (const typed of line) {
     const afterNumber = /[\d.]$/.test(text);
     if (typed === "ᴇ") text += afterNumber ? "E" : typed;
-    else if ((typed === "e" && afterNumber) || (typed === "(" && /\.\d*$/.test(text))) text += INVISIBLE_TIMES + typed;
+    else if (["e", "E"].includes(typed) && afterNumber) text += INVISIBLE_TIMES + typed;
+    else if (typed === "(" && /\.\d*$/.test(text)) text += INVISIBLE_TIMES + typed;
     else text += typed;
   }
   return text;
 }
 
-/** Value of a displayed result, to compare two engines: `-4/3`, `0.(3)`, `1.5×10^12`. */
-function displayedValue(text) {
-  const plain = String(text).replace(/\((\d+)\)$/, (_, period) => period.repeat(Math.ceil(16 / period.length)));
-  const match = plain.match(/^(-?[\d.]+)(?:\/(\d+)|×10\^(-?\d+))?$/);
-  return match ? (Number(match[1]) / Number(match[2] ?? 1)) * 10 ** Number(match[3] ?? 0) : NaN;
+/** Brackets open at the end of a line, from the first one of a template on. */
+function openTemplate(line) {
+  const open = [];
+  for (const typed of line) {
+    if (typed === ")") open.pop();
+    else if (typed.endsWith("(")) open.push(TEMPLATES.has(typed));
+  }
+  const first = open.indexOf(true);
+  return first < 0 ? 0 : open.length - first;
 }
 
-function showsTheSame(frame, other) {
-  if (frame.screen !== "NormalInput" || other.screen !== "NormalInput") return false;
-  if (Boolean(other.showingResult) !== frame.showingResult) return false;
-  if (!frame.showingResult) return other.inputLine === frame.inputLine;
-  const [a, b] = [displayedValue(frame.display), displayedValue(other.display)];
-  return Math.abs(a - b) <= 1e-9 * Math.abs(b);
+/** Splits `3+5→A` into the expression and the variable it is stored in. */
+function splitTarget(line) {
+  const arrow = line.lastIndexOf("→");
+  const target = arrow >= 0 && arrow === line.length - 2 && VARIABLES.includes(line.at(-1)) ? line.at(-1) : null;
+  return [target ? line.slice(0, arrow) : line, target];
 }
 
 export function createBackend() {
   let state = initialState();
+  let replaying = false;
   let disposed = false;
 
   const assertAlive = () => {
     if (disposed) throw new Error(`${PLUGIN_ID} has been disposed`);
   };
 
-  function frame() {
-    const indicators = [`IND_${state.unit}`];
-    if (state.layer === "shift") indicators.push("IND_SHIFT");
-    if (state.layer === "alpha") indicators.push("IND_ALPHA");
-    const common = { mode: "Calculate", modeCode: "1", ioFormat: "LineI/LineO", indicators, error: null };
+  const set = (changes) => {
+    state = { ...state, ...changes };
+    return true;
+  };
+  const remember = (values) => set({ memory: { ...state.memory, ...values } });
 
-    if (state.screen === "menu") {
-      return {
-        ...common,
-        screen: "MainMenu",
-        inputLine: "",
-        selectedIndex: state.menuIndex,
-        view: { kind: "menu", selected: MENU_ORDER[state.menuIndex] },
-        display: null,
-        outputLines: [],
-      };
-    }
-    if (state.screen === "list") {
-      const { screen, rows } = LISTS[state.list];
-      return {
-        ...common,
-        screen,
-        inputLine: "SETUP",
-        display: null,
-        outputLines: rows,
-        view: { kind: "list", rows: rows.map((row) => [row]), columns: 1, page: 0, pages: 1 },
-      };
-    }
+  function indicators(scroll) {
+    const { kind } = state.setup.number;
+    return Object.entries({
+      IND_SHIFT: state.layer === "shift",
+      IND_ALPHA: state.layer === "alpha",
+      IND_MEM: state.memory.M?.m !== 0n,
+      IND_STO: state.sto,
+      [`IND_${state.setup.unit}`]: true,
+      IND_FIX: kind === "Fix",
+      IND_SCI: kind === "Sci",
+      IND_SCROLL_V: scroll.up || scroll.down,
+      IND_SCROLL_H: scroll.left || scroll.right,
+    }).filter(([, on]) => on).map(([name]) => name);
+  }
 
-    const inputLine = lineText(state.line);
-    if (state.screen === "error") {
-      return {
-        ...common,
-        screen: "ErrorScreen",
-        inputLine,
-        errorCode: state.error,
-        error: { code: state.error, actions: ["[AC]:Cancel", ...(state.refusedOn ? [] : ["[◀][▶]:Goto"])] },
-        display: state.error,
-        outputLines: [],
-      };
-    }
-    const display = state.forms?.[state.form] ?? "0";
+  function screenOf(content) {
+    const scroll = { up: false, down: false, left: false, right: false, ...content.scroll };
     return {
-      ...common,
-      screen: "NormalInput",
-      inputLine,
-      cursorIndex: Array.from(lineText(state.line.slice(0, state.caret))).length,
+      mode: "Calculate",
+      modeCode: "1",
+      ioFormat: `LineI/${state.setup.output}`,
+      cursorIndex: 0,
       overwrite: false,
-      showingResult: state.forms !== null,
-      display,
-      outputLines: state.forms ? [display] : [],
+      showingResult: state.result !== null,
+      resultScroll: 0,
+      display: null,
+      outputLines: [],
+      error: null,
       baseNRadix: null,
+      ...content,
+      scroll,
+      indicators: indicators(scroll),
     };
   }
 
-  function clearLine() {
-    Object.assign(state, { screen: "line", list: null, error: null, line: [], caret: 0, forms: null, form: 0 });
+  function setupFrame() {
+    const { page, item, asking } = state;
+    const list = item === null ? null : SETUP_PAGES[page][item];
+    const labels = list ? list.items.map(({ label }) => label) : SETUP_PAGES[page].map(({ title }) => title);
+    const rows = labels.map((label, i) => [`${i + 1}:${label}`]);
+    if (list?.question) rows.unshift([list.question]);
+    const pages = list ? 1 : SETUP_PAGES.length;
+    const prompt = asking === null ? undefined : list.items[asking].prompt;
+    return screenOf({
+      screen: list ? "SetupSubMenu" : "SetupMenu",
+      inputLine: list ? list.title : `SETUP (${page + 1}/${pages})`,
+      outputLines: [...rows.flat(), ...(prompt ? [prompt] : [])],
+      scroll: list ? {} : { up: page > 0, down: page + 1 < pages },
+      view: {
+        kind: "list", rows, columns: 1, page: list ? 0 : page, pages, small: false, canGoBack: list !== null,
+        ...(prompt && { prompt }),
+      },
+    });
   }
 
-  function showError(code) {
-    state.error = code;
-    state.screen = "error";
+  function recallFrame() {
+    const values = VARIABLES.map((name) => [name, plainText(state.memory[name])]);
+    const lines = [values.slice(0, 3), values.slice(3, 6), values.slice(6)];
+    return screenOf({
+      screen: "RecallScreen",
+      inputLine: "RECALL",
+      outputLines: lines.map((line) => line.map((pair) => pair.join("=")).join("  ")),
+      view: { kind: "recall", vars: Object.fromEntries(values) },
+    });
   }
 
-  function execute(approximate) {
+  function frame() {
+    if (state.screen === "menu") {
+      const selectedIndex = state.menuIndex;
+      const view = { kind: "menu", selected: MENU_ORDER[selectedIndex] };
+      return screenOf({ screen: "MainMenu", inputLine: "MENU", selectedIndex, view });
+    }
+    if (state.screen === "setup") return setupFrame();
+    if (state.screen === "recall") return recallFrame();
+
+    const inputLine = lineText(state.line) + (state.result?.suffix ?? "");
+    const cursorIndex = Array.from(lineText(state.line.slice(0, state.caret))).length;
+    if (state.screen === "error") {
+      return screenOf({
+        screen: "ErrorScreen",
+        inputLine,
+        cursorIndex,
+        errorCode: state.error,
+        error: { code: state.error, actions: ["[AC]:Cancel", ...(state.refusedOn ? [] : ["[◀][▶]:Goto"])] },
+        display: state.error,
+      });
+    }
+    const { result, calculations, calculationIndex } = state;
+    const wide = Array.from(inputLine).length > WIDE_LINE;
+    return screenOf({
+      screen: "NormalInput",
+      inputLine,
+      cursorIndex,
+      resultScroll: result?.scroll ?? 0,
+      display: result?.display ?? "0",
+      outputLines: result ? [result.display] : [],
+      scroll: {
+        up: calculations.length > 0 && calculationIndex !== 0,
+        down: calculationIndex !== null && calculationIndex + 1 < calculations.length,
+        left: wide && cursorIndex > 0,
+        right: wide,
+      },
+    });
+  }
+
+  const clearLine = () => set({
+    screen: "line", error: null, line: [], caret: 0, result: null, foreignLine: false, inDoubt: false,
+  });
+
+  const eraseCalculations = () => set({
+    calculations: [], calculationIndex: null, olderInDoubt: state.olderInDoubt || state.calculations.length > 0,
+  });
+
+  function show(line, value, display, { suffix = "", fresh = false } = {}) {
+    const forms = resultForms(value, state.setup);
+    const form = Math.max(0, forms.indexOf(display));
+    const result = { display, forms, form, value, mixed: state.setup.mixed, power: null, suffix, scroll: 0, fresh };
+    return set({ screen: "line", line, caret: Math.min(state.caret, line.length), result });
+  }
+
+  /**
+   * Carries out a calculation of the line, and shows an error on it. False when this engine cannot
+   * do it the same as the calculator.
+   */
+  function attempt(calculate) {
     try {
-      if (state.line.length === 0) throw new CalcError("Syntax ERROR");
-      const value = evaluate(state.line, state.ans, state.unit);
-      const forms = resultForms(value);
-      Object.assign(state, { ans: value, forms, form: approximate ? forms.length - 1 : 0 });
+      calculate();
     } catch (error) {
       if (error instanceof NotSupported) return false;
       if (!(error instanceof CalcError)) throw error;
-      state.forms = null;
-      showError(error.message);
+      set({ screen: "error", error: error.message, errorAt: error.at, result: null });
     }
-    return true;
+    if (!state.foreignLine || !state.mathInput) return true;
+    // The same keys may have given something else there, or an error
+    const target = splitTarget(state.line)[1];
+    remember({ Ans: null, PreAns: null, ...(target && { [target]: null }) });
+    eraseCalculations();
+    return set({ inDoubt: true });
   }
 
-  function type(text) {
-    if (state.forms) {
-      state.line = CONTINUES_ANS.has(text) ? ["Ans"] : [];
-      state.caret = state.line.length;
-      state.forms = null;
-    }
-    state.line.splice(state.caret, 0, text);
-    state.caret += 1;
+  /** Value of an expression, which becomes `Ans`. */
+  function answer(expression) {
+    const value = evaluate(expression, state.memory, state.setup);
+    remember({ Ans: value.dec, PreAns: state.memory.Ans });
+    return value;
   }
+
+  function keepCalculation() {
+    const { line, result } = state;
+    const calculation = { line, display: result.display, value: result.value };
+    set({ calculations: [...state.calculations, calculation].slice(-CALCULATIONS_KEPT), calculationIndex: null });
+  }
+
+  function execute(approximate) {
+    return attempt(() => {
+      const [expression, target] = splitTarget(state.line);
+      const value = answer(expression);
+      const display = approximate ? decimalText(value.dec, state.setup) : resultText(value, state.setup);
+      show(state.line, value, display, { fresh: true });
+      keepCalculation();
+      if (target) remember({ [target]: state.memory.Ans });
+    });
+  }
+
+  /** `STO` and a variable: a shown result is stored as is, a line becomes `3+5→A` and is calculated. */
+  function storeIn(name) {
+    const { line, result, memory } = state;
+    if (result || line.length === 0) {
+      // RECALL shows a variable: that one is stored, not Ans
+      const shown = line.length === 1 && VARIABLES.includes(line[0]) ? line[0] : "Ans";
+      if (!memory[shown]) return false;
+      return remember({ [name]: memory[shown] });
+    }
+    const stored = [...splitTarget(line)[0], "→", name];
+    set({ line: stored, caret: stored.length });
+    return execute(false);
+  }
+
+  function addToMemory(suffix) {
+    return attempt(() => {
+      const value = answer(splitTarget(state.line)[0]);
+      const { M, Ans } = state.memory;
+      if (!M) throw new NotSupported();
+      remember({ M: stored((suffix === "M+" ? add : sub)(M, Ans)) });
+      show(state.line, value, resultText(value, state.setup), { suffix });
+      keepCalculation();
+      if (state.foreignLine && state.mathInput) remember({ M: null });
+    });
+  }
+
+  /** The manual shows the variables as Norm 1 does (p. 50), the Rust engine all 15 digits. */
+  function openRecall() {
+    const setup = { ...state.setup, number: INITIAL_SETUP.number };
+    const values = VARIABLES.map((name) => state.memory[name]);
+    return values.every((dec) => dec && plainText(dec) === decimalText(dec, setup)) && set({ screen: "recall" });
+  }
+
+  function recall(name) {
+    const value = plain(state.memory[name]);
+    set({ line: [name], caret: 1, foreignLine: false });
+    show(state.line, value, resultText(value, state.setup));
+    // The manual has RECALL change Ans (p. 47), the Rust engine does not
+    return remember({ Ans: null, PreAns: null });
+  }
+
+  function showCalculation(index) {
+    const { line, value, display } = state.calculations[index];
+    const foreignLine = state.mathInput && line.some((typed) => DIFFERENT_IN_MATHI.has(typed));
+    set({ calculationIndex: index, caret: line.length, foreignLine });
+    return show(line, value, display);
+  }
+
+  function formerCalculation(key) {
+    const { calculations, calculationIndex: index, olderInDoubt, foreignLine } = state;
+    if (foreignLine) return false; // ▲ and ▼ move inside a template
+    if (key === "KEY_UP") {
+      if (calculations.length === 0 || index === 0) {
+        if (olderInDoubt) return false;
+        return index === 0 ? showCalculation(0) : true;
+      }
+      return showCalculation((index ?? calculations.length) - 1);
+    }
+    if (index === null) return true;
+    if (index + 1 < calculations.length) return showCalculation(index + 1);
+    clearLine();
+    return set({ calculationIndex: null });
+  }
+
+  function type(text, continuesAns) {
+    if (state.result) {
+      clearLine();
+      set({ calculationIndex: null });
+      if (continuesAns) set({ line: ["Ans"], caret: 1 });
+    }
+    const { line, caret } = state;
+    return set({
+      line: [...line.slice(0, caret), text, ...line.slice(caret)],
+      caret: caret + 1,
+      foreignLine: state.foreignLine || (state.mathInput && DIFFERENT_IN_MATHI.has(text)),
+    });
+  }
+
+  /** Goes back from a result to its line. False when its templates are not here to go back to. */
+  const edit = () => (state.foreignLine && !state.mathInput ? false : set({ result: null }));
+
+  /** At the end of the line ▶ would leave a template in MathI: `log₂8` must not go on as `log(28`. */
+  const atOpenTemplate = () => state.caret === state.line.length && openTemplate(state.line) > 0;
 
   function moveCaret(key) {
-    if (state.forms) {
-      state.forms = null;
-      state.caret = key === "KEY_LEFT" ? state.line.length : 0;
-    } else {
-      state.caret = Math.min(state.line.length, Math.max(0, state.caret + (key === "KEY_LEFT" ? -1 : 1)));
+    const { result, line, caret } = state;
+    const right = key === "KEY_RIGHT";
+    if (!result) {
+      if (right && atOpenTemplate()) return false;
+      return set({ caret: right ? Math.min(caret + 1, line.length) : Math.max(caret - 1, 0) });
     }
+    const steps = scrollSteps(result.display);
+    if (steps === 0) return edit() && set({ caret: right ? 0 : line.length });
+    const scroll = Math.min(Math.max(result.scroll + (right ? 1 : -1), 0), steps);
+    return set({ result: { ...result, scroll } });
   }
 
-  function pressInMenu(key) {
-    if (key in MENU_STEPS) {
-      state.menuIndex = (state.menuIndex + MENU_STEPS[key]) % 12;
-      return true;
+  function jump(key) {
+    if (!edit()) return false;
+    set({ caret: key === "KEY_RIGHT" ? state.line.length : 0 });
+    return !atOpenTemplate();
+  }
+
+  function deleteBack() {
+    if (!edit()) return false;
+    const { line, caret } = state;
+    return caret === 0 || set({ line: [...line.slice(0, caret - 1), ...line.slice(caret)], caret: caret - 1 });
+  }
+
+  /** Writes the shown result another way. Without one the key does nothing. */
+  function rewrite(change) {
+    const { result } = state;
+    return !result || set({ result: { ...result, ...change(result) } });
+  }
+
+  const nextForm = ({ forms, form }) => {
+    if (forms.length < 2) return {};
+    const next = (form + 1) % forms.length;
+    return { form: next, display: forms[next], power: null };
+  };
+
+  const otherMixedForm = ({ value, mixed }) => {
+    const display = otherFraction(value, !mixed);
+    return display === null ? {} : { display, mixed: !mixed, power: null };
+  };
+
+  /** ENG: the power of ten goes down by 3; the first time it only becomes a multiple of 3. */
+  const shiftPower = (step) => ({ value: { dec }, power }) => {
+    if (dec.m === 0n) return {};
+    const natural = engineeringPower(dec);
+    const next = power === null ? natural + Math.max(step, 0) : power + step;
+    return Math.abs(next) > 99 ? {} : { power: next, display: shiftedText(dec, next, state.setup) };
+  };
+
+  function pressInMenu(key, layer) {
+    const index = state.menuIndex;
+    if (layer === "main") {
+      if (key === "KEY_RIGHT") return set({ menuIndex: (index + 1) % MENU_ORDER.length });
+      if (key === "KEY_LEFT") return set({ menuIndex: (index + MENU_ORDER.length - 1) % MENU_ORDER.length });
     }
+    if (key === "KEY_DOWN") return set({ menuIndex: index + MENU_COLUMNS < MENU_ORDER.length ? index + MENU_COLUMNS : index });
+    if (key === "KEY_UP") return set({ menuIndex: index >= MENU_COLUMNS ? index - MENU_COLUMNS : index });
     const digit = key.match(/^KEY_([1-9])$/)?.[1];
-    const mode = key === "KEY_EQ" ? MENU_ORDER[state.menuIndex] : digit ?? MENU_KEYS[key];
-    if (mode !== "1") return false;
-    clearLine();
-    return true;
+    const mode = key === "KEY_EQ" ? MENU_ORDER[index] : digit ?? MENU_KEYS[key];
+    return mode === "1" && startCalculate();
   }
 
-  function pressInList(key) {
-    const item = LISTS[state.list].choose[key];
-    if (!item) return false;
-    if (item.unit) state.unit = item.unit;
-    state.list = item.list ?? null;
-    state.screen = item.list ? "list" : "line";
-    return true;
+  /** MENU 1 */
+  function startCalculate() {
+    clearLine();
+    return set({ calculations: [], calculationIndex: null, olderInDoubt: false, sto: false });
   }
+
+  function pressInSetup(key) {
+    const { page, item, asking } = state;
+    const digit = Number(key.match(/^KEY_(\d)$/)?.[1] ?? NaN);
+    if (key === "KEY_LEFT") return set(asking === null ? { item: null } : { asking: null });
+    if (item === null) {
+      const turn = { KEY_DOWN: 1, KEY_UP: SETUP_PAGES.length - 1 }[key];
+      if (turn) return set({ page: (page + turn) % SETUP_PAGES.length });
+      const chosen = SETUP_PAGES[page][digit - 1];
+      return !chosen || (Boolean(chosen.items) && set({ item: digit - 1 }));
+    }
+    const { items } = SETUP_PAGES[page][item];
+    if (asking !== null) {
+      const { label, from, to } = items[asking];
+      return !(digit >= from && digit <= to) || change({ number: { kind: label, digits: digit } });
+    }
+    const option = items[digit - 1];
+    if (!option) return true;
+    if (option.prompt) return set({ asking: digit - 1 });
+    if (option.set.output) {
+      const mathInput = Boolean(option.math);
+      if (mathInput && !replaying) return false;
+      if (mathInput !== state.mathInput || option.set.output !== state.setup.output) eraseCalculations();
+      set({ mathInput });
+    }
+    return change(option.set);
+  }
+
+  const change = (setting) => set({ setup: { ...state.setup, ...setting }, screen: "line" });
 
   /** Carries out one key. False when this engine has nothing to do the same as the calculator. */
   function press(key, layer) {
-    if (key === "KEY_ON" || key === "KEY_AC") {
+    if (key === "KEY_ON") {
       clearLine();
-      return true;
+      set({ sto: false });
+      return eraseCalculations();
     }
+    if (key === "KEY_AC" && layer === "alpha") return false; // the Rust engine ignores it
+    if (key === "KEY_AC" && layer === "shift") return startCalculate(); // OFF
     if (key === "KEY_MENU") {
       if (layer === "alpha") return false;
-      if (layer === "shift") Object.assign(state, { screen: "list", list: "setup" });
-      else Object.assign(state, { screen: "menu", list: null, menuIndex: 0 });
-      return true;
+      const open = layer === "shift" ? { screen: "setup", page: 0, item: null, asking: null } : { screen: "menu", menuIndex: 0 };
+      return set({ ...open, error: null, sto: false });
     }
-    if (state.screen === "menu") return pressInMenu(key);
-    if (state.screen === "list") return pressInList(key);
+    if (key === "KEY_AC" && state.screen !== "line") {
+      return state.screen === "error" ? clearLine() : set({ screen: "line" });
+    }
+    if (state.screen === "error") {
+      if (layer !== "main" || (key !== "KEY_LEFT" && key !== "KEY_RIGHT")) return true;
+      return set({ screen: "line", error: null, caret: state.errorAt ?? state.caret });
+    }
+    if (state.screen === "menu") return pressInMenu(key, layer);
+    if (state.screen === "setup") return pressInSetup(key);
+    if (state.screen === "recall") return !(key in VARIABLE_OF_KEY) || recall(VARIABLE_OF_KEY[key]);
 
+    if (state.sto) {
+      set({ sto: false });
+      if (key in VARIABLE_OF_KEY) return storeIn(VARIABLE_OF_KEY[key]);
+    }
     const typed = TYPED[layer][key];
-    if (typed) {
-      type(typed);
-      return true;
-    }
-    if (layer === "alpha") return false;
-    if (key === "KEY_EQ") return execute(layer === "shift");
-    if (layer === "shift") return false;
-    if (key === "KEY_LEFT" || key === "KEY_RIGHT") {
-      moveCaret(key);
-      return true;
-    }
-    if (key === "KEY_DEL") {
-      state.forms = null;
-      if (state.caret > 0) state.line.splice((state.caret -= 1), 1);
-      return true;
-    }
-    if (key === "KEY_SD") {
-      if (state.forms) state.form = (state.form + 1) % state.forms.length;
-      return state.forms !== null;
-    }
-    return false;
+    // The manual goes on with `Rnd(Ans` (p. 73), the Rust engine starts with an empty `Rnd(`
+    if (typed === "Rnd(" && state.result) return false;
+    if (typed) return type(typed, CONTINUES_ANS.has(typed) || (typed === "⌟" && layer === "main"));
+    return ACTIONS[layer][key]?.(key) ?? false;
   }
+
+  const clear = () => clearLine() && set({ calculationIndex: null, sto: false });
+  const ACTIONS = {
+    main: {
+      KEY_AC: clear,
+      KEY_DEL: deleteBack,
+      KEY_LEFT: moveCaret,
+      KEY_RIGHT: moveCaret,
+      KEY_UP: formerCalculation,
+      KEY_DOWN: formerCalculation,
+      KEY_EQ: () => execute(false),
+      KEY_STO: () => set({ sto: true }),
+      KEY_MPLUS: () => addToMemory("M+"),
+      KEY_SD: () => rewrite(nextForm),
+      KEY_ENG: () => rewrite(shiftPower(-3)),
+    },
+    shift: {
+      KEY_LEFT: jump,
+      KEY_RIGHT: jump,
+      KEY_UP: formerCalculation,
+      KEY_DOWN: formerCalculation,
+      KEY_EQ: () => execute(true),
+      KEY_STO: openRecall,
+      KEY_MPLUS: () => addToMemory("M-"),
+      KEY_SD: () => rewrite(otherMixedForm),
+      KEY_ENG: () => rewrite(shiftPower(3)),
+    },
+    alpha: {},
+  };
 
   /** Shows that the key has no effect here. The state before it stays for another engine to take. */
   function refuse(before) {
@@ -308,36 +540,62 @@ export function createBackend() {
   }
 
   function pressKey(key) {
-    if (state.screen === "error") {
-      if (key === "KEY_ON" || key === "KEY_AC") {
-        clearLine();
-        state.refusedOn = undefined;
-      } else if (state.refusedOn || (key !== "KEY_LEFT" && key !== "KEY_RIGHT")) {
-        // ▶ may be part of what is being typed: `log₂8` must not go on as `8`
-        return frame();
-      } else {
-        Object.assign(state, { screen: "line", error: null, caret: state.line.length });
-      }
-      state.history.push(key);
-      return frame();
+    const before = state;
+    if (state.refusedOn) {
+      // Not even ◀ and ▶ close the notice: they may be part of what is being typed
+      if (key !== "KEY_ON" && key !== "KEY_AC") return frame();
+      const { refusedOn, ...own } = state;
+      state = { ...own, screen: "line" };
+      // The other engine may still be on a list: one AC to leave it, one to clear the line
+      if (refusedOn.screen !== "line") set({ keys: [...state.keys, "KEY_AC"] });
     }
 
     const layer = { KEY_SHIFT: "shift", KEY_ALPHA: "alpha" }[key];
     if (layer) {
-      state.layer = state.layer === layer ? "main" : layer;
+      set({ layer: state.layer === layer ? "main" : layer });
       return frame();
     }
-
-    const before = { ...state, line: [...state.line], history: [...state.history] };
     const pressed = state.layer;
-    state.layer = "main";
+    set({ layer: "main" });
     if (!press(key, pressed)) {
-      refuse(before);
+      refuse({ ...before, layer: "main" });
       return frame();
     }
-    if (pressed !== "main") state.history.push(`KEY_${pressed.toUpperCase()}`);
-    state.history.push(key);
+    set({ keys: [...state.keys, ...(pressed === "main" ? [] : [`KEY_${pressed.toUpperCase()}`]), key] });
     return frame();
+  }
+
+  /**
+   * Another engine's state arrives as its keys. They count only when replaying them here needs no
+   * refused key and ends on the same line; then the results on the way were the same too, except for
+   * lines with templates, whose values `attempt` forgets.
+   */
+  function takeOver({ modeCode = "1", keyHistory: keys = [], lastFrame }) {
+    if (String(modeCode) !== "1" || keys.length >= FOREIGN_KEYS_KEPT) return false;
+    set({ keys: [], mathInput: true });
+    for (const key of keys) {
+      if (state.inDoubt && !["KEY_AC", "KEY_ON", "KEY_SD"].includes(key)) return false;
+      pressKey(key);
+      if (state.refusedOn) return false;
+    }
+    const { mathInput, result, foreignLine } = state;
+    if (state.screen !== "line" || state.sto || !state.memory.M || (foreignLine && !(result && lastFrame))) return false;
+    if (lastFrame) {
+      const own = frame();
+      const ending = mathInput ? ")".repeat(openTemplate(state.line)) : "";
+      const settings = (list) => (list ?? []).filter((name) => /DEG|RAD|GRA|FIX|SCI|MEM|STO/.test(name)).join();
+      if (lastFrame.screen !== own.screen || Boolean(lastFrame.showingResult) !== own.showingResult) return false;
+      if (lastFrame.inputLine !== own.inputLine + ending) return false;
+      if (!foreignLine && lastFrame.cursorIndex !== own.cursorIndex) return false;
+      if (settings(lastFrame.indicators) !== settings(own.indicators)) return false;
+    }
+    // Both calculated the line on the screen alike
+    if (foreignLine && result.fresh) remember({ Ans: result.value.dec });
+    if (mathInput) {
+      eraseCalculations();
+      set({ keys: [...state.keys, ...LINE_INPUT], mathInput: false });
+    }
+    return set({ inDoubt: false });
   }
 
   return {
@@ -351,8 +609,10 @@ export function createBackend() {
 
     setMode(nextModeCode) {
       assertAlive();
-      clearLine();
-      if (String(nextModeCode) !== "1") refuse({ ...state });
+      const { refusedOn, ...own } = state;
+      state = { ...own, layer: "main", keys: [...state.keys, "KEY_MENU", "KEY_1"] };
+      startCalculate();
+      if (String(nextModeCode) !== "1") refuse(state);
       return frame();
     },
 
@@ -363,20 +623,15 @@ export function createBackend() {
 
     exportState() {
       assertAlive();
-      const { refusedOn, ...own } = state;
       return {
         modelId: MODEL_ID,
         sourceBackend: PLUGIN_ID,
         modeCode: "1",
-        keyHistory: [...LINE_INPUT, ...state.history],
-        internal: structuredClone(refusedOn ?? own),
+        keyHistory: [...state.keys],
+        internal: structuredClone(state.refusedOn ?? state),
       };
     },
 
-    /**
-     * Another engine's state arrives as its keys. They count only when replaying them here needs no
-     * refused key and ends on the same screen; otherwise this engine starts empty and says so.
-     */
     importState(snapshot) {
       assertAlive();
       if (!snapshot || typeof snapshot !== "object") return;
@@ -385,15 +640,10 @@ export function createBackend() {
         state = structuredClone(snapshot.internal);
         return;
       }
-      const keys = Array.isArray(snapshot.keyHistory) ? snapshot.keyHistory : [];
-      let same = String(snapshot.modeCode ?? "1") === "1";
-      for (const key of keys) {
-        if (!same) break;
-        pressKey(key);
-        same = state.error !== NOT_SUPPORTED;
-      }
-      if (same && snapshot.lastFrame) same = showsTheSame(frame(), snapshot.lastFrame);
-      if (same) return;
+      replaying = true;
+      const taken = takeOver(snapshot);
+      replaying = false;
+      if (taken) return;
       state = initialState();
       refuse(state);
     },
