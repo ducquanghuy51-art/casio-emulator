@@ -15,8 +15,8 @@ use casio_core::json::{JsonValue, parse_json};
 use casio_core::modes::m01_calculate::eval_expression;
 use casio_core::state::MachineState;
 use casio_core::types::{
-    AngleUnit, ComplexFormat, DecimalMark, FractionResult, InputOutputFormat, MultiLineFont,
-    NumberFormat, StatusIndicatorId, TableMode, UiLanguage, VarSlot,
+    AngleUnit, ComplexFormat, DecimalMark, FractionResult, InputOutputFormat, NumberFormat,
+    StatusIndicatorId, TableMode, UiLanguage, VarSlot,
 };
 
 fn press_all(eng: &mut CalcEngine, keys: &[&str]) {
@@ -223,11 +223,13 @@ fn ui_contract_full_4_page_setup_submenus_via_physical_keys() {
     press_all(&mut eng, &["KEY_SHIFT", "KEY_MENU", "KEY_DOWN", "KEY_DOWN", "KEY_4", "KEY_1"]);
     assert!(eng.state.setup.digit_separator);
 
-    // Page 4: MultiLine Font -> 2:Small, Language -> 2:Vietnamese
+    // Page 4: Language -> 2:Vietnamese (`SETUP ▲ 1`, manual p. 16), Contrast is closed by AC
     press_all(&mut eng, &["KEY_SHIFT", "KEY_MENU", "KEY_UP", "KEY_1", "KEY_2"]);
-    assert_eq!(eng.state.setup.multiline_font, MultiLineFont::Small);
-    press_all(&mut eng, &["KEY_SHIFT", "KEY_MENU", "KEY_UP", "KEY_2", "KEY_2"]);
     assert_eq!(eng.state.setup.language, UiLanguage::Vietnamese);
+    press_all(&mut eng, &["KEY_SHIFT", "KEY_MENU", "KEY_UP", "KEY_2", "KEY_RIGHT"]);
+    assert_eq!(eng.screen, ScreenState::Contrast);
+    press_all(&mut eng, &["KEY_AC"]);
+    assert_eq!(eng.screen, ScreenState::NormalInput);
 }
 
 #[test]

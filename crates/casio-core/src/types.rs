@@ -380,6 +380,9 @@ pub enum VarSlot {
 }
 
 impl VarSlot {
+    pub const ALL: [Self; 9] = [
+        Self::A, Self::B, Self::C, Self::D, Self::E, Self::F, Self::X, Self::Y, Self::Z,
+    ];
     pub const COUNT: usize = 9;
 
     pub fn parse(s: &str) -> Option<Self> {
@@ -528,6 +531,52 @@ pub struct ScrollFlags {
     pub right: bool,
 }
 
+/// What the current screen contains, for shells that draw it instead of printing `output_lines`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ScreenView {
+    /// `MENU` grid with the highlighted mode (`1`–`C`).
+    Menu { selected: &'static str },
+    /// Menus, type lists and "Select 2~4" questions.
+    List(ListView),
+    /// `RESET` confirmation and result, `Contrast`.
+    Dialog {
+        name: &'static str,
+        step: &'static str,
+        target: &'static str,
+    },
+    /// Variable table of `RECALL`.
+    Recall { vars: Vec<(&'static str, String)> },
+    /// Expression entry. `prefix` is fixed text before it (`f(𝑥)=`), `mode_label` the name at the
+    /// bottom right while nothing has been typed.
+    Input {
+        prefix: &'static str,
+        mode_label: Vec<&'static str>,
+    },
+    /// Coefficients of simultaneous equations, one row per equation.
+    Simul {
+        cells: Vec<Vec<String>>,
+        row: usize,
+        col: usize,
+        typing: Option<String>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ListView {
+    /// Lines of cells; every cell is ready to draw (`3:MatA`).
+    pub rows: Vec<Vec<String>>,
+    /// Cells on a full line.
+    pub columns: usize,
+    /// Small 6×9 characters (`CONST`, `CONV` submenus).
+    pub small: bool,
+    pub page: usize,
+    pub pages: usize,
+    /// `LEFT` returns to the previous list.
+    pub can_go_back: bool,
+    /// Question on the last line (`Fix:Select 0~9`).
+    pub prompt: Option<&'static str>,
+}
+
 /// Pure headless display frame returned to any UI shell (CLI, Web/WASM, Flutter, Native).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VirtualDisplayFrame {
@@ -538,6 +587,8 @@ pub struct VirtualDisplayFrame {
     pub cursor_index: usize,
     pub error_code: Option<CasioErrorCode>,
     pub scroll: ScrollFlags,
+    /// `None` for screens that only have text so far.
+    pub view: Option<ScreenView>,
 }
 
 /// The 11 engineer symbols in `OPTN` › Engineer Symbol order, with their power of ten. The calculator

@@ -38,11 +38,22 @@
 - **Độ ưu tiên ước lượng:** `x̂`, `ŷ`, `x̂₁`, `x̂₂` thuộc **Mức 6** (ví dụ `10ŷ` tính `ŷ` tại `x = 10`).
 
 ## 4. Cây menu phụ `OPTN`
+Menu khác nhau giữa bảng dữ liệu và màn hình tính toán. Nhãn đầy đủ nằm trong `02-core-data/optn-menus.json`.
+
+**Khi đứng ở bảng dữ liệu** (PDF tr. 122):
 - `1: Select Type` — đổi kiểu thống kê/hồi quy (xóa dữ liệu bảng hiện tại).
-- `2: 1-Variable Calc` (hoặc `2-Variable Calc`) — hiển thị bảng tổng hợp: `x̄`, `Σx`, `Σx²`, `σ²x`, `σx`, `s²x`, `sx`, `n`, `min(x)`, `Q1`, `Med`, `Q3`, `max(x)` (với 2 biến có thêm các đại lượng của `y` và `Σxy`, `Σx²y`, `Σx³`, `Σx⁴`).
-- `3: Regression Calc` (chế độ 2 biến) — hiển thị `a`, `b`, `c` (nếu bậc hai) và `r` (trừ bậc hai).
-- `4: Data` — quay lại bảng soạn thảo dữ liệu.
-- Trang 2 (khi đứng ở màn hình tính toán sau `[AC]`): `1: Summation`, `2: Variable`, `3: Min/Max`, `4: Regression` (hoặc `Norm Dist`: `P(`, `Q(`, `R(`, `t` cho 1 biến).
+- `2: Editor` — `1: Insert Row` (chèn dòng phía trên con trỏ), `2: Delete All`.
+- `3: 1-Variable Calc` (hoặc `2-Variable Calc`).
+- `4: Statistics Calc` (1 biến) hoặc `4: Regression Calc` (2 biến, `Statistics Calc` sang trang 2). `Statistics Calc` mở màn hình tính toán, giống `[AC]`.
+
+**Khi đứng ở màn hình tính toán** (sau `[AC]`, dữ liệu vẫn giữ):
+- Trang 1: `1: Select Type`, `2: 1-Variable Calc`, `3: Data`; với 2 biến: `2: 2-Variable Calc`, `3: Regression Calc`, `4: Data`.
+- Trang 2: `1: Summation`, `2: Variable`, `3: Min/Max`, `4: Regression` (hoặc `4: Norm Dist`: `P(`, `Q(`, `R(`, `▸t` cho 1 biến).
+
+**Kết quả:**
+- `1-Variable Calc` — `x̄`, `Σx`, `Σx²`, `σ²x`, `σx`, `s²x`, `sx`, `n`, `min(x)`, `Q1`, `Med`, `Q3`, `max(x)`. `2-Variable Calc` có thêm các đại lượng của `y` và `Σxy`, `Σx²y`, `Σx³`, `Σx⁴`.
+- `Regression Calc` — `a`, `b`, `c` (nếu bậc hai) và `r` (trừ bậc hai).
+- `Data` — quay lại bảng soạn thảo dữ liệu.
 
 ## 5. Tương tác bộ nhớ & biến
 - Các đại lượng thống kê có thể gọi vào biểu thức ở màn hình tính toán `Statistics` và gán vào biến `A–F, x, y, z, M` bằng `[STO]`.
@@ -65,7 +76,7 @@ Preconditions:
 - Input/Output: MathI/MathO
 - Extra SETUP: Statistics (Freq) = Off
 ```
-- **Chuỗi phím:** `[MENU]` `[6]` `[1] (1-Variable)` `[4]` `[=]` `[5]` `[=]` `[6]` `[=]` `[7]` `[=]` `[7]` `[=]` `[8]` `[=]` `[9]` `[=]` `[9]` `[=]` `[1]` `[0]` `[=]` `[OPTN]` `[2] (1-Variable Calc)`
+- **Chuỗi phím:** `[MENU]` `[6]` `[1] (1-Variable)` `[4]` `[=]` `[5]` `[=]` `[6]` `[=]` `[7]` `[=]` `[7]` `[=]` `[8]` `[=]` `[9]` `[=]` `[9]` `[=]` `[1]` `[0]` `[=]` `[OPTN]` `[3] (1-Variable Calc)`
 - **Màn hình trung gian:** Bảng `x` 9 dòng → màn hình kết quả 1 biến (nhấn `[▼]` cuộn xem trang 2–3).
 - **Kết quả:** `x̄ ≈ 7.222222222`, `n = 9`, `min(x) = 4`, **`Q1 = 5.5`**, **`Med = 7`**, **`Q3 = 9`**, `max(x) = 10`.
 
@@ -77,6 +88,6 @@ Preconditions:
 - Input/Output: MathI/MathO
 - Extra SETUP: Statistics (Freq) = Off
 ```
-- **Chuỗi phím:** `[MENU]` `[6]` `[2] (y=a+bx)` → nhập cột `x = [1, 2, 3, 4]`, cột `y = [3, 5, 7, 9]` → `[OPTN]` `[3] (Regression Calc)`.
+- **Chuỗi phím:** `[MENU]` `[6]` `[2] (y=a+bx)` → nhập cột `x = [1, 2, 3, 4]`, cột `y = [3, 5, 7, 9]` → `[OPTN]` `[4] (Regression Calc)`.
 - **Màn hình trung gian:** Bảng `x | y` 4 dòng.
 - **Kết quả:** `a = 1`, `b = 2`, `r = 1`. Nhấn `[AC]` rồi tính `10ŷ` → `21`.

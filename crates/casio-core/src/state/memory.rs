@@ -5,6 +5,7 @@
 //! Distribution list, Table functions `f(x)`/`g(x)`, calculation history, and Base-N state.
 
 use crate::kernel::dec24::Dec24;
+use crate::modes::m06_statistics::StatType;
 use crate::types::{BaseNRadix, MatSlot, VarSlot, VctSlot};
 
 /// Stack-only scalar value stored in Casio fx-580VN X memory (`Ans`, `PreAns`, `M`, `A–F`, `x–z`).
@@ -86,13 +87,6 @@ pub struct VectorData {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct StatRow {
-    pub x: String,
-    pub y: Option<String>,
-    pub freq: String,
-}
-
-#[derive(Debug, Clone, PartialEq)]
 pub struct HistoryEntry {
     pub expression: String,
     pub result_display: String,
@@ -108,7 +102,10 @@ pub struct MemoryStore {
     pub mat_ans: Option<MatrixData>,
     pub vectors: [Option<VectorData>; VctSlot::COUNT],
     pub vct_ans: Option<VectorData>,
-    pub stat_rows: Vec<StatRow>,
+    /// Chosen in `Select Type`; `None` until then.
+    pub stat_type: Option<StatType>,
+    /// Statistics editor rows `(x, y, freq)`.
+    pub stat_rows: Vec<(String, String, String)>,
     pub dist_list: Vec<String>,
     pub table_fx: Option<String>,
     pub table_gx: Option<String>,
@@ -135,6 +132,7 @@ impl MemoryStore {
             mat_ans: None,
             vectors: std::array::from_fn(|_| None),
             vct_ans: None,
+            stat_type: None,
             stat_rows: Vec::new(),
             dist_list: Vec::new(),
             table_fx: None,
@@ -187,6 +185,7 @@ impl MemoryStore {
     }
 
     pub fn clear_statistics(&mut self) {
+        self.stat_type = None;
         self.stat_rows.clear();
     }
 

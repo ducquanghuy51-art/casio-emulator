@@ -90,6 +90,20 @@ impl MachineState {
         self.mode = next;
     }
 
+    /// Natural (2D) input. Base-N, Matrix, Vector, Statistics and Distribution always use one line,
+    /// whatever `SETUP` says: the official screens of these modes never show `IND_MATH`.
+    pub fn is_math_input(&self) -> bool {
+        let one_line = matches!(
+            self.mode,
+            CalcMode::BaseN
+                | CalcMode::Matrix
+                | CalcMode::Vector
+                | CalcMode::Statistics
+                | CalcMode::Distribution
+        );
+        !one_line && self.setup.input_output.is_math_input()
+    }
+
     /// Computes active LCD status indicators from current machine state.
     pub fn active_indicators(&self) -> Vec<StatusIndicatorId> {
         let mut inds = Vec::with_capacity(10);
@@ -105,17 +119,19 @@ impl MachineState {
         if self.sto_active {
             inds.push(StatusIndicatorId::Sto);
         }
-        match self.setup.angle_unit {
-            crate::types::AngleUnit::Degree => inds.push(StatusIndicatorId::Deg),
-            crate::types::AngleUnit::Radian => inds.push(StatusIndicatorId::Rad),
-            crate::types::AngleUnit::Gradian => inds.push(StatusIndicatorId::Gra),
+        if self.mode != CalcMode::BaseN {
+            inds.push(match self.setup.angle_unit {
+                crate::types::AngleUnit::Degree => StatusIndicatorId::Deg,
+                crate::types::AngleUnit::Radian => StatusIndicatorId::Rad,
+                crate::types::AngleUnit::Gradian => StatusIndicatorId::Gra,
+            });
         }
         match self.setup.number_format {
             crate::types::NumberFormat::Fix(_) => inds.push(StatusIndicatorId::Fix),
             crate::types::NumberFormat::Sci(_) => inds.push(StatusIndicatorId::Sci),
             crate::types::NumberFormat::Norm1 | crate::types::NumberFormat::Norm2 => {}
         }
-        if self.setup.input_output.is_math_input() {
+        if self.is_math_input() {
             inds.push(StatusIndicatorId::Math);
         }
         if self.setup.engineer_symbol {

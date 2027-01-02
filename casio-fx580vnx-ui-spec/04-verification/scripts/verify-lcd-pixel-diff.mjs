@@ -357,11 +357,11 @@ const GATE_L3B_ERRORS_OPTN_DIALOGS = [
   }],
   ["shift-keys/31-shift-conv-energy.png", {
     screen: "ListMenu", font: "compact", canGoBack: true,
-    rows: [{ left: "1:kgf·m▶J", right: "2:J▶kgf·m" }, { left: "3:J▶cal", right: "4:cal▶J" }],
+    rows: [{ left: "1:kgf·m▸J", right: "2:J▸kgf·m" }, { left: "3:J▸cal", right: "4:cal▸J" }],
   }],
   ["shift-keys/32-shift-conv-power.png", {
     screen: "ListMenu", font: "compact", canGoBack: true,
-    rows: [{ left: "1:hp▶kW", right: "2:kW▶hp" }],
+    rows: [{ left: "1:hp▸kW", right: "2:kW▸hp" }],
   }],
 
   // OPTN menus across Calculate, Complex, Base-N, Matrix, Vector, Statistics + prompts/idles

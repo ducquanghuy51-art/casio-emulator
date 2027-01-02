@@ -7,60 +7,37 @@ use crate::modes::m06_statistics::StatType;
 use crate::modes::m07_distribution::DistType;
 use crate::modes::m10_inequality::IneqOp;
 use crate::modes::m12_ratio::RatioType;
+use crate::ssot::{MenuSpec, SetupItem};
 use crate::types::{CasioErrorCode, MatSlot, VarSlot, VctSlot};
-
-/// Sub-menu kinds opened from `SHIFT + MENU` (`SETUP`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SetupSubKind {
-    InputOutput,
-    AngleUnit,
-    NumberFormat,
-    NumberFormatFix,
-    NumberFormatSci,
-    NumberFormatNorm,
-    EngineerSymbol,
-    FractionResult,
-    ComplexFormat,
-    StatFreq,
-    EqnComplexRoots,
-    TableMode,
-    RecurringDec,
-    DecimalMark,
-    DigitSeparator,
-    MultiLineFont,
-    Language,
-}
-
-/// Sub-menu kinds opened from `OPTN` in `Calculate` mode (`1: Hyperbolic`, `2: Angle Unit`, `3: Engineer Symbol`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CalcOptnSubKind {
-    Hyperbolic,
-    AngleUnit,
-    EngineerSymbol,
-}
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScreenState {
     /// Standard expression input & evaluation screen (`Calculate`, `Complex`, `Base-N`, `Matrix` calc, `Vector` calc, `Verify`).
     NormalInput,
-    /// `KEY_MENU` 12-mode grid (`1..9`, `A..C`).
-    MainMenu,
+    /// `KEY_MENU` 12-mode grid (`1..9`, `A..C`); `selected` indexes `ssot::MODES`.
+    MainMenu { selected: usize },
     /// `SHIFT + MENU` 4-page `SETUP` menu.
     SetupMenu { page: u8 },
-    /// `SHIFT + MENU` sub-menu selecting a concrete option.
-    SetupSubMenu { kind: SetupSubKind },
+    /// Options of one setting; `asking` is the option that still needs a digit (`Fix:Select 0~9`).
+    SetupSubMenu {
+        item: &'static SetupItem,
+        asking: Option<usize>,
+    },
+    /// `SETUP` › Contrast.
+    Contrast,
     /// `SHIFT + 9` `RESET` menu (`1: Setup`, `2: Memory`, `3: Init All`).
     ResetMenu { pending_confirm: Option<u8> },
-    /// Context-sensitive `OPTN` menu returning to `return_to` screen if cancelled.
-    OptnMenu { page: u8, return_to: Box<ScreenState> },
-    /// `Calculate` mode `OPTN` sub-menu (`Hyperbolic`, `Angle Unit`, `Engineer Symbol`).
-    CalcOptnSub {
-        kind: CalcOptnSubKind,
+    /// "Reset!" after confirming; only `AC` leaves it.
+    ResetDone { choice: u8 },
+    /// `OPTN` menu or submenu; `AC` goes back to `return_to`.
+    OptnMenu {
+        menu: &'static MenuSpec,
+        page: u8,
         return_to: Box<ScreenState>,
     },
-    /// `SHIFT + 7` (`CONST`) scientific constants menu (4 categories, 47 CODATA 2014 constants).
+    /// `SHIFT + 7` (`CONST`) scientific constants menu (6 categories, 47 CODATA 2014 constants).
     ConstMenu { category: Option<u8>, page: u8 },
-    /// `SHIFT + 8` (`CONV`) metric conversions menu (4 categories, 40 NIST SP 811 pairs).
+    /// `SHIFT + 8` (`CONV`) metric conversions menu (9 categories, 40 NIST SP 811 pairs).
     ConvMenu { category: Option<u8>, page: u8 },
     /// `SHIFT + STO` (`RCL`) variable memory recall overview screen.
     RecallScreen,
@@ -208,12 +185,13 @@ impl ScreenState {
     pub const fn screen_name(&self) -> &'static str {
         match self {
             Self::NormalInput => "NormalInput",
-            Self::MainMenu => "MainMenu",
+            Self::MainMenu { .. } => "MainMenu",
             Self::SetupMenu { .. } => "SetupMenu",
             Self::SetupSubMenu { .. } => "SetupSubMenu",
+            Self::Contrast => "Contrast",
             Self::ResetMenu { .. } => "ResetMenu",
+            Self::ResetDone { .. } => "ResetDone",
             Self::OptnMenu { .. } => "OptnMenu",
-            Self::CalcOptnSub { .. } => "CalcOptnSub",
             Self::ConstMenu { .. } => "ConstMenu",
             Self::ConvMenu { .. } => "ConvMenu",
             Self::RecallScreen => "RecallScreen",

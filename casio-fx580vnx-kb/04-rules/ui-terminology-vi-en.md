@@ -41,7 +41,7 @@ Mọi nhãn màn hình song ngữ dưới đây được phân loại rõ trạn
 | `Recurring Dec` | `Thập phân tuần hoàn` | `VERIFIED_OFFICIAL` | `On` / `Off` |
 | `Decimal Mark` | `Dấu thập phân` | `VERIFIED_OFFICIAL` | `Dot` (`Dấu chấm`), `Comma` (`Dấu phẩy`) |
 | `Digit Separator` | `Tách chữ số` | `NEEDS_HARDWARE_CHECK` | Kiểm tra nhãn VI trên LCD: `Tách chữ số` vs `Phân tách chữ số` |
-| `MultiLine Font` | `Phông nhiều dòng` | `NEEDS_HARDWARE_CHECK` | `Normal Font` (`Cỡ thường`), `Small Font` (`Cỡ nhỏ`) |
+| `MultiLine Font` | `Phông nhiều dòng` | `NEEDS_HARDWARE_CHECK` | `Normal Font` (`Cỡ thường`), `Small Font` (`Cỡ nhỏ`). Sách hướng dẫn không có mục này, nên `SETUP` chưa hiện nó |
 | `Language` | `Ngôn ngữ` | `VERIFIED_OFFICIAL` | `English`, `Tiếng Việt` |
 | `Contrast` | `Độ tương phản` | `VERIFIED_OFFICIAL` | `Light` (`Nhạt`) ↔ `Dark` (`Đậm`) |
 

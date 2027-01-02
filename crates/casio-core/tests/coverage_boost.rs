@@ -1067,8 +1067,8 @@ fn boost_total_above_90_percent() {
         &["KEY_SHIFT", "KEY_MENU", "KEY_DOWN", "KEY_DOWN", "KEY_2", "KEY_1"][..], // Recurring On
         &["KEY_SHIFT", "KEY_MENU", "KEY_DOWN", "KEY_DOWN", "KEY_3", "KEY_2"][..], // Decimal Mark Comma
         &["KEY_SHIFT", "KEY_MENU", "KEY_DOWN", "KEY_DOWN", "KEY_4", "KEY_1"][..], // Digit Sep On
-        &["KEY_SHIFT", "KEY_MENU", "KEY_DOWN", "KEY_DOWN", "KEY_DOWN", "KEY_1", "KEY_2"][..], // Small Font
-        &["KEY_SHIFT", "KEY_MENU", "KEY_DOWN", "KEY_DOWN", "KEY_DOWN", "KEY_2", "KEY_2"][..], // Vietnamese
+        &["KEY_SHIFT", "KEY_MENU", "KEY_DOWN", "KEY_DOWN", "KEY_DOWN", "KEY_1", "KEY_2"][..], // Vietnamese
+        &["KEY_SHIFT", "KEY_MENU", "KEY_DOWN", "KEY_DOWN", "KEY_DOWN", "KEY_2", "KEY_AC"][..], // Contrast
     ] {
         for &k in seq {
             eng.press_key(k).unwrap();

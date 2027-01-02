@@ -1,13 +1,13 @@
 {
   "model": "Casio fx-580VN X",
   "schema_version": "1.0.0",
-  "generated_at": "2027-01-02T07:05:22.016018+00:00",
+  "generated_at": "2027-01-02T07:36:35.673756+00:00",
   "extractor": "04-verification/scripts/extract-lcd-assets.py",
   "counts": {
     "annunciators": 17,
     "menu_tiles": 12,
-    "font_primary_11x13_glyphs": 129,
-    "font_compact_6x9_glyphs": 64,
+    "font_primary_11x13_glyphs": 137,
+    "font_compact_6x9_glyphs": 104,
     "font_mini_6x7_glyphs": 21
   },
   "files": {
@@ -23,13 +23,13 @@
     },
     "font_primary_11x13": {
       "path": "02-extracted-blueprint/lcd-assets/font-primary-11x13.json",
-      "size_bytes": 13478,
-      "sha256": "d7509ca6168d5019dfcd17a0f4c06b09f8a5d70dc8f712862203bfb00cd2c5d2"
+      "size_bytes": 14308,
+      "sha256": "82b6fb06df4701cb1aec864e1654d58b3b3da2f85b35e736c270f149daf060f1"
     },
     "font_compact_6x9": {
       "path": "02-extracted-blueprint/lcd-assets/font-compact-6x9.json",
-      "size_bytes": 5890,
-      "sha256": "28bcd29cea7f5072ccc65579e0a443b9975dfda6251be4e64034c1028852965c"
+      "size_bytes": 9457,
+      "sha256": "6db1afdd65400601770122150517c5e606764585e3b3959eb2fbd2758c0b29e3"
     },
     "font_mini_6x7": {
       "path": "02-extracted-blueprint/lcd-assets/font-mini-6x7.json",

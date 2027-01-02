@@ -186,20 +186,24 @@ fn controller_shift_9_reset_menu_all_three_options_and_cancel() {
 
     // 2. SHIFT+9 -> 1 (Setup Data) -> '=': resets angle_unit to Degree, keeps variable A = 99
     run_keys(&mut eng, &["KEY_SHIFT", "KEY_9", "KEY_1", "KEY_EQ"]);
+    assert_eq!(eng.screen, ScreenState::ResetDone { choice: 1 });
+    run_keys(&mut eng, &["KEY_7"]);
+    assert_eq!(eng.screen, ScreenState::ResetDone { choice: 1 }, "only AC leaves the Reset! screen");
+    run_keys(&mut eng, &["KEY_AC"]);
     assert_eq!(eng.screen, ScreenState::NormalInput);
     assert_eq!(eng.state.setup.angle_unit, AngleUnit::Degree);
     assert_eq!(eng.state.memory.get_var(VarSlot::A).re_string(), "99");
 
     // 3. Set Radian again, then SHIFT+9 -> 2 (Memory) -> '=': clears A to 0, keeps Radian
     eng.state.setup.angle_unit = AngleUnit::Radian;
-    run_keys(&mut eng, &["KEY_SHIFT", "KEY_9", "KEY_2", "KEY_EQ"]);
+    run_keys(&mut eng, &["KEY_SHIFT", "KEY_9", "KEY_2", "KEY_EQ", "KEY_AC"]);
     assert_eq!(eng.state.setup.angle_unit, AngleUnit::Radian);
     assert_eq!(eng.state.memory.get_var(VarSlot::A).re_string(), "0");
 
     // 4. Store A = 77 again, keep Radian, then SHIFT+9 -> 3 (Initialize All) -> '=': resets BOTH
     run_keys(&mut eng, &["KEY_7", "KEY_7", "KEY_EQ", "KEY_STO", "KEY_NEG"]);
     assert_eq!(eng.state.memory.get_var(VarSlot::A).re_string(), "77");
-    run_keys(&mut eng, &["KEY_SHIFT", "KEY_9", "KEY_3", "KEY_EQ"]);
+    run_keys(&mut eng, &["KEY_SHIFT", "KEY_9", "KEY_3", "KEY_EQ", "KEY_AC"]);
     assert_eq!(eng.state.setup.angle_unit, AngleUnit::Degree);
     assert_eq!(eng.state.memory.get_var(VarSlot::A).re_string(), "0");
 }

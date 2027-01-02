@@ -5,6 +5,7 @@
  * Pure zero-DOM deterministic rasterizers writing onto the 192x63 1-bit LcdFramebuffer.
  */
 
+import { paintInput } from "./screen-calc.mjs";
 import { drawListScrollbar as drawScrollbar } from "./screen-list.mjs";
 
 // Exact proportional 7-row Table column header bitmaps from 19-table-output-3col-grid.png (y=1..7)
@@ -319,13 +320,8 @@ export function renderBaseNScreen(fb, frame, atlas) {
   const baseTag = frame?.baseTag || "[Dec]";
   fb.drawText(0, 0, baseTag, font, { transparentZero: true });
 
-  const input = String(frame?.inputLine ?? "");
-  if (input) {
-    fb.drawText(0, 14, input, font, { transparentZero: true });
-  }
-  if (frame?.cursorVisible) {
-    fb.fillRect(Array.from(input).length * font.cellWidth, 14, 3, 13, 1);
-  }
+  paintInput(fb, { ...frame, math2d: null, cursorVisible: frame?.cursorVisible ?? frame?.showingResult === false }, atlas, 14);
+  if (frame?.showingResult === false) return;
 
   if (Array.isArray(frame?.binRows)) {
     // Exact 32-bit binary 2-row layout from 81-basen-result-bin-32bit.png:

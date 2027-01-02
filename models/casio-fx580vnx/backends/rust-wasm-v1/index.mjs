@@ -24,6 +24,8 @@ function byteOffsetToCharIndex(text, byteOffset) {
   return index;
 }
 
+const MENU_ORDER = "123456789ABC";
+
 function normalizeFrame(raw) {
   const frame = raw?.frame ?? raw ?? {};
   const normalized = {
@@ -41,8 +43,11 @@ function normalizeFrame(raw) {
     indicators: Array.isArray(frame.indicators) ? frame.indicators : ["IND_MATH", "IND_DEG"],
     scroll: frame.scroll || undefined,
     error: frame.error ?? null,
-    selectedIndex: Number.isInteger(frame.selectedIndex) ? frame.selectedIndex : undefined,
+    // LCDs that do not read `view` highlight this mode of MENU
+    selectedIndex: frame.view?.kind === "menu" ? MENU_ORDER.indexOf(frame.view.selected) : undefined,
     baseNRadix: frame.baseNRadix ?? null,
+    ioFormat: frame.ioFormat,
+    view: frame.view ?? null,
   };
   const check = validateDisplayFrame(normalized);
   if (!check.ok) {

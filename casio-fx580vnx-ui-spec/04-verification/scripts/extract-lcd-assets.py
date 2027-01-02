@@ -221,6 +221,11 @@ PRIMARY_FONT_SOURCES = [
     ("modes-and-editors/22-optn-engineer-symbol.png", 132, 32, "9:𝐓"),
     ("modes-and-editors/22-optn-engineer-symbol.png", 0, 48, "A:𝐏"),
     ("modes-and-editors/22-optn-engineer-symbol.png", 66, 48, "B:𝐄"),
+    # PLAN-006 T2.2: the other two OPTN sub-menus of Calculate ("⁻¹" is one cell wide)
+    ("modes-and-editors/20-optn-angle-unit.png", 0, 0, "1:°"),
+    ("modes-and-editors/20-optn-angle-unit.png", 99, 0, "2:ʳ"),
+    ("modes-and-editors/20-optn-angle-unit.png", 0, 16, "3:ᵍ"),
+    ("modes-and-editors/21-optn-hyperbolic-func.png", 99, 16, ["4", ":", "s", "i", "n", "h", "⁻¹"]),
 ]
 
 # Glyphs that only appear in the official manual (00-official-sources/manuals/fx-580VNX_VI.pdf), whose
@@ -237,6 +242,69 @@ MANUAL_GLYPHS = {
         ".........#.", ".........#.", ".........#.", ".........#.", ".........#.", "..########.",
         "...........",
     ]),
+    "x̄": ("p.126, menu Variable", [
+        "..#########", "...........", "...........", "..####..###", "...##....#.", "....##..#..",
+        "....####...", ".....###...", ".....####..", "....#..##..", "...#....##.", "..###..####",
+        "...........",
+    ]),
+    "ȳ": ("p.136, menu Variable", [
+        "..#########", "...........", "...........", "..####..###", "...##....#.", "...###...#.",
+        "....##..#..", "....###.#..", ".....###...", ".....###...", "......#....", "..##.##....",
+        "...###.....",
+    ]),
+    "x̂": ("p.137, menu Regression", [
+        ".....##....", "....####...", "...##..##..", "...........", "..####..###", "...##....#.",
+        "....##..#..", ".....###...", ".....###...", "....#..##..", "...#....##.", "..###..####",
+        "...........",
+    ]),
+    "ŷ": ("p.137, menu Regression", [
+        ".....##....", "....####...", "...##..##..", "...........", "..####..###", "...##....#.",
+        "....##...#.", "....##..#..", ".....##.#..", ".....###...", "......#....", "..##.##....",
+        "...###.....",
+    ]),
+    "Σ": ("p.125, menu Summation", [
+        ".##########", "..###....##", "...###....#", "....###....", ".....###...", "......###..",
+        "......##...", ".....##....", "....##.....", "...##.....#", "..##.....##", ".##########",
+        ".##########",
+    ]),
+}
+MANUAL_GLYPHS_COMPACT = {
+    "i": ("p.87, in▸cm", [
+        "..#...", "......", ".##...", "..#...", "..#...", "..#...", "..#...", "..#...", ".###..",
+    ]),
+    "n": ("p.87, in▸cm", [
+        "......", "......", "#.##..", "##..#.", "#...#.", "#...#.", "#...#.", "#...#.", "#...#.",
+    ]),
+    "o": ("p.88, oz▸g", [
+        "......", "......", ".###..", "#...#.", "#...#.", "#...#.", "#...#.", "#...#.", ".###..",
+    ]),
+    "(": ("p.88, gal(US)▸L", [
+        "...#..", "..#...", ".#....", ".#....", ".#....", ".#....", ".#....", "..#...", "...#..",
+    ]),
+    ")": ("p.88, gal(US)▸L", [
+        ".#....", "..#...", "...#..", "...#..", "...#..", "...#..", "...#..", "..#...", ".#....",
+    ]),
+    "/": ("p.88, km/h▸m/s", [
+        "......", "...#..", "...#..", "..#...", "..#...", ".#....", ".#....", "#.....", "#.....",
+    ]),
+    "°": ("p.90, °F▸°C", [
+        ".##...", "#..#..", "#..#..", "#..#..", ".##...", "......", "......", "......", "......",
+    ]),
+    "H": ("p.89, mmHg▸Pa", [
+        "#...#.", "#...#.", "#...#.", "#...#.", "#####.", "#...#.", "#...#.", "#...#.", "#...#.",
+    ]),
+    "L": ("p.88, gal(US)▸L", [
+        "#.....", "#.....", "#.....", "#.....", "#.....", "#.....", "#.....", "#.....", "#####.",
+    ]),
+    "P": ("p.89, atm▸Pa", [
+        "####..", "#...#.", "#...#.", "#...#.", "####..", "#.....", "#.....", "#.....", "#.....",
+    ]),
+    "S": ("p.88, gal(US)▸L", [
+        ".###..", "#...#.", "#...#.", "#.....", ".###..", "....#.", "#...#.", "#...#.", ".###..",
+    ]),
+    "U": ("p.88, gal(US)▸L", [
+        "#...#.", "#...#.", "#...#.", "#...#.", "#...#.", "#...#.", "#...#.", "#...#.", ".###..",
+    ]),
 }
 
 # Compact 6x9 fixed-pitch font sources (x = x_start + col * 6, y = y0, w = 6, h = 9)
@@ -252,12 +320,12 @@ COMPACT_FONT_SOURCES = [
     ("shift-keys/14-shift-recall-vars.png", 97, 36, "𝑥=0"),
     ("shift-keys/14-shift-recall-vars.png", 1,  48, "𝑦=0"),
     ("shift-keys/14-shift-recall-vars.png", 97, 48, "𝑧=0"),
-    ("shift-keys/31-shift-conv-energy.png", 1, 0,  "1:kgf·m▶J"),
-    ("shift-keys/31-shift-conv-energy.png", 1, 10, "3:J▶cal"),
-    ("shift-keys/31-shift-conv-energy.png", 97, 0, "2:J▶kgf·m"),
-    ("shift-keys/31-shift-conv-energy.png", 97, 10, "4:cal▶J"),
-    ("shift-keys/32-shift-conv-power.png",  1, 0,  "1:hp▶kW"),
-    ("shift-keys/32-shift-conv-power.png",  97, 0, "2:kW▶hp"),
+    ("shift-keys/31-shift-conv-energy.png", 1, 0,  "1:kgf·m▸J"),
+    ("shift-keys/31-shift-conv-energy.png", 1, 10, "3:J▸cal"),
+    ("shift-keys/31-shift-conv-energy.png", 97, 0, "2:J▸kgf·m"),
+    ("shift-keys/31-shift-conv-energy.png", 97, 10, "4:cal▸J"),
+    ("shift-keys/32-shift-conv-power.png",  1, 0,  "1:hp▸kW"),
+    ("shift-keys/32-shift-conv-power.png",  97, 0, "2:kW▸hp"),
     ("shift-keys/33-shift-const-universal.png", 2, 0, "1:h"),
     ("shift-keys/33-shift-const-universal.png", 2, 20, "7:G"),
     ("shift-keys/33-shift-const-universal.png", 122, 10, "6:Z"),
@@ -290,6 +358,48 @@ COMPACT_FONT_SOURCES = [
     ("modes-and-editors/61-ineq-deg4-gt-editor-empty.png", 1, 0, "ax⁴+bx³+cx²+dx+e>0"),
     ("modes-and-editors/24-eqn-simul2-grid-init.png", 113, 14, "y"),
     ("modes-and-editors/31-eqn-simul3-grid-left.png", 175, 14, "z"),
+    # PLAN-006 T2.2: CONST menus. Subscripts are their own small glyphs: ₀₁₂₉₋, ₑₘₙₚ,
+    # small capitals ɴʙᴊᴋᴘᴀ, ᴄ for the small c, ᵤ for the small μ; 𝐹 is the slanted Faraday F.
+    ("shift-keys/33-shift-const-universal.png", 62, 0, "2:ħ"),
+    ("shift-keys/33-shift-const-universal.png", 122, 0, "3:c₀"),
+    ("shift-keys/33-shift-const-universal.png", 2, 10, "4:ε₀"),
+    ("shift-keys/33-shift-const-universal.png", 62, 10, "5:μ₀"),
+    ("shift-keys/33-shift-const-universal.png", 122, 10, "6:Z₀"),
+    ("shift-keys/33-shift-const-universal.png", 62, 20, "8:lᴘ"),
+    ("shift-keys/33-shift-const-universal.png", 122, 20, "9:tᴘ"),
+    ("shift-keys/34-shift-const-electromagnetic.png", 2, 0, "1:μɴ"),
+    ("shift-keys/34-shift-const-electromagnetic.png", 62, 0, "2:μʙ"),
+    ("shift-keys/34-shift-const-electromagnetic.png", 2, 10, "4:Φ₀"),
+    ("shift-keys/34-shift-const-electromagnetic.png", 62, 10, "5:G₀"),
+    ("shift-keys/34-shift-const-electromagnetic.png", 122, 10, "6:Kᴊ"),
+    ("shift-keys/34-shift-const-electromagnetic.png", 2, 20, "7:Rᴋ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 2, 0, "1:mₚ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 62, 0, "2:mₙ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 122, 0, "3:mₑ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 2, 10, "4:mᵤ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 62, 10, "5:a₀"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 122, 10, "6:α"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 2, 20, "7:rₑ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 62, 20, "8:λᴄ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 122, 20, "9:γₚ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 2, 30, "A:λᴄₚ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 62, 30, "B:λᴄₙ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 122, 30, "C:R∞"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 2, 40, "D:μₚ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 62, 40, "E:μₑ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 122, 40, "F:μₙ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 2, 50, "M:μᵤ"),
+    ("shift-keys/35-shift-const-atomic-nuclear.png", 62, 50, "𝑥:mτ"),
+    ("shift-keys/36-shift-const-physico-chem.png", 62, 0, "2:𝐹"),
+    ("shift-keys/36-shift-const-physico-chem.png", 122, 0, "3:Nᴀ"),
+    ("shift-keys/36-shift-const-physico-chem.png", 62, 10, "5:Vₘ"),
+    ("shift-keys/36-shift-const-physico-chem.png", 2, 20, "7:c₁"),
+    ("shift-keys/36-shift-const-physico-chem.png", 62, 20, "8:c₂"),
+    ("shift-keys/36-shift-const-physico-chem.png", 122, 20, "9:σ"),
+    ("shift-keys/37-shift-const-adopted-values.png", 2, 0, "1:g"),
+    ("shift-keys/37-shift-const-adopted-values.png", 122, 0, "3:Rᴋ₋₉₀"),
+    ("shift-keys/37-shift-const-adopted-values.png", 2, 10, "4:Kᴊ₋₉₀"),
+    ("shift-keys/38-shift-const-other.png", 2, 0, "1:t"),
 ]
 
 # Mini 6x7 fixed-pitch font sources for Matrix/Vector/Stat/Table spreadsheet cells
@@ -498,7 +608,7 @@ def extract_primary_font():
         "chars_per_row": 17,
         "list_row_pitch": 16,
         "count": len(glyphs),
-        "glyphs": dict(sorted(glyphs.items(), key=lambda kv: ord(kv[0]))),
+        "glyphs": dict(sorted(glyphs.items(), key=lambda kv: kv[0])),
     }
 
 
@@ -527,6 +637,9 @@ def extract_compact_font():
                 glyphs[ch] = {"width": 6, "height": 9, "bits_b64": packed}
                 sources_map[ch] = origin
 
+    for ch, (_, rows) in MANUAL_GLYPHS_COMPACT.items():
+        glyphs[ch] = {"width": 6, "height": 9, "bits_b64": pack_bits([[int(c == "#") for c in row] for row in rows])}
+
     if " " not in glyphs:
         glyphs[" "] = {"width": 6, "height": 9, "bits_b64": pack_bits([[0] * 6 for _ in range(9)])}
 
@@ -546,7 +659,7 @@ def extract_compact_font():
         "row_pitch_5row": 12,
         "row_pitch_6row": 10,
         "count": len(glyphs),
-        "glyphs": dict(sorted(glyphs.items(), key=lambda kv: ord(kv[0]))),
+        "glyphs": dict(sorted(glyphs.items(), key=lambda kv: kv[0])),
     }
 
 
@@ -593,7 +706,7 @@ def extract_mini_font():
         "chars_per_row": 32,
         "row_pitch": 10,
         "count": len(glyphs),
-        "glyphs": dict(sorted(glyphs.items(), key=lambda kv: ord(kv[0]))),
+        "glyphs": dict(sorted(glyphs.items(), key=lambda kv: kv[0])),
     }
 
 

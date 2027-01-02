@@ -350,6 +350,13 @@ export function createBackend() {
           "3:Number Format (Norm 1)",
           "4:Engineer Symbol (Off)",
         ],
+        view: {
+          kind: "list",
+          rows: [["1:Input/Output"], ["2:Angle Unit"], ["3:Number Format"], ["4:Engineer Symbol"]],
+          columns: 1,
+          page: 0,
+          pages: 1,
+        },
         indicators,
         display: null,
       };

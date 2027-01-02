@@ -5,12 +5,11 @@
 
 use crate::controller::editor::ExprEditor;
 use crate::controller::keymap::{
-    KeyAction, base_n_hex_digit, digit_key_value, menu_shortcut_to_mode, resolve_action,
+    KeyAction, base_n_hex_digit, digit_key_value, resolve_action,
     resolve_key_code, resolve_key_spec,
 };
-use crate::controller::menu_fsm::{
-    CalcOptnSubKind, ScreenState, SetupSubKind, initial_screen_for_mode,
-};
+use crate::controller::menu_fsm::{ScreenState, initial_screen_for_mode};
+use crate::controller::menus::{STAT_TYPES, list_of, reset_target};
 use crate::formatter::{format_real, sd_toggle_cycle};
 use crate::json::JsonValue;
 use crate::kernel::arithmetic_ext::{format_prime_factors, prime_factorize};
@@ -33,13 +32,12 @@ use crate::modes::m11_verify::eval_verify_expression;
 use crate::modes::m12_ratio::{RatioType, solve_ratio};
 use crate::parser::ast::{ExprArena, ExprId, ExprNode};
 use crate::parser::parser::{Statement, parse_program};
-use crate::ssot::{METRIC_CONVERSIONS, SCIENTIFIC_CONSTANTS};
+use crate::ssot::MODES;
 use crate::state::{MachineState, MatrixData, ResetKind, StoredScalar, VectorData};
 use crate::types::{
-    AngleUnit, BaseNRadix, CalcMode, CasioError, CasioErrorCode, ComplexFormat, DecimalMark,
-    ENGINEER_SYMBOLS, FractionResult, InputOutputFormat, MatSlot, MultiLineFont, NumberFormat,
-    ScrollFlags, StatusIndicatorId, TableMode, UiLanguage, VarSlot, VctSlot, VirtualDisplayFrame,
-    engineer_symbol_suffix,
+    BaseNRadix, CalcMode, CasioError, CasioErrorCode, DecimalMark, FractionResult,
+    InputOutputFormat, MatSlot, ScreenView, ScrollFlags, StatusIndicatorId, TableMode, VarSlot,
+    VctSlot, VirtualDisplayFrame, engineer_symbol_suffix,
 };
 
 #[derive(Debug, Clone)]
@@ -58,6 +56,8 @@ pub struct CalcEngine {
     mixed_toggle_showing_mixed: bool,
     eng_exp: Option<i32>,
     history_idx: Option<usize>,
+    /// Lists passed on the way to the current one; `LEFT` walks back through them.
+    pub(super) menu_stack: Vec<ScreenState>,
 }
 
 impl Default for CalcEngine {
@@ -83,6 +83,7 @@ impl CalcEngine {
             mixed_toggle_showing_mixed: false,
             eng_exp: None,
             history_idx: None,
+            menu_stack: Vec::new(),
         }
     }
 
@@ -101,6 +102,7 @@ impl CalcEngine {
         self.mixed_toggle_showing_mixed = false;
         self.eng_exp = None;
         self.history_idx = None;
+        self.menu_stack.clear();
     }
 
     pub fn apply_setup(&mut self, setup: &JsonValue) -> Result<(), CasioError> {
@@ -118,6 +120,7 @@ impl CalcEngine {
         self.last_real = None;
         self.eng_exp = None;
         self.history_idx = None;
+        self.menu_stack.clear();
     }
 
     /// Processes a physical keystroke by SSOT `key_id` (e.g. `"KEY_SHIFT"`, `"KEY_EQ"`).
@@ -140,6 +143,7 @@ impl CalcEngine {
                 return Ok(self.display_frame());
             }
             KeyAction::On => {
+                self.menu_stack.clear();
                 self.state.shift_active = false;
                 self.state.alpha_active = false;
                 self.state.sto_active = false;
@@ -152,6 +156,7 @@ impl CalcEngine {
                 return Ok(self.display_frame());
             }
             KeyAction::PowerOff => {
+                self.menu_stack.clear();
                 self.state.shift_active = false;
                 self.state.alpha_active = false;
                 self.state.sto_active = false;
@@ -175,32 +180,27 @@ impl CalcEngine {
         }
 
         // Global menu interrupts (`MENU`, `SHIFT+MENU`, `SHIFT+9`)
-        match action {
-            KeyAction::OpenMenu => {
-                self.state.sto_active = false;
-                self.last_error = None;
-                self.screen = ScreenState::MainMenu;
-                return Ok(self.display_frame());
-            }
-            KeyAction::OpenSetup => {
-                self.state.sto_active = false;
-                self.last_error = None;
-                self.screen = ScreenState::SetupMenu { page: 0 };
-                return Ok(self.display_frame());
-            }
-            KeyAction::OpenReset => {
-                self.state.sto_active = false;
-                self.last_error = None;
-                self.screen = ScreenState::ResetMenu {
-                    pending_confirm: None,
-                };
-                return Ok(self.display_frame());
-            }
-            _ => {}
+        let menu = match action {
+            KeyAction::OpenMenu => Some(ScreenState::MainMenu {
+                selected: MODES
+                    .iter()
+                    .position(|m| m.menu_code == self.state.mode.menu_code())
+                    .unwrap_or(0),
+            }),
+            KeyAction::OpenSetup => Some(ScreenState::SetupMenu { page: 0 }),
+            KeyAction::OpenReset => Some(ScreenState::ResetMenu {
+                pending_confirm: None,
+            }),
+            _ => None,
+        };
+        if let Some(menu) = menu {
+            self.state.sto_active = false;
+            self.last_error = None;
+            self.menu_stack.clear();
+            self.screen = menu;
+        } else {
+            self.dispatch(spec.key_id, action);
         }
-
-        // Route based on current FSM screen
-        self.dispatch_on_screen(spec.key_id, action);
         Ok(self.display_frame())
     }
 
@@ -286,145 +286,80 @@ impl CalcEngine {
                     ScrollFlags::default(),
                 )
             }
-            ScreenState::MainMenu => (
-                "MENU".to_string(),
+            ScreenState::MainMenu { .. } => {
+                let names: Vec<String> = MODES
+                    .iter()
+                    .map(|m| format!("{}:{}", m.menu_code, m.name_en))
+                    .collect();
+                let lines = names.chunks(4).map(|row| row.join("  ")).collect();
+                ("MENU".to_string(), lines, 0, None, ScrollFlags::default())
+            }
+            ScreenState::ResetMenu {
+                pending_confirm: Some(choice),
+            } => (
+                "Reset OK?".to_string(),
                 vec![
-                    "1:Calculate  2:Complex  3:Base-N  4:Matrix".to_string(),
-                    "5:Vector  6:Statistics  7:Distribution  8:Table".to_string(),
-                    "9:Equation/Func  A:Inequality  B:Verify  C:Ratio".to_string(),
+                    reset_target(*choice).to_string(),
+                    "[=]:Yes".to_string(),
+                    "[AC]:Cancel".to_string(),
                 ],
                 0,
                 None,
                 ScrollFlags::default(),
             ),
-            ScreenState::SetupMenu { page } => {
-                let lines = match page {
-                    0 => vec![
-                        "1:Input/Output".to_string(),
-                        "2:Angle Unit".to_string(),
-                        "3:Number Format".to_string(),
-                        "4:Engineer Symbol".to_string(),
-                    ],
-                    1 => vec![
-                        "1:Fraction Result".to_string(),
-                        "2:Complex".to_string(),
-                        "3:Statistics".to_string(),
-                        "4:Equation/Func".to_string(),
-                    ],
-                    2 => vec![
-                        "1:Table".to_string(),
-                        "2:Recurring Dec".to_string(),
-                        "3:Decimal Mark".to_string(),
-                        "4:Digit Separator".to_string(),
-                    ],
-                    _ => vec![
-                        "1:MultiLine Font".to_string(),
-                        "2:Language".to_string(),
-                    ],
+            ScreenState::ResetDone { choice } => (
+                "Reset!".to_string(),
+                vec![
+                    reset_target(*choice).to_string(),
+                    "Press [AC] key".to_string(),
+                ],
+                0,
+                None,
+                ScrollFlags::default(),
+            ),
+            ScreenState::Contrast => (
+                "Contrast".to_string(),
+                vec!["Light [◀]  [▶] Dark".to_string()],
+                0,
+                None,
+                ScrollFlags::default(),
+            ),
+            ScreenState::SetupMenu { .. }
+            | ScreenState::SetupSubMenu { .. }
+            | ScreenState::ResetMenu {
+                pending_confirm: None,
+            }
+            | ScreenState::OptnMenu { .. }
+            | ScreenState::ConstMenu { .. }
+            | ScreenState::ConvMenu { .. }
+            | ScreenState::MatrixSelectSlot { .. }
+            | ScreenState::MatrixSelectRows { .. }
+            | ScreenState::MatrixSelectCols { .. }
+            | ScreenState::VectorSelectSlot { .. }
+            | ScreenState::VectorSelectDim { .. }
+            | ScreenState::StatSelectType { .. }
+            | ScreenState::DistSelectType { .. }
+            | ScreenState::DistListOrVar { .. }
+            | ScreenState::EqnSelectType
+            | ScreenState::EqnSimulSelectN
+            | ScreenState::EqnPolySelectDeg
+            | ScreenState::IneqSelectDeg
+            | ScreenState::IneqSelectOp { .. }
+            | ScreenState::RatioSelectType => {
+                let (title, list) = list_of(&self.screen).unwrap_or_default();
+                let lines = list
+                    .rows
+                    .iter()
+                    .map(|cells| cells.join("  "))
+                    .chain(list.prompt.map(str::to_string))
+                    .collect();
+                let scroll = ScrollFlags {
+                    up: list.page > 0,
+                    down: list.page + 1 < list.pages,
+                    left: false,
+                    right: false,
                 };
-                (
-                    format!("SETUP ({}/4)", page + 1),
-                    lines,
-                    0,
-                    None,
-                    ScrollFlags {
-                        up: *page > 0,
-                        down: *page < 3,
-                        left: false,
-                        right: false,
-                    },
-                )
-            }
-            ScreenState::SetupSubMenu { kind } => {
-                let (title, lines) = setup_submenu_lines(*kind);
-                (title, lines, 0, None, ScrollFlags::default())
-            }
-            ScreenState::ResetMenu { pending_confirm } => match pending_confirm {
-                None => (
-                    "Reset".to_string(),
-                    vec![
-                        "1:Setup Data".to_string(),
-                        "2:Memory".to_string(),
-                        "3:Initialize All".to_string(),
-                    ],
-                    0,
-                    None,
-                    ScrollFlags::default(),
-                ),
-                Some(choice) => {
-                    let label = match choice {
-                        1 => "Reset Setup Data?",
-                        2 => "Reset Memory?",
-                        _ => "Initialize All?",
-                    };
-                    (
-                        label.to_string(),
-                        vec!["[=]:Yes".to_string(), "[AC]:Cancel".to_string()],
-                        0,
-                        None,
-                        ScrollFlags::default(),
-                    )
-                }
-            },
-            ScreenState::OptnMenu { page, .. } => {
-                let (lines, has_next) = optn_menu_lines(self.state.mode, *page);
-                (
-                    format!("OPTN ({})", page + 1),
-                    lines,
-                    0,
-                    None,
-                    ScrollFlags {
-                        up: *page > 0,
-                        down: has_next,
-                        left: false,
-                        right: false,
-                    },
-                )
-            }
-            ScreenState::CalcOptnSub { kind, .. } => {
-                let (title, lines, up, down) = calc_optn_sub_lines(*kind);
-                (
-                    title,
-                    lines,
-                    0,
-                    None,
-                    ScrollFlags {
-                        up,
-                        down,
-                        left: false,
-                        right: false,
-                    },
-                )
-            }
-            ScreenState::ConstMenu { category, page } => {
-                let (title, lines, up, down) = const_menu_lines(*category, *page);
-                (
-                    title,
-                    lines,
-                    0,
-                    None,
-                    ScrollFlags {
-                        up,
-                        down,
-                        left: false,
-                        right: false,
-                    },
-                )
-            }
-            ScreenState::ConvMenu { category, page } => {
-                let (title, lines, up, down) = conv_menu_lines(*category, *page);
-                (
-                    title,
-                    lines,
-                    0,
-                    None,
-                    ScrollFlags {
-                        up,
-                        down,
-                        left: false,
-                        right: false,
-                    },
-                )
+                (title, lines, 0, None, scroll)
             }
             ScreenState::RecallScreen => {
                 let m = &self.state.memory;
@@ -514,32 +449,6 @@ impl CalcEngine {
                     ScrollFlags::default(),
                 )
             }
-            ScreenState::MatrixSelectSlot { edit_existing } => (
-                if *edit_existing {
-                    "Edit Matrix"
-                } else {
-                    "Define Matrix"
-                }
-                .to_string(),
-                vec!["1:MatA  2:MatB".to_string(), "3:MatC  4:MatD".to_string()],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
-            ScreenState::MatrixSelectRows { slot } => (
-                format!("{} Number of Rows?", slot.name()),
-                vec!["Select 1~4".to_string()],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
-            ScreenState::MatrixSelectCols { slot, rows } => (
-                format!("{} ({rows}×?) Columns?", slot.name()),
-                vec!["Select 1~4".to_string()],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
             ScreenState::MatrixGrid {
                 slot,
                 rows,
@@ -569,25 +478,6 @@ impl CalcEngine {
                     ScrollFlags::default(),
                 )
             }
-            ScreenState::VectorSelectSlot { edit_existing } => (
-                if *edit_existing {
-                    "Edit Vector"
-                } else {
-                    "Define Vector"
-                }
-                .to_string(),
-                vec!["1:VctA  2:VctB".to_string(), "3:VctC  4:VctD".to_string()],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
-            ScreenState::VectorSelectDim { slot } => (
-                format!("{} Dimension?", slot.name()),
-                vec!["Select 2~3".to_string()],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
             ScreenState::VectorGrid {
                 slot,
                 dim,
@@ -609,35 +499,6 @@ impl CalcEngine {
                     cell_editor.cursor_index(),
                     None,
                     ScrollFlags::default(),
-                )
-            }
-            ScreenState::StatSelectType { page } => {
-                let lines = if *page == 0 {
-                    vec![
-                        "1:1-Variable".to_string(),
-                        "2:y=a+bx".to_string(),
-                        "3:y=a+bx+cx²".to_string(),
-                        "4:y=a+b·ln(x)".to_string(),
-                    ]
-                } else {
-                    vec![
-                        "1:y=a·e^(bx)".to_string(),
-                        "2:y=a·b^x".to_string(),
-                        "3:y=a·x^b".to_string(),
-                        "4:y=a+b/x".to_string(),
-                    ]
-                };
-                (
-                    format!("Statistics ({}/2)", page + 1),
-                    lines,
-                    0,
-                    None,
-                    ScrollFlags {
-                        up: *page > 0,
-                        down: *page == 0,
-                        left: false,
-                        right: false,
-                    },
                 )
             }
             ScreenState::StatTable {
@@ -679,41 +540,6 @@ impl CalcEngine {
                     },
                 )
             }
-            ScreenState::DistSelectType { page } => {
-                let lines = if *page == 0 {
-                    vec![
-                        "1:Normal PD".to_string(),
-                        "2:Normal CD".to_string(),
-                        "3:Inverse Normal".to_string(),
-                        "4:Binomial PD".to_string(),
-                    ]
-                } else {
-                    vec![
-                        "1:Binomial CD".to_string(),
-                        "2:Poisson PD".to_string(),
-                        "3:Poisson CD".to_string(),
-                    ]
-                };
-                (
-                    format!("Distribution ({}/2)", page + 1),
-                    lines,
-                    0,
-                    None,
-                    ScrollFlags {
-                        up: *page > 0,
-                        down: *page == 0,
-                        left: false,
-                        right: false,
-                    },
-                )
-            }
-            ScreenState::DistListOrVar { dist_type } => (
-                format!("{dist_type:?}"),
-                vec!["1:List".to_string(), "2:Variable".to_string()],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
             ScreenState::DistListEditor {
                 dist_type,
                 items,
@@ -812,20 +638,6 @@ impl CalcEngine {
                     ScrollFlags::default(),
                 )
             }
-            ScreenState::EqnSelectType => (
-                "Equation/Func".to_string(),
-                vec!["1:Simul Equation".to_string(), "2:Polynomial".to_string()],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
-            ScreenState::EqnSimulSelectN => (
-                "Simul Equation".to_string(),
-                vec!["Number of Unknowns? Select 2~4".to_string()],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
             ScreenState::EqnSimulGrid {
                 unknowns,
                 cells,
@@ -849,13 +661,6 @@ impl CalcEngine {
                     ScrollFlags::default(),
                 )
             }
-            ScreenState::EqnPolySelectDeg => (
-                "Polynomial".to_string(),
-                vec!["Polynomial Degree? Select 2~4".to_string()],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
             ScreenState::EqnPolyGrid {
                 degree,
                 cells,
@@ -881,25 +686,6 @@ impl CalcEngine {
                     ScrollFlags::default(),
                 )
             }
-            ScreenState::IneqSelectDeg => (
-                "Inequality".to_string(),
-                vec!["Polynomial Degree? Select 2~4".to_string()],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
-            ScreenState::IneqSelectOp { degree } => (
-                format!("Inequality deg {degree}"),
-                vec![
-                    "1: P(x) > 0".to_string(),
-                    "2: P(x) < 0".to_string(),
-                    "3: P(x) ≥ 0".to_string(),
-                    "4: P(x) ≤ 0".to_string(),
-                ],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
             ScreenState::IneqGrid {
                 degree,
                 op,
@@ -926,13 +712,6 @@ impl CalcEngine {
                     ScrollFlags::default(),
                 )
             }
-            ScreenState::RatioSelectType => (
-                "Ratio".to_string(),
-                vec!["1: A:B = X:D".to_string(), "2: A:B = C:X".to_string()],
-                0,
-                None,
-                ScrollFlags::default(),
-            ),
             ScreenState::RatioGrid {
                 ratio_type,
                 cells,
@@ -980,7 +759,89 @@ impl CalcEngine {
             cursor_index,
             error_code,
             scroll,
+            view: self.screen_view(),
         }
+    }
+
+    fn screen_view(&self) -> Option<ScreenView> {
+        let memory = &self.state.memory;
+        Some(match &self.screen {
+            ScreenState::MainMenu { selected } => ScreenView::Menu {
+                selected: MODES.get(*selected)?.menu_code,
+            },
+            ScreenState::ResetMenu {
+                pending_confirm: Some(choice),
+            } => ScreenView::Dialog {
+                name: "reset",
+                step: "confirm",
+                target: reset_target(*choice),
+            },
+            ScreenState::ResetDone { choice } => ScreenView::Dialog {
+                name: "reset",
+                step: "done",
+                target: reset_target(*choice),
+            },
+            ScreenState::Contrast => ScreenView::Dialog {
+                name: "contrast",
+                step: "",
+                target: "",
+            },
+            ScreenState::RecallScreen => {
+                let mut vars: Vec<(&'static str, String)> = VarSlot::ALL
+                    .iter()
+                    .map(|slot| (slot.name(), memory.get_var(*slot).re_string()))
+                    .collect();
+                vars.push(("M", memory.independent_m.re_string()));
+                ScreenView::Recall { vars }
+            }
+            ScreenState::NormalInput => {
+                let idle = self.editor.is_empty() && !self.showing_result;
+                let mode_label = match self.state.mode {
+                    _ if !idle => Vec::new(),
+                    CalcMode::Matrix => vec!["Matrix"],
+                    CalcMode::Vector => vec!["Vector"],
+                    CalcMode::Verify => vec!["Verify"],
+                    CalcMode::Statistics => std::iter::once("Statistics")
+                        .chain(
+                            STAT_TYPES
+                                .iter()
+                                .find(|(t, _)| Some(*t) == memory.stat_type)
+                                .map(|(_, label)| *label),
+                        )
+                        .collect(),
+                    _ => Vec::new(),
+                };
+                ScreenView::Input {
+                    prefix: "",
+                    mode_label,
+                }
+            }
+            ScreenState::TableInputFx { .. } => ScreenView::Input {
+                prefix: "f(𝑥)=",
+                mode_label: Vec::new(),
+            },
+            ScreenState::TableInputGx { .. } => ScreenView::Input {
+                prefix: "g(𝑥)=",
+                mode_label: Vec::new(),
+            },
+            ScreenState::EqnSimulGrid {
+                unknowns,
+                cells,
+                idx,
+                cell_editor,
+                ..
+            } => ScreenView::Simul {
+                cells: cells.chunks(unknowns + 1).map(<[String]>::to_vec).collect(),
+                row: idx / (unknowns + 1),
+                col: idx % (unknowns + 1),
+                typing: (!cell_editor.is_empty()).then(|| cell_editor.to_expression_string()),
+            },
+            screen => {
+                let (_, mut list) = list_of(screen)?;
+                list.can_go_back = !self.menu_stack.is_empty();
+                ScreenView::List(list)
+            }
+        })
     }
 
     fn enter_error(&mut self, err: CasioError) {
@@ -994,7 +855,7 @@ impl CalcEngine {
         };
     }
 
-    fn dispatch_on_screen(&mut self, key_id: &str, action: KeyAction) {
+    pub(super) fn dispatch_on_screen(&mut self, key_id: &str, action: KeyAction) {
         let cur_screen = std::mem::replace(&mut self.screen, ScreenState::NormalInput);
         match cur_screen {
             ScreenState::ErrorScreen { code, span } => match action {
@@ -1014,37 +875,37 @@ impl CalcEngine {
                     self.screen = ScreenState::ErrorScreen { code, span };
                 }
             },
-            ScreenState::MainMenu => {
-                if let Some(next_mode) = menu_shortcut_to_mode(key_id) {
-                    self.state.switch_mode(next_mode);
-                    self.editor.clear();
-                    self.showing_result = false;
-                    self.last_error = None;
-                    self.sd_cycle.clear();
-                    self.sd_visited.clear();
-                    self.screen = initial_screen_for_mode(next_mode);
-                } else if matches!(action, KeyAction::Ac) {
-                    self.screen = ScreenState::NormalInput;
-                } else {
-                    self.screen = ScreenState::MainMenu;
+            ScreenState::MainMenu { selected } => self.handle_main_menu(selected, key_id, &action),
+            ScreenState::SetupMenu { page } => self.handle_setup_menu(page, key_id, &action),
+            ScreenState::SetupSubMenu { item, asking } => {
+                self.handle_setup_submenu(item, asking, key_id, &action);
+            }
+            // The LCD contrast itself belongs to the shell; the engine only keeps the screen open
+            ScreenState::Contrast => {
+                if !matches!(action, KeyAction::Ac) {
+                    self.screen = ScreenState::Contrast;
                 }
             }
-            ScreenState::SetupMenu { page } => self.handle_setup_menu(page, key_id, action),
-            ScreenState::SetupSubMenu { kind } => self.handle_setup_submenu(kind, key_id, action),
             ScreenState::ResetMenu { pending_confirm } => {
-                self.handle_reset_menu(pending_confirm, key_id, action);
+                self.handle_reset_menu(pending_confirm, key_id, &action);
             }
-            ScreenState::OptnMenu { page, return_to } => {
-                self.handle_optn_menu(page, *return_to, key_id, action);
+            ScreenState::ResetDone { choice } => {
+                self.screen = if matches!(action, KeyAction::Ac) {
+                    initial_screen_for_mode(self.state.mode)
+                } else {
+                    ScreenState::ResetDone { choice }
+                };
             }
-            ScreenState::CalcOptnSub { kind, return_to } => {
-                self.handle_calc_optn_sub(kind, *return_to, key_id, action);
-            }
+            ScreenState::OptnMenu {
+                menu,
+                page,
+                return_to,
+            } => self.handle_optn_menu(menu, page, return_to, key_id, &action),
             ScreenState::ConstMenu { category, page } => {
-                self.handle_const_menu(category, page, key_id, action);
+                self.handle_const_menu(category, page, key_id, &action);
             }
             ScreenState::ConvMenu { category, page } => {
-                self.handle_conv_menu(category, page, key_id, action);
+                self.handle_conv_menu(category, page, key_id, &action);
             }
             ScreenState::RecallScreen => self.handle_recall_screen(key_id, action),
             ScreenState::CalcPrompt {
@@ -1258,7 +1119,7 @@ impl CalcEngine {
         }
     }
 
-    fn handle_normal_input(&mut self, key_id: &str, action: KeyAction) {
+    pub(super) fn handle_normal_input(&mut self, key_id: &str, action: KeyAction) {
         self.screen = ScreenState::NormalInput;
 
         // Pending `STO` target variable assignment (`STO + A..F/x/y/z/M`)
@@ -1285,12 +1146,6 @@ impl CalcEngine {
         }
 
         match action {
-            KeyAction::OpenOptn => {
-                self.screen = ScreenState::OptnMenu {
-                    page: 0,
-                    return_to: Box::new(ScreenState::NormalInput),
-                };
-            }
             KeyAction::OpenConstMenu => {
                 if self.showing_result {
                     self.editor.clear();
@@ -1556,7 +1411,7 @@ impl CalcEngine {
                     self.history_idx = None;
                 }
                 self.editor
-                    .insert_template(kind, self.state.setup.input_output.is_math_input());
+                    .insert_template(kind, self.state.is_math_input());
             }
             KeyAction::InsertVar(slot) => {
                 if self.showing_result {
@@ -1570,7 +1425,7 @@ impl CalcEngine {
             KeyAction::InsertText(text) if !text.is_empty() => {
                 if self.showing_result {
                     let continues_ans =
-                        matches!(text, "+" | "-" | "×" | "÷" | "²" | "³" | "⁻¹" | "÷R");
+                        ANS_OPERATORS.contains(&text);
                     self.editor.clear();
                     if continues_ans {
                         self.editor.insert_text("Ans");
@@ -1776,447 +1631,6 @@ impl CalcEngine {
         }
     }
 
-    fn handle_setup_menu(&mut self, page: u8, key_id: &str, action: KeyAction) {
-        match action {
-            KeyAction::Down => {
-                self.screen = ScreenState::SetupMenu {
-                    page: (page + 1) % 4,
-                };
-            }
-            KeyAction::Up => {
-                self.screen = ScreenState::SetupMenu {
-                    page: if page == 0 { 3 } else { page - 1 },
-                };
-            }
-            KeyAction::Ac => self.screen = ScreenState::NormalInput,
-            _ => {
-                if let Some(d) = digit_key_value(key_id) {
-                    let sub = match (page, d) {
-                        (0, 1) => Some(SetupSubKind::InputOutput),
-                        (0, 2) => Some(SetupSubKind::AngleUnit),
-                        (0, 3) => Some(SetupSubKind::NumberFormat),
-                        (0, 4) => Some(SetupSubKind::EngineerSymbol),
-                        (1, 1) => Some(SetupSubKind::FractionResult),
-                        (1, 2) => Some(SetupSubKind::ComplexFormat),
-                        (1, 3) => Some(SetupSubKind::StatFreq),
-                        (1, 4) => Some(SetupSubKind::EqnComplexRoots),
-                        (2, 1) => Some(SetupSubKind::TableMode),
-                        (2, 2) => Some(SetupSubKind::RecurringDec),
-                        (2, 3) => Some(SetupSubKind::DecimalMark),
-                        (2, 4) => Some(SetupSubKind::DigitSeparator),
-                        (3, 1) => Some(SetupSubKind::MultiLineFont),
-                        (3, 2) => Some(SetupSubKind::Language),
-                        _ => None,
-                    };
-                    self.screen = match sub {
-                        Some(kind) => ScreenState::SetupSubMenu { kind },
-                        None => ScreenState::SetupMenu { page },
-                    };
-                } else {
-                    self.screen = ScreenState::SetupMenu { page };
-                }
-            }
-        }
-    }
-
-    fn handle_setup_submenu(&mut self, kind: SetupSubKind, key_id: &str, action: KeyAction) {
-        if matches!(action, KeyAction::Ac) {
-            self.screen = ScreenState::NormalInput;
-            return;
-        }
-        let Some(d) = digit_key_value(key_id) else {
-            self.screen = ScreenState::SetupSubMenu { kind };
-            return;
-        };
-        let mut done = true;
-        match kind {
-            SetupSubKind::InputOutput => match d {
-                1 => self.state.setup.input_output = InputOutputFormat::MathIMathO,
-                2 => self.state.setup.input_output = InputOutputFormat::MathIDecimalO,
-                3 => self.state.setup.input_output = InputOutputFormat::LineILineO,
-                4 => self.state.setup.input_output = InputOutputFormat::LineIDecimalO,
-                _ => done = false,
-            },
-            SetupSubKind::AngleUnit => match d {
-                1 => self.state.setup.angle_unit = AngleUnit::Degree,
-                2 => self.state.setup.angle_unit = AngleUnit::Radian,
-                3 => self.state.setup.angle_unit = AngleUnit::Gradian,
-                _ => done = false,
-            },
-            SetupSubKind::NumberFormat => {
-                match d {
-                    1 => {
-                        self.screen = ScreenState::SetupSubMenu {
-                            kind: SetupSubKind::NumberFormatFix,
-                        };
-                        return;
-                    }
-                    2 => {
-                        self.screen = ScreenState::SetupSubMenu {
-                            kind: SetupSubKind::NumberFormatSci,
-                        };
-                        return;
-                    }
-                    3 => {
-                        self.screen = ScreenState::SetupSubMenu {
-                            kind: SetupSubKind::NumberFormatNorm,
-                        };
-                        return;
-                    }
-                    _ => done = false,
-                }
-            }
-            SetupSubKind::NumberFormatFix => {
-                if d <= 9 {
-                    self.state.setup.number_format = NumberFormat::Fix(d);
-                } else {
-                    done = false;
-                }
-            }
-            SetupSubKind::NumberFormatSci => {
-                if d <= 9 {
-                    self.state.setup.number_format = NumberFormat::Sci(d);
-                } else {
-                    done = false;
-                }
-            }
-            SetupSubKind::NumberFormatNorm => match d {
-                1 => self.state.setup.number_format = NumberFormat::Norm1,
-                2 => self.state.setup.number_format = NumberFormat::Norm2,
-                _ => done = false,
-            },
-            SetupSubKind::EngineerSymbol => match d {
-                1 => self.state.setup.engineer_symbol = true,
-                2 => self.state.setup.engineer_symbol = false,
-                _ => done = false,
-            },
-            SetupSubKind::FractionResult => match d {
-                1 => self.state.setup.fraction_result = FractionResult::Mixed,
-                2 => self.state.setup.fraction_result = FractionResult::Improper,
-                _ => done = false,
-            },
-            SetupSubKind::ComplexFormat => match d {
-                1 => self.state.setup.complex_format = ComplexFormat::Rectangular,
-                2 => self.state.setup.complex_format = ComplexFormat::Polar,
-                _ => done = false,
-            },
-            SetupSubKind::StatFreq => match d {
-                1 => self.state.setup.stat_freq = true,
-                2 => self.state.setup.stat_freq = false,
-                _ => done = false,
-            },
-            SetupSubKind::EqnComplexRoots => match d {
-                1 => self.state.setup.eqn_complex_roots = true,
-                2 => self.state.setup.eqn_complex_roots = false,
-                _ => done = false,
-            },
-            SetupSubKind::TableMode => match d {
-                1 => self.state.setup.table_mode = TableMode::SingleFx,
-                2 => self.state.setup.table_mode = TableMode::DualFxGx,
-                _ => done = false,
-            },
-            SetupSubKind::RecurringDec => match d {
-                1 => self.state.setup.recurring_dec = true,
-                2 => self.state.setup.recurring_dec = false,
-                _ => done = false,
-            },
-            SetupSubKind::DecimalMark => match d {
-                1 => self.state.setup.decimal_mark = DecimalMark::Dot,
-                2 => self.state.setup.decimal_mark = DecimalMark::Comma,
-                _ => done = false,
-            },
-            SetupSubKind::DigitSeparator => match d {
-                1 => self.state.setup.digit_separator = true,
-                2 => self.state.setup.digit_separator = false,
-                _ => done = false,
-            },
-            SetupSubKind::MultiLineFont => match d {
-                1 => self.state.setup.multiline_font = MultiLineFont::Normal,
-                2 => self.state.setup.multiline_font = MultiLineFont::Small,
-                _ => done = false,
-            },
-            SetupSubKind::Language => match d {
-                1 => self.state.setup.language = UiLanguage::English,
-                2 => self.state.setup.language = UiLanguage::Vietnamese,
-                _ => done = false,
-            },
-        }
-        self.screen = if done {
-            ScreenState::NormalInput
-        } else {
-            ScreenState::SetupSubMenu { kind }
-        };
-    }
-
-    fn handle_reset_menu(&mut self, pending: Option<u8>, key_id: &str, action: KeyAction) {
-        match (pending, action) {
-            (_, KeyAction::Ac) => self.screen = ScreenState::NormalInput,
-            (None, _) => {
-                if let Some(d @ 1..=3) = digit_key_value(key_id) {
-                    self.screen = ScreenState::ResetMenu {
-                        pending_confirm: Some(d),
-                    };
-                } else {
-                    self.screen = ScreenState::ResetMenu {
-                        pending_confirm: None,
-                    };
-                }
-            }
-            (Some(choice), KeyAction::Execute) => {
-                match choice {
-                    1 => self.state.reset(ResetKind::SetupData),
-                    2 => self.state.reset(ResetKind::Memory),
-                    _ => self.reset_all(),
-                }
-                self.screen = ScreenState::NormalInput;
-            }
-            (Some(choice), _) => {
-                self.screen = ScreenState::ResetMenu {
-                    pending_confirm: Some(choice),
-                };
-            }
-        }
-    }
-
-    fn handle_optn_menu(
-        &mut self,
-        page: u8,
-        return_to: ScreenState,
-        key_id: &str,
-        action: KeyAction,
-    ) {
-        match action {
-            KeyAction::Down => {
-                self.screen = ScreenState::OptnMenu {
-                    page: page.saturating_add(1),
-                    return_to: Box::new(return_to),
-                };
-                return;
-            }
-            KeyAction::Up => {
-                self.screen = ScreenState::OptnMenu {
-                    page: page.saturating_sub(1),
-                    return_to: Box::new(return_to),
-                };
-                return;
-            }
-            KeyAction::Ac => {
-                self.screen = return_to;
-                return;
-            }
-            _ => {}
-        }
-
-        let Some(d) = digit_key_value(key_id) else {
-            self.screen = ScreenState::OptnMenu {
-                page,
-                return_to: Box::new(return_to),
-            };
-            return;
-        };
-
-        if self.state.mode == CalcMode::Calculate {
-            match (page, d) {
-                (0, 1) => {
-                    self.screen = ScreenState::CalcOptnSub {
-                        kind: CalcOptnSubKind::Hyperbolic,
-                        return_to: Box::new(return_to),
-                    };
-                }
-                (0, 2) => {
-                    self.screen = ScreenState::CalcOptnSub {
-                        kind: CalcOptnSubKind::AngleUnit,
-                        return_to: Box::new(return_to),
-                    };
-                }
-                (0, 3) => {
-                    self.screen = ScreenState::CalcOptnSub {
-                        kind: CalcOptnSubKind::EngineerSymbol,
-                        return_to: Box::new(return_to),
-                    };
-                }
-                _ => self.screen = return_to,
-            }
-            return;
-        }
-
-        match self.state.mode {
-            CalcMode::Complex => {
-                let txt = match (page, d) {
-                    (0, 1) => Some("Arg("),
-                    (0, 2) => Some("Conjg("),
-                    (0, 3) => Some("ReP("),
-                    (0, 4) => Some("ImP("),
-                    (1, 1) => Some("▶r∠θ"),
-                    (1, 2) => Some("▶a+bi"),
-                    _ => None,
-                };
-                self.screen = return_to;
-                if let Some(t) = txt {
-                    self.editor.insert_text(t);
-                }
-            }
-            CalcMode::BaseN => {
-                let txt = match (page, d) {
-                    (0, 1) => Some("Neg("),
-                    (0, 2) => Some("Not("),
-                    (0, 3) => Some(" and "),
-                    (0, 4) => Some(" or "),
-                    (1, 1) => Some(" xor "),
-                    (1, 2) => Some(" xnor "),
-                    (1, 3) => Some("d"),
-                    (1, 4) => Some("h"),
-                    (2, 1) => Some("b"),
-                    (2, 2) => Some("o"),
-                    _ => None,
-                };
-                self.screen = return_to;
-                if let Some(t) = txt {
-                    self.editor.insert_text(t);
-                }
-            }
-            CalcMode::Matrix => match (page, d) {
-                (0, 1) => {
-                    self.screen = ScreenState::MatrixSelectSlot {
-                        edit_existing: false,
-                    };
-                }
-                (0, 2) => {
-                    self.screen = ScreenState::MatrixSelectSlot {
-                        edit_existing: true,
-                    };
-                }
-                (0, 3) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("MatA");
-                }
-                (0, 4) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("MatB");
-                }
-                (0, 5) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("MatC");
-                }
-                (0, 6) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("MatD");
-                }
-                (1, 1) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("MatAns");
-                }
-                (1, 2) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("Det(");
-                }
-                (1, 3) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("Trn(");
-                }
-                (1, 4) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("Identity(");
-                }
-                _ => self.screen = return_to,
-            },
-            CalcMode::Vector => match (page, d) {
-                (0, 1) => {
-                    self.screen = ScreenState::VectorSelectSlot {
-                        edit_existing: false,
-                    };
-                }
-                (0, 2) => {
-                    self.screen = ScreenState::VectorSelectSlot {
-                        edit_existing: true,
-                    };
-                }
-                (0, 3) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("VctA");
-                }
-                (0, 4) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("VctB");
-                }
-                (0, 5) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("VctC");
-                }
-                (0, 6) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("VctD");
-                }
-                (1, 1) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("VctAns");
-                }
-                (1, 2) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("•");
-                }
-                (1, 3) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("Angle(");
-                }
-                (1, 4) => {
-                    self.screen = ScreenState::NormalInput;
-                    self.editor.insert_text("UnitV(");
-                }
-                _ => self.screen = return_to,
-            },
-            CalcMode::Statistics => match (page, d) {
-                (0, 1) => self.screen = ScreenState::StatSelectType { page: 0 },
-                (0, 2) => self.execute_stat_calc(&return_to, false),
-                (0, 3) => self.execute_stat_calc(&return_to, true),
-                (0, 4) => self.screen = return_to,
-                _ => self.screen = return_to,
-            },
-            CalcMode::Verify => {
-                let txt = match (page, d) {
-                    (0, 1) => Some("="),
-                    (0, 2) => Some("≠"),
-                    (0, 3) => Some(">"),
-                    (0, 4) => Some("<"),
-                    (0, 5) | (1, 1) => Some("≥"),
-                    (0, 6) | (1, 2) => Some("≤"),
-                    _ => None,
-                };
-                self.screen = return_to;
-                if let Some(t) = txt {
-                    self.editor.insert_text(t);
-                }
-            }
-            CalcMode::Equation => match d {
-                1 => self.screen = ScreenState::EqnSimulSelectN,
-                2 => self.screen = ScreenState::EqnPolySelectDeg,
-                _ => self.screen = return_to,
-            },
-            CalcMode::Inequality => {
-                if d == 1 {
-                    self.screen = ScreenState::IneqSelectDeg;
-                } else {
-                    self.screen = return_to;
-                }
-            }
-            CalcMode::Distribution => {
-                if d == 1 {
-                    self.screen = ScreenState::DistSelectType { page: 0 };
-                } else {
-                    self.screen = return_to;
-                }
-            }
-            CalcMode::Ratio => {
-                if d == 1 {
-                    self.screen = ScreenState::RatioSelectType;
-                } else {
-                    self.screen = return_to;
-                }
-            }
-            _ => self.screen = return_to,
-        }
-    }
-
     // --- SOLVE prompt ---
     fn handle_solve_prompt(
         &mut self,
@@ -2397,27 +1811,6 @@ impl CalcEngine {
                 self.editor.clear();
                 self.screen = ScreenState::NormalInput;
             }
-            KeyAction::OpenOptn => {
-                self.state.memory.set_matrix(
-                    slot,
-                    MatrixData {
-                        rows,
-                        cols,
-                        entries: cells.clone(),
-                    },
-                );
-                self.screen = ScreenState::OptnMenu {
-                    page: 0,
-                    return_to: Box::new(ScreenState::MatrixGrid {
-                        slot,
-                        rows,
-                        cols,
-                        cells,
-                        cursor,
-                        cell_editor,
-                    }),
-                };
-            }
             KeyAction::Execute => {
                 if !cell_editor.is_empty() && cursor < total {
                     cells[cursor] = eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
@@ -2535,25 +1928,6 @@ impl CalcEngine {
                 self.editor.clear();
                 self.screen = ScreenState::NormalInput;
             }
-            KeyAction::OpenOptn => {
-                self.state.memory.set_vector(
-                    slot,
-                    VectorData {
-                        dim,
-                        entries: cells.clone(),
-                    },
-                );
-                self.screen = ScreenState::OptnMenu {
-                    page: 0,
-                    return_to: Box::new(ScreenState::VectorGrid {
-                        slot,
-                        dim,
-                        cells,
-                        cursor,
-                        cell_editor,
-                    }),
-                };
-            }
             KeyAction::Execute => {
                 if !cell_editor.is_empty() && cursor < total {
                     cells[cursor] = eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
@@ -2607,20 +1981,14 @@ impl CalcEngine {
             }
             _ => {}
         }
-        let chosen = match (page, digit_key_value(key_id)) {
-            (0, Some(1)) => Some(StatType::OneVar),
-            (0, Some(2)) => Some(StatType::Linear),
-            (0, Some(3)) => Some(StatType::Quadratic),
-            (0, Some(4)) => Some(StatType::Logarithmic),
-            (1, Some(1)) => Some(StatType::ExpE),
-            (1, Some(2)) => Some(StatType::ExpAb),
-            (1, Some(3)) => Some(StatType::Power),
-            (1, Some(4)) => Some(StatType::Inverse),
-            _ => None,
-        };
-        if let Some(st) = chosen {
+        let chosen = digit_key_value(key_id)
+            .filter(|d| (1..=4).contains(d))
+            .and_then(|d| STAT_TYPES.get(usize::from(page * 4 + d - 1)));
+        if let Some((stat_type, _)) = chosen {
+            self.state.memory.stat_type = Some(*stat_type);
+            self.state.memory.stat_rows.clear();
             self.screen = ScreenState::StatTable {
-                stat_type: st,
+                stat_type: *stat_type,
                 rows: Vec::new(),
                 row_idx: 0,
                 col_idx: 0,
@@ -2648,17 +2016,11 @@ impl CalcEngine {
         };
 
         match action {
-            KeyAction::OpenOptn => {
-                self.screen = ScreenState::OptnMenu {
-                    page: 0,
-                    return_to: Box::new(ScreenState::StatTable {
-                        stat_type,
-                        rows,
-                        row_idx,
-                        col_idx,
-                        cell_editor,
-                    }),
-                };
+            // Calculation screen; the data stays and OPTN › Data brings the table back
+            KeyAction::Ac if cell_editor.is_empty() => {
+                self.editor.clear();
+                self.showing_result = false;
+                self.screen = ScreenState::NormalInput;
             }
             KeyAction::Right => {
                 if col_idx < max_col {
@@ -2724,6 +2086,7 @@ impl CalcEngine {
                     } else {
                         rows[row_idx].2 = val;
                     }
+                    self.state.memory.stat_rows = rows.clone();
                     row_idx += 1;
                 }
                 self.screen = ScreenState::StatTable {
@@ -2747,12 +2110,10 @@ impl CalcEngine {
         }
     }
 
-    fn execute_stat_calc(&mut self, return_to: &ScreenState, regression: bool) {
-        let ScreenState::StatTable {
-            stat_type, rows, ..
-        } = return_to
-        else {
-            self.screen = ScreenState::NormalInput;
+    pub(super) fn execute_stat_calc(&mut self, regression: bool) {
+        self.screen = ScreenState::NormalInput;
+        let rows = &self.state.memory.stat_rows;
+        let Some(stat_type) = self.state.memory.stat_type else {
             return;
         };
 
@@ -2774,9 +2135,14 @@ impl CalcEngine {
         }
 
         let freq_on = self.state.setup.stat_freq;
-        if !regression && *stat_type == StatType::OneVar {
-            match compute_one_var(&xs, if freq_on { Some(&fs) } else { None }, freq_on) {
-                Ok(st) => {
+        if !regression {
+            let freq = freq_on.then_some(&fs[..]);
+            let both = compute_one_var(&xs, freq, freq_on).and_then(|x| {
+                let y = (stat_type != StatType::OneVar).then(|| compute_one_var(&ys, freq, freq_on));
+                Ok((x, y.transpose()?))
+            });
+            match both {
+                Ok((st, stats_y)) => {
                     let fmt = |d: Dec24| {
                         format_real(&RealValue::from_dec(d), &self.state.setup)
                             .unwrap_or_else(|_| d.to_plain_string(10))
@@ -2786,6 +2152,9 @@ impl CalcEngine {
                         format!("n = {}", fmt(st.n)),
                         format!("min(x) = {}", fmt(st.min_x)),
                     ];
+                    if let Some(sy) = &stats_y {
+                        screens.insert(2, format!("ȳ = {}", fmt(sy.mean_x)));
+                    }
                     if let Some(q1) = st.q1 {
                         screens.push(format!("Q1 = {}", fmt(q1)));
                     }
@@ -2796,6 +2165,11 @@ impl CalcEngine {
                         screens.push(format!("Q3 = {}", fmt(q3)));
                     }
                     screens.push(format!("max(x) = {}", fmt(st.max_x)));
+                    if let Some(sy) = &stats_y {
+                        screens.retain(|s| !s.starts_with('Q') && !s.starts_with("Med"));
+                        screens.push(format!("min(y) = {}", fmt(sy.min_x)));
+                        screens.push(format!("max(y) = {}", fmt(sy.max_x)));
+                    }
                     self.last_display = screens[0].clone();
                     self.last_decimal = Some(st.mean_x.to_f64());
                     self.showing_result = true;
@@ -2809,7 +2183,7 @@ impl CalcEngine {
             }
         } else {
             match compute_regression(
-                *stat_type,
+                stat_type,
                 &xs,
                 &ys,
                 if freq_on { Some(&fs) } else { None },
@@ -3180,7 +2554,7 @@ impl CalcEngine {
                 apply_expr_edit(
                     &mut editor,
                     other,
-                    self.state.setup.input_output.is_math_input(),
+                    self.state.is_math_input(),
                 );
                 self.screen = ScreenState::TableInputFx { editor };
             }
@@ -3209,7 +2583,7 @@ impl CalcEngine {
                 apply_expr_edit(
                     &mut editor,
                     other,
-                    self.state.setup.input_output.is_math_input(),
+                    self.state.is_math_input(),
                 );
                 self.screen = ScreenState::TableInputGx { fx, editor };
             }
@@ -3817,182 +3191,6 @@ impl CalcEngine {
         }
     }
 
-    fn handle_calc_optn_sub(
-        &mut self,
-        kind: CalcOptnSubKind,
-        return_to: ScreenState,
-        key_id: &str,
-        action: KeyAction,
-    ) {
-        if matches!(action, KeyAction::Ac) {
-            self.screen = return_to;
-            return;
-        }
-        match kind {
-            CalcOptnSubKind::Hyperbolic => {
-                let txt = match digit_key_value(key_id) {
-                    Some(1) => Some("sinh("),
-                    Some(2) => Some("cosh("),
-                    Some(3) => Some("tanh("),
-                    Some(4) => Some("asinh("),
-                    Some(5) => Some("acosh("),
-                    Some(6) => Some("atanh("),
-                    _ => None,
-                };
-                if let Some(t) = txt {
-                    self.screen = return_to;
-                    self.editor.insert_text(t);
-                } else {
-                    self.screen = ScreenState::CalcOptnSub {
-                        kind,
-                        return_to: Box::new(return_to),
-                    };
-                }
-            }
-            CalcOptnSubKind::AngleUnit => {
-                let txt = match digit_key_value(key_id) {
-                    Some(1) => Some("°"),
-                    Some(2) => Some("r"),
-                    Some(3) => Some("g"),
-                    _ => None,
-                };
-                if let Some(t) = txt {
-                    self.screen = return_to;
-                    self.editor.insert_text(t);
-                } else {
-                    self.screen = ScreenState::CalcOptnSub {
-                        kind,
-                        return_to: Box::new(return_to),
-                    };
-                }
-            }
-            CalcOptnSubKind::EngineerSymbol => {
-                let index = match key_id {
-                    "KEY_NEG" => Some(9),  // A
-                    "KEY_DMS" => Some(10), // B
-                    _ => digit_key_value(key_id).and_then(|d| usize::from(d).checked_sub(1)),
-                };
-                if let Some((symbol, _)) = index.and_then(|i| ENGINEER_SYMBOLS.get(i)) {
-                    self.screen = return_to;
-                    self.editor.insert_text(symbol.encode_utf8(&mut [0u8; 4]));
-                } else {
-                    self.screen = ScreenState::CalcOptnSub {
-                        kind,
-                        return_to: Box::new(return_to),
-                    };
-                }
-            }
-        }
-    }
-
-    fn handle_const_menu(&mut self, category: Option<u8>, page: u8, key_id: &str, action: KeyAction) {
-        if matches!(action, KeyAction::Ac) {
-            self.screen = ScreenState::NormalInput;
-            return;
-        }
-        let Some(cat) = category else {
-            if let Some(d @ 1..=4) = digit_key_value(key_id) {
-                self.screen = ScreenState::ConstMenu {
-                    category: Some(d - 1),
-                    page: 0,
-                };
-            } else {
-                self.screen = ScreenState::ConstMenu {
-                    category: None,
-                    page: 0,
-                };
-            }
-            return;
-        };
-        let (start, end) = const_category_range(cat);
-        let count = end - start;
-        let max_page = count.saturating_sub(1) / 4;
-        match action {
-            KeyAction::Down => {
-                self.screen = ScreenState::ConstMenu {
-                    category: Some(cat),
-                    page: (usize::from(page) + 1).min(max_page) as u8,
-                };
-            }
-            KeyAction::Up => {
-                self.screen = ScreenState::ConstMenu {
-                    category: Some(cat),
-                    page: page.saturating_sub(1),
-                };
-            }
-            _ => {
-                if let Some(d @ 1..=4) = digit_key_value(key_id) {
-                    let idx = start + usize::from(page) * 4 + usize::from(d - 1);
-                    if idx < end
-                        && let Some(spec) = SCIENTIFIC_CONSTANTS.get(idx)
-                    {
-                        self.editor.insert_text(&format!("CONST({})", spec.symbol));
-                        self.screen = ScreenState::NormalInput;
-                        return;
-                    }
-                }
-                self.screen = ScreenState::ConstMenu {
-                    category: Some(cat),
-                    page,
-                };
-            }
-        }
-    }
-
-    fn handle_conv_menu(&mut self, category: Option<u8>, page: u8, key_id: &str, action: KeyAction) {
-        if matches!(action, KeyAction::Ac) {
-            self.screen = ScreenState::NormalInput;
-            return;
-        }
-        let Some(cat) = category else {
-            if let Some(d @ 1..=4) = digit_key_value(key_id) {
-                self.screen = ScreenState::ConvMenu {
-                    category: Some(d - 1),
-                    page: 0,
-                };
-            } else {
-                self.screen = ScreenState::ConvMenu {
-                    category: None,
-                    page: 0,
-                };
-            }
-            return;
-        };
-        let (start, end) = conv_category_range(cat);
-        let count = end - start;
-        let max_page = count.saturating_sub(1) / 4;
-        match action {
-            KeyAction::Down => {
-                self.screen = ScreenState::ConvMenu {
-                    category: Some(cat),
-                    page: (usize::from(page) + 1).min(max_page) as u8,
-                };
-            }
-            KeyAction::Up => {
-                self.screen = ScreenState::ConvMenu {
-                    category: Some(cat),
-                    page: page.saturating_sub(1),
-                };
-            }
-            _ => {
-                if let Some(d @ 1..=4) = digit_key_value(key_id) {
-                    let idx = start + usize::from(page) * 4 + usize::from(d - 1);
-                    if idx < end
-                        && let Some(spec) = METRIC_CONVERSIONS.get(idx)
-                    {
-                        self.editor.insert_text(&format!(" CONV({})", spec.code));
-                        self.screen = ScreenState::NormalInput;
-                        return;
-                    }
-                }
-                self.screen = ScreenState::ConvMenu {
-                    category: Some(cat),
-                    page,
-                };
-            }
-        }
-    }
-
     fn handle_recall_screen(&mut self, key_id: &str, action: KeyAction) {
         if matches!(action, KeyAction::Ac) {
             self.screen = ScreenState::NormalInput;
@@ -4074,6 +3272,11 @@ impl CalcEngine {
     }
 }
 
+/// Typed right after a result, these work on `Ans`; anything else starts a new expression.
+const ANS_OPERATORS: [&str; 15] = [
+    "+", "-", "×", "÷", "²", "³", "⁻¹", "÷R", "•", " and ", " or ", " xor ", " xnor ", "▶r∠θ", "▶a+bi",
+];
+
 /// Separates an expression from its store target on the input line (`3+5→A`).
 const STORE_ARROW: char = '→';
 
@@ -4085,7 +3288,7 @@ fn split_store_target(line: &str) -> (&str, Option<&str>) {
 }
 
 /// Variable named by the key pressed after `STO`.
-fn sto_key_target(key_id: &str) -> Option<&'static str> {
+pub(super) fn sto_key_target(key_id: &str) -> Option<&'static str> {
     match key_id {
         "KEY_NEG" => Some("A"),
         "KEY_DMS" => Some("B"),
@@ -4113,6 +3316,12 @@ fn apply_expr_edit(editor: &mut ExprEditor, action: KeyAction, math_input: bool)
         KeyAction::Del => editor.delete_back(),
         KeyAction::Left => editor.move_left(),
         KeyAction::Right => editor.move_right(),
+        KeyAction::Up => {
+            editor.move_up_slot();
+        }
+        KeyAction::Down => {
+            editor.move_down_slot();
+        }
         KeyAction::Undo => editor.undo(),
         KeyAction::Ac => editor.clear(),
         _ => {}
@@ -4220,316 +3429,3 @@ fn format_eng_shifted(
     }
     Some(format!("{mant}×10^{eng_exp}"))
 }
-
-fn setup_submenu_lines(kind: SetupSubKind) -> (String, Vec<String>) {
-    match kind {
-        SetupSubKind::InputOutput => (
-            "Input/Output".to_string(),
-            vec![
-                "1:MathI/MathO".to_string(),
-                "2:MathI/DecimalO".to_string(),
-                "3:LineI/LineO".to_string(),
-                "4:LineI/DecimalO".to_string(),
-            ],
-        ),
-        SetupSubKind::AngleUnit => (
-            "Angle Unit".to_string(),
-            vec![
-                "1:Degree".to_string(),
-                "2:Radian".to_string(),
-                "3:Gradian".to_string(),
-            ],
-        ),
-        SetupSubKind::NumberFormat => (
-            "Number Format".to_string(),
-            vec!["1:Fix".to_string(), "2:Sci".to_string(), "3:Norm".to_string()],
-        ),
-        SetupSubKind::NumberFormatFix => (
-            "Fix (0~9)?".to_string(),
-            vec!["Select digit 0~9".to_string()],
-        ),
-        SetupSubKind::NumberFormatSci => (
-            "Sci (0~9)?".to_string(),
-            vec!["Select digit 0~9".to_string()],
-        ),
-        SetupSubKind::NumberFormatNorm => (
-            "Norm (1~2)?".to_string(),
-            vec!["1:Norm 1".to_string(), "2:Norm 2".to_string()],
-        ),
-        SetupSubKind::EngineerSymbol => (
-            "Engineer Symbol".to_string(),
-            vec!["1:On".to_string(), "2:Off".to_string()],
-        ),
-        SetupSubKind::FractionResult => (
-            "Fraction Result".to_string(),
-            vec!["1:ab/c".to_string(), "2:d/c".to_string()],
-        ),
-        SetupSubKind::ComplexFormat => (
-            "Complex".to_string(),
-            vec!["1:a+bi".to_string(), "2:r∠θ".to_string()],
-        ),
-        SetupSubKind::StatFreq => (
-            "Statistics Frequency".to_string(),
-            vec!["1:On".to_string(), "2:Off".to_string()],
-        ),
-        SetupSubKind::EqnComplexRoots => (
-            "Complex Roots".to_string(),
-            vec!["1:On".to_string(), "2:Off".to_string()],
-        ),
-        SetupSubKind::TableMode => (
-            "Table".to_string(),
-            vec!["1:f(x)".to_string(), "2:f(x),g(x)".to_string()],
-        ),
-        SetupSubKind::RecurringDec => (
-            "Recurring Dec".to_string(),
-            vec!["1:On".to_string(), "2:Off".to_string()],
-        ),
-        SetupSubKind::DecimalMark => (
-            "Decimal Mark".to_string(),
-            vec!["1:Dot".to_string(), "2:Comma".to_string()],
-        ),
-        SetupSubKind::DigitSeparator => (
-            "Digit Separator".to_string(),
-            vec!["1:On".to_string(), "2:Off".to_string()],
-        ),
-        SetupSubKind::MultiLineFont => (
-            "MultiLine Font".to_string(),
-            vec!["1:Normal Font".to_string(), "2:Small Font".to_string()],
-        ),
-        SetupSubKind::Language => (
-            "Language".to_string(),
-            vec!["1:English".to_string(), "2:Tiếng Việt".to_string()],
-        ),
-    }
-}
-
-fn optn_menu_lines(mode: CalcMode, page: u8) -> (Vec<String>, bool) {
-    match mode {
-        CalcMode::Calculate => (
-            vec![
-                "1:Hyperbolic Func".to_string(),
-                "2:Angle Unit".to_string(),
-                "3:Engineer Symbol".to_string(),
-            ],
-            false,
-        ),
-        CalcMode::Complex => {
-            if page == 0 {
-                (
-                    vec![
-                        "1:Argument".to_string(),
-                        "2:Conjugate".to_string(),
-                        "3:Real Part".to_string(),
-                        "4:Imaginary Part".to_string(),
-                    ],
-                    true,
-                )
-            } else {
-                (vec!["1:▶r∠θ".to_string(), "2:▶a+bi".to_string()], false)
-            }
-        }
-        CalcMode::BaseN => match page {
-            0 => (
-                vec![
-                    "1:Neg(".to_string(),
-                    "2:Not(".to_string(),
-                    "3:and".to_string(),
-                    "4:or".to_string(),
-                ],
-                true,
-            ),
-            1 => (
-                vec![
-                    "1:xor".to_string(),
-                    "2:xnor".to_string(),
-                    "3:d (DEC)".to_string(),
-                    "4:h (HEX)".to_string(),
-                ],
-                true,
-            ),
-            _ => (
-                vec!["1:b (BIN)".to_string(), "2:o (OCT)".to_string()],
-                false,
-            ),
-        },
-        CalcMode::Matrix => {
-            if page == 0 {
-                (
-                    vec![
-                        "1:Define Matrix".to_string(),
-                        "2:Edit Matrix".to_string(),
-                        "3:MatA  4:MatB".to_string(),
-                        "5:MatC  6:MatD".to_string(),
-                    ],
-                    true,
-                )
-            } else {
-                (
-                    vec![
-                        "1:MatAns".to_string(),
-                        "2:Determinant".to_string(),
-                        "3:Transposition".to_string(),
-                        "4:Identity".to_string(),
-                    ],
-                    false,
-                )
-            }
-        }
-        CalcMode::Vector => {
-            if page == 0 {
-                (
-                    vec![
-                        "1:Define Vector".to_string(),
-                        "2:Edit Vector".to_string(),
-                        "3:VctA  4:VctB".to_string(),
-                        "5:VctC  6:VctD".to_string(),
-                    ],
-                    true,
-                )
-            } else {
-                (
-                    vec![
-                        "1:VctAns".to_string(),
-                        "2:Dot Product".to_string(),
-                        "3:Angle".to_string(),
-                        "4:Unit Vector".to_string(),
-                    ],
-                    false,
-                )
-            }
-        }
-        CalcMode::Statistics => (
-            vec![
-                "1:Select Type".to_string(),
-                "2:1-Variable Calc".to_string(),
-                "3:Regression Calc".to_string(),
-                "4:Data".to_string(),
-            ],
-            false,
-        ),
-        CalcMode::Verify => (
-            vec![
-                "1:=  2:≠  3:>".to_string(),
-                "4:<  5:≥  6:≤".to_string(),
-            ],
-            false,
-        ),
-        CalcMode::Equation => (
-            vec!["1:Simul Equation".to_string(), "2:Polynomial".to_string()],
-            false,
-        ),
-        CalcMode::Inequality => (vec!["1:Select Degree".to_string()], false),
-        CalcMode::Distribution => (vec!["1:Select Type".to_string()], false),
-        CalcMode::Ratio => (vec!["1:Select Type".to_string()], false),
-        CalcMode::Table => (vec!["1:Table".to_string()], false),
-    }
-}
-
-fn calc_optn_sub_lines(kind: CalcOptnSubKind) -> (String, Vec<String>, bool, bool) {
-    match kind {
-        CalcOptnSubKind::Hyperbolic => (
-            "Hyperbolic Func".to_string(),
-            vec![
-                "1:sinh  2:cosh  3:tanh".to_string(),
-                "4:sinh⁻¹ 5:cosh⁻¹ 6:tanh⁻¹".to_string(),
-            ],
-            false,
-            false,
-        ),
-        CalcOptnSubKind::AngleUnit => (
-            "Angle Unit".to_string(),
-            vec!["1:°".to_string(), "2:r".to_string(), "3:g".to_string()],
-            false,
-            false,
-        ),
-        CalcOptnSubKind::EngineerSymbol => {
-            // 1–9, A, B in rows of three, each cell six characters wide
-            let cells: Vec<String> = ENGINEER_SYMBOLS
-                .iter()
-                .zip("123456789AB".chars())
-                .map(|((symbol, _), key)| format!("{key}:{symbol}"))
-                .collect();
-            let rows = cells.chunks(3).map(|row| row.join("   ")).collect();
-            ("Engineer Symbol".to_string(), rows, false, false)
-        }
-    }
-}
-
-fn const_category_range(cat: u8) -> (usize, usize) {
-    let total = SCIENTIFIC_CONSTANTS.len();
-    match cat {
-        0 => (0, 9.min(total)),              // Universal (9)
-        1 => (9.min(total), 16.min(total)),  // Electromagnetic (7)
-        2 => (16.min(total), 33.min(total)), // Atomic & Nuclear (17)
-        _ => (33.min(total), total),         // Physico-Chem, Adopted Values & Other (14)
-    }
-}
-
-fn const_menu_lines(category: Option<u8>, page: u8) -> (String, Vec<String>, bool, bool) {
-    let Some(cat) = category else {
-        return (
-            "Scientific Const".to_string(),
-            vec![
-                "1:Universal".to_string(),
-                "2:Electromagnetic".to_string(),
-                "3:Atomic&Nuclear".to_string(),
-                "4:Physico-Chem/Other".to_string(),
-            ],
-            false,
-            false,
-        );
-    };
-    let (start, end) = const_category_range(cat);
-    let page_start = start + usize::from(page) * 4;
-    let page_end = (page_start + 4).min(end);
-    let mut lines = Vec::new();
-    for (offset, spec) in SCIENTIFIC_CONSTANTS[page_start..page_end].iter().enumerate() {
-        lines.push(format!("{}:{} = {}", offset + 1, spec.symbol, spec.value_str));
-    }
-    (
-        format!("CONST Cat {} (P{})", cat + 1, page + 1),
-        lines,
-        page > 0,
-        page_end < end,
-    )
-}
-
-fn conv_category_range(cat: u8) -> (usize, usize) {
-    let total = METRIC_CONVERSIONS.len();
-    match cat {
-        0 => (0, 12.min(total)),             // Length (12)
-        1 => (12.min(total), 18.min(total)), // Area & Volume (6)
-        2 => (18.min(total), 24.min(total)), // Mass & Velocity (6)
-        _ => (24.min(total), total),         // Pressure, Energy, Power & Temperature (16)
-    }
-}
-
-fn conv_menu_lines(category: Option<u8>, page: u8) -> (String, Vec<String>, bool, bool) {
-    let Some(cat) = category else {
-        return (
-            "Metric Conv".to_string(),
-            vec![
-                "1:Length".to_string(),
-                "2:Area & Volume".to_string(),
-                "3:Mass & Velocity".to_string(),
-                "4:Press/Energy/Temp".to_string(),
-            ],
-            false,
-            false,
-        );
-    };
-    let (start, end) = conv_category_range(cat);
-    let page_start = start + usize::from(page) * 4;
-    let page_end = (page_start + 4).min(end);
-    let mut lines = Vec::new();
-    for (offset, spec) in METRIC_CONVERSIONS[page_start..page_end].iter().enumerate() {
-        lines.push(format!("{}:{}", offset + 1, spec.code));
-    }
-    (
-        format!("CONV Cat {} (P{})", cat + 1, page + 1),
-        lines,
-        page > 0,
-        page_end < end,
-    )
-}
-

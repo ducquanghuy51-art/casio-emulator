@@ -18,9 +18,9 @@
         "KEY_4", "KEY_EQ", "KEY_5", "KEY_EQ", "KEY_6", "KEY_EQ",
         "KEY_7", "KEY_EQ", "KEY_7", "KEY_EQ", "KEY_8", "KEY_EQ",
         "KEY_9", "KEY_EQ", "KEY_9", "KEY_EQ", "KEY_1", "KEY_0", "KEY_EQ",
-        "KEY_OPTN", "KEY_2"
+        "KEY_OPTN", "KEY_3"
       ],
-      "intermediate_screens": ["Nhập 9 giá trị x: 4,5,6,7,7,8,9,9,10", "OPTN -> 2: 1-Variable Calc"],
+      "intermediate_screens": ["Nhập 9 giá trị x: 4,5,6,7,7,8,9,9,10", "OPTN -> 3: 1-Variable Calc (menu của bảng dữ liệu, fx-580VNX_VI.pdf tr. 122)"],
       "expected_output": {
         "type": "multi_screen_values",
         "screens": ["x̄ = 7.222222222", "n = 9", "min(x) = 4", "Q1 = 5.5", "Med = 7", "Q3 = 9", "max(x) = 10"],
@@ -47,9 +47,9 @@
         "KEY_1", "KEY_EQ", "KEY_2", "KEY_EQ", "KEY_3", "KEY_EQ", "KEY_4", "KEY_EQ",
         "KEY_RIGHT", "KEY_UP", "KEY_UP", "KEY_UP", "KEY_UP",
         "KEY_3", "KEY_EQ", "KEY_5", "KEY_EQ", "KEY_7", "KEY_EQ", "KEY_9", "KEY_EQ",
-        "KEY_OPTN", "KEY_3"
+        "KEY_OPTN", "KEY_4"
       ],
-      "intermediate_screens": ["Nhập cột x và cột y", "OPTN -> 3: Regression Calc"],
+      "intermediate_screens": ["Nhập cột x và cột y", "OPTN -> 4: Regression Calc (menu của bảng dữ liệu, fx-580VNX_VI.pdf tr. 122)"],
       "expected_output": {
         "type": "multi_screen_values",
         "screens": ["a = 1", "b = 2", "r = 1"],

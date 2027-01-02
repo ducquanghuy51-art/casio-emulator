@@ -38,11 +38,11 @@
           "label_en": "Number Format",
           "label_vi": "Định dạng số",
           "options": [
-            { "index": 1, "label_en": "Fix", "label_vi": "Fix (0~9)", "default": false },
-            { "index": 2, "label_en": "Sci", "label_vi": "Sci (0~9)", "default": false },
+            { "index": 1, "label_en": "Fix", "prompt_en": "Fix:Select 0~9", "label_vi": "Fix (0~9)", "default": false },
+            { "index": 2, "label_en": "Sci", "prompt_en": "Sci:Select 0~9", "label_vi": "Sci (0~9)", "default": false },
             {
               "index": 3,
-              "label_en": "Norm",
+              "label_en": "Norm", "prompt_en": "Norm:Select 1~2",
               "label_vi": "Norm",
               "default": true,
               "sub_options": [
@@ -56,6 +56,7 @@
         {
           "index": 4,
           "id": "SETUP_ENGINEER_SYMBOL",
+          "question_en": "Engineer Symbol?",
           "label_en": "Engineer Symbol",
           "label_vi": "Ký hiệu kỹ thuật",
           "options": [
@@ -86,7 +87,7 @@
           "label_en": "Complex",
           "label_vi": "Số phức",
           "options": [
-            { "index": 1, "label_en": "a+bi", "label_vi": "a+bi", "default": true },
+            { "index": 1, "label_en": "a+bi", "lcd": "a+b𝑖", "label_vi": "a+bi", "default": true },
             { "index": 2, "label_en": "r∠θ", "label_vi": "r∠θ", "default": false }
           ],
           "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Complex", "emulator_verified": false, "notes": "Áp dụng cho cả Complex và nghiệm phức trong Equation/Func." }
@@ -94,6 +95,7 @@
         {
           "index": 3,
           "id": "SETUP_STATISTICS",
+          "question_en": "Frequency?",
           "label_en": "Statistics",
           "label_vi": "Thống kê",
           "options": [
@@ -105,6 +107,7 @@
         {
           "index": 4,
           "id": "SETUP_EQUATION_FUNC",
+          "question_en": "Complex Result?",
           "label_en": "Equation/Func",
           "label_vi": "Phương trình/Hàm số",
           "options": [
@@ -130,8 +133,8 @@
           "label_en": "Table",
           "label_vi": "Bảng giá trị",
           "options": [
-            { "index": 1, "label_en": "f(x)", "label_vi": "f(x)", "default": false },
-            { "index": 2, "label_en": "f(x),g(x)", "label_vi": "f(x),g(x)", "default": true }
+            { "index": 1, "label_en": "f(x)", "lcd": "f(𝑥)", "label_vi": "f(x)", "default": false },
+            { "index": 2, "label_en": "f(x),g(x)", "lcd": "f(𝑥),g(𝑥)", "label_vi": "f(x),g(x)", "default": true }
           ],
           "verification": {
             "status": "NEEDS_HARDWARE_CHECK",
@@ -144,6 +147,7 @@
         {
           "index": 2,
           "id": "SETUP_RECURRING_DEC",
+          "question_en": "Recurring Dec?",
           "label_en": "Recurring Dec",
           "label_vi": "Thập phân tuần hoàn",
           "options": [
@@ -166,6 +170,7 @@
         {
           "index": 4,
           "id": "SETUP_DIGIT_SEPARATOR",
+          "question_en": "Digit Separator?",
           "label_en": "Digit Separator",
           "label_vi": "Tách chữ số",
           "options": [
@@ -181,17 +186,6 @@
       "items": [
         {
           "index": 1,
-          "id": "SETUP_MULTILINE_FONT",
-          "label_en": "MultiLine Font",
-          "label_vi": "Phông nhiều dòng",
-          "options": [
-            { "index": 1, "label_en": "Normal Font", "label_vi": "Cỡ thường (4 dòng)", "default": true },
-            { "index": 2, "label_en": "Small Font", "label_vi": "Cỡ nhỏ (6 dòng)", "default": false }
-          ],
-          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: MultiLine Font", "emulator_verified": false, "notes": "Chỉ áp dụng cho LineI/LineO và LineI/DecimalO." }
-        },
-        {
-          "index": 2,
           "id": "SETUP_LANGUAGE",
           "label_en": "Language",
           "label_vi": "Ngôn ngữ",
@@ -199,17 +193,29 @@
             { "index": 1, "label_en": "English", "label_vi": "English", "default": false },
             { "index": 2, "label_en": "Tiếng Việt", "label_vi": "Tiếng Việt", "default": true }
           ],
-          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Language", "emulator_verified": false, "notes": "" }
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Language", "emulator_verified": false, "notes": "Vị trí SETUP ▲ 1 theo fx-580VNX_VI.pdf tr. 16 và ảnh 04-setup-p4.png." }
         },
         {
-          "index": 3,
+          "index": 2,
           "id": "SETUP_CONTRAST",
           "label_en": "Contrast",
           "label_vi": "Độ tương phản",
           "options": [
             { "index": 1, "label_en": "Adjust via ◀ / ▶", "label_vi": "Điều chỉnh bằng ◀ (Nhạt) / ▶ (Đậm)", "default": true }
           ],
-          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Điều chỉnh độ tương phản", "emulator_verified": false, "notes": "" }
+          "verification": { "status": "VERIFIED_OFFICIAL", "manual_ref": "fx-580VNX_VI: Điều chỉnh độ tương phản", "emulator_verified": false, "notes": "Màn hình theo ảnh 30-setup-contrast.png." }
+        },
+        {
+          "index": 3,
+          "hidden": true,
+          "id": "SETUP_MULTILINE_FONT",
+          "label_en": "MultiLine Font",
+          "label_vi": "Phông nhiều dòng",
+          "options": [
+            { "index": 1, "label_en": "Normal Font", "label_vi": "Cỡ thường (4 dòng)", "default": true },
+            { "index": 2, "label_en": "Small Font", "label_vi": "Cỡ nhỏ (6 dòng)", "default": false }
+          ],
+          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": null, "emulator_verified": false, "notes": "Không có trong fx-580VNX_VI.pdf và ảnh 04-setup-p4.png nên không hiện trong menu. Giữ cài đặt để đọc trạng thái đã lưu.", "todo_check": "Chọn LineI/LineO, mở SETUP ▲ và xem có mục MultiLine Font không." }
         }
       ]
     }

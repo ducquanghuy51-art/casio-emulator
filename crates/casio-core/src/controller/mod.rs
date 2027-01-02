@@ -2,6 +2,7 @@ pub mod editor;
 pub mod engine;
 pub mod keymap;
 pub mod menu_fsm;
+mod menus;
 
 pub use editor::ExprEditor;
 pub use engine::CalcEngine;

@@ -22,13 +22,10 @@
 - Kết quả xuất ra là **`TRUE`** (`Đúng`) hoặc **`FALSE`** (`Sai`).
 
 ## 4. Cây menu phụ `OPTN`
-- `1: =`
-- `2: ≠`
-- `3: >`
-- `4: <`
-- `5: ≥` (hoặc Trang 2 mục `1`)
-- `6: ≤` (hoặc Trang 2 mục `2`)
-*(Phân trang 1 trang 6 mục hay 2 trang đánh dấu `NEEDS_HARDWARE_CHECK`.)*
+- Trang 1, hai cột: `1: =`, `2: ≠`, `3: >`, `4: <`, `5: ≥`, `6: ≤`.
+- Trang 2: `1: Hyperbolic Func`, `2: Angle Unit`, `3: Engineer Symbol`.
+
+*(Nguồn: ảnh LCD `72-verify-optn-p1.png`. Trạng thái trong `02-core-data/optn-menus.json` vẫn là `NEEDS_HARDWARE_CHECK` cho tới khi chủ dự án xác nhận.)*
 
 ## 5. Tương tác bộ nhớ & biến
 - Có thể **đọc** các biến đã lưu (`A–F, x, y, z, M`, `Ans`) trong hai vế biểu thức.

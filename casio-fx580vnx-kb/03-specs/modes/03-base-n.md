@@ -27,10 +27,10 @@
 - Phép chia là chia nguyên **cắt về 0** (`-7 ÷ 2 = -3`).
 
 ## 4. Cây menu phụ `OPTN`
-- Trang 1: `1: Neg(` (bù 2, mức 2), `2: Not(` (bù 1 từng bit, mức 2), `3: and` (mức 12), `4: or` (mức 13).
-- Trang 2: `1: xor` (mức 13), `2: xnor` (mức 13), `3: d` (tiền tố DEC, mức 5), `4: h` (tiền tố HEX, mức 5).
-- Trang 3: `1: b` (tiền tố BIN, mức 5), `2: o` (tiền tố OCT, mức 5).
-*(Thứ tự phân trang đánh dấu `NEEDS_HARDWARE_CHECK` trong `02-core-data/optn-menus.json`.)*
+- Trang 1: `1: Neg(` (bù 2, mức 2), `2: Not(` (bù 1 từng bit, mức 2), `3: and` (mức 12), `4: or`, `5: xor`, `6: xnor` (mức 13).
+- Trang 2: `1: d` (tiền tố DEC), `2: h` (HEX), `3: b` (BIN), `4: o` (OCT), đều mức 5.
+
+*(Nguồn: ảnh LCD `68-basen-optn-p1.png`, `69-basen-optn-p2.png`. Trạng thái trong `02-core-data/optn-menus.json` vẫn là `NEEDS_HARDWARE_CHECK` cho tới khi chủ dự án xác nhận.)*
 
 ## 5. Tương tác bộ nhớ & biến
 - `Ans` lưu giá trị nguyên 32-bit trong ngữ cảnh `Base-N`.

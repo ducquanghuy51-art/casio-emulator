@@ -64,6 +64,33 @@ const ENTRY_RE = /^\.\/.+\.m?js$/;
  * @property {Object|null} [solveResult]
  * @property {string} [baseTag]
  * @property {Array<string[]>} [binRows]
+ * @property {ScreenView|null} [view]
+ */
+
+/**
+ * Content of the screen for renderers, built by the engine (DES-006 Q1). `null` or absent: the
+ * screen only has text (`outputLines`).
+ *
+ * @typedef {Object} ScreenView
+ * @property {"menu"|"list"|"dialog"|"recall"|"input"|"simul"|"matrixEditor"} kind
+ * @property {string} [selected]        menu: code of the highlighted mode (`1`-`C`)
+ * @property {string[][]} [rows]        list: cells of each line, ready to draw (`3:MatA`)
+ * @property {number} [columns]         list: cells on a full line
+ * @property {boolean} [small]          list: small characters
+ * @property {number} [page]            list: 0-based page
+ * @property {number} [pages]           list: number of pages
+ * @property {boolean} [canGoBack]      list: LEFT returns to the previous list
+ * @property {string} [prompt]          list: question on the last line
+ * @property {string} [name]            dialog: `reset` or `contrast`; matrixEditor: `MatA`
+ * @property {string} [step]            dialog: `confirm` or `done`
+ * @property {string} [target]          dialog: what is being reset
+ * @property {Object<string, string>} [vars]  recall: value of each variable
+ * @property {string} [prefix]          input: fixed text before the expression (`f(𝑥)=`)
+ * @property {string[]} [modeLabel]     input: lines at the bottom right while the line is empty
+ * @property {string[][]} [cells]       simul, matrixEditor: values by row
+ * @property {number} [row]             simul, matrixEditor: active row
+ * @property {number} [col]             simul, matrixEditor: active column
+ * @property {string} [typing]          simul: text being typed into the active cell
  */
 
 /**
@@ -497,6 +524,13 @@ export function validateDisplayFrame(frame) {
   }
   if (frame.cursorIndex !== undefined && (!Number.isInteger(frame.cursorIndex) || frame.cursorIndex < 0)) {
     errors.push("DisplayFrame.cursorIndex must be a non-negative integer when provided");
+  }
+  if (frame.view !== undefined && frame.view !== null) {
+    if (!isPlainObject(frame.view) || typeof frame.view.kind !== "string") {
+      errors.push("DisplayFrame.view must be an object with a string 'kind' when provided");
+    } else if (frame.view.kind === "list" && !(Array.isArray(frame.view.rows) && frame.view.rows.every(Array.isArray))) {
+      errors.push("DisplayFrame.view.rows of a list must be an array of cell arrays");
+    }
   }
   return { ok: errors.length === 0, errors };
 }

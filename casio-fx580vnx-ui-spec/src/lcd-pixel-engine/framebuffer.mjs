@@ -19,6 +19,11 @@ export const HARDWARE_SCALE = 3;
 export const IMAGE_WIDTH_3X = LCD_LOGICAL_WIDTH * HARDWARE_SCALE; // 582
 export const IMAGE_HEIGHT_3X = LCD_LOGICAL_HEIGHT * HARDWARE_SCALE; // 219
 
+/** Splits text into character cells: `x̄` and `⁻¹` take one cell each. */
+export function textCells(text) {
+  return String(text ?? "").match(/⁻¹|\P{M}\p{M}*/gu) ?? [];
+}
+
 export class LcdFramebuffer {
   constructor() {
     this.dotMatrix = new Uint8Array(DOT_WIDTH * DOT_HEIGHT);
@@ -109,7 +114,7 @@ export class LcdFramebuffer {
 
   drawText(x, y, text, font, { invert = false, transparentZero = true } = {}) {
     let cursorX = x;
-    for (const ch of String(text || "")) {
+    for (const ch of textCells(text)) {
       const glyph = font.glyphs.get(ch);
       if (glyph) {
         this.blit1Bit(cursorX, y, glyph.width, glyph.height, glyph.bits, { invert, transparentZero });

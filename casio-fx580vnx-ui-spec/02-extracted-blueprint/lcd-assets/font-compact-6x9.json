@@ -7,12 +7,22 @@
   "chars_per_row": 32,
   "row_pitch_5row": 12,
   "row_pitch_6row": 10,
-  "count": 64,
+  "count": 104,
   "glyphs": {
     " ": {
       "width": 6,
       "height": 9,
       "bits_b64": "AAAAAAAAAA=="
+    },
+    "(": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "EIQQQQQIEA=="
+    },
+    ")": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "QIEEEEEIQA=="
     },
     "+": {
       "width": 6,
@@ -28,6 +38,11 @@
       "width": 6,
       "height": 9,
       "bits_b64": "AAAAAAAYYA=="
+    },
+    "/": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AEEIIQQggA=="
     },
     "0": {
       "width": 6,
@@ -129,6 +144,11 @@
       "height": 9,
       "bits_b64": "cigguiimaA=="
     },
+    "H": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "iiii+iiiiA=="
+    },
     "J": {
       "width": 6,
       "height": 9,
@@ -138,6 +158,11 @@
       "width": 6,
       "height": 9,
       "bits_b64": "ikkowokkiA=="
+    },
+    "L": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "gggggggg+A=="
     },
     "M": {
       "width": 6,
@@ -149,10 +174,25 @@
       "height": 9,
       "bits_b64": "iyyqqmmiiA=="
     },
+    "P": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "8iii8ggggA=="
+    },
     "R": {
       "width": 6,
       "height": 9,
       "bits_b64": "8iii8okkiA=="
+    },
+    "S": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "ciigcCiicA=="
+    },
+    "U": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "iiiiiiiicA=="
     },
     "V": {
       "width": 6,
@@ -214,6 +254,11 @@
       "height": 9,
       "bits_b64": "gggsyiiiiA=="
     },
+    "i": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "IAYIIIIIcA=="
+    },
     "k": {
       "width": 6,
       "height": 9,
@@ -229,10 +274,25 @@
       "height": 9,
       "bits_b64": "AA0qqqqqqA=="
     },
+    "n": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAsyiiiiiA=="
+    },
+    "o": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAciiiiicA=="
+    },
     "p": {
       "width": 6,
       "height": 9,
       "bits_b64": "AA8iiiysgA=="
+    },
+    "r": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAsygggggA=="
     },
     "s": {
       "width": 6,
@@ -264,6 +324,11 @@
       "height": 9,
       "bits_b64": "AAfBCEIQfA=="
     },
+    "°": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "YkkkYAAAAA=="
+    },
     "²": {
       "width": 6,
       "height": 9,
@@ -279,15 +344,95 @@
       "height": 9,
       "bits_b64": "AAAMMAAAAA=="
     },
+    "ħ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "QQYwQcSSSA=="
+    },
+    "ɴ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAiyqmiiA=="
+    },
+    "ʙ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAA8i8ii8A=="
+    },
     "Σ": {
       "width": 6,
       "height": 9,
       "bits_b64": "+iQIEIQi+A=="
     },
+    "Φ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "EEcqqqcQQA=="
+    },
+    "α": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AASqkkksSA=="
+    },
+    "γ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAyMIIQQQA=="
+    },
+    "ε": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAMSQcgicA=="
+    },
+    "λ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "wIIIUUUiiA=="
+    },
+    "μ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAUUUUqigA=="
+    },
     "σ": {
       "width": 6,
       "height": 9,
       "bits_b64": "AAGYkkkkYA=="
+    },
+    "τ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAA+IQQMA=="
+    },
+    "ᴀ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAIUU+iiA=="
+    },
+    "ᴄ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAciggicA=="
+    },
+    "ᴊ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAeEEkkYA=="
+    },
+    "ᴋ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAiko4kiA=="
+    },
+    "ᴘ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAA8ii8ggA=="
+    },
+    "ᵤ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAAUUUqgA=="
     },
     "ẋ": {
       "width": 6,
@@ -299,6 +444,56 @@
       "height": 9,
       "bits_b64": "EMUk+EAAAA=="
     },
+    "₀": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAciiiicA=="
+    },
+    "₁": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAIYIIIcA=="
+    },
+    "₂": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAciEIQ+A=="
+    },
+    "₉": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAciieEYA=="
+    },
+    "₋": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAAA8AAAA=="
+    },
+    "ₑ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAAci+gcA=="
+    },
+    "ₘ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAA0qqqqA=="
+    },
+    "ₙ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAsyiiiiA=="
+    },
+    "ₚ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAA8iysgA=="
+    },
+    "∞": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAAAUqqUA=="
+    },
     "∶": {
       "width": 6,
       "height": 9,
@@ -309,10 +504,15 @@
       "height": 9,
       "bits_b64": "gQIEIQgA8A=="
     },
-    "▶": {
+    "▸": {
       "width": 6,
       "height": 9,
       "bits_b64": "AAQYcYQAAA=="
+    },
+    "𝐹": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "OIIQcQQggA=="
     },
     "𝑥": {
       "width": 6,

@@ -12,6 +12,7 @@
  *   - Multi-statement Disp indicator (`IND_DISP`)
  */
 
+import { textCells } from "./framebuffer.mjs";
 import { buildMathBox, findCursorX, paintBoxWithOverflow } from "./math2d-layout.mjs";
 
 function buildInputBox(frame, atlas) {
@@ -79,16 +80,10 @@ function paintInvertedPromptBar(fb, promptSpec, atlas) {
   fb.drawText(0, 49, line, font, { invert: true, transparentZero: false });
 }
 
-export function renderCalcScreen(fb, frame, atlas) {
-  fb.clear();
-  if (Array.isArray(frame?.indicators)) {
-    fb.setAnnunciators(frame.indicators);
-  }
-
-  // 1. Top input expression (MathI 2D or LineI 1D) with optional horizontal overflow
+/** Draws the input expression (MathI 2D or LineI 1D) at row `inputY`, scrolled to the cursor. */
+export function paintInput(fb, frame, atlas, inputY) {
   const inputBox = buildInputBox(frame, atlas);
   const inputX = frame?.inputX ?? 0;
-  const inputY = frame?.inputY ?? 0;
   const { scrollX, showLeft, showRight } = frame?.autoScroll
     ? autoViewport(inputBox)
     : {
@@ -107,6 +102,24 @@ export function renderCalcScreen(fb, frame, atlas) {
   } else {
     inputBox.paint(fb, inputX, inputY);
   }
+  return inputBox;
+}
+
+export function renderCalcScreen(fb, frame, atlas) {
+  fb.clear();
+  if (Array.isArray(frame?.indicators)) {
+    fb.setAnnunciators(frame.indicators);
+  }
+
+  const inputY = frame?.inputY ?? 0;
+  const inputBox = paintInput(fb, frame, atlas, inputY);
+
+  // Mode name at the bottom right while the line is empty
+  const label = frame?.modeLabel ?? [];
+  label.forEach((text, i) => {
+    const y = 49 - (label.length - 1 - i) * 14;
+    fb.drawText(192 - textCells(text).length * atlas.fonts.primary.cellWidth, y, text, atlas.fonts.primary);
+  });
 
   // 2. SOLVE / CALC inverted bottom prompt bar (e.g., `𝑥 =5` or `𝑥 =0`)
   if (frame?.solvePrompt || frame?.calcPrompt) {

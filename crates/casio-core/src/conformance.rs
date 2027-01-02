@@ -29,7 +29,7 @@ use crate::ssot::{
     SETUP_ITEM_COUNT, SETUP_PAGE_COUNT, SSOT_MODEL, STATUS_INDICATORS,
 };
 use crate::state::{MachineState, MatrixData, ResetKind, StoredScalar, VectorData};
-use crate::types::{BaseNRadix, CalcMode, CasioError, CasioErrorCode, MatSlot, VarSlot, VctSlot};
+use crate::types::{BaseNRadix, CalcMode, CasioError, CasioErrorCode, MatSlot, ScreenView, VarSlot, VctSlot};
 
 #[derive(Debug, Default)]
 pub struct ConformanceSession {
@@ -1284,6 +1284,9 @@ impl ConformanceSession {
                     .collect(),
             ),
         );
+        if let Some(view) = &frame.view {
+            map.insert("view".to_string(), view_json(view));
+        }
         JsonValue::Object(map).to_json_string()
     }
 
@@ -1314,6 +1317,62 @@ impl ConformanceSession {
             ("indicators", JsonValue::Array(indicators)),
         ])
     }
+}
+
+fn view_json(view: &ScreenView) -> JsonValue {
+    let text = |s: &str| JsonValue::String(s.to_string());
+    let number = |n: usize| JsonValue::Number(n as f64);
+    let grid = |rows: &[Vec<String>]| {
+        let row = |cells: &Vec<String>| JsonValue::Array(cells.iter().map(|c| text(c)).collect());
+        JsonValue::Array(rows.iter().map(row).collect())
+    };
+    let fields = match view {
+        ScreenView::Menu { selected } => vec![("kind", text("menu")), ("selected", text(selected))],
+        ScreenView::List(list) => {
+            let mut fields = vec![
+                ("kind", text("list")),
+                ("rows", grid(&list.rows)),
+                ("columns", number(list.columns)),
+                ("small", JsonValue::Bool(list.small)),
+                ("page", number(list.page)),
+                ("pages", number(list.pages)),
+                ("canGoBack", JsonValue::Bool(list.can_go_back)),
+            ];
+            fields.extend(list.prompt.map(|p| ("prompt", text(p))));
+            fields
+        }
+        ScreenView::Dialog { name, step, target } => vec![
+            ("kind", text("dialog")),
+            ("name", text(name)),
+            ("step", text(step)),
+            ("target", text(target)),
+        ],
+        ScreenView::Recall { vars } => {
+            let vars = vars.iter().map(|(k, v)| ((*k).to_string(), text(v)));
+            vec![("kind", text("recall")), ("vars", JsonValue::Object(vars.collect()))]
+        }
+        ScreenView::Input { prefix, mode_label } => vec![
+            ("kind", text("input")),
+            ("prefix", text(prefix)),
+            ("modeLabel", JsonValue::Array(mode_label.iter().map(|l| text(l)).collect())),
+        ],
+        ScreenView::Simul {
+            cells,
+            row,
+            col,
+            typing,
+        } => {
+            let mut fields = vec![
+                ("kind", text("simul")),
+                ("cells", grid(cells)),
+                ("row", number(*row)),
+                ("col", number(*col)),
+            ];
+            fields.extend(typing.as_ref().map(|t| ("typing", text(t))));
+            fields
+        }
+    };
+    JsonValue::Object(fields.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
 }
 
 fn json_scalar_to_string(v: &JsonValue) -> Option<String> {

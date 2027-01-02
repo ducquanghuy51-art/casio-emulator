@@ -201,8 +201,8 @@ fn fuzz_50k_expressions_and_keystrokes_zero_panic_clean_output() {
             eng.screen
         );
         assert!(
-            !frame.indicators.is_empty(),
-            "Indicators must never be empty on {:?} ({ctx})",
+            !frame.indicators.is_empty() || eng.state.mode == casio_core::types::CalcMode::BaseN,
+            "Only Base-N may light no indicator, got none on {:?} ({ctx})",
             eng.screen
         );
         // No duplicate indicators

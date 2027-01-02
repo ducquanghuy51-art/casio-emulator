@@ -289,6 +289,52 @@ fn is_hw_check(item: &JVal) -> bool {
     item.get("verification").get("status").as_str() == "NEEDS_HARDWARE_CHECK"
 }
 
+/// `STAT_SELECT_TYPE` -> `StatSelectType`, so a misspelt id in the JSON fails to compile.
+fn variant(id: &str) -> String {
+    id.split('_')
+        .map(|w| w[..1].to_string() + &w[1..].to_lowercase())
+        .collect()
+}
+
+/// Text shown on the LCD: `lcd` when the plain label cannot spell it, else `fallback`.
+fn lcd_text<'a>(item: &'a JVal, fallback: &str) -> &'a str {
+    item.get_opt("lcd").unwrap_or_else(|| item.get(fallback)).as_str()
+}
+
+/// One `MenuSpec` literal from the `pages` of an `OPTN` context or submenu.
+fn menu_spec(title: &str, pages: &JVal, submenus: &BTreeMap<String, JVal>) -> String {
+    let mut out = format!("MenuSpec {{ title: {}, pages: &[", quote(title));
+    for page in pages.as_arr() {
+        let items = page.get("items").as_arr();
+        let rows: Vec<usize> = match page.get_opt("rows") {
+            Some(r) => r.as_arr().iter().map(JVal::as_usize).collect(),
+            None => vec![1; items.len()],
+        };
+        assert_eq!(rows.iter().sum::<usize>(), items.len(), "rows of '{title}' must cover every item");
+        assert!(rows.len() <= 4, "'{title}' has more rows than the LCD");
+        out.push_str(&format!("MenuPage {{ rows: &{rows:?}, items: &["));
+        for item in items {
+            let text = |key| item.get_opt(key).map(JVal::as_str);
+            let choice = match (text("token"), text("submenu"), text("action")) {
+                (Some(t), None, None) => format!("MenuChoice::Token({})", quote(t)),
+                (None, Some(id), None) => {
+                    assert!(submenus.contains_key(id), "unknown OPTN submenu '{id}'");
+                    format!("MenuChoice::Submenu(&SUBMENU_{id})")
+                }
+                (None, None, Some(a)) => format!("MenuChoice::Action(MenuAction::{})", variant(a)),
+                _ => panic!("'{title}': an item needs exactly one of token, submenu, action"),
+            };
+            out.push_str(&format!(
+                "MenuItem {{ label: {}, choice: {choice} }}, ",
+                quote(lcd_text(item, "label_en")),
+            ));
+        }
+        out.push_str("] }, ");
+    }
+    out.push_str("] }");
+    out
+}
+
 fn parse_rational(s: &str) -> (i64, i64) {
     let mut parts = s.split('/');
     let num = parts
@@ -415,10 +461,11 @@ fn main() {
     out.push_str("pub const SCIENTIFIC_CONSTANTS: [ScientificConstant; 47] = [\n");
     for c in sc_items {
         out.push_str(&format!(
-            "    ScientificConstant {{ index: {}, category: {}, symbol: {}, name_en: {}, name_vi: {}, value_str: {}, unit: {} }},\n",
+            "    ScientificConstant {{ index: {}, category: {}, symbol: {}, lcd: {}, name_en: {}, name_vi: {}, value_str: {}, unit: {} }},\n",
             c.get("index").as_u8(),
             quote(c.get("category").as_str()),
             quote(c.get("symbol").as_str()),
+            quote(lcd_text(c, "symbol")),
             quote(c.get("name_en").as_str()),
             quote(c.get("name_vi").as_str()),
             quote(c.get("value").as_num_str()),
@@ -477,6 +524,55 @@ fn main() {
             quote(ind.get("meaning_en").as_str()),
             quote(ind.get("meaning_vi").as_str()),
         ));
+    }
+    out.push_str("];\n");
+
+    // 7. SETUP menu: 4 pages, items not seen on the calculator are marked `hidden`
+    out.push_str("\npub static SETUP_MENU: [&[SetupItem]; 4] = [\n");
+    for page in setup_pages {
+        out.push_str("    &[\n");
+        for item in page.get("items").as_arr() {
+            if item.get_opt("hidden").is_some() {
+                continue;
+            }
+            let id = item.get("id").as_str().strip_prefix("SETUP_").expect("SETUP_ prefix");
+            out.push_str(&format!(
+                "        SetupItem {{ id: SetupId::{}, label: {}, question: {}, options: &[",
+                variant(id),
+                quote(item.get("label_en").as_str()),
+                quote_opt(item.get_opt("question_en").map(JVal::as_str)),
+            ));
+            for o in item.get("options").as_arr() {
+                out.push_str(&format!(
+                    "SetupOption {{ label: {}, prompt: {} }}, ",
+                    quote(lcd_text(o, "label_en")),
+                    quote_opt(o.get_opt("prompt_en").map(JVal::as_str)),
+                ));
+            }
+            out.push_str("] },\n");
+        }
+        out.push_str("    ],\n");
+    }
+    out.push_str("];\n\n");
+
+    // 8. OPTN menus
+    let submenus = optn.get("submenus").as_obj();
+    for (id, sub) in submenus {
+        out.push_str(&format!(
+            "pub static SUBMENU_{id}: MenuSpec = {};\n",
+            menu_spec(sub.get("label_en").as_str(), sub.get("pages"), submenus),
+        ));
+    }
+    out.push_str("pub static OPTN_MENUS: &[(&str, MenuSpec)] = &[\n");
+    for (mode_id, mode) in optn_modes {
+        for ctx in mode.get("contexts").as_arr() {
+            let name = ctx.get("context_name").as_str();
+            out.push_str(&format!(
+                "    ({}, {}),\n",
+                quote(&format!("{mode_id}/{name}")),
+                menu_spec("OPTN", ctx.get("pages"), submenus),
+            ));
+        }
     }
     out.push_str("];\n");
 

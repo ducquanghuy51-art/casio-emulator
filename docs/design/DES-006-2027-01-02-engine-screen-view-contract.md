@@ -31,23 +31,25 @@ Mỗi khung hình có thêm `view`: dữ liệu của màn hình, không phải 
 
 | `kind` | Dùng cho | Dữ liệu chính |
 | --- | --- | --- |
-| `list` | `SETUP`, `OPTN`, `CONST`, `CONV`, chọn loại | `items`, `page`, `pages`, `columns`, `canGoBack`, `prompt` |
+| `list` | `SETUP`, `OPTN`, `CONST`, `CONV`, chọn loại | `rows` (chữ của từng ô theo dòng), `columns`, `small`, `page`, `pages`, `canGoBack`, `prompt` |
 | `dialog` | `RESET`, `Contrast` | `name`, `step`, `target` |
 | `recall` | `RECALL` | `vars` |
 | `menu` | `MENU` | `selected` |
-| `idle` | Vừa vào chế độ | `modeLabel` |
+| `input` | Dòng nhập, vừa vào chế độ, `f(𝑥)=` | `prefix`, `modeLabel` (chỉ có khi dòng còn trống) |
 | `prompt` | `CALC`, `SOLVE` | `expression`, `variable`, `value` |
 | `matrixEditor`, `matrixResult` | Matrix, Vector | `name`, `cells`, `row`, `col` |
 | `table` | Statistics, Table | `headers`, `rows`, `row`, `col` |
 | `form` | Distribution, Table Range | `title`, `fields`, `active` |
-| `simul`, `poly`, `ratio` | Lưới hệ số Equation, Inequality, Ratio | `coefficients`, `relation`, `active` |
+| `simul` | Lưới hệ số Simul Equation | `cells`, `row`, `col`, `typing` |
+| `poly`, `ratio` | Lưới hệ số Polynomial, Inequality, Ratio | `coefficients`, `relation`, `active` |
 | `result` | Nghiệm, cực trị, thống kê, hồi quy | `heading`, `label`, `value`, `index`, `count` |
 
 Quy tắc:
 - Các trường cũ giữ nguyên, nên CLI, C FFI, 225 ca conformance và 36 ca golden không đổi.
 - `view` do Rust tạo ngay từ `ScreenState`. Lớp JavaScript chỉ đổi tên trường, **không tách chuỗi** để đoán dữ liệu.
 - Chữ trên menu lấy từ `casio-fx580vnx-kb/02-core-data/`, không chép thêm bảng mới.
-- Màn hình nào bộ vẽ không nhận ra thì hiện tên màn hình và ghi cảnh báo, không hiện `[DEC]`.
+- Màn hình nào bộ vẽ chưa có bố cục thì hiện các dòng chữ của nó (hoặc tên màn hình) và ghi cảnh báo, không hiện `[DEC]`.
+- Hoành độ cột, mũi tên và chữ trong bộ vẽ nằm ở `lcd/view-frames.mjs`, không nằm trong `view`.
 
 *Đã cân nhắc và loại:* để JavaScript tách `outputLines`. Nhanh hơn lúc đầu, nhưng mỗi lần đổi chữ trong engine lại làm hỏng màn hình mà không báo lỗi.
 

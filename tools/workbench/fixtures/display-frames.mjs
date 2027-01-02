@@ -83,6 +83,13 @@ export const DISPLAY_FRAME_FIXTURES = Object.freeze([
       ],
       indicators: ["IND_MATH", "IND_DEG"],
       scroll: { up: false, down: true },
+      view: {
+        kind: "list",
+        rows: [["1:Input/Output"], ["2:Angle Unit"], ["3:Number Format"], ["4:Engineer Symbol"]],
+        columns: 1,
+        page: 0,
+        pages: 4,
+      },
     },
   },
   {
@@ -116,6 +123,9 @@ export const DISPLAY_FRAME_FIXTURES = Object.freeze([
         "Row 1 Col 1 = 1",
       ],
       indicators: ["IND_MATH", "IND_DEG"],
+      view: {
+        kind: "matrixEditor", name: "MatA", cells: [["1", "2", "3"], ["0", "4", "5"], ["1", "0", "6"]], row: 0, col: 0,
+      },
     },
   },
   {

@@ -20,6 +20,7 @@ import {
 import { resolveTheme } from "./themes.mjs";
 import { inputLineToMath2d, resultToMath2d } from "./linear-math2d.mjs";
 import { renderDisplayFrameToFramebuffer } from "./index.mjs";
+import { frameFromView } from "./view-frames.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const XHTML_NS = "http://www.w3.org/1999/xhtml";
@@ -83,6 +84,9 @@ export function normalizePixelDisplayFrame(backendFrame) {
     return { screen: "ModeIdle", indicators: ["IND_MATH", "IND_DEG"] };
   }
 
+  const mapped = frameFromView(rawFrame);
+  if (mapped) return mapped;
+
   const screen = rawFrame.screen || "NormalInput";
 
   if (screen === "ErrorOverlay" || screen === "ErrorScreen") {
@@ -107,47 +111,7 @@ export function normalizePixelDisplayFrame(backendFrame) {
     };
   }
 
-  if ((screen === "SetupMenu" || screen === "ListMenu") && !Array.isArray(rawFrame.rows)) {
-    const lines = Array.isArray(rawFrame.outputLines) ? rawFrame.outputLines : [];
-    const rows = lines.map((l) => String(l).slice(0, 17));
-    let pageIndex = rawFrame.pageIndex ?? 0;
-    let totalPages = rawFrame.totalPages ?? (rawFrame.scroll?.down || rawFrame.scroll?.up ? 4 : 1);
-    const m = String(rawFrame.inputLine || "").match(/\((\d+)\/(\d+)\)/);
-    if (m) {
-      pageIndex = Math.max(0, Number(m[1]) - 1);
-      totalPages = Math.max(1, Number(m[2]));
-    }
-    return {
-      ...rawFrame,
-      screen: "ListMenu",
-      rows,
-      pageIndex,
-      totalPages,
-    };
-  }
-
-  if (screen === "MatrixEdit" && !Array.isArray(rawFrame.cells)) {
-    const lines = Array.isArray(rawFrame.outputLines) ? rawFrame.outputLines : [];
-    const cells = [];
-    for (const line of lines) {
-      const m = String(line).match(/^\s*\[\s*(.*?)\s*\]\s*$/);
-      if (m) {
-        cells.push(m[1].split(/\s+/).filter(Boolean));
-      }
-    }
-    const titleMatch = String(rawFrame.inputLine || "MatA").match(/^(Mat[A-D]|MatAns|Vct[A-D]|VctAns)/);
-    const title = `${titleMatch ? titleMatch[1] : "MatA"}=`;
-    return {
-      ...rawFrame,
-      screen: "MatrixEditor",
-      title,
-      cells: cells.length > 0 ? cells : [["0", "0"], ["0", "0"]],
-      activeRow: rawFrame.activeRow ?? 0,
-      activeCol: rawFrame.activeCol ?? 0,
-    };
-  }
-
-  if (screen === "NormalInput" || screen === "CalcScreen") {
+  if (screen === "NormalInput" || screen === "CalcScreen" || rawFrame.view?.kind === "input") {
     let inputLine = rawFrame.inputLine ?? "";
     let display = rawFrame.display ?? null;
     if (rawFrame.mode === "Complex") {
@@ -156,30 +120,48 @@ export function normalizePixelDisplayFrame(backendFrame) {
         display = display.replace(/\bi\b/g, "𝑖").replace(/([0-9+−\-×÷(])i\b/g, "$1𝑖");
       }
     }
+    // Fixed text before the expression (`f(𝑥)=`) moves the cursor of a LineI line
+    const prefix = rawFrame.view?.prefix ?? "";
+    const isBaseN = rawFrame.mode === "Base-N";
     return {
       ...rawFrame,
-      screen: "NormalInput",
-      inputLine,
+      screen: isBaseN ? "BaseN" : "NormalInput",
+      inputLine: prefix + inputLine,
+      cursorIndex: (rawFrame.cursorIndex ?? Array.from(String(inputLine)).length) + Array.from(prefix).length,
       display,
       autoScroll: true,
-      ...(rawFrame.indicators?.includes("IND_MATH") ? buildMath2dFields(rawFrame, inputLine, display) : {}),
+      modeLabel: rawFrame.view?.modeLabel,
+      ...(isBaseN ? baseNFields(rawFrame) : {}),
+      ...(rawFrame.indicators?.includes("IND_MATH") ? buildMath2dFields(rawFrame, inputLine, display, prefix) : {}),
     };
   }
 
   return rawFrame;
 }
 
+/** Base-N writes the active base above the input and binary values as 32 digits in groups of four. */
+function baseNFields({ baseNRadix, display, showingResult }) {
+  const radix = String(baseNRadix || "DEC");
+  const fields = { baseTag: `[${radix[0]}${radix.slice(1).toLowerCase()}]` };
+  if (showingResult && radix === "BIN" && /^[01]{1,32}$/.test(display ?? "")) {
+    const nibbles = display.padStart(32, "0").match(/.{4}/g);
+    fields.binRows = [nibbles.slice(0, 4), nibbles.slice(4)];
+  }
+  return fields;
+}
+
 /** MathI/MathO content arrives as linear text; supply the 2D trees unless the backend already did. */
-function buildMath2dFields(frame, inputLine, display) {
+function buildMath2dFields(frame, inputLine, display, prefix) {
   const showCursor = frame.cursorVisible ?? !frame.showingResult;
   const result = display ?? frame.outputLines?.[0] ?? null;
+  const input =
+    frame.math2d ??
+    inputLineToMath2d(inputLine, {
+      cursorIndex: showCursor ? frame.cursorIndex ?? Array.from(String(inputLine)).length : null,
+      overwrite: Boolean(frame.overwrite),
+    });
   return {
-    math2d:
-      frame.math2d ??
-      inputLineToMath2d(inputLine, {
-        cursorIndex: showCursor ? frame.cursorIndex ?? Array.from(String(inputLine)).length : null,
-        overwrite: Boolean(frame.overwrite),
-      }),
+    math2d: prefix ? { type: "row", items: [prefix, input] } : input,
     resultMath2d:
       frame.resultMath2d ??
       (frame.showingResult && result !== null && result !== "" ? resultToMath2d(result) : undefined),

@@ -3,7 +3,7 @@
 - **Mã kế hoạch:** `PLAN-006` · **Ngày lập:** `2027-01-02`
 - **Thiết kế:** [`DES-006`](../design/DES-006-2027-01-02-engine-screen-view-contract.md)
 - **Vấn đề cần sửa:** [`REV-008`](../reviews/REV-008-2027-01-02-lcd-symbols-and-operations-audit.md)
-- **Báo cáo:** mỗi mốc một báo cáo trong `docs/reviews/`. M1: [`REV-009`](../reviews/REV-009-2027-01-02-plan-006-m1-silent-wrong-values.md)
+- **Báo cáo:** mỗi mốc một báo cáo trong `docs/reviews/`. M1: [`REV-009`](../reviews/REV-009-2027-01-02-plan-006-m1-silent-wrong-values.md) · M2: [`REV-010`](../reviews/REV-010-2027-01-02-plan-006-m2-menus-and-lists.md)
 
 ## 1. Tiến độ
 
@@ -14,15 +14,15 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 - Chống lệch: `npm run plan:006:check` nằm trong `test:platform`, báo lỗi khi bảng không khớp thực tế (kể cả khi có phần đã xong bị hỏng lại).
 
 <!-- progress:begin -->
-**Tổng: 5/36 việc xong · 83/311 kiểm tra đạt (26%)**
+**Tổng: 12/36 việc xong · 194/311 kiểm tra đạt (62%)**
 
 | Mốc | Việc xong | Kiểm tra đạt | |
 | --- | :---: | :---: | --- |
 | **M0** Đo lường | 1/1 | — | — |
 | **M1** Giá trị sai không báo lỗi | 3/3 | 17/17 | `██████████` |
-| **M2** Menu và danh sách | 0/7 | 2/94 | `░░░░░░░░░░` |
-| **M3** Lưới nhập, form, kết quả | 0/9 | 6/80 | `░░░░░░░░░░` |
-| **M4** Ký hiệu toán 2D | 0/7 | 50/89 | `█████░░░░░` |
+| **M2** Menu và danh sách | 7/7 | 94/94 | `██████████` |
+| **M3** Lưới nhập, form, kết quả | 0/9 | 24/80 | `███░░░░░░░` |
+| **M4** Ký hiệu toán 2D | 0/7 | 51/89 | `█████░░░░░` |
 | **M5** Phím và phép toán còn thiếu | 1/7 | 8/26 | `███░░░░░░░` |
 | **M6** Engine dự phòng và nghiệm thu | 0/2 | 0/5 | `░░░░░░░░░░` |
 
@@ -32,27 +32,27 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | T1.1 | `STO` tính biểu thức trước khi lưu | 8/8 | Xong |
 | T1.2 | Khuôn nhập hỗn số | 4/4 | Xong |
 | T1.3 | Tách tiền tố kỹ thuật khỏi biến | 5/5 | Xong |
-| T2.1 | Trường `view` trong khung hình engine | 0/4 | Chưa đạt |
-| T2.2 | Trích glyph còn thiếu, lưới menu nhỏ | 0/7 | Chưa đạt |
-| T2.3 | `SETUP` và `RESET` | 0/28 | Chưa đạt |
-| T2.4 | `OPTN` mọi chế độ | 0/14 | Chưa đạt |
-| T2.5 | `CONST`, `CONV`, `RECALL` | 0/10 | Chưa đạt |
-| T2.6 | Di chuyển trong `MENU` | 0/13 | Chưa đạt |
-| T2.7 | Màn hình vào chế độ, câu hỏi chọn cỡ | 2/18 | Một phần |
+| T2.1 | Trường `view` trong khung hình engine | 4/4 | Xong |
+| T2.2 | Trích glyph còn thiếu, lưới menu nhỏ | 7/7 | Xong |
+| T2.3 | `SETUP` và `RESET` | 28/28 | Xong |
+| T2.4 | `OPTN` mọi chế độ | 14/14 | Xong |
+| T2.5 | `CONST`, `CONV`, `RECALL` | 10/10 | Xong |
+| T2.6 | Di chuyển trong `MENU` | 13/13 | Xong |
+| T2.7 | Màn hình vào chế độ, câu hỏi chọn cỡ | 18/18 | Xong |
 | T3.1 | `CALC` và `SOLVE` | 4/7 | Một phần |
-| T3.2 | Matrix và Vector | 0/9 | Chưa đạt |
-| T3.3 | Statistics | 0/6 | Chưa đạt |
-| T3.4 | Distribution | 0/4 | Chưa đạt |
-| T3.5 | Table | 1/6 | Một phần |
-| T3.6 | Equation | 0/26 | Chưa đạt |
+| T3.2 | Matrix và Vector | 5/9 | Một phần |
+| T3.3 | Statistics | 3/6 | Một phần |
+| T3.4 | Distribution | 2/4 | Một phần |
+| T3.5 | Table | 4/6 | Một phần |
+| T3.6 | Equation | 3/26 | Một phần |
 | T3.7 | Inequality | 1/11 | Một phần |
 | T3.8 | Ratio | 0/3 | Chưa đạt |
-| T3.9 | Base-N, Verify, Complex | 0/8 | Chưa đạt |
+| T3.9 | Base-N, Verify, Complex | 2/8 | Một phần |
 | T4.1 | `∫` `d/dx` `Σ` `∏` | 0/8 | Chưa đạt |
 | T4.2 | `log_a` `∛` `ⁿ√` và các khuôn mũ | 7/15 | Một phần |
 | T4.3 | Ký hiệu một dòng trên từng phím | 31/45 | Một phần |
 | T4.4 | Cuộn dòng dài | 3/6 | Một phần |
-| T4.5 | Chế độ LineI | 0/4 | Chưa đạt |
+| T4.5 | Chế độ LineI | 1/4 | Một phần |
 | T4.6 | Định dạng kết quả | 9/11 | Một phần |
 | T4.7 | LCD Classic và Math2D | kiểm tay | Chưa làm |
 | T5.1 | Độ phút giây `°′″` | 0/3 | Chưa đạt |
@@ -76,6 +76,7 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | 2027-01-02 | 1/37 | 63/300 |
 | 2027-01-02 | 5/36 | 82/310 |
 | 2027-01-02 | 5/36 | 83/311 |
+| 2027-01-02 | 12/36 | 194/311 |
 <!-- progress-log:end -->
 
 ### Việc kiểm tay
@@ -110,9 +111,9 @@ T2.2 glyph ─────▶ M4 ký hiệu 2D ─▶ M5 phím ─────�
 
 ## 4. M2 — Menu và danh sách
 
-- **T2.1** Thêm `view` vào `VirtualDisplayFrame` (`engine/types.rs`, `engine/controller/engine.rs`), JSON trong `engine/conformance.rs`, hợp đồng `packages/contracts`, `rust-wasm-v1`. Ánh xạ sang bộ vẽ trong `lcd/dom-canvas-adapter.mjs`; bỏ đoạn tách chuỗi của `SetupMenu` và `MatrixEdit`.
+- **T2.1** Thêm `view` vào `VirtualDisplayFrame` (`engine/types.rs`, `engine/controller/engine.rs`), JSON trong `engine/conformance.rs`, hợp đồng `packages/contracts`, `rust-wasm-v1`. Ánh xạ sang bộ vẽ trong `lcd/dom-canvas-adapter.mjs`; ánh xạ nằm trong tệp riêng `lcd/view-frames.mjs`; bỏ đoạn tách chuỗi của `SetupMenu` và `MatrixEdit`.
 - **T2.2** Trích glyph còn thiếu từ ảnh chính hãng bằng `extract-lcd-assets.py`: `ħ ε λ α γ τ Φ Z J W ∞` và chỉ số dưới cho menu `CONST`; `ʳ ᵍ ⁻¹` và chữ đậm cho `OPTN`. Vẽ menu 2 và 3 cột.
-- **T2.3** `SETUP`: bỏ mũi tên thừa trên thanh chỉ báo, trang 4 đúng thứ tự `1:Language`, `2:Contrast` (MultiLine Font chỉ hiện ở LineI), 17 menu con, thêm `Contrast`, màn hình "Reset xong".
+- **T2.3** `SETUP`: bỏ mũi tên thừa trên thanh chỉ báo, trang 4 đúng thứ tự `1:Language`, `2:Contrast` (sách hướng dẫn không có MultiLine Font nên không hiện, dữ liệu vẫn giữ), 17 menu con, thêm `Contrast`, màn hình "Reset xong".
 - **T2.4** `OPTN` của từng chế độ theo ảnh: tên đầy đủ (`Determinant`, `Transposition`…), thêm các trang còn thiếu, trang 2 của Statistics.
 - **T2.5** `CONST` tách đủ 6 nhóm, chọn bằng `1–9, A–F, M, x`; `CONV` tách đủ 9 nhóm trên 3 trang; `RECALL` bảng 2 cột.
 - **T2.6** `MENU` có ô đang chọn, di chuyển bằng 4 mũi tên, `=` để vào. Không đổi phím tắt.

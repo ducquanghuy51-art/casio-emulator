@@ -84,6 +84,19 @@ import {
   renderEquationResultScreen,
 } from "./screen-equations.mjs";
 
+const reportedScreens = new Set();
+
+/** Screens without a layout yet show their text lines, or at least their name, never a blank LCD. */
+function renderPlainText(fb, frame, atlas) {
+  if (!reportedScreens.has(frame.screen)) {
+    reportedScreens.add(frame.screen);
+    console.warn(`[lcd-pixel-engine] No layout for screen "${frame.screen}", showing its text`);
+  }
+  const lines = frame.outputLines?.length ? frame.outputLines : [String(frame.screen)];
+  const first = Math.max(0, lines.indexOf(frame.inputLine));
+  renderListMenu(fb, { rows: lines.slice(first, first + 4), indicators: frame.indicators }, atlas);
+}
+
 /**
  * Renders a DisplayFrame into an LcdFramebuffer instance.
  * Supported screen archetypes (M-LCD-1 + M-LCD-2 + M-LCD-3 + M-LCD-4):
@@ -102,6 +115,7 @@ import {
  *   - PolyEditor / IneqEditor (deg 2-4 coeff grid)
  *   - EquationResult (Simul/Poly/Extrema/Inequality 1D & 2D results with overflow)
  *   - ModeIdle (Calculate/Complex/Base-N/Matrix/Statistics/Verify idle states)
+ *   - anything else: plain text lines
  */
 export function renderDisplayFrameToFramebuffer(fb, frame, atlas) {
   if (!frame) {
@@ -179,8 +193,11 @@ export function renderDisplayFrameToFramebuffer(fb, frame, atlas) {
       return fb;
 
     case "ModeIdle":
-    default:
       renderModeIdle(fb, frame, atlas);
+      return fb;
+
+    default:
+      renderPlainText(fb, frame, atlas);
       return fb;
   }
 }
