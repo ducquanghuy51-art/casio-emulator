@@ -324,3 +324,20 @@ fn remainder_division_memory() {
     }
     assert_eq!(result(&format!("NEG 5 {DIV_R} 2 EQ DMS")), "-2°30'0\"");
 }
+
+/// Manual, p. 208: a negative base takes the exponents `m/(2n+1)`, however they were typed.
+#[test]
+fn negative_base_takes_fractions_in_every_mode() {
+    for mode in ["", "MENU 2", "MENU 4 AC", "MENU 5 AC"] {
+        for (keys, shown) in [
+            ("LPAREN NEG 8 RPAREN POW 1 FRAC 3 EQ", "-2"),
+            ("LPAREN NEG 8 RPAREN POW 2 FRAC 3 EQ", "4"),
+            ("LPAREN NEG 3 2 RPAREN POW DOT 2 EQ", "-2"),
+            ("LPAREN NEG 3 2 RPAREN POW 2 EXP NEG 1 EQ", "-2"),
+        ] {
+            assert_eq!(result(&format!("{mode} {keys}")), shown, "{mode} {keys}");
+        }
+        assert_eq!(result(&format!("{mode} LPAREN NEG 4 RPAREN POW DOT 5 EQ")), "Math ERROR");
+    }
+    assert_eq!(result("1 FRAC 3 EQ LPAREN NEG 8 RPAREN POW ANS EQ"), "-2");
+}
