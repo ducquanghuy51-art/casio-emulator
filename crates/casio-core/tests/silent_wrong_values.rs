@@ -277,7 +277,7 @@ const DIV_R: &str = "ALPHA FRAC";
 /// Manual, p. 44: a division with remainder that is calculated as an ordinary one.
 #[test]
 fn remainder_division_falls_back_to_an_ordinary_one() {
-    let div_r = |a: &str, b: &str| result(&format!("{LINE_I} {a} {DIV_R} {b} EQ SD"));
+    let div_r = |a: &str, b: &str| result(&format!("{LINE_I} {a} {DIV_R} {b} EQ"));
     // The two examples
     assert_eq!(div_r("NEG 5", "2"), "-2.5");
     assert_eq!(result(&format!("NEG 5 {DIV_R} 2 EQ")), "-5/2");

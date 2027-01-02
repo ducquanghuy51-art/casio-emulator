@@ -8,6 +8,7 @@ use std::ops::Range;
 
 use crate::controller::keymap::{KeyAction, TemplateKind};
 use crate::parser::lexer::group;
+use crate::parser::starts_with_remainder_sign;
 use crate::types::{EXPONENT_MARK, IMPLIED_PARENTHESIS, INVISIBLE_TIMES, LineSyntax, VarSlot};
 
 /// Room in the line. The manual gives no number: this is the known one of the ClassWiz series.
@@ -504,6 +505,15 @@ impl ExprEditor {
                     let after_digit =
                         text.ends_with(|c: char| c.is_ascii_digit() || c == '.');
                     separate_group(&mut text, t);
+                    let next = match self.line.get(i + 1) {
+                        Some(Element::Text(next)) => next.as_str(),
+                        Some(Element::Open(kind)) => template_head(*kind),
+                        _ => "",
+                    };
+                    // `3C(2)` is a product here: the combinations of 3 and 2 are written `3𝑪2`
+                    if t == "C" && !text.is_empty() && starts_number_or_group(next) {
+                        text.push(INVISIBLE_TIMES);
+                    }
                     text.push_str(match t.as_str() {
                         EXPONENT_MARK if after_digit => "E",
                         t if after_digit => t,
@@ -635,6 +645,10 @@ fn separate_group(text: &mut String, next: &str) {
     }
 }
 
+fn starts_number_or_group(text: &str) -> bool {
+    text.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '(' | IMPLIED_PARENTHESIS))
+}
+
 fn starts_trigonometric(text: &str) -> bool {
     ["sin", "cos", "tan"].iter().any(|name| text.starts_with(name))
 }
@@ -681,7 +695,7 @@ const WORDS: &[&str] = &[
     "sinh(", "cosh(", "tanh(", "asin(", "acos(", "atan(", "Intg(", "Ran#", "MatA", "MatB", "MatC",
     "MatD", "VctA", "VctB", "VctC", "VctD", "sin(", "cos(", "tan(", "log(", "Abs(", "Arg(", "ReP(",
     "ImP(", "Det(", "Trn(", "Int(", "Rnd(", "Pol(", "Rec(", "GCD(", "LCM(", "Ref(", "sum(", "Rref(",
-    "Ans", "ln(", "⏨^(", "e^(", "ˣ√(", "√(", "∛(", "^(", "⁻¹", "÷R", "min(x)",
+    "Ans", "ln(", "⏨^(", "e^(", "ˣ√(", "√(", "∛(", "^(", "⁻¹", "min(x)",
     "max(x)", "min(y)", "max(y)", "Σx²y", "Σx²", "Σx³", "Σx⁴", "Σxy", "Σx", "Σy²", "Σy", "σ²x", "σ²y",
     "σx", "σy", "s²x", "s²y", "sx", "sy", "x̂₁", "x̂₂", "x̂", "ŷ", "x̄", "ȳ", "Med", "Q₁", "Q₃", "P(",
     "Q(", "R(", "▸t",
@@ -705,9 +719,11 @@ fn split_elements(text: &str, syntax: LineSyntax) -> Vec<Element> {
             rest = after.strip_prefix(['(', ')']).unwrap_or(after);
             continue;
         }
-        // `separate_group` writes this mark again
+        // `flatten` writes this mark again
         if let Some(after) = rest.strip_prefix(INVISIBLE_TIMES)
-            && (after.starts_with(['(', IMPLIED_PARENTHESIS]) || starts_trigonometric(after))
+            && (after.starts_with(['(', IMPLIED_PARENTHESIS])
+                || starts_trigonometric(after)
+                || after.strip_prefix('C').is_some_and(starts_number_or_group))
         {
             rest = after;
             continue;
@@ -732,6 +748,9 @@ fn word_len(rest: &str) -> usize {
         if let Some((_, after)) = rest.strip_prefix(name).and_then(group) {
             return rest.len() - after.len();
         }
+    }
+    if starts_with_remainder_sign(rest) {
+        return "÷R".len();
     }
     let marker = if rest.starts_with(INVISIBLE_TIMES) { INVISIBLE_TIMES.len_utf8() } else { 0 };
     WORDS.iter().find(|w| rest.starts_with(**w)).map_or_else(

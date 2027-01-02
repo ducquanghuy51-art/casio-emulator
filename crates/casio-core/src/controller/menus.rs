@@ -472,11 +472,16 @@ impl CalcEngine {
         let first = i == 0;
         match item.id {
             SetupId::InputOutput => {
-                setup.input_output = match i {
+                let format = match i {
                     0 => InputOutputFormat::MathIMathO,
                     1 => InputOutputFormat::MathIDecimalO,
                     2 => InputOutputFormat::LineILineO,
                     _ => InputOutputFormat::LineIDecimalO,
+                };
+                // Manual, p. 45
+                if std::mem::replace(&mut setup.input_output, format) != format {
+                    self.state.memory.clear_history();
+                    self.history_idx = None;
                 }
             }
             SetupId::AngleUnit => {

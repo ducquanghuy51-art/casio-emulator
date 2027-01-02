@@ -13,7 +13,7 @@ use crate::controller::keymap::{
 };
 use crate::controller::menu_fsm::{ScreenState, initial_screen_for_mode};
 use crate::controller::menus::{DIST_TYPES, STAT_TYPES, list_of, reset_target};
-use crate::formatter::{format_decimal, format_real, format_sexagesimal, sd_toggle_cycle};
+use crate::formatter::{format_decimal, format_sexagesimal, sd_toggle_cycle};
 use crate::json::JsonValue;
 use crate::kernel::arithmetic_ext::{format_prime_factors, prime_factorize};
 use crate::kernel::dec24::Dec24;
@@ -30,10 +30,13 @@ use crate::modes::m12_ratio::RatioType;
 use crate::parser::ast::{ExprArena, ExprId, ExprNode};
 use crate::parser::parser::{Statement, parse_program};
 use crate::ssot::MODES;
-use crate::state::{MachineState, MatrixData, ResetKind, SetupState, StoredScalar, VectorData};
+use crate::modes::m01_calculate::stored_to_real;
+use crate::state::{
+    MachineState, MatrixData, ResetKind, SetupState, StoredForm, StoredScalar, VectorData,
+};
 use crate::types::{
     BaseNRadix, CalcMode, CasioError, CasioErrorCode, CellsLayout, DecimalMark, FractionResult,
-    InputOutputFormat, LineSyntax, MatSlot, ScreenView, ScrollFlags, StatusIndicatorId, TableMode, VarSlot,
+    InputOutputFormat, LineSyntax, MatSlot, NumberFormat, ScreenView, ScrollFlags, StatusIndicatorId, TableMode, VarSlot,
     VctSlot, VirtualDisplayFrame, engineer_symbol_suffix,
 };
 
@@ -78,7 +81,7 @@ pub struct CalcEngine {
     last_real: Option<RealValue>,
     mixed_toggle_showing_mixed: bool,
     eng_exp: Option<i32>,
-    history_idx: Option<usize>,
+    pub(super) history_idx: Option<usize>,
     /// Statements of the line being worked through, kept while their results are shown.
     steps: Option<Steps>,
     /// `M+` or `M−` after the line whose result is shown.
@@ -189,6 +192,8 @@ impl CalcEngine {
                 self.last_error = None;
                 self.showing_result = false;
                 self.eng_exp = None;
+                // Manual, p. 45
+                self.state.memory.clear_history();
                 self.history_idx = None;
                 self.editor.clear();
                 self.screen = ScreenState::NormalInput;
@@ -429,25 +434,25 @@ impl CalcEngine {
                 (title, lines, 0, None, scroll)
             }
             ScreenState::RecallScreen => {
-                let m = &self.state.memory;
+                let text = |slot| self.recall_text(self.state.memory.get_var(slot));
                 let line1 = format!(
                     "A={}  B={}  C={}",
-                    m.get_var(VarSlot::A).re_string(),
-                    m.get_var(VarSlot::B).re_string(),
-                    m.get_var(VarSlot::C).re_string()
+                    text(VarSlot::A),
+                    text(VarSlot::B),
+                    text(VarSlot::C)
                 );
                 let line2 = format!(
                     "D={}  E={}  F={}",
-                    m.get_var(VarSlot::D).re_string(),
-                    m.get_var(VarSlot::E).re_string(),
-                    m.get_var(VarSlot::F).re_string()
+                    text(VarSlot::D),
+                    text(VarSlot::E),
+                    text(VarSlot::F)
                 );
                 let line3 = format!(
                     "x={}  y={}  z={}  M={}",
-                    m.get_var(VarSlot::X).re_string(),
-                    m.get_var(VarSlot::Y).re_string(),
-                    m.get_var(VarSlot::Z).re_string(),
-                    m.independent_m.re_string()
+                    text(VarSlot::X),
+                    text(VarSlot::Y),
+                    text(VarSlot::Z),
+                    self.recall_text(&self.state.memory.independent_m)
                 );
                 (
                     "RECALL".to_string(),
@@ -584,9 +589,9 @@ impl CalcEngine {
             ScreenState::RecallScreen => {
                 let mut vars: Vec<(&'static str, String)> = VarSlot::ALL
                     .iter()
-                    .map(|slot| (slot.name(), memory.get_var(*slot).re_string()))
+                    .map(|slot| (slot.name(), self.recall_text(memory.get_var(*slot))))
                     .collect();
-                vars.push(("M", memory.independent_m.re_string()));
+                vars.push(("M", self.recall_text(&memory.independent_m)));
                 ScreenView::Recall { vars }
             }
             ScreenState::NormalInput => {
@@ -1133,6 +1138,12 @@ impl CalcEngine {
                     self.showing_result = false;
                     self.eng_exp = None;
                     self.history_idx = None;
+                    // `Rnd` rounds the shown result: manual, p. 73
+                    if text == "Rnd(" {
+                        self.editor.insert_text(text);
+                        self.editor.insert_text(ans);
+                        return;
+                    }
                 }
                 self.editor.insert_key(text, self.state.is_math_input());
             }
@@ -1488,10 +1499,35 @@ impl CalcEngine {
         } else {
             self.editor.to_expression_string()
         };
-        let sum = self.evaluate(split_store_target(&line).0, false).and_then(|out| {
+        // A shown result is added as it is (manual, p. 51): calculating `Ans+1` again gives another
+        let shown = self.showing_result
+            && self.history_idx.is_none()
+            && self.steps.as_ref().is_none_or(Steps::finished)
+            && !self.last_display.contains(", ");
+        let out = if shown {
+            Ok(Outcome {
+                display: self.last_display.clone(),
+                decimal: self.last_decimal,
+                real: self.last_real.clone(),
+            })
+        } else {
+            self.evaluate(split_store_target(&line).0, false)
+        };
+        let sum = out.and_then(|out| {
             let (value, memory) = (self.state.memory.ans, self.state.memory.independent_m);
+            let minus = op != "M+";
+            if value.im.is_zero() && memory.im.is_zero() {
+                let value_form = value.form;
+                let value = stored_to_real(&value);
+                let value = if minus { value.neg() } else { value };
+                let mut sum = StoredScalar::from_real(&stored_to_real(&memory).add_stored(&value)?)?;
+                if matches!(value_form, StoredForm::Decimal | StoredForm::Sexagesimal) {
+                    sum.form = StoredForm::Decimal;
+                }
+                return Ok((out, sum));
+            }
             let add = |m: Dec24, v: Dec24| {
-                let sum = if op == "M+" { m.add(v) } else { m.sub(v) };
+                let sum = if minus { m.sub(v) } else { m.add(v) };
                 sum.and_then(Dec24::round_casio_15)
             };
             let sum = (add(memory.re, value.re)?, add(memory.im, value.im)?);
@@ -1905,29 +1941,84 @@ impl CalcEngine {
         }
     }
 
+    /// A variable on the `RECALL` screen (manual, p. 49): always in Norm 1, cut off after ten
+    /// characters, with `⌟` and `√(` for what was stored as a fraction or root.
+    fn recall_text(&self, value: &StoredScalar) -> String {
+        let setup = SetupState {
+            number_format: NumberFormat::Norm1,
+            engineer_symbol: false,
+            digit_separator: false,
+            ..self.state.setup.clone()
+        };
+        let linear = match value.form {
+            StoredForm::Fraction(r) if !r.is_integer() => Some(format!("{}⌟{}", r.num(), r.den())),
+            StoredForm::Root { .. } => value
+                .exact()
+                .and_then(|exact| exact.format_matho(setup.fraction_result))
+                .map(|text| linear_roots(&text)),
+            StoredForm::Sexagesimal => format_sexagesimal(value.re, &setup).ok(),
+            _ => None,
+        };
+        if let Some(text) = linear
+            && text.chars().count() <= RECALL_WIDTH
+        {
+            return text;
+        }
+        let decimal = format_decimal(value.re, &setup).unwrap_or_else(|_| value.re_string());
+        let (number, power) = decimal.split_once("×10^").map_or((decimal.as_str(), None), |(n, p)| (n, Some(p)));
+        // `×10` takes two of the ten characters
+        let room = RECALL_WIDTH - power.map_or(0, |p| p.len() + 2);
+        let number: String = number.chars().take(room).collect();
+        match power {
+            Some(power) => format!("{number}×10^{power}"),
+            None => number,
+        }
+    }
+
     fn handle_recall_screen(&mut self, key_id: &str, action: KeyAction) {
         if matches!(action, KeyAction::Ac) {
             self.screen = ScreenState::NormalInput;
             return;
         }
         if let Some(name) = sto_key_target(key_id)
-            && let Some(val) = self.variable(name)
+            && self.variable(name).is_some()
         {
-            let real = RealValue::from_dec(val.re);
-            self.editor.set_text(name, self.state.line_syntax());
-            self.start_result();
-            self.show(Outcome {
-                display: format_real(&real, &self.state.setup)
-                    .unwrap_or_else(|_| val.re_string()),
-                decimal: Some(val.re.to_f64()),
-                real: Some(real),
-            });
+            // It is calculated, and becomes `Ans`: manual, p. 47
             self.screen = ScreenState::NormalInput;
+            self.editor.set_text(name, self.state.line_syntax());
+            self.start_line(false, false);
         } else {
             self.screen = ScreenState::RecallScreen;
         }
     }
 }
+
+/// `(√6+2√3)/2` on one line: `(√(6)+2√(3))⌟2`.
+fn linear_roots(text: &str) -> String {
+    let mut out = String::new();
+    let mut in_root = false;
+    for c in text.chars() {
+        if in_root && !c.is_ascii_digit() {
+            out.push(')');
+            in_root = false;
+        }
+        match c {
+            '√' => {
+                out.push_str("√(");
+                in_root = true;
+            }
+            '/' => out.push('⌟'),
+            _ => out.push(c),
+        }
+    }
+    if in_root {
+        out.push(')');
+    }
+    out
+}
+
+/// Characters of a value on the `RECALL` screen.
+const RECALL_WIDTH: usize = 10;
 
 /// Dots on a line, in a character, in a small `×10` and in a digit of its exponent.
 const LCD_WIDTH: usize = 192;

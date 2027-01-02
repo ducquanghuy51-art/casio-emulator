@@ -10,6 +10,8 @@
  *   - ModeIdle (Base-N "[Dec]", bottom-right "Verify" / "Matrix", blank Calculate/Complex)
  */
 
+import { paintRecallText } from "./small-text.mjs";
+
 const RECALL_ORDER_LEFT = ["A", "C", "E", "M", "𝑦"];
 const RECALL_ORDER_RIGHT = ["B", "D", "F", "𝑥", "𝑧"];
 
@@ -88,11 +90,11 @@ export function renderRecallTable(fb, frame, atlas) {
 
   for (let i = 0; i < RECALL_ORDER_LEFT.length; i++) {
     const k = RECALL_ORDER_LEFT[i];
-    fb.drawText(1, i * 12, `${k}=${lookup(k)}`, font, { transparentZero: true });
+    paintRecallText(fb, 1, i * 12, `${k}=${lookup(k)}`, font);
   }
   for (let i = 0; i < RECALL_ORDER_RIGHT.length; i++) {
     const k = RECALL_ORDER_RIGHT[i];
-    fb.drawText(97, i * 12, `${k}=${lookup(k)}`, font, { transparentZero: true });
+    paintRecallText(fb, 97, i * 12, `${k}=${lookup(k)}`, font);
   }
 }
 

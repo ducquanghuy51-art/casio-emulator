@@ -12,6 +12,14 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, CasioError> {
     tokenize_in(input, false)
 }
 
+/// `÷R`, and not a division by a function whose name starts with R, such as `6÷Rnd(4)`.
+pub fn starts_with_remainder_sign(text: &str) -> bool {
+    text.strip_prefix('÷').is_some_and(|rest| {
+        let functions = ["Rnd", "Ran#", "RanInt#", "Rec", "Ref", "Rref", "ReP"];
+        rest.starts_with('R') && !functions.iter().any(|name| rest.starts_with(name))
+    })
+}
+
 /// `statistics`: the names that only Statistics has are words too.
 pub fn tokenize_in(input: &str, statistics: bool) -> Result<Vec<Token>, CasioError> {
     let mut raw = scan_raw_tokens(input, statistics)?;
@@ -68,7 +76,7 @@ fn scan_raw_tokens(input: &str, statistics: bool) -> Result<Vec<Token>, CasioErr
                 continue;
             }
             '÷' => {
-                if i + 1 < chars.len() && chars[i + 1].1 == 'R' {
+                if starts_with_remainder_sign(&input[start..]) {
                     let end = chars[i + 1].0 + 1;
                     tokens.push(Token::new(TokenKind::DivRem, start, end));
                     i += 2;
@@ -622,8 +630,9 @@ fn scan_identifier(
         .get(start_i + 1)
         .is_some_and(|&(_, c)| c.is_ascii_digit() || c == '(');
 
-    // Combinatorics `10P4`, `10C4`
-    if prev_is_value && next_is_digit_or_lparen {
+    // Combinatorics `10P4`, `10C4`. The mark says that the variable C was typed
+    let marked = start_i > 0 && chars[start_i - 1].1 == INVISIBLE_TIMES;
+    if prev_is_value && next_is_digit_or_lparen && !marked {
         if ch == 'P' {
             return Ok((Token::new(TokenKind::NPr, start_byte, end_byte), start_i + 1));
         }

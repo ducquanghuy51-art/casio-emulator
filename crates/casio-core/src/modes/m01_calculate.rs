@@ -2,7 +2,7 @@
 //! exact `MathO`, `∫`, `d/dx`, `Σ`, `∏`, `CALC`, `SOLVE`, `Pol`/`Rec`, `÷R`, `FACT`,
 //! `CONST`, `CONV`, `Ans`/`PreAns`/`M`/`A–F, x, y, z`, and multi-statement `:`.
 
-use crate::formatter::{format_real, format_sexagesimal, rnd_value, sd_toggle_cycle};
+use crate::formatter::{format_decimal, format_real, format_sexagesimal, rnd_value, sd_toggle_cycle};
 use crate::kernel::arithmetic_ext::{
     apply_metric_conversion, div_rem, dms_to_dec, factorial, gcd_casio, int_trunc,
     intg_floor, lcm_casio, ncr, npr, percent_add_sub, percent_unary, pol, rec,
@@ -20,8 +20,8 @@ use crate::parser::ast::{BinOp, ExprArena, ExprId, ExprNode, PostfixOp, UnaryOp}
 use crate::modes::m06_statistics::{normal_area, statistic, statistical_estimate};
 use crate::parser::parser::{Statement, parse_program, parse_program_in};
 use crate::parser::stack_tracker::StackTracker;
-use crate::state::{MachineState, StoredScalar};
-use crate::types::{AngleUnit, CasioError, CasioErrorCode, VarSlot};
+use crate::state::{MachineState, StoredForm, StoredScalar};
+use crate::types::{InputOutputFormat, AngleUnit, CasioError, CasioErrorCode, VarSlot};
 
 #[derive(Debug, Clone)]
 pub enum SpecialOutput {
@@ -157,15 +157,32 @@ pub fn eval_expression(
         }
     }
 
-    let has_sexagesimal = contains_sexagesimal(&prog.arena, root);
+    let has_sexagesimal =
+        any_node(&prog.arena, root, false, &mut |node| match memory_read(state, node) {
+            Some(stored) => stored.form == StoredForm::Sexagesimal,
+            None => matches!(node, ExprNode::Sexagesimal { .. }),
+        });
     let val = match ordinary {
         Some(quotient) => quotient,
         None => eval_single_expr(state, &prog.arena, root, false, None)?,
     };
     let dec15 = val.dec.round_casio_15()?;
-    state
-        .memory
-        .push_ans_calculate(StoredScalar::from_dec(dec15));
+    // `LineO` shows a fraction first only when one was typed: 1⌟7, but 1÷7 is 0.1428571429 (p. 28)
+    let as_decimal = state.setup.input_output == InputOutputFormat::LineILineO
+        && !any_node(&prog.arena, root, true, &mut |node| match memory_read(state, node) {
+            Some(stored) => stored.is_fraction(),
+            None => matches!(
+                node,
+                ExprNode::Binary { op: BinOp::Frac, .. }
+            ),
+        });
+    state.memory.push_ans_calculate(if has_sexagesimal {
+        StoredScalar { form: StoredForm::Sexagesimal, ..StoredScalar::from_dec(dec15) }
+    } else if as_decimal {
+        StoredScalar::from_dec(dec15)
+    } else {
+        StoredScalar::from_real(&val)?
+    });
 
     let exact_str = if state.setup.input_output.is_math_output() {
         val.exact
@@ -178,6 +195,8 @@ pub fn eval_expression(
     let (display, special) = if has_sexagesimal {
         let dms = format_sexagesimal(dec15, &state.setup)?;
         (dms.clone(), Some(SpecialOutput::Sexagesimal(dms)))
+    } else if as_decimal {
+        (format_decimal(dec15, &state.setup)?, None)
     } else {
         (format_real(&val, &state.setup)?, None)
     };
@@ -188,7 +207,8 @@ pub fn eval_expression(
         let full_cycle = sd_toggle_cycle(&val, &state.setup)?;
         // Subsequent presses after initial display (cycle[1..], wrapping if needed)
         let mut toggles = Vec::with_capacity(count);
-        for step in 1..=count {
+        let shown = full_cycle.iter().position(|form| *form == display).unwrap_or(0);
+        for step in shown + 1..=shown + count {
             if !full_cycle.is_empty() {
                 toggles.push(full_cycle[step % full_cycle.len()].clone());
             }
@@ -419,11 +439,11 @@ fn eval_bare(
             {
                 return Ok(RealValue::from_dec(b_val));
             }
-            Ok(stored_dec_to_real(state.memory.get_var(*slot).re))
+            Ok(stored_to_real(state.memory.get_var(*slot)))
         }
-        ExprNode::MemM { .. } => Ok(stored_dec_to_real(state.memory.independent_m.re)),
-        ExprNode::Ans { .. } => Ok(stored_dec_to_real(state.memory.ans.re)),
-        ExprNode::PreAns { .. } => Ok(stored_dec_to_real(state.memory.pre_ans.re)),
+        ExprNode::MemM { .. } => Ok(stored_to_real(&state.memory.independent_m)),
+        ExprNode::Ans { .. } => Ok(stored_to_real(&state.memory.ans)),
+        ExprNode::PreAns { .. } => Ok(stored_to_real(&state.memory.pre_ans)),
         ExprNode::Stat { name, .. } => Ok(RealValue::from_dec(statistic(state, name)?)),
         ExprNode::ImagI { span }
         | ExprNode::Mat { span, .. }
@@ -883,20 +903,30 @@ fn snap_near_int(v: Dec24) -> Dec24 {
 }
 
 /// Sums, products and quotients of `°'"` values stay in that form; a function of one is a number.
-fn contains_sexagesimal(arena: &ExprArena, id: ExprId) -> bool {
+/// Whether a node under `id` is `wanted`; `in_calls` looks at the arguments of functions too.
+fn any_node(
+    arena: &ExprArena,
+    id: ExprId,
+    in_calls: bool,
+    wanted: &mut dyn FnMut(&ExprNode) -> bool,
+) -> bool {
     let Some(node) = arena.get(id) else {
         return false;
     };
-    match node {
-        ExprNode::Sexagesimal { .. } => true,
-        ExprNode::Unary { operand, .. }
-        | ExprNode::Postfix { operand, .. }
-        | ExprNode::Conv { operand, .. } => contains_sexagesimal(arena, *operand),
-        ExprNode::Binary { lhs, rhs, .. } => {
-            contains_sexagesimal(arena, *lhs) || contains_sexagesimal(arena, *rhs)
+    wanted(node)
+        || match node {
+            ExprNode::Unary { operand, .. }
+            | ExprNode::Postfix { operand, .. }
+            | ExprNode::Conv { operand, .. } => any_node(arena, *operand, in_calls, wanted),
+            ExprNode::Binary { lhs, rhs, .. } => {
+                any_node(arena, *lhs, in_calls, wanted)
+                    || any_node(arena, *rhs, in_calls, wanted)
+            }
+            ExprNode::Call { args, .. } if in_calls => {
+                args.iter().any(|arg| any_node(arena, *arg, in_calls, wanted))
+            }
+            _ => false,
         }
-        _ => false,
-    }
 }
 
 fn contains_forbidden_in_calculus(arena: &ExprArena, id: ExprId) -> bool {
@@ -965,6 +995,25 @@ fn quotient_and_remainder(a: &RealValue, b: &RealValue) -> Option<(i64, ExactRat
         _ => None,
     };
     div_rem(fraction(a)?, fraction(b)?)
+}
+
+/// The number in a memory, with the fraction or root that was stored.
+pub(crate) fn stored_to_real(stored: &StoredScalar) -> RealValue {
+    match stored.exact() {
+        None => stored_dec_to_real(stored.re),
+        exact => RealValue { dec: stored.re, exact },
+    }
+}
+
+/// The memory that a node reads.
+fn memory_read<'a>(state: &'a MachineState, node: &ExprNode) -> Option<&'a StoredScalar> {
+    match node {
+        ExprNode::Var { slot, .. } => Some(state.memory.get_var(*slot)),
+        ExprNode::MemM { .. } => Some(&state.memory.independent_m),
+        ExprNode::Ans { .. } => Some(&state.memory.ans),
+        ExprNode::PreAns { .. } => Some(&state.memory.pre_ans),
+        _ => None,
+    }
 }
 
 /// Converts a stored `Dec24` memory scalar into a `RealValue` without string parsing.

@@ -14,22 +14,15 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 
 | Mã | Lỗi | Nguồn đối chiếu |
 | --- | --- | --- |
-| K-02 | `÷R` với số âm hoặc số quá lớn (`-5÷R2`, `20000000000÷R17`) báo Math ERROR; máy thật tính như phép chia thường (`-2.5`). | PDF tr. 44 |
-| K-03 | Tích phân ra bội của π vẫn hiện số thập phân: `∫(sin(x)+cos(x))²` từ 0 đến π ra `3.141592654`, sách hiện `π`. | PDF tr. 63 |
-| K-04 | Engine giữ nhiều chữ số hơn máy thật, nên hiệu của hai số gần nhau khác ở các chữ số cuối: `e−Σ(1/x!)` ra `2.731266076×10⁻⁸`, sách in `2.731267×10⁻⁸`. | PDF tr. 66 |
-| K-05 | `INS` ở MathI đang bật chế độ ghi đè. Theo sách, ở MathI phím này để khuôn nhập kế tiếp nhận giá trị đứng sau con trỏ. | PDF tr. 24 |
-| K-06 | Gõ `1` `▭/▭` `2` `+` ở MathI: con trỏ tự ra khỏi mẫu số. Trên máy thật phải bấm `▶`. | PDF tr. 23 |
-| K-07 | Ngoặc mở chưa đóng trong một ô của khuôn hiện sẵn dấu `)`. | Chưa có ảnh |
-| K-08 | `Contrast` không đổi độ đậm của màn hình. | REV-008 |
-| K-09 | WASM 258,92 KB. Ngân sách tạm nâng lên 300 KB, cần tinh gọn về dưới 250 KB. | DES-001 §6.1 |
-| K-25 | Engine dự phòng `js-preview-v1` chỉ có chế độ Calculate ở LineI/LineO. Nó báo `Not Supported` với: `log■□`, biến, `STO`, `M±`, hỗn số, tích phân, `▲` `▼`, các chế độ và menu khác, và phép tính mà số thực 64 bit không đủ 10 chữ số đúng. | REV-014 |
-| K-26 | Ngoặc đơn không chiếm chỗ trong chồng lệnh 24 mức, nên `Stack ERROR` có thể đến muộn hơn máy thật. | PDF tr. 184 |
-| K-27 | Chưa giới hạn độ dài dòng nhập, và con trỏ không đổi hình khi còn từ 10 byte trở xuống. | PDF, phần nhập biểu thức |
+| K-28 | Complex chỉ bỏ chữ số dư của phép trừ, chưa làm tròn giá trị trung gian về 15 chữ số: `𝑒−2.7182818` ra `2.845904524×10⁻⁸`, các chế độ khác ra `2.845905×10⁻⁸`. Phân số và căn ở Complex được nhận ra từ các chữ số cuối, nên làm tròn sẽ làm mất dạng đó. | Chưa có ảnh (A14) |
+| K-29 | Biểu thức bên trong `∫` `d/dx` `Σ` `∏` bắt đầu với chồng lệnh rỗng, nên `Stack ERROR` có thể đến muộn hơn máy thật. | PDF tr. 185 |
+@@E@@
 
 ## 3. Đang vẽ theo suy đoán, cần ảnh máy thật
 
 | Mã | Chỗ suy đoán |
 | --- | --- |
+| K-07 | Ngoặc mở chưa đóng trong một ô của khuôn: không hiện `)`, cả trước và sau khi bấm `=`. |
 | K-10 | `DEL` ngay sau một khuôn đã đóng: xóa dần trong ô cuối; ở đầu ô thứ nhất thì bỏ khuôn và giữ nội dung. |
 | K-11 | Inverse Normal với `Area = 1` cho `9.99×10⁹⁹`, suy từ ảnh `Area = 0`. |
 | K-12 | Con trỏ đặt sát mép phải: biểu thức bắt đầu cuộn khi con trỏ vượt cột 190. |
@@ -45,6 +38,14 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | K-22 | `ALPHA` `√` (số tuần hoàn) không có tác dụng ở LineI. |
 | K-23 | Câu lệnh rỗng khi dùng `:` (`1+1:`) báo Syntax ERROR. |
 | K-24 | Trong Statistics, `▲` không gọi lại phép tính cũ, và `AC` xóa các phép tính trên màn hình. Suy từ các hình tr. 130–136 không có `▲`. |
+| K-30 | `÷R` có số dư 0 (`6÷R2`) tính như phép chia thường và chỉ hiện `3`, theo nghĩa đen của PDF tr. 44. Phép chia thường không đổi E, F. |
+| K-31 | Dòng nhập chứa 199 byte. Khuôn nhập chiếm 1 byte cộng 2 byte mỗi ô, phím khác chiếm 1 byte. Sách chỉ nói con trỏ đổi hình khi còn từ 10 byte trở xuống. |
+| K-32 | `INS` ở MathI: với khuôn hai ô (`log■□`, `■√□`) giá trị vào ô thứ hai; không có giá trị sau con trỏ thì phím này không có tác dụng; số mũ phía sau không được bọc theo. |
+| K-33 | `𝑒` lưu là `2.71828182845905` để khớp ví dụ PDF tr. 66, dù tr. 53 in `…904`. Hiệu chỉ còn chữ số thứ 15 thì thành `0`. |
+| K-34 | `∫` `d/dx` hiện bội của π khi cả 15 chữ số khớp, nhưng không hiện phân số (`∫x²` từ 0 đến 1 ra `0.3333333333`). `Ans` không giữ dạng π và căn. |
+| K-35 | `Contrast` có 8 nấc mỗi bên; độ đậm của từng nấc là ước lượng. |
+
+Ảnh cần chụp cho từng mục: [`hardware-photos-needed.md`](hardware-photos-needed.md).
 
 ## 4. Đã sửa
 
@@ -66,3 +67,19 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | M6 | `2^(3)²`, `2^(3)⁻¹` ở LineI, hoặc bấm `▶` ra khỏi số mũ rồi bấm `x²` (PDF tr. 183: cùng mức, tính từ trái sang phải) | Tính thành `2^(3²)` = `512`; đúng là `64` |
 | M6 | `2` `×10ˣ` `=` khi chưa nhập số mũ | Ra `0` vì đọc thành biến E; nay là Syntax ERROR |
 | M6 | Màn hình lỗi trên LCD Classic và Math2D | Băng đen, chữ giữa; ảnh chính hãng là chữ thường căn trái |
+| PLAN-007 | K-02: `÷R` với số âm, số quá lớn hoặc số dư không nguyên (PDF tr. 44) | Math ERROR |
+| PLAN-007 | K-03: `∫(sin(x)+cos(x))²` từ 0 đến π (PDF tr. 63) | `3.141592654`, nay `π` |
+| PLAN-007 | K-04: `𝑒−Σ(1/x!)`, x = 0..10 (PDF tr. 66) | `2.731266076×10⁻⁸`, nay `2.731267×10⁻⁸` |
+| PLAN-007 | K-05: `INS` ở MathI (PDF tr. 23) | Bật ghi đè; nay khuôn kế tiếp bọc giá trị sau con trỏ |
+| PLAN-007 | K-06: `1` `▭/▭` `2` `+` `3` `=` | `7/2`, nay `1/5` |
+| PLAN-007 | K-07: dấu `)` tự hiện trong khuôn | Hiện sẵn; nay chỉ hiện những gì đã gõ |
+| PLAN-007 | K-08: `Contrast` | Không đổi độ đậm |
+| PLAN-007 | K-09: dung lượng WASM | 258,92 KB; nay @@W@@ KB, ngân sách trở lại 250 KB |
+| PLAN-007 | K-25: engine dự phòng | @@K25@@ |
+| PLAN-007 | K-26: ngoặc đơn chiếm chồng lệnh 24 mức (PDF tr. 185) | Bốn chế độ cho tới 32 ngoặc |
+| PLAN-007 | K-27: dòng nhập có giới hạn, con trỏ đổi hình khi gần đầy | Không giới hạn |
+| PLAN-007 | Phân số rồi `x²`: `2/3` `▶` `x²` (PDF tr. 177) | `2/9`, nay `4/9` |
+| PLAN-007 | `UNDO` lần thứ hai (PDF tr. 23) | Hoàn tác thêm một bước; nay làm lại phím vừa hoàn tác |
+| PLAN-007 | Số âm lũy thừa phân số khi số mũ gõ bằng `×10ˣ`, lấy từ `Ans`, hoặc ở Complex, Matrix, Vector (PDF tr. 208) | Math ERROR; nay `(−8)^(1/3)` = `-2` |
+| PLAN-007 | Ngôn ngữ sau khi `RESET` (PDF tr. 3, 16) | Trở về tiếng Anh; nay giữ nguyên |
+| PLAN-007 | Ký hiệu trạng thái (`D`, `Math`) trên các menu của LCD SVG | Vẫn hiện; nay ẩn |

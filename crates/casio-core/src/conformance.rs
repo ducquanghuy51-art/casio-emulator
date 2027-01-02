@@ -207,7 +207,7 @@ impl ConformanceSession {
                                 {
                                     self.state
                                         .memory
-                                        .set_var(slot, StoredScalar::from_dec(out.value.dec));
+                                        .set_var(slot, StoredScalar::from_real(&out.value)?);
                                 }
                             }
                             _ => {}

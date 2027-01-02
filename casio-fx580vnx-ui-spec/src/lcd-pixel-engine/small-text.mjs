@@ -55,6 +55,48 @@ export function paintSmallText(fb, x, y, text, font) {
   }
 }
 
+// The RECALL screen of the manual (p. 49): `√(2)`, `1⌟3`, `7.215×10¹⁰`, `2°15'18"`
+const ROOT_STEM = "..#..";
+const RECALL_GLYPHS = {
+  "√": ["..###", ...Array(5).fill(ROOT_STEM), "#.#..", ".##..", ROOT_STEM],
+  "⌟": ["", "", "", "", "....#", "....#", "....#", "....#", ".####"],
+  "'": [".##", ".##", "..#", ".#."],
+  '"': ["##.##", "##.##", ".#..#", "#..#."],
+};
+const RECALL_TIMES10 = ["", "", "", "", "#...#.#.###", ".#.#..#.#.#", "..#...#.#.#", ".#.#..#.#.#", "#...#.#.###"];
+// "0" and "1" are from the manual, the others are drawn to match them
+const RECALL_EXPONENT = {
+  "-": ["", "", ".###."],
+  "0": [".###.", "#...#", "#...#", "#...#", "#...#", ".###."],
+  "1": ["..#..", ".##..", "..#..", "..#..", "..#..", ".###."],
+  "2": [".###.", "#...#", "...#.", "..#..", ".#...", "#####"],
+  "3": [".###.", "#...#", "..##.", "....#", "#...#", ".###."],
+  "4": ["...#.", "..##.", ".#.#.", "#####", "...#.", "...#."],
+  "5": ["#####", "#....", "####.", "....#", "#...#", ".###."],
+  "6": [".###.", "#....", "####.", "#...#", "#...#", ".###."],
+  "7": ["#####", "....#", "...#.", "..#..", "..#..", "..#.."],
+  "8": [".###.", "#...#", ".###.", "#...#", "#...#", ".###."],
+  "9": [".###.", "#...#", "#...#", ".####", "....#", ".###."],
+};
+
+/** Paints `A=8`, one cell a character; `×10` takes two. */
+export function paintRecallText(fb, x, y, text, font) {
+  const [number, exponent = ""] = text.split("×10^");
+  let at = x;
+  const next = (rows) => {
+    paintBitmapRows(fb, at, y, rows);
+    at += font.cellWidth;
+  };
+  for (const ch of number) {
+    if (RECALL_GLYPHS[ch]) next(RECALL_GLYPHS[ch]);
+    else at += fb.drawText(at, y, ch, font, { transparentZero: true });
+  }
+  if (!exponent) return;
+  next(RECALL_TIMES10);
+  at += font.cellWidth;
+  for (const ch of exponent) next(RECALL_EXPONENT[ch] ?? []);
+}
+
 /** Turns a region black and what is in it white. */
 export function invertRect(fb, x, y, width, height) {
   for (let py = y; py < y + height; py++) {

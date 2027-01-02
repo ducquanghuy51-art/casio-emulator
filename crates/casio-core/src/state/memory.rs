@@ -5,9 +5,21 @@
 //! Distribution list, Table functions `f(x)`/`g(x)`, calculation history, and Base-N state.
 
 use crate::kernel::dec24::Dec24;
-use crate::kernel::exact_surd::RealValue;
+use crate::kernel::exact_rational::ExactRational;
+use crate::kernel::exact_surd::{ExactSurd, ExactValue, RealValue, SurdTerm};
 use crate::modes::m06_statistics::StatType;
-use crate::types::{BaseNRadix, MatSlot, VarSlot, VctSlot};
+use crate::types::{BaseNRadix, CasioError, MatSlot, VarSlot, VctSlot};
+
+/// Exact form kept with a stored number. The `RECALL` screen of the manual (p. 49) prints `√(2)`,
+/// `1⌟3` and `2°15'18"`, and π as `3.14159265`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StoredForm {
+    Decimal,
+    Fraction(ExactRational),
+    /// `(c₁√r₁ + c₂√r₂)/den`; the second term is missing when its coefficient is 0.
+    Root { terms: [SurdTerm; 2], den: i128 },
+    Sexagesimal,
+}
 
 /// Stack-only scalar value stored in Casio fx-580VN X memory (`Ans`, `PreAns`, `M`, `A–F`, `x–z`).
 /// Uses `Dec24` directly (`Copy`, zero heap allocation, zero string parsing on variable read hot paths).
@@ -15,6 +27,7 @@ use crate::types::{BaseNRadix, MatSlot, VarSlot, VctSlot};
 pub struct StoredScalar {
     pub re: Dec24,
     pub im: Dec24,
+    pub form: StoredForm,
 }
 
 impl Default for StoredScalar {
@@ -27,6 +40,7 @@ impl StoredScalar {
     pub const ZERO: Self = Self {
         re: Dec24::ZERO,
         im: Dec24::ZERO,
+        form: StoredForm::Decimal,
     };
 
     pub const fn zero() -> Self {
@@ -34,14 +48,41 @@ impl StoredScalar {
     }
 
     pub const fn from_dec(re: Dec24) -> Self {
-        Self {
-            re,
-            im: Dec24::ZERO,
+        Self { re, im: Dec24::ZERO, form: StoredForm::Decimal }
+    }
+
+    /// A result with its fraction or root.
+    pub fn from_real(value: &RealValue) -> Result<Self, CasioError> {
+        let none = SurdTerm { coeff: 0, radicand: 1 };
+        let form = match &value.exact {
+            Some(ExactValue::Rational(r)) => StoredForm::Fraction(*r),
+            Some(ExactValue::Surd(s)) => StoredForm::Root {
+                terms: [*s.terms.first().unwrap_or(&none), *s.terms.get(1).unwrap_or(&none)],
+                den: s.den,
+            },
+            Some(ExactValue::PiMultiple(_)) | None => StoredForm::Decimal,
+        };
+        Ok(Self { re: value.dec.round_casio_15()?, im: Dec24::ZERO, form })
+    }
+
+    /// The fraction or root kept with the number.
+    pub fn exact(&self) -> Option<ExactValue> {
+        match self.form {
+            StoredForm::Fraction(r) => Some(ExactValue::Rational(r)),
+            StoredForm::Root { terms, den } => Some(ExactValue::Surd(ExactSurd {
+                terms: terms.into_iter().filter(|term| term.coeff != 0).collect(),
+                den,
+            })),
+            StoredForm::Decimal | StoredForm::Sexagesimal => None,
         }
     }
 
+    pub const fn is_fraction(&self) -> bool {
+        matches!(self.form, StoredForm::Fraction(r) if !r.is_integer())
+    }
+
     pub const fn from_complex_dec(re: Dec24, im: Dec24) -> Self {
-        Self { re, im }
+        Self { re, im, form: StoredForm::Decimal }
     }
 
     /// Parses a decimal string into a real `StoredScalar` (used for JSON/test initialization).
