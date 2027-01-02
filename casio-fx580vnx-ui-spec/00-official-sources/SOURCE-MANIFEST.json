@@ -3702,6 +3702,72 @@
       "dimensions": "582x219",
       "verified_model": "fx-580VN X",
       "note": "Supplied by the project owner on 2027-01-02: 1÷R(3/7) = 7/3: an ordinary division"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/54-result-residue-e-459.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T16:00:00+00:00",
+      "sha256": "f8c8cb968f96c23836674cf5cb9cff5f621abe94ed2e9d337cc7f04216bcfd31",
+      "size_bytes": 5050,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: e−2.718281828459 = 0"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/55-result-residue-e-4589.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T16:00:00+00:00",
+      "sha256": "0d504591a81fe982f56fdff627c7f7dc1d1610035cbab1b6bd9f75a5ef89acee",
+      "size_bytes": 5138,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: e−2.7182818284589 = 0: 1.4×10⁻¹³ beside 2.7 counts as nothing"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/56-result-remainder-of-fraction.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T16:00:00+00:00",
+      "sha256": "aba0d7b6307aad219f52d8f287a19815163b9e4957ee494bf061eeac2f64ed57",
+      "size_bytes": 4844,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: 1÷R(2/5) = 2, R=0.2"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/57-result-derivative-fraction.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T16:00:00+00:00",
+      "sha256": "bc78b37b58ab320b9c87c79c4b6f06a06a101484210374e2ddbd2f3125cce0a9",
+      "size_bytes": 4917,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: d/dx(x²÷4) at 1 = 1/2"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/58-result-derivative-decimal.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T16:00:00+00:00",
+      "sha256": "ceba2744a5f034954f848abe0e3f0c25d2cfe961957f918309c0f3992fd47b5b",
+      "size_bytes": 4930,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: The same after S⇔D: 0.5"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/59-result-derivative-of-fraction.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T16:00:00+00:00",
+      "sha256": "528b58e4649241040f154ef1b6d9c63a3f1f99283e08d37e22dcd34c4fcb0ab0",
+      "size_bytes": 5020,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: d/dx(1/x) at 3 = −0.1111111111, not −1/9; the bar stays in place beside a fraction"
     }
   ],
   "rejected_low_res_or_watermarked_candidates": [

@@ -479,11 +479,12 @@ impl Dec24 {
         Self::normalize_u128(self.is_negative(), magnitude - magnitude % unit, self.exp as i32)
     }
 
-    /// `sum` of the stored numbers `self` and `rhs`, or `0` if only its 15th digit is left:
+    /// `sum` of the stored numbers `self` and `rhs`, or `0` if only the last two of its 15 digits are left:
+    /// 𝑒−2.7182818284589 is 0 on the calculator, not 1.4×10⁻¹³, and
     /// `e-Σ(1/x!)` is 0 for x = 0..15 and 2.731267×10⁻⁸ for x = 0..10 (manual, p. 66).
     pub fn without_residue(self, rhs: Self, sum: Self) -> Self {
-        let last_digit = self.sci_exp().max(rhs.sci_exp()) - (CASIO_INTERNAL_DIGITS as i32 - 1);
-        if !self.is_zero() && !rhs.is_zero() && sum.sci_exp() <= last_digit {
+        let residue = self.sci_exp().max(rhs.sci_exp()) - (CASIO_INTERNAL_DIGITS as i32 - 2);
+        if !self.is_zero() && !rhs.is_zero() && sum.sci_exp() <= residue {
             Self::ZERO
         } else {
             sum

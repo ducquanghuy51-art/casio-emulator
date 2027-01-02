@@ -1,5 +1,7 @@
 # Ảnh cần chụp từ máy thật
 
+> **Danh sách tùy chọn.** Từ 2027-01-02 không còn mục nào cần có ảnh trước khi làm tiếp. Mô phỏng đã có cách xử lý cho mọi mục bên dưới; khi thấy máy thật hiện khác thì gửi ảnh để sửa.
+
 Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh ghi chuỗi phím cần bấm, kết quả mô phỏng đang hiện và điều ảnh đó chốt. Khi một ảnh đã có, ghi kết quả vào cột cuối và cập nhật [`known-issues.md`](known-issues.md).
 
 ## Cách chụp
@@ -16,9 +18,6 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | Mã | Bấm | Mô phỏng đang hiện | Ảnh chốt điều gì |
 | --- | --- | --- | --- |
 | A9 | `π` `=` `Ans` `=`, rồi `π` `STO` `A` `SHIFT` `STO` (2 ảnh) | `3.141592654`, `A=3.14159265` | `Ans` và biến có giữ dạng π không. Căn và phân số thì có (sách tr. 49) |
-| **A29** | `𝑒` `−` `2.718281828459` `=` (số cuối là `459`), rồi `𝑒` `−` `2.7182818284589` `=` (2 ảnh) | `0` và `1.4×10⁻¹³` | Hiệu nhỏ đến mức nào thì máy cho bằng 0 (K-33) |
-| **A31** | `1` `÷R` `(` `2` `▭/▭` `5` `▶` `)` `=` | `2, R=0.2` | Số chia là phân số nhưng thập phân hữu hạn có số dư không (K-38) |
-| **A32** | `SHIFT` `∫` `x` `x²` `÷` `4` `▶` `1` `=`, rồi bấm `S⇔D` (2 ảnh) | `0.5`, rồi `1/2` | `d/dx` có hiện phân số không (K-34) |
 | A11 | `π` `−` `3.14159265358` `=` | `9.8×10⁻¹²` | Số chữ số của π |
 | A12 | `10` `x^■` `15` `▶` `+` `1` `−` `10` `x^■` `15` `=` | `0` | Số nguyên dài hơn 15 chữ số |
 | A13 | `SHIFT` `MENU` `2` `2`, rồi `π` `=` `sin` `Ans` `=` | `0` | `sin` của π đã làm tròn |
@@ -79,7 +78,6 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | C15 | `SHIFT` `MENU` `1` `3`, rồi `SHIFT` `MENU` và cuộn hết các trang | Có mục `MultiLine Font` không |
 | C16 | **Video ngắn:** `SHIFT` `MENU` `▲` `2`, giữ `◀` tới hết, rồi bấm `▶` từng cái tới hết và đếm | Số nấc và độ đậm của `Contrast`. Mô phỏng có 17 nấc |
 | C17 | Để `Contrast` ở nấc đậm nhất, chụp; `AC`, chụp; `SHIFT` `AC` rồi `ON`, chụp | Độ đậm có giữ khi tắt máy không |
-| **C19** | `SHIFT` `∫` `1` `▭/▭` `x` `▶` `▶` `3` `=` | Vạch đứng và `𝑥=3` cao hay thấp khi biểu thức là phân số |
 
 ## Đã có ảnh
 
@@ -95,6 +93,10 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | A8 | 2027-01-02 | `d/dx(πx²)` tại 1 ra `6.283185307`, không hiện `2π` |
 | A25 | 2027-01-02 | `−2⅓` ra `-7/3` |
 | A30 | 2027-01-02 | `1÷R(3/7)` ra `7/3`, phép chia thường |
+| A29 | 2027-01-02 | `𝑒−2.718281828459` và `𝑒−2.7182818284589` đều ra `0` |
+| A31 | 2027-01-02 | `1÷R(2/5)` ra `2, R=0.2` |
+| A32 | 2027-01-02 | `d/dx(x²÷4)` tại 1 ra `1/2`, `S⇔D` ra `0.5` |
+| C19 | 2027-01-02 | `d/dx(1/x)` tại 3 ra `-0.1111111111`; vạch đứng giữ nguyên chỗ |
 | A7 | 2027-01-02 | `∫1/(1+x²)` từ 0 đến 1 hiện `(1/4)π` |
 | A14 | 2027-01-02 | Ở Complex `𝑒−2.7182818` ra `2.845904×10⁻⁸` |
 | A28 | 2027-01-02 | `∫√x` từ 0 đến 1 ra `0.6666666667`, không hiện `2/3` |

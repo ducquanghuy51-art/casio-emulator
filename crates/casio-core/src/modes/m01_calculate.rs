@@ -169,11 +169,7 @@ pub fn eval_expression(
     };
     let dec15 = val.dec.round_casio_15()?;
     // `LineO` shows a fraction first only when one was typed: 1⌟7, but 1÷7 is 0.1428571429 (p. 28)
-    // d/d𝑥(π𝑥²) at 1 is 6.283185307 in MathO as well; `S⇔D` changes it to 2π
-    let has_derivative = any_node(&prog.arena, root, true, &mut |node| {
-        matches!(node, ExprNode::Call { name, .. } if name == "diff")
-    });
-    let as_decimal = has_derivative || matches!(
+    let as_decimal = matches!(
         state.setup.input_output,
         InputOutputFormat::LineILineO | InputOutputFormat::LineIDecimalO
     ) && !any_node(&prog.arena, root, true, &mut |node| match memory_read(state, node) {
@@ -654,7 +650,14 @@ fn eval_call(
                 a,
                 tol,
             )?;
-            Ok(RealValue::recover_fraction_or_pi(val))
+            // The calculator is not exact enough to find 2π for d/d𝑥(π𝑥²) at 1, or -1/9 for 1/𝑥 at 3,
+            // but 𝑥²÷4 at 1 is 1/2
+            Ok(match RealValue::recover_rational(val) {
+                RealValue { exact: Some(ExactValue::Rational(r)), .. } if r.has_finite_decimals() => {
+                    RealValue::from_rational(r)?
+                }
+                _ => RealValue::from_dec(val),
+            })
         }
         "sum" | "prod" => {
             if in_calculus {

@@ -1,7 +1,7 @@
 {
   "model": "Casio fx-580VN X",
   "schema_version": "1.0.0",
-  "updated_at": "2027-01-02T15:00:00+00:00",
+  "updated_at": "2027-01-02T16:00:00+00:00",
   "capture_format": {
     "image_dimensions_px": {
       "width": 582,
@@ -3251,7 +3251,7 @@
     },
     "calc_results_and_errors": {
       "description": "Horizontal overflow arrows, insert/overwrite/LineI cursors, 2D & formatted Calculate results, and Error screen layout",
-      "count": 53,
+      "count": 59,
       "screens": [
         {
           "order": 1,
@@ -4153,6 +4153,114 @@
           "dimensions": "582x219",
           "size_bytes": 4583,
           "sha256": "93d26fa9926930cd6f9f34852ad7e123bc1257a6cd25c9389bc8813c5461c77e",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 54,
+          "id": "54_result_residue_e_459",
+          "token": "𝑒−2.718281828459",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "e−2.718281828459 = 0",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/54-result-residue-e-459.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5050,
+          "sha256": "f8c8cb968f96c23836674cf5cb9cff5f621abe94ed2e9d337cc7f04216bcfd31",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 55,
+          "id": "55_result_residue_e_4589",
+          "token": "𝑒−2.7182818284589",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "e−2.7182818284589 = 0: 1.4×10⁻¹³ beside 2.7 counts as nothing",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/55-result-residue-e-4589.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5138,
+          "sha256": "0d504591a81fe982f56fdff627c7f7dc1d1610035cbab1b6bd9f75a5ef89acee",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 56,
+          "id": "56_result_remainder_of_fraction",
+          "token": "1÷R(2/5)",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "1÷R(2/5) = 2, R=0.2",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/56-result-remainder-of-fraction.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4844,
+          "sha256": "aba0d7b6307aad219f52d8f287a19815163b9e4957ee494bf061eeac2f64ed57",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 57,
+          "id": "57_result_derivative_fraction",
+          "token": "d/d𝑥(𝑥²÷4)|𝑥=1",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "d/dx(x²÷4) at 1 = 1/2",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/57-result-derivative-fraction.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4917,
+          "sha256": "bc78b37b58ab320b9c87c79c4b6f06a06a101484210374e2ddbd2f3125cce0a9",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 58,
+          "id": "58_result_derivative_decimal",
+          "token": "d/d𝑥(𝑥²÷4)|𝑥=1",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "The same after S⇔D: 0.5",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/58-result-derivative-decimal.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4930,
+          "sha256": "ceba2744a5f034954f848abe0e3f0c25d2cfe961957f918309c0f3992fd47b5b",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 59,
+          "id": "59_result_derivative_of_fraction",
+          "token": "d/d𝑥(1/𝑥)|𝑥=3",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "d/dx(1/x) at 3 = −0.1111111111, not −1/9; the bar stays in place beside a fraction",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/59-result-derivative-of-fraction.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5020,
+          "sha256": "528b58e4649241040f154ef1b6d9c63a3f1f99283e08d37e22dcd34c4fcb0ab0",
           "verified_dotmatrix_192x63_errors": 0,
           "provenance": "Capture supplied by the project owner on 2027-01-02"
         }
@@ -6258,9 +6366,9 @@
   },
   "summary": {
     "root_directory": "casio-fx580vnx-ui-spec/00-official-sources/lcd-references/",
-    "tier_a_pixel_exact_3x_count": 279,
+    "tier_a_pixel_exact_3x_count": 285,
     "tier_b_manual_web_count": 51,
-    "total_lcd_reference_files": 330,
+    "total_lcd_reference_files": 336,
     "related_zone_crop": "casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png",
     "coverage_inventory_doc": "docs/lcd-reference-inventory.md"
   }

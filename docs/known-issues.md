@@ -25,7 +25,7 @@ Hiện không có mục nào.
 | K-11 | Inverse Normal với `Area = 1` cho `9.99×10⁹⁹`, suy từ ảnh `Area = 0`. |
 | K-12 | Con trỏ đặt sát mép phải: biểu thức bắt đầu cuộn khi con trỏ vượt cột 190. |
 | K-13 | Chữ số mũ rất nhỏ trong ô bảng ngoài số `3`, và chữ hex đậm `A` `C` `D` trong ô đang gõ. |
-| K-14 | Khuôn lồng nhau không có trong sách: `d/dx` của phân số (C19), cận của `∫` `Σ` `∏` là phân số, `∫` trong tử số. |
+| K-14 | Khuôn lồng nhau không có trong sách: cận của `∫` `Σ` `∏` là phân số, `∫` trong tử số. |
 | K-15 | Ký hiệu hằng số còn thiếu chữ cỡ lớn (`ε`, `ħ`, chỉ số dưới). |
 | K-17 | `S⇔D` trên màn hình nghiệm; góc dạng cực khi dùng Radian. |
 | K-18 | Con trỏ khi đang gõ trong thanh đen của form. |
@@ -37,12 +37,12 @@ Hiện không có mục nào.
 | K-24 | Trong Statistics, `▲` không gọi lại phép tính cũ, và `AC` xóa các phép tính trên màn hình. Suy từ các hình tr. 130–136 không có `▲`. |
 | K-31 | Dòng nhập chứa 199 byte. Khuôn nhập chiếm 1 byte cộng 2 byte mỗi ô, phím khác chiếm 1 byte. Sách chỉ nói con trỏ đổi hình khi còn từ 10 byte trở xuống. |
 | K-32 | `INS` ở MathI: với khuôn hai ô (`log■□`, `■√□`) giá trị vào ô thứ hai; không có giá trị sau con trỏ thì phím này không có tác dụng; số mũ phía sau không được bọc theo. |
-| K-33 | `Σ` không có dạng phân số thì cộng các số hạng đã cắt còn 14 chữ số. Đây là cách duy nhất tìm được khớp cả PDF tr. 66 (`2.731267×10⁻⁸`) lẫn ảnh `𝑒−2.7182818`. Hiệu chỉ còn chữ số thứ 15 thì thành `0`; ảnh A29 sẽ cho biết ngưỡng. |
-| K-34 | `∫` hiện phân số có mẫu tới 9999 hoặc bội của π khi 15 chữ số khớp; ảnh có `1/3`, `(1/4)π`, và `0.6666666667` cho `∫√x`. `d/dx` luôn ra số thập phân: ảnh có `6.283185307` cho `π𝑥²`, chưa có ảnh với kết quả là phân số (A32). Biến nhớ và `Ans` giữ phân số và căn, còn π chỉ giữ số thập phân; suy từ hình PDF tr. 49 (`B=√(2)`, `C=3.14159265`). |
+| K-33 | `Σ` không có dạng phân số thì cộng các số hạng đã cắt còn 14 chữ số. Đây là cách duy nhất tìm được khớp cả PDF tr. 66 (`2.731267×10⁻⁸`) lẫn ảnh `𝑒−2.7182818`. Hiệu chỉ còn hai chữ số cuối (thứ 14, 15) thì thành `0`; ảnh có `1.4×10⁻¹³` thành `0`, `1.3096×10⁻¹⁰` thì giữ, chưa biết giữa hai mức đó. |
+| K-34 | `∫` hiện phân số có mẫu tới 9999 hoặc bội của π khi 15 chữ số khớp; ảnh có `1/3`, `(1/4)π`, và `0.6666666667` cho `∫√x`. `d/dx` chỉ hiện phân số khi kết quả là số thập phân hữu hạn; ảnh có `1/2`, `-0.1111111111` và `6.283185307`. Biến nhớ và `Ans` giữ phân số và căn, còn π chỉ giữ số thập phân; suy từ hình PDF tr. 49 (`B=√(2)`, `C=3.14159265`). |
 | K-35 | `Contrast` có 8 nấc mỗi bên; độ đậm của từng nấc là ước lượng. |
 | K-36 | Màn hình `RECALL` cắt mỗi giá trị sau 10 ký tự, `×10` chiếm 2 ký tự. Chữ số mũ ngoài `0` và `1` vẽ theo nét của hai số đó. |
 | K-37 | `ALPHA` `AC` không có tác dụng. Chọn lại đúng `Input/Output` cũ không xóa lịch sử. Hàm gõ sau kết quả không tự lấy `Ans`, trừ `Rnd`. |
-| K-38 | `÷R` chỉ cho số dư khi cả hai số có phần thập phân hữu hạn và số dư có tối đa 10 chữ số. Ảnh có `5.5÷R2` và `1÷R(3/7)`; có thể máy từ chối mọi phân số (A31). |
+| K-38 | `÷R` chỉ cho số dư khi cả hai số có phần thập phân hữu hạn và số dư có tối đa 10 chữ số. Ảnh có `5.5÷R2`, `1÷R(2/5)` và `1÷R(3/7)`; giới hạn 10 chữ số là suy đoán. |
 
 Ảnh cần chụp cho từng mục: [`hardware-photos-needed.md`](hardware-photos-needed.md).
 
@@ -108,3 +108,5 @@ Hiện không có mục nào.
 | Ảnh 2027-01-02 | `1÷R(3/7)` | `2, R=0.1428571429`; ảnh hiện `7/3` |
 | Ảnh 2027-01-02 | `d/dx(π𝑥²)` tại 1 | `2π`; ảnh hiện `6.283185307` |
 | Ảnh 2027-01-02 | Vạch đứng của `d/dx` khi biểu thức có số mũ | Dài thêm 4 chấm phía trên |
+| Ảnh 2027-01-02 | `𝑒−2.7182818284589` | `1.4×10⁻¹³`; ảnh hiện `0` |
+| Ảnh 2027-01-02 | `d/dx(𝑥²÷4)` tại 1 | `0.5`; ảnh hiện `1/2` |

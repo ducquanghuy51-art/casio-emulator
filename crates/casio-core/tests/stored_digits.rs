@@ -48,6 +48,9 @@ fn differences_have_the_digits_of_the_stored_numbers() {
     assert_eq!(result("ALPHA PLUS LN ALPHA EXP RPAREN RPAREN EQ"), "1");
     let logs = "SHIFT X LN ALPHA EXP POW X RIGHT RPAREN RIGHT 1 RIGHT 3 RIGHT";
     assert_eq!(result(&format!("ALPHA PLUS {logs} RPAREN EQ")), "6");
+    // Two digits are a residue, five are not
+    assert_eq!(result("ALPHA EXP MINUS 2 DOT 7 1 8 2 8 1 8 2 8 4 5 8 9 EQ"), "0");
+    assert_eq!(result("ALPHA EXP MINUS 2 DOT 7 1 8 2 8 1 8 2 8 5 9 EQ"), "-1.3096×10^-10");
     // A number next to nothing is no residue
     assert_eq!(result("1 EXP NEG 2 0 PLUS 0 EQ"), "1×10^-20");
     assert_eq!(result("1 EXP NEG 2 0 MINUS 3 EXP NEG 2 0 EQ"), "-2×10^-20");

@@ -207,8 +207,8 @@ function exactSum(a, b) {
 /** Without an exact number, a sum of which only the 15th digit is left is 0. */
 export function add(a, b) {
   const dec = plus(a.dec, b.dec);
-  const lastDigit = Math.max(topPower(a.dec), topPower(b.dec)) - 14;
-  const residue = a.dec.m !== 0n && b.dec.m !== 0n && topPower(dec) <= lastDigit;
+  const lastDigits = Math.max(topPower(a.dec), topPower(b.dec)) - 13;
+  const residue = a.dec.m !== 0n && b.dec.m !== 0n && topPower(dec) <= lastDigits;
   return kept({ dec: residue ? NOTHING : dec, exact: exactly(() => exactSum(a.exact, b.exact)) });
 }
 export const sub = (a, b) => add(a, neg(b));

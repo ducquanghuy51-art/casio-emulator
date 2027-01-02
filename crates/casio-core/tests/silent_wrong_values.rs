@@ -324,8 +324,8 @@ fn integrals_give_fractions_and_derivatives_decimals() {
     // Capture 51-result-derivative-of-pi
     assert_eq!(result("SHIFT INT SHIFT EXP X SQR RIGHT 1 EQ"), "6.283185307");
     assert_eq!(result("SHIFT INT 1 FRAC X RIGHT RIGHT 3 EQ"), "-0.1111111111");
-    assert_eq!(result("SHIFT INT 1 FRAC X RIGHT RIGHT 3 EQ SD"), "-1/9");
-    assert_eq!(result("1 PLUS SHIFT INT X SQR DIV 4 RIGHT 1 EQ"), "1.5");
+    assert_eq!(result("SHIFT INT X SQR DIV 4 RIGHT 1 EQ"), "1/2");
+    assert_eq!(result("SHIFT INT X SQR DIV 4 RIGHT 1 EQ SD"), "0.5");
     let comma = "SHIFT RPAREN";
     assert_eq!(
         result(&format!("{LINE_I} INT 1 FRAC X SQR {comma} 1 {comma} 5 {comma} 1 EXP NEG 7 RPAREN EQ")),
