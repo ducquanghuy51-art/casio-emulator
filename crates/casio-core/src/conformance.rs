@@ -1356,19 +1356,84 @@ fn view_json(view: &ScreenView) -> JsonValue {
             ("prefix", text(prefix)),
             ("modeLabel", JsonValue::Array(mode_label.iter().map(|l| text(l)).collect())),
         ],
-        ScreenView::Simul {
-            cells,
-            row,
-            col,
-            typing,
+        ScreenView::Prompt {
+            expression,
+            name,
+            value,
+            cursor,
         } => {
             let mut fields = vec![
-                ("kind", text("simul")),
-                ("cells", grid(cells)),
-                ("row", number(*row)),
-                ("col", number(*col)),
+                ("kind", text("prompt")),
+                ("expression", text(expression)),
+                ("name", text(name)),
+                ("value", text(value)),
             ];
-            fields.extend(typing.as_ref().map(|t| ("typing", text(t))));
+            fields.extend(cursor.map(|c| ("cursor", number(c))));
+            fields
+        }
+        ScreenView::Solved {
+            expression,
+            name,
+            value,
+            residual,
+        } => vec![
+            ("kind", text("solved")),
+            ("expression", text(expression)),
+            ("name", text(name)),
+            ("value", text(value)),
+            ("residual", text(residual)),
+        ],
+        ScreenView::Cells(view) => {
+            let mut fields = vec![
+                ("kind", text(view.layout.as_str())),
+                ("title", text(&view.title)),
+                (
+                    "labels",
+                    JsonValue::Array(view.labels.iter().map(|l| text(l)).collect()),
+                ),
+                ("cells", grid(&view.cells)),
+                ("start", number(view.start)),
+                ("row", number(view.row)),
+                ("col", number(view.col)),
+                ("value", text(&view.value)),
+            ];
+            if let Some((typed, cursor)) = &view.typing {
+                fields.push(("typing", text(typed)));
+                fields.push(("cursor", number(*cursor)));
+            }
+            fields
+        }
+        ScreenView::Result {
+            heading,
+            text: value,
+            pan,
+        } => vec![
+            ("kind", text("result")),
+            (
+                "heading",
+                JsonValue::Array(heading.iter().map(|l| text(l)).collect()),
+            ),
+            ("text", text(value)),
+            ("pan", number(*pan)),
+        ],
+        ScreenView::Values {
+            layout,
+            heading,
+            rows,
+            page,
+            pages,
+        } => {
+            let rows = rows
+                .iter()
+                .map(|(label, value)| vec![label.clone(), value.clone()]);
+            let mut fields = vec![
+                ("kind", text("values")),
+                ("layout", text(layout.as_str())),
+                ("rows", grid(&rows.collect::<Vec<_>>())),
+                ("page", number(*page)),
+                ("pages", number(*pages)),
+            ];
+            fields.extend(heading.as_ref().map(|h| ("heading", text(h))));
             fields
         }
     };

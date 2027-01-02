@@ -5,10 +5,22 @@
 use crate::controller::editor::ExprEditor;
 use crate::modes::m06_statistics::StatType;
 use crate::modes::m07_distribution::DistType;
+use crate::modes::m08_table::TableRow;
 use crate::modes::m10_inequality::IneqOp;
 use crate::modes::m12_ratio::RatioType;
 use crate::ssot::{MenuSpec, SetupItem};
-use crate::types::{CasioErrorCode, MatSlot, VarSlot, VctSlot};
+use crate::state::StoredScalar;
+use crate::types::{CasioErrorCode, MatSlot, ScreenView, VarSlot, VctSlot};
+
+/// One screen of a result.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ResultPage {
+    pub view: ScreenView,
+    /// Value shown, for `STO`.
+    pub value: Option<StoredScalar>,
+    /// The other way to write a fraction or root, which `S⇔D` swaps in.
+    pub other_text: Option<String>,
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ScreenState {
@@ -51,12 +63,12 @@ pub enum ScreenState {
         cell_editor: ExprEditor,
     },
 
-    /// `SHIFT + CALC` (`SOLVE`) seed prompt for `equation` targeting `target`.
+    /// `SHIFT + CALC` (`SOLVE`): values of all variables; `=` solves for the highlighted one.
     SolvePrompt {
         equation: String,
-        target: VarSlot,
-        seed_committed: bool,
-        seed_value: String,
+        vars: Vec<VarSlot>,
+        idx: usize,
+        values: Vec<String>,
         cell_editor: ExprEditor,
     },
 
@@ -91,7 +103,10 @@ pub enum ScreenState {
         /// Dynamic rows: `(x, y, freq)`.
         rows: Vec<(String, String, String)>,
         row_idx: usize,
-        col_idx: usize, // 0 = x, 1 = y (if 2-var), 2 = freq (if freq_on)
+        /// Position in the columns shown (`x`, `y` with two variables, `Freq` when it is on).
+        col_idx: usize,
+        /// First row on the screen.
+        top: usize,
         cell_editor: ExprEditor,
     },
 
@@ -101,6 +116,11 @@ pub enum ScreenState {
     DistListEditor {
         dist_type: DistType,
         items: Vec<String>,
+        /// Column `P` once calculated; `None` is an item that cannot be calculated.
+        probs: Vec<Option<String>>,
+        row: usize,
+        col: usize,
+        top: usize,
         cell_editor: ExprEditor,
     },
     DistParamForm {
@@ -122,6 +142,18 @@ pub enum ScreenState {
         values: [String; 3], // Start, End, Step
         idx: usize,
         committed_all: bool,
+        cell_editor: ExprEditor,
+    },
+
+    /// Calculated table. `x` can be typed over, the functions follow.
+    TableResult {
+        fx: String,
+        gx: Option<String>,
+        step: String,
+        rows: Vec<TableRow>,
+        row: usize,
+        col: usize,
+        top: usize,
         cell_editor: ExprEditor,
     },
 
@@ -166,11 +198,15 @@ pub enum ScreenState {
         cell_editor: ExprEditor,
     },
 
-    /// Multi-screen scrollable output (`Solve`, `Simul`, `Poly`, `1-Var`, `Regression`, `Dist List`, `Table`).
+    /// Results, one `page` at a time.
     MultiScreenResult {
+        /// Every value as one line of text, for shells without a pixel screen.
         screens: Vec<String>,
+        pages: Vec<ResultPage>,
         index: usize,
         primary_decimal: Option<f64>,
+        /// Editor that the result came from.
+        back: Box<ScreenState>,
     },
 
     /// Hardware error screen (`Math ERROR`, `Syntax ERROR`, `Stack ERROR`, etc.) with cursor jump span.
@@ -213,6 +249,7 @@ impl ScreenState {
             Self::TableInputFx { .. } => "TableInputFx",
             Self::TableInputGx { .. } => "TableInputGx",
             Self::TableRangeForm { .. } => "TableRangeForm",
+            Self::TableResult { .. } => "TableResult",
             Self::EqnSelectType => "EqnSelectType",
             Self::EqnSimulSelectN => "EqnSimulSelectN",
             Self::EqnSimulGrid { .. } => "EqnSimulGrid",

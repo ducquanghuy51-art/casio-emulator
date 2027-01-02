@@ -43,12 +43,20 @@ fn main_menu_moves_with_arrows_and_enters_with_equals() {
         other => panic!("expected MENU, got {other:?}"),
     };
     assert_eq!(selected(&eng), "1");
-    press(&mut eng, "LEFT UP");
-    assert_eq!(selected(&eng), "1", "no move past the first mode");
+    press(&mut eng, "LEFT");
+    assert_eq!(
+        selected(&eng),
+        "C",
+        "LEFT of the first mode is the last one"
+    );
+    press(&mut eng, "RIGHT");
+    assert_eq!(selected(&eng), "1");
+    press(&mut eng, "UP");
+    assert_eq!(selected(&eng), "1", "no row above the first one");
     press(&mut eng, "DOWN DOWN");
     assert_eq!(selected(&eng), "9");
-    press(&mut eng, "DOWN RIGHT RIGHT RIGHT RIGHT");
-    assert_eq!(selected(&eng), "C", "no move past the last mode");
+    press(&mut eng, "DOWN RIGHT RIGHT RIGHT");
+    assert_eq!(selected(&eng), "C");
     press(&mut eng, "UP EQ");
     assert_eq!(eng.state.mode, CalcMode::Table);
     assert!(matches!(eng.screen, ScreenState::TableInputFx { .. }));

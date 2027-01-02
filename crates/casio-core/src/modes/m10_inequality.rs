@@ -40,9 +40,62 @@ impl IneqOp {
     }
 }
 
+/// One part of a solution set.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Interval {
+    Below { hi: Dec24, closed: bool },
+    Above { lo: Dec24, closed: bool },
+    Between { lo: Dec24, hi: Dec24, closed: bool },
+    Only(Dec24),
+    Except(Dec24),
+}
+
 #[derive(Debug, Clone)]
 pub struct InequalitySolution {
     pub display: String,
+    /// Empty for `All Real Numbers` and `No Solution`.
+    pub parts: Vec<Interval>,
+}
+
+impl InequalitySolution {
+    fn words(text: &str) -> Self {
+        Self {
+            display: text.to_string(),
+            parts: Vec::new(),
+        }
+    }
+
+    /// Numbers that bound the solution set.
+    pub fn end_points(&self) -> Vec<Dec24> {
+        let ends = |part: &Interval| match *part {
+            Interval::Below { hi: at, .. }
+            | Interval::Above { lo: at, .. }
+            | Interval::Only(at)
+            | Interval::Except(at) => vec![at],
+            Interval::Between { lo, hi, .. } => vec![lo, hi],
+        };
+        self.parts.iter().flat_map(ends).collect()
+    }
+
+    /// Writes the solution set with `name` giving the text of each end point, left to right.
+    pub fn write(&self, separator: &str, mut name: impl FnMut(Dec24) -> String) -> String {
+        let sign = |closed: bool| if closed { "≤" } else { "<" };
+        let parts: Vec<String> = self
+            .parts
+            .iter()
+            .map(|part| match *part {
+                Interval::Below { hi, closed } => format!("x{}{}", sign(closed), name(hi)),
+                Interval::Above { lo, closed } => format!("{}{}x", name(lo), sign(closed)),
+                Interval::Between { lo, hi, closed } => {
+                    let (lo, hi) = (name(lo), name(hi));
+                    format!("{lo}{0}x{0}{hi}", sign(closed))
+                }
+                Interval::Only(at) => format!("x={}", name(at)),
+                Interval::Except(at) => format!("x≠{}", name(at)),
+            })
+            .collect();
+        parts.join(separator)
+    }
 }
 
 /// Solves `P(x) <op> 0` for `degree ∈ {2, 3, 4}` and formats the exact Casio fx-580VN X display string.
@@ -142,45 +195,22 @@ pub fn solve_inequality(
 
     // Special global cases
     if all_intervals_ok && (k == 0 || include_roots) {
-        return Ok(InequalitySolution {
-            display: "All Real Numbers".to_string(),
-        });
+        return Ok(InequalitySolution::words("All Real Numbers"));
     }
     if !any_interval_ok && (k == 0 || !include_roots) {
-        return Ok(InequalitySolution {
-            display: "No Solution".to_string(),
-        });
-    }
-
-    let sep = match setup.decimal_mark {
-        DecimalMark::Dot => ",",
-        DecimalMark::Comma => ";",
-    };
-
-    // Case: ALL open intervals satisfied, strict inequality -> `x≠r1,x≠r2,...`
-    if all_intervals_ok && !include_roots {
-        let mut parts = Vec::with_capacity(k);
-        for &r in &distinct_roots {
-            let rs = format_real(&RealValue::from_dec(r), setup)?;
-            parts.push(format!("x≠{rs}"));
-        }
-        return Ok(InequalitySolution {
-            display: parts.join(sep),
-        });
+        return Ok(InequalitySolution::words("No Solution"));
     }
 
     // Build maximal connected components (merging adjacent intervals across included roots)
     // State across points/intervals:
     // interval 0: (-∞, r_0), point 0: r_0, interval 1: (r_0, r_1), ..., interval k: (r_{k-1}, +∞)
-    #[derive(Clone)]
-    enum Comp {
-        RayLeft { hi: Dec24, inclusive: bool },
-        RayRight { lo: Dec24, inclusive: bool },
-        Bounded { lo: Dec24, hi: Dec24, inclusive: bool },
-        Point(Dec24),
+    let closed = include_roots;
+    let mut parts: Vec<Interval> = Vec::new();
+    if all_intervals_ok && !include_roots {
+        // Everything except the roots themselves
+        parts.extend(distinct_roots.iter().map(|r| Interval::Except(*r)));
+        interval_ok.fill(false);
     }
-
-    let mut comps: Vec<Comp> = Vec::new();
     let mut i = 0usize;
     while i <= k {
         if interval_ok[i] {
@@ -192,69 +222,52 @@ pub fn solve_inequality(
             let end_i = i;
             match (start_i == 0, end_i == k) {
                 (true, true) => {
-                    return Ok(InequalitySolution {
-                        display: "All Real Numbers".to_string(),
-                    });
+                    return Ok(InequalitySolution::words("All Real Numbers"));
                 }
-                (true, false) => comps.push(Comp::RayLeft {
+                (true, false) => parts.push(Interval::Below {
                     hi: distinct_roots[end_i],
-                    inclusive: include_roots,
+                    closed,
                 }),
-                (false, true) => comps.push(Comp::RayRight {
+                (false, true) => parts.push(Interval::Above {
                     lo: distinct_roots[start_i - 1],
-                    inclusive: include_roots,
+                    closed,
                 }),
-                (false, false) => comps.push(Comp::Bounded {
+                (false, false) => parts.push(Interval::Between {
                     lo: distinct_roots[start_i - 1],
                     hi: distinct_roots[end_i],
-                    inclusive: include_roots,
+                    closed,
                 }),
             }
             i += 1;
         } else {
             // Check if root `r_i` is an isolated point (neither interval[i] nor interval[i+1] is ok)
             if i < k && include_roots && !interval_ok[i + 1] {
-                comps.push(Comp::Point(distinct_roots[i]));
+                parts.push(Interval::Only(distinct_roots[i]));
             }
             i += 1;
         }
     }
 
-    if comps.is_empty() {
-        return Ok(InequalitySolution {
-            display: "No Solution".to_string(),
-        });
+    if parts.is_empty() {
+        return Ok(InequalitySolution::words("No Solution"));
     }
 
-    let mut parts = Vec::with_capacity(comps.len());
-    for comp in comps {
-        match comp {
-            Comp::RayLeft { hi, inclusive } => {
-                let hs = format_real(&RealValue::from_dec(hi), setup)?;
-                let sym = if inclusive { "≤" } else { "<" };
-                parts.push(format!("x{sym}{hs}"));
-            }
-            Comp::RayRight { lo, inclusive } => {
-                let ls = format_real(&RealValue::from_dec(lo), setup)?;
-                let sym = if inclusive { "≤" } else { "<" };
-                parts.push(format!("{ls}{sym}x"));
-            }
-            Comp::Bounded { lo, hi, inclusive } => {
-                let ls = format_real(&RealValue::from_dec(lo), setup)?;
-                let hs = format_real(&RealValue::from_dec(hi), setup)?;
-                let sym = if inclusive { "≤" } else { "<" };
-                parts.push(format!("{ls}{sym}x{sym}{hs}"));
-            }
-            Comp::Point(r) => {
-                let rs = format_real(&RealValue::from_dec(r), setup)?;
-                parts.push(format!("x={rs}"));
-            }
-        }
-    }
+    let mut solution = InequalitySolution {
+        display: String::new(),
+        parts,
+    };
+    solution.display = solution.write(list_separator(setup), |at| {
+        format_real(&RealValue::from_dec(at), setup).unwrap_or_else(|_| at.to_plain_string(10))
+    });
+    Ok(solution)
+}
 
-    Ok(InequalitySolution {
-        display: parts.join(sep),
-    })
+/// Between the parts of a solution; `;` when the comma is the decimal mark.
+pub fn list_separator(setup: &SetupState) -> &'static str {
+    match setup.decimal_mark {
+        DecimalMark::Dot => ",",
+        DecimalMark::Comma => ";",
+    }
 }
 
 #[cfg(test)]

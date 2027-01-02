@@ -5,8 +5,9 @@
  * Pure zero-DOM deterministic rasterizers writing onto the 192x63 1-bit LcdFramebuffer.
  */
 
-import { paintInput } from "./screen-calc.mjs";
+import { paintBottomLine, paintField, paintInput } from "./screen-calc.mjs";
 import { drawListScrollbar as drawScrollbar } from "./screen-list.mjs";
+import { invertRect, paintBitmapRows, paintSmallText, smallTextWidth } from "./small-text.mjs";
 
 // Exact proportional 7-row Table column header bitmaps from 19-table-output-3col-grid.png (y=1..7)
 const TABLE_HEADER_FX = [
@@ -29,47 +30,18 @@ const TABLE_HEADER_GX = [
   ".###.....#..#..#...#..",
 ];
 
-function paintBitmapRows(fb, x0, y0, rows) {
-  for (let dy = 0; dy < rows.length; dy++) {
-    const r = rows[dy];
-    for (let dx = 0; dx < r.length; dx++) {
-      if (r[dx] === "#") fb.setPixel(x0 + dx, y0 + dy, 1);
-    }
-  }
-}
-
-/**
- * Draws the right-aligned primary_11x13 active cell preview at bottom-right (y=49).
- */
-function paintBottomValuePreview(fb, value, atlas, { cursorVisible = false } = {}) {
-  if (value === null || value === undefined || value === "") return;
-  const font = atlas.fonts.primary;
-  const text = String(value);
-  const chars = Array.from(text);
-  const x = Math.max(0, 192 - chars.length * font.cellWidth);
-  fb.drawText(x, 49, text, font, { transparentZero: true });
-  if (cursorVisible) {
-    fb.fillRect(Math.min(189, x + chars.length * font.cellWidth), 49, 3, 13, 1);
-  }
-}
-
 /**
  * Draws a 36x8 mini_6x7 cell box at (x, y) — right-aligned text, inverted black box if active.
  */
 function paintMiniCell(fb, x, y, text, active, atlas) {
   const mini = atlas.fonts.mini;
-  const str = String(text ?? "");
-  const chars = Array.from(str);
-  const textW = chars.length * mini.cellWidth;
-  const tx = x + 36 - textW;
-  if (active) {
-    fb.fillRect(x, y, 36, 8, 1);
-    if (str.length > 0) {
-      fb.drawText(tx, y, str, mini, { invert: true, transparentZero: false });
-    }
-  } else if (str.length > 0) {
-    fb.drawText(tx, y, str, mini, { transparentZero: true });
-  }
+  paintSmallText(fb, x + 36 - smallTextWidth(text, mini), y, text, mini);
+  if (active) invertRect(fb, x, y, 36, 8);
+}
+
+/** Highlighted value in full, unless the caller gives one. */
+function activeValue(frame, cells) {
+  return frame?.activeValue ?? cells[frame?.activeRow ?? 0]?.[frame?.activeCol ?? 0];
 }
 
 /**
@@ -117,10 +89,7 @@ export function renderMatrixVectorScreen(fb, frame, atlas) {
     }
   }
 
-  const previewVal = frame?.activeValue !== undefined
-    ? frame.activeValue
-    : cells[activeRow]?.[activeCol];
-  paintBottomValuePreview(fb, previewVal, atlas, { cursorVisible: Boolean(frame?.typingCursor) });
+  paintBottomLine(fb, { ...frame, activeValue: activeValue(frame, cells) }, atlas);
 }
 
 /**
@@ -182,19 +151,11 @@ export function renderDataTableScreen(fb, frame, atlas) {
     }
   }
 
-  if (frame?.typingText !== undefined && frame?.typingText !== null) {
-    const primary = atlas.fonts.primary;
-    const t = String(frame.typingText);
-    fb.drawText(0, 49, t, primary, { transparentZero: true });
-    if (frame?.typingCursor) {
-      fb.fillRect(Array.from(t).length * primary.cellWidth, 49, 3, 13, 1);
-    }
-  } else {
-    const previewVal = frame?.activeValue !== undefined
-      ? frame.activeValue
-      : rows[activeRow]?.[activeCol];
-    paintBottomValuePreview(fb, previewVal, atlas);
-  }
+  // Right of the columns: kind of distribution
+  (frame?.sideLines ?? []).forEach((line, i) => {
+    fb.drawText(104, i * 14, line, atlas.fonts.primary, { transparentZero: true });
+  });
+  paintBottomLine(fb, { ...frame, activeValue: activeValue(frame, rows) }, atlas);
 }
 
 /**
@@ -211,14 +172,19 @@ export function renderStatCalcResultsScreen(fb, frame, atlas) {
   const rows = frame?.rows || [];
   const labelX = frame?.labelX ?? 37;
   const eqX = frame?.eqX ?? 79;
-
-  for (let i = 0; i < Math.min(6, rows.length); i++) {
-    const y = i * 10;
-    const item = rows[i];
-    if (!item) continue;
-    fb.drawText(labelX, y, String(item.label || ""), compact, { transparentZero: true });
-    fb.drawText(eqX, y, `=${item.value ?? ""}`, compact, { transparentZero: true });
+  const first = frame?.heading ? 1 : 0;
+  if (frame?.heading) {
+    fb.drawText(frame.headingX ?? 0, 0, frame.heading, compact, { transparentZero: true });
   }
+
+  rows.slice(0, 6 - first).forEach((item, i) => {
+    const y = (first + i) * 10;
+    fb.drawText(labelX, y, String(item.label || ""), compact, { transparentZero: true });
+    fb.drawText(eqX, y, "=", compact, { transparentZero: true });
+    const value = String(item.value ?? "");
+    const x = frame?.valuesRight ? 192 - smallTextWidth(value, compact) : eqX + compact.cellWidth;
+    paintSmallText(fb, x, y, value, compact);
+  });
 
   if ((frame?.totalPages ?? 1) > 1) {
     drawScrollbar(fb, frame.pageIndex ?? 0, frame.totalPages);
@@ -242,17 +208,12 @@ export function renderParamFormScreen(fb, frame, atlas) {
 
   const fields = frame?.fields || [];
   const activeIndex = frame?.activeIndex ?? 0;
-  for (let i = 0; i < Math.min(3, fields.length); i++) {
-    const y = (i + 1) * 16;
-    const text = String(fields[i] ?? "");
-    const isAct = i === activeIndex;
-    if (isAct) {
-      fb.fillRect(0, y, 192, 14, 1);
-      fb.drawText(0, y, text, font, { invert: true, transparentZero: false });
-    } else {
-      fb.drawText(0, y, text, font, { transparentZero: true });
-    }
-  }
+  fields.slice(0, 3).forEach((field, i) => {
+    const highlighted = i === activeIndex;
+    const [label, value] = Array.isArray(field) ? field : ["", field];
+    const cursor = highlighted ? frame?.cursor ?? null : null;
+    paintField(fb, { label, value, cursor, highlighted }, (i + 1) * 16, atlas);
+  });
 }
 
 /**
@@ -302,8 +263,7 @@ export function renderRatioEditorScreen(fb, frame, atlas) {
     drawRatioCell(147, cells[2], activeIndex === 2);
   }
 
-  const previewVal = frame?.activeValue !== undefined ? frame.activeValue : cells[activeIndex];
-  paintBottomValuePreview(fb, previewVal, atlas);
+  paintBottomLine(fb, { ...frame, activeValue: frame?.activeValue ?? cells[activeIndex] }, atlas);
 }
 
 /**

@@ -58,7 +58,7 @@ Kỳ vọng đổi vì hành vi cũ sai:
 
 **Chưa có nguồn, cần máy thật:**
 
-- Mũi tên trong `MENU` có quay vòng ở ô đầu và ô cuối không (hiện đang dừng).
+- Mũi tên trong `MENU` có quay vòng ở ô đầu và ô cuối không (hiện đang dừng). *Đã chốt ở REV-011: đi vòng.*
 - Trang cuối của `OPTN` ở các chế độ ngoài Calculate (hiện dùng `Hyperbolic Func`, `Angle Unit`, `Engineer Symbol`).
 - MultiLine Font: sách hướng dẫn không có nên không hiện trong `SETUP`; dữ liệu vẫn giữ với `NEEDS_HARDWARE_CHECK`.
 

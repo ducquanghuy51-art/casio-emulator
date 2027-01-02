@@ -25,8 +25,8 @@ Mỗi khung hình có thêm `view`: dữ liệu của màn hình, không phải 
 
 ```json
 { "screen": "MatrixGrid",
-  "view": { "kind": "matrixEditor", "name": "MatA",
-            "cells": [["1","2"],["3","4"]], "row": 0, "col": 1, "typing": null } }
+  "view": { "kind": "matrix", "title": "MatA=", "labels": [],
+            "cells": [["1","2"],["3","4"]], "start": 0, "row": 0, "col": 1, "value": "2" } }
 ```
 
 | `kind` | Dùng cho | Dữ liệu chính |
@@ -36,13 +36,18 @@ Mỗi khung hình có thêm `view`: dữ liệu của màn hình, không phải 
 | `recall` | `RECALL` | `vars` |
 | `menu` | `MENU` | `selected` |
 | `input` | Dòng nhập, vừa vào chế độ, `f(𝑥)=` | `prefix`, `modeLabel` (chỉ có khi dòng còn trống) |
-| `prompt` | `CALC`, `SOLVE` | `expression`, `variable`, `value` |
-| `matrixEditor`, `matrixResult` | Matrix, Vector | `name`, `cells`, `row`, `col` |
-| `table` | Statistics, Table | `headers`, `rows`, `row`, `col` |
-| `form` | Distribution, Table Range | `title`, `fields`, `active` |
-| `simul` | Lưới hệ số Simul Equation | `cells`, `row`, `col`, `typing` |
-| `poly`, `ratio` | Lưới hệ số Polynomial, Inequality, Ratio | `coefficients`, `relation`, `active` |
-| `result` | Nghiệm, cực trị, thống kê, hồi quy | `heading`, `label`, `value`, `index`, `count` |
+| `prompt` | Câu hỏi của `CALC`, `SOLVE` | `expression`, `name`, `value`, `cursor` |
+| `solved` | Nghiệm của `SOLVE` | `expression`, `name`, `value`, `residual` |
+| `matrix` | Matrix, Vector, `MatAns`, `VctAns` | Chung cho các lưới: `title`, `labels`, `cells`, `start`, `row`, `col`, `value`, `typing`, `cursor` |
+| `table` | Statistics, danh sách Distribution, Table | `labels` là tên cột |
+| `form` | Distribution, Table Range | `labels` là tên từng dòng |
+| `simul` | Lưới hệ số Simul Equation | Cột cuối là vế phải |
+| `poly` | Lưới hệ số Polynomial, Inequality | `labels` là dấu của bất phương trình |
+| `ratio` | Lưới Ratio | `title` là tỉ lệ thức |
+| `result` | Nghiệm, cực trị, `p=`, `X=` | `heading`, `text`, `pan` |
+| `values` | Thống kê, hồi quy, nghiệm bất phương trình ở LineO | `layout`, `heading`, `rows`, `page`, `pages` |
+
+`cells` chứa chữ vừa ô (tối đa 6 ký tự, cắt chứ không làm tròn); `value` là giá trị đầy đủ của ô đang chọn.
 
 Quy tắc:
 - Các trường cũ giữ nguyên, nên CLI, C FFI, 225 ca conformance và 36 ca golden không đổi.

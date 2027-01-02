@@ -3,7 +3,7 @@
 - **Mã kế hoạch:** `PLAN-006` · **Ngày lập:** `2027-01-02`
 - **Thiết kế:** [`DES-006`](../design/DES-006-2027-01-02-engine-screen-view-contract.md)
 - **Vấn đề cần sửa:** [`REV-008`](../reviews/REV-008-2027-01-02-lcd-symbols-and-operations-audit.md)
-- **Báo cáo:** mỗi mốc một báo cáo trong `docs/reviews/`. M1: [`REV-009`](../reviews/REV-009-2027-01-02-plan-006-m1-silent-wrong-values.md) · M2: [`REV-010`](../reviews/REV-010-2027-01-02-plan-006-m2-menus-and-lists.md)
+- **Báo cáo:** mỗi mốc một báo cáo trong `docs/reviews/`. M1: [`REV-009`](../reviews/REV-009-2027-01-02-plan-006-m1-silent-wrong-values.md) · M2: [`REV-010`](../reviews/REV-010-2027-01-02-plan-006-m2-menus-and-lists.md) · M3: [`REV-011`](../reviews/REV-011-2027-01-02-plan-006-m3-grids-forms-results.md)
 
 ## 1. Tiến độ
 
@@ -14,16 +14,16 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 - Chống lệch: `npm run plan:006:check` nằm trong `test:platform`, báo lỗi khi bảng không khớp thực tế (kể cả khi có phần đã xong bị hỏng lại).
 
 <!-- progress:begin -->
-**Tổng: 12/36 việc xong · 194/311 kiểm tra đạt (62%)**
+**Tổng: 21/36 việc xong · 252/311 kiểm tra đạt (81%)**
 
 | Mốc | Việc xong | Kiểm tra đạt | |
 | --- | :---: | :---: | --- |
 | **M0** Đo lường | 1/1 | — | — |
 | **M1** Giá trị sai không báo lỗi | 3/3 | 17/17 | `██████████` |
 | **M2** Menu và danh sách | 7/7 | 94/94 | `██████████` |
-| **M3** Lưới nhập, form, kết quả | 0/9 | 24/80 | `███░░░░░░░` |
+| **M3** Lưới nhập, form, kết quả | 9/9 | 80/80 | `██████████` |
 | **M4** Ký hiệu toán 2D | 0/7 | 51/89 | `█████░░░░░` |
-| **M5** Phím và phép toán còn thiếu | 1/7 | 8/26 | `███░░░░░░░` |
+| **M5** Phím và phép toán còn thiếu | 1/7 | 10/26 | `███░░░░░░░` |
 | **M6** Engine dự phòng và nghiệm thu | 0/2 | 0/5 | `░░░░░░░░░░` |
 
 | Mã | Việc | Kiểm tra đạt | Trạng thái |
@@ -39,15 +39,15 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | T2.5 | `CONST`, `CONV`, `RECALL` | 10/10 | Xong |
 | T2.6 | Di chuyển trong `MENU` | 13/13 | Xong |
 | T2.7 | Màn hình vào chế độ, câu hỏi chọn cỡ | 18/18 | Xong |
-| T3.1 | `CALC` và `SOLVE` | 4/7 | Một phần |
-| T3.2 | Matrix và Vector | 5/9 | Một phần |
-| T3.3 | Statistics | 3/6 | Một phần |
-| T3.4 | Distribution | 2/4 | Một phần |
-| T3.5 | Table | 4/6 | Một phần |
-| T3.6 | Equation | 3/26 | Một phần |
-| T3.7 | Inequality | 1/11 | Một phần |
-| T3.8 | Ratio | 0/3 | Chưa đạt |
-| T3.9 | Base-N, Verify, Complex | 2/8 | Một phần |
+| T3.1 | `CALC` và `SOLVE` | 7/7 | Xong |
+| T3.2 | Matrix và Vector | 9/9 | Xong |
+| T3.3 | Statistics | 6/6 | Xong |
+| T3.4 | Distribution | 4/4 | Xong |
+| T3.5 | Table | 6/6 | Xong |
+| T3.6 | Equation | 26/26 | Xong |
+| T3.7 | Inequality | 11/11 | Xong |
+| T3.8 | Ratio | 3/3 | Xong |
+| T3.9 | Base-N, Verify, Complex | 8/8 | Xong |
 | T4.1 | `∫` `d/dx` `Σ` `∏` | 0/8 | Chưa đạt |
 | T4.2 | `log_a` `∛` `ⁿ√` và các khuôn mũ | 7/15 | Một phần |
 | T4.3 | Ký hiệu một dòng trên từng phím | 31/45 | Một phần |
@@ -57,7 +57,7 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | T4.7 | LCD Classic và Math2D | kiểm tay | Chưa làm |
 | T5.1 | Độ phút giây `°′″` | 0/3 | Chưa đạt |
 | T5.2 | Số tuần hoàn | 1/3 | Một phần |
-| T5.3 | Đa câu lệnh `:` và `Disp` | 1/5 | Một phần |
+| T5.3 | Đa câu lệnh `:` và `Disp` | 3/5 | Một phần |
 | T5.4 | Lặp lại `CALC`; `CALC`, `M±` trong Complex | 1/6 | Một phần |
 | T5.5 | Biến thống kê trong biểu thức | 0/3 | Chưa đạt |
 | T5.6 | Tách nhóm chữ số | 1/2 | Một phần |
@@ -77,6 +77,8 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | 2027-01-02 | 5/36 | 82/310 |
 | 2027-01-02 | 5/36 | 83/311 |
 | 2027-01-02 | 12/36 | 194/311 |
+| 2027-01-02 | 20/36 | 249/311 |
+| 2027-01-02 | 21/36 | 252/311 |
 <!-- progress-log:end -->
 
 ### Việc kiểm tay

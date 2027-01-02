@@ -3,9 +3,11 @@
 
 use crate::controller::editor::ExprEditor;
 use crate::controller::engine::{CalcEngine, sto_key_target};
+use crate::controller::grids::{dist_name, empty_stat_row};
 use crate::controller::keymap::{KeyAction, digit_key_value, menu_shortcut_to_mode};
 use crate::controller::menu_fsm::{ScreenState, initial_screen_for_mode};
 use crate::modes::m06_statistics::StatType;
+use crate::modes::m07_distribution::{DistType, MAX_DIST_LIST_LEN};
 use crate::ssot::{
     METRIC_CONVERSIONS, MODES, MenuAction, MenuChoice, MenuSpec, SCIENTIFIC_CONSTANTS, SETUP_MENU,
     SUBMENU_STAT_REGRESSION, SUBMENU_STAT_REGRESSION_QUADRATIC, SetupId, SetupItem, find_optn_menu,
@@ -33,14 +35,14 @@ pub(super) const STAT_TYPES: [(StatType, &str); 8] = [
     (StatType::Inverse, "y=a+b/x"),
 ];
 
-const DIST_TYPES: [&str; 7] = [
-    "Normal PD",
-    "Normal CD",
-    "Inverse Normal",
-    "Binomial PD",
-    "Binomial CD",
-    "Poisson PD",
-    "Poisson CD",
+pub(super) const DIST_TYPES: [DistType; 7] = [
+    DistType::NormalPd,
+    DistType::NormalCd,
+    DistType::InverseNormal,
+    DistType::BinomialPd,
+    DistType::BinomialCd,
+    DistType::PoissonPd,
+    DistType::PoissonCd,
 ];
 
 /// Keys that pick an item, as printed in front of it.
@@ -238,7 +240,9 @@ pub(super) fn list_of(screen: &ScreenState) -> Option<(String, ListView)> {
             "Statistics",
             paged(&STAT_TYPES.map(|(_, label)| label), *page),
         ),
-        ScreenState::DistSelectType { page } => ("Distribution", paged(&DIST_TYPES, *page)),
+        ScreenState::DistSelectType { page } => {
+            ("Distribution", paged(&DIST_TYPES.map(dist_name), *page))
+        }
         ScreenState::DistListOrVar { .. } => ("Distribution", numbered(["List", "Variable"], 1)),
         ScreenState::EqnSelectType => (
             "Equation/Func",
@@ -311,6 +315,7 @@ fn entry_editor(screen: &mut ScreenState) -> Option<&mut ExprEditor> {
         | ScreenState::DistListEditor { cell_editor, .. }
         | ScreenState::DistParamForm { cell_editor, .. }
         | ScreenState::TableRangeForm { cell_editor, .. }
+        | ScreenState::TableResult { cell_editor, .. }
         | ScreenState::EqnSimulGrid { cell_editor, .. }
         | ScreenState::EqnPolyGrid { cell_editor, .. }
         | ScreenState::IneqGrid { cell_editor, .. }
@@ -352,8 +357,9 @@ impl CalcEngine {
     pub(super) fn handle_main_menu(&mut self, selected: usize, key_id: &str, action: &KeyAction) {
         let last = MODES.len() - 1;
         let selected = match action {
-            KeyAction::Right => (selected + 1).min(last),
-            KeyAction::Left => selected.saturating_sub(1),
+            // Sideways the grid is one ring
+            KeyAction::Right => (selected + 1) % MODES.len(),
+            KeyAction::Left => (selected + last) % MODES.len(),
             KeyAction::Down if selected + MENU_COLUMNS <= last => selected + MENU_COLUMNS,
             KeyAction::Up if selected >= MENU_COLUMNS => selected - MENU_COLUMNS,
             KeyAction::Ac => {
@@ -525,6 +531,7 @@ impl CalcEngine {
             ScreenState::VectorGrid { .. } => "vector_editor",
             ScreenState::StatTable { .. } if one_var => "stat_editor_1var",
             ScreenState::StatTable { .. } => "stat_editor_2var",
+            ScreenState::DistListEditor { .. } => "distribution_list",
             _ => match self.state.mode {
                 CalcMode::Matrix => "matrix_calculation_screen",
                 CalcMode::Vector => "vector_calculation_screen",
@@ -620,30 +627,43 @@ impl CalcEngine {
                     rows: self.state.memory.stat_rows.clone(),
                     row_idx: 0,
                     col_idx: 0,
+                    top: 0,
                     cell_editor: ExprEditor::new(),
                 },
                 None => ScreenState::StatSelectType { page: 0 },
             },
             MenuAction::StatInsertRow | MenuAction::StatDeleteAll => {
+                let clear = action == MenuAction::StatDeleteAll;
                 let mut table = return_to;
-                if let ScreenState::StatTable {
-                    stat_type,
-                    rows,
-                    row_idx,
-                    cell_editor,
-                    ..
-                } = &mut table
-                {
-                    cell_editor.clear();
-                    if action == MenuAction::StatDeleteAll {
-                        rows.clear();
-                        *row_idx = 0;
-                    } else if *row_idx < rows.len()
-                        && rows.len() < stat_type.max_rows(self.state.setup.stat_freq)
-                    {
-                        rows.insert(*row_idx, ("0".into(), "0".into(), "1".into()));
+                match &mut table {
+                    ScreenState::StatTable {
+                        stat_type,
+                        rows,
+                        row_idx,
+                        top,
+                        cell_editor,
+                        ..
+                    } => {
+                        cell_editor.clear();
+                        let capacity = stat_type.max_rows(self.state.setup.stat_freq);
+                        edit_rows(rows, clear, row_idx, top, capacity, empty_stat_row());
+                        self.state.memory.stat_rows = rows.clone();
                     }
-                    self.state.memory.stat_rows = rows.clone();
+                    ScreenState::DistListEditor {
+                        items,
+                        probs,
+                        row,
+                        col,
+                        top,
+                        cell_editor,
+                        ..
+                    } => {
+                        cell_editor.clear();
+                        probs.clear();
+                        *col = 0;
+                        edit_rows(items, clear, row, top, MAX_DIST_LIST_LEN, "0".to_string());
+                    }
+                    _ => {}
                 }
                 table
             }
@@ -723,6 +743,23 @@ impl CalcEngine {
                 .insert_text(&format!(" CONV({})", conversion.code)),
             Err((category, page)) => self.screen = ScreenState::ConvMenu { category, page },
         }
+    }
+}
+
+/// `Insert Row` above the highlighted one, or `Delete All`.
+fn edit_rows<T>(
+    rows: &mut Vec<T>,
+    clear: bool,
+    row: &mut usize,
+    top: &mut usize,
+    capacity: usize,
+    empty: T,
+) {
+    if clear {
+        rows.clear();
+        (*row, *top) = (0, 0);
+    } else if *row < rows.len() && rows.len() < capacity {
+        rows.insert(*row, empty);
     }
 }
 

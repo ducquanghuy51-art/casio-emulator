@@ -23,10 +23,12 @@
     1. `1: Binomial CD` — tích lũy nhị thức $P(X \le x)$ (`x` List/Var, `N`, `p`).
     2. `2: Poisson PD` — xác suất Poisson $P(X = x) = \frac{\lambda^x e^{-\lambda}}{x!}$ (`x` List/Var, `λ`).
     3. `3: Poisson CD` — tích lũy Poisson $P(X \le x)$ (`x` List/Var, `λ`).
+- **Giá trị ban đầu** (ảnh ở fx-580VNX_VI.pdf tr. 157): `σ = 1`, các tham số khác bằng `0`.
 - **Màn hình danh sách (`1: List`)** cho Binomial/Poisson: nhập tối đa **45** giá trị `x`.
 
 ## 4. Cây menu phụ `OPTN`
 - `1: Select Type` — chọn lại 1 trong 7 kiểu phân phối.
+- `2: Editor` — chỉ có ở màn hình danh sách: `1: Insert Row`, `2: Delete All` (fx-580VNX_VI.pdf tr. 156, 158).
 
 ## 5. Tương tác bộ nhớ & biến
 - Kết quả ở chế độ nhập `Variable` (và kết quả Normal PD/CD/Inverse) tự lưu vào **`Ans`** và có thể lưu vào biến `A–F, x, y, z, M` bằng `[STO]`.

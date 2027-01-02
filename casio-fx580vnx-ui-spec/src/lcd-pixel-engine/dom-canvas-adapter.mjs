@@ -120,14 +120,27 @@ export function normalizePixelDisplayFrame(backendFrame) {
         display = display.replace(/\bi\b/g, "𝑖").replace(/([0-9+−\-×÷(])i\b/g, "$1𝑖");
       }
     }
+    // The small triangle of ▸r∠θ and ▸a+b𝑖; the large one is the overflow arrow
+    inputLine = String(inputLine).replaceAll("▶", "▸");
+    // 73-verify-result-true.png
+    if (rawFrame.mode === "Verify") display = { TRUE: "True", FALSE: "False" }[display] ?? display;
     // Fixed text before the expression (`f(𝑥)=`) moves the cursor of a LineI line
     const prefix = rawFrame.view?.prefix ?? "";
     const isBaseN = rawFrame.mode === "Base-N";
+    let cursorIndex = rawFrame.cursorIndex ?? Array.from(String(inputLine)).length;
+    if (isBaseN) {
+      // "1010and1100", bold digits A–F: manual, pp. 96–98
+      cursorIndex -= inputLine.slice(0, cursorIndex).split(" ").length - 1;
+      inputLine = inputLine.replaceAll(" ", "");
+      if (rawFrame.baseNRadix === "HEX") {
+        inputLine = inputLine.replace(/[A-F](?!ns)/g, (digit) => HEX_LETTERS[digit]);
+      }
+    }
     return {
       ...rawFrame,
       screen: isBaseN ? "BaseN" : "NormalInput",
       inputLine: prefix + inputLine,
-      cursorIndex: (rawFrame.cursorIndex ?? Array.from(String(inputLine)).length) + Array.from(prefix).length,
+      cursorIndex: cursorIndex + Array.from(prefix).length,
       display,
       autoScroll: true,
       modeLabel: rawFrame.view?.modeLabel,
@@ -139,13 +152,22 @@ export function normalizePixelDisplayFrame(backendFrame) {
   return rawFrame;
 }
 
-/** Base-N writes the active base above the input and binary values as 32 digits in groups of four. */
+/** Digits of a 32-bit value. */
+const BASE_N_WIDTH = { HEX: 8, OCT: 11 };
+const HEX_LETTERS = { A: "𝐀", B: "𝐁", C: "𝐂", D: "𝐃", E: "𝐄", F: "𝐅" };
+
+/**
+ * Base-N writes the active base above the input, hexadecimal and octal values with leading zeros
+ * and binary values as 32 digits in groups of four.
+ */
 function baseNFields({ baseNRadix, display, showingResult }) {
   const radix = String(baseNRadix || "DEC");
   const fields = { baseTag: `[${radix[0]}${radix.slice(1).toLowerCase()}]` };
   if (showingResult && radix === "BIN" && /^[01]{1,32}$/.test(display ?? "")) {
     const nibbles = display.padStart(32, "0").match(/.{4}/g);
     fields.binRows = [nibbles.slice(0, 4), nibbles.slice(4)];
+  } else if (showingResult && BASE_N_WIDTH[radix] && /^[0-9A-F]+$/.test(display ?? "")) {
+    fields.display = display.padStart(BASE_N_WIDTH[radix], "0").replace(/[A-F]/g, (d) => HEX_LETTERS[d]);
   }
   return fields;
 }

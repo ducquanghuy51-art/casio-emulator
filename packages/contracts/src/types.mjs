@@ -72,25 +72,40 @@ const ENTRY_RE = /^\.\/.+\.m?js$/;
  * screen only has text (`outputLines`).
  *
  * @typedef {Object} ScreenView
- * @property {"menu"|"list"|"dialog"|"recall"|"input"|"simul"|"matrixEditor"} kind
+ * @property {"menu"|"list"|"dialog"|"recall"|"input"|"matrix"|"table"|"form"|"simul"|"poly"|"ratio"|"prompt"|"solved"|"result"|"values"} kind
  * @property {string} [selected]        menu: code of the highlighted mode (`1`-`C`)
- * @property {string[][]} [rows]        list: cells of each line, ready to draw (`3:MatA`)
+ * @property {string[][]} [rows]        list: cells of each line, ready to draw (`3:MatA`); values: label and value
  * @property {number} [columns]         list: cells on a full line
  * @property {boolean} [small]          list: small characters
- * @property {number} [page]            list: 0-based page
- * @property {number} [pages]           list: number of pages
+ * @property {number} [page]            list, values: 0-based page
+ * @property {number} [pages]           list, values: number of pages
  * @property {boolean} [canGoBack]      list: LEFT returns to the previous list
  * @property {string} [prompt]          list: question on the last line
- * @property {string} [name]            dialog: `reset` or `contrast`; matrixEditor: `MatA`
+ * @property {string} [name]            dialog: `reset` or `contrast`; prompt, solved: variable
  * @property {string} [step]            dialog: `confirm` or `done`
  * @property {string} [target]          dialog: what is being reset
  * @property {Object<string, string>} [vars]  recall: value of each variable
  * @property {string} [prefix]          input: fixed text before the expression (`f(𝑥)=`)
  * @property {string[]} [modeLabel]     input: lines at the bottom right while the line is empty
- * @property {string[][]} [cells]       simul, matrixEditor: values by row
- * @property {number} [row]             simul, matrixEditor: active row
- * @property {number} [col]             simul, matrixEditor: active column
- * @property {string} [typing]          simul: text being typed into the active cell
+ *
+ * Grids (`matrix`, `table`, `form`, `simul`, `poly`, `ratio`):
+ * @property {string} [title]           `MatA=`, `Table Range`, `ax²+bx+c`, `A:B=X:D`
+ * @property {string[]} [labels]        table: headings; form: a label per row; poly: the relation sign
+ * @property {string[][]} [cells]       visible values by row, cut to six characters except in a form
+ * @property {number} [start]           rows scrolled off above the first one
+ * @property {number} [row]             highlighted row within `cells`
+ * @property {number} [col]             highlighted column
+ * @property {string} [typing]          text being typed into the highlighted cell
+ * @property {number} [cursor]          caret position in `typing`, or in `value` of a prompt
+ *
+ * Prompts and results:
+ * @property {string} [value]           grids, prompt, solved: highlighted or asked value in full
+ * @property {string} [expression]      prompt, solved: expression of `CALC` or `SOLVE`
+ * @property {string} [residual]        solved: `L-R`
+ * @property {string|string[]} [heading]  result: lines above the value; values: one line
+ * @property {string} [text]            result: the value
+ * @property {number} [pan]             result: steps of 8 px that `RIGHT` has scrolled a wide value
+ * @property {"plain"|"formula"|"bounds"} [layout]  values: statistics, regression, inequality in LineO
  */
 
 /**

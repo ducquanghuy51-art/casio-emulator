@@ -13,7 +13,11 @@
  */
 
 import { textCells } from "./framebuffer.mjs";
+import { resultToMath2d } from "./linear-math2d.mjs";
 import { buildMathBox, findCursorX, paintBoxWithOverflow } from "./math2d-layout.mjs";
+import { invertRect } from "./small-text.mjs";
+
+const BOTTOM_Y = 49;
 
 function buildInputBox(frame, atlas) {
   // Structured 2D AST takes precedence when supplied
@@ -67,17 +71,42 @@ function autoViewport(box) {
 }
 
 /**
- * Renders full-width 192x14 inverted black bar at y = 49..62 used by SOLVE & CALC variable prompts.
+ * `label` and the value behind it on one line of primary text, black when highlighted. `cursor` is
+ * the caret position while the value is being typed.
  */
-function paintInvertedPromptBar(fb, promptSpec, atlas) {
-  fb.fillRect(0, 49, 192, 14, 1);
+export function paintField(fb, { label, value, cursor = null, highlighted }, y, atlas) {
   const font = atlas.fonts.primary;
-  const varName = promptSpec.varName || "𝑥";
-  const value = promptSpec.value !== undefined ? String(promptSpec.value) : "0";
-  // Exact hardware spacing from 17-solve-initial-value-prompt.png & 25-calc-var-prompt-x.png:
-  // var at col 0 (x=0), space at col 1, '=' at col 2 (x=22), value at col 3 (x=33)
-  const line = `${varName} =${value}`;
-  fb.drawText(0, 49, line, font, { invert: true, transparentZero: false });
+  const x = textCells(label).length * font.cellWidth;
+  const text = String(value);
+  const width = 192 - x;
+  const caretX = cursor === null ? 0 : cursor * font.cellWidth;
+  // Typed text wider than the line follows the caret
+  const scroll = Math.max(0, caretX + 3 - width);
+  buildMathBox(cursor === null ? resultToMath2d(text) : text, atlas).paint(fb, x - scroll, y);
+  if (cursor !== null) fb.fillRect(x + caretX - scroll, y, 3, 13, 1);
+  fb.fillRect(0, y, x, 14, 0);
+  fb.drawText(0, y, label, font, { transparentZero: true });
+  if (highlighted) invertRect(fb, 0, y, 192, 14);
+}
+
+/** Bottom line of the grids: the highlighted value on the right, or on the left the text being typed. */
+export function paintBottomLine(fb, frame, atlas) {
+  if (frame?.typingText !== undefined && frame?.typingText !== null) {
+    const text = String(frame.typingText);
+    const cursor = frame.typingCursor;
+    paintInput(fb, {
+      inputLine: text,
+      cursorVisible: cursor !== undefined && cursor !== null && cursor !== false,
+      cursorIndex: Number.isInteger(cursor) ? cursor : undefined,
+      autoScroll: true,
+      inputArrowY: BOTTOM_Y + 2,
+    }, atlas, BOTTOM_Y);
+    return;
+  }
+  const value = frame?.activeValue;
+  if (value === undefined || value === null || value === "") return;
+  const box = buildMathBox(resultToMath2d(String(value)), atlas);
+  box.paint(fb, Math.max(0, 192 - box.width), BOTTOM_Y);
 }
 
 /** Draws the input expression (MathI 2D or LineI 1D) at row `inputY`, scrolled to the cursor. */
@@ -123,22 +152,23 @@ export function renderCalcScreen(fb, frame, atlas) {
 
   // 2. SOLVE / CALC inverted bottom prompt bar (e.g., `𝑥 =5` or `𝑥 =0`)
   if (frame?.solvePrompt || frame?.calcPrompt) {
-    paintInvertedPromptBar(fb, frame.solvePrompt || frame.calcPrompt, atlas);
+    const { varName = "𝑥", value = "0", cursor } = frame.solvePrompt || frame.calcPrompt;
+    fb.fillRect(0, BOTTOM_Y, 192, 14, 0);
+    // 17-solve-initial-value-prompt.png, 25-calc-var-prompt-x.png
+    paintField(fb, { label: `${varName} =`, value, cursor, highlighted: true }, BOTTOM_Y, atlas);
     return;
   }
 
   // 3. SOLVE result screen (`x=   1` at y=35, `L-R=   0` at y=49)
   if (frame?.solveResult) {
     const font = atlas.fonts.primary;
-    const varLabel = `${frame.solveResult.varName || "𝑥"}=`;
-    const rootVal = String(frame.solveResult.value ?? "0");
-    const lrVal = String(frame.solveResult.residual ?? "0");
-
-    fb.drawText(0, 35, varLabel, font, { transparentZero: true });
-    fb.drawText(192 - Array.from(rootVal).length * font.cellWidth, 35, rootVal, font, { transparentZero: true });
-
-    fb.drawText(0, 49, "L-R=", font, { transparentZero: true });
-    fb.drawText(192 - Array.from(lrVal).length * font.cellWidth, 49, lrVal, font, { transparentZero: true });
+    const { varName = "𝑥", value = "0", residual = "0" } = frame.solveResult;
+    [[`${varName}=`, value, 35], ["L-R=", residual, BOTTOM_Y]].forEach(([label, text, y]) => {
+      const box = buildMathBox(resultToMath2d(String(text)), atlas);
+      fb.fillRect(0, y, 192, 14, 0);
+      fb.drawText(0, y, label, font, { transparentZero: true });
+      box.paint(fb, 192 - box.width, y);
+    });
     return;
   }
 

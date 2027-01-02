@@ -244,9 +244,14 @@ impl ExactSurd {
 
     /// Formats canonical surd in clean Casio MathO string (e.g. `√2/2`, `(√6+√2)/4`, `2-√3`).
     pub fn format_matho(&self) -> String {
-        // Order terms nicely: positive leading term first when 2 terms and one is positive
+        // Of two roots the positive one comes first; a rational part stays in front with its sign,
+        // as in -36+2√3 (48-eqn-poly3-local-max-y.png)
         let mut ordered = self.terms.clone();
-        if ordered.len() == 2 && ordered[0].coeff < 0 && ordered[1].coeff > 0 {
+        if ordered.len() == 2
+            && ordered[0].radicand > 1
+            && ordered[0].coeff < 0
+            && ordered[1].coeff > 0
+        {
             ordered.swap(0, 1);
         }
         // For trigonometric standard forms like (√6-√2)/4 and (√6+√2)/4, place larger radicand first
@@ -377,6 +382,42 @@ impl RealValue {
         Self { dec, exact: None }
     }
 
+    /// Value of a decimal that came out of a computation, with the fraction or single square root it
+    /// stands for (`0.333333333333333` is 1/3, `0.707106781186548` is √2/2).
+    pub fn recover(dec: Dec24) -> Self {
+        let exact = Self::recover_fraction(dec).or_else(|| {
+            // Squaring the 15 stored digits leaves 14 good ones
+            let square = ExactRational::nearest(dec.mul(dec).ok()?, 999, 13)?;
+            let root = ExactValue::from_sqrt_rational(square).ok()??;
+            let same =
+                root.to_dec24().ok()?.round_casio_15().ok()? == dec.abs().round_casio_15().ok()?;
+            let root = Self {
+                dec: dec.abs(),
+                exact: Some(root),
+            };
+            same.then(|| {
+                if dec.is_negative() {
+                    root.neg().exact
+                } else {
+                    root.exact
+                }
+            })?
+        });
+        Self { dec, exact }
+    }
+
+    /// Like [`Self::recover`], fractions only.
+    pub fn recover_rational(dec: Dec24) -> Self {
+        Self {
+            dec,
+            exact: Self::recover_fraction(dec),
+        }
+    }
+
+    fn recover_fraction(dec: Dec24) -> Option<ExactValue> {
+        ExactRational::nearest(dec, 9_999, 15).map(ExactValue::Rational)
+    }
+
     pub fn from_int(n: i64) -> Self {
         Self {
             dec: Dec24::from_i64(n),
@@ -430,6 +471,11 @@ impl RealValue {
     pub fn add(&self, rhs: &Self) -> Result<Self, CasioError> {
         let dec = self.dec.add(rhs.dec)?;
         let exact = match (&self.exact, &rhs.exact) {
+            (Some(ExactValue::Rational(z)), other) | (other, Some(ExactValue::Rational(z)))
+                if z.is_zero() =>
+            {
+                other.clone()
+            }
             (Some(ExactValue::Rational(a)), Some(ExactValue::Rational(b))) => {
                 a.add(*b).map(ExactValue::Rational)
             }
@@ -441,12 +487,6 @@ impl RealValue {
                         ExactValue::PiMultiple(r)
                     }
                 })
-            }
-            (Some(ExactValue::Rational(z)), Some(ExactValue::PiMultiple(p)))
-            | (Some(ExactValue::PiMultiple(p)), Some(ExactValue::Rational(z)))
-                if z.is_zero() =>
-            {
-                Some(ExactValue::PiMultiple(*p))
             }
             (Some(a), Some(b)) => {
                 let sa = exact_as_surd(a);
@@ -480,6 +520,11 @@ impl RealValue {
                         ExactValue::PiMultiple(r)
                     }
                 })
+            }
+            (Some(ExactValue::Rational(z)), Some(_)) | (Some(_), Some(ExactValue::Rational(z)))
+                if z.is_zero() =>
+            {
+                Some(ExactValue::Rational(ExactRational::ZERO))
             }
             (Some(a), Some(b)) => {
                 let sa = exact_as_surd(a);

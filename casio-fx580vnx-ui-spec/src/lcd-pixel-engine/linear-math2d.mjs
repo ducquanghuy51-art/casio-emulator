@@ -14,7 +14,7 @@ const FUNCTION_NAMES = [
   "sin", "cos", "tan", "log", "sum", "Abs", "Pol", "Rec", "Rnd", "GCD", "LCM", "Arg", "ReP", "ImP",
   "Int", "Det", "det", "Trn", "Ref", "Rref", "Identity", "UnitV", "Angle", "ln",
 ];
-const ITALIC_VARIABLES = { x: "𝑥", y: "𝑦", z: "𝑧" };
+export const ITALIC_VARIABLES = { x: "𝑥", y: "𝑦", z: "𝑧" };
 const POSTFIX_MARKS = new Set(["!", "%", "°", "′", "″"]);
 
 const isDigit = (ch) => ch !== undefined && ch >= "0" && ch <= "9";
@@ -244,7 +244,12 @@ class Math2dEmitter {
 
   text(start, end, compact, item = {}) {
     const raw = this.chars.slice(start, end).join("");
-    const value = item.isVariable ? ITALIC_VARIABLES[raw] ?? raw : raw;
+    // Results write the sign of a number shorter than the minus between two terms
+    if (this.isResult && raw === "-" && !/[\d)π𝑖₎xe]/u.test(this.chars[start - 1] ?? "")) {
+      return { type: "text", value: "−", compact };
+    }
+    // Solution sets ("x<1,5<x") are in upright letters
+    const value = item.isVariable && !this.isResult ? ITALIC_VARIABLES[raw] ?? raw : raw;
     return { type: "text", value, compact };
   }
 
@@ -283,7 +288,7 @@ class Math2dEmitter {
       case "frac":
         return [{
           type: "frac",
-          ...(this.isResult ? { marginL: 0 } : {}),
+          ...(this.isResult && item.start === 0 ? { marginL: 0 } : {}),
           num: this.fractionSlot(item.num, item.start, item.slash, compact),
           den: this.denominatorSlot(item.den, item.slash + 1, item.end, compact),
         }];
@@ -354,7 +359,9 @@ export function inputLineToMath2d(line, { cursorIndex = null, overwrite = false 
 /** Result string -> AST (fractions, surds, mixed numbers, ×10ⁿ, recurring decimals). */
 export function resultToMath2d(display) {
   const scientific = String(display).match(/^(-?[\d.,]+)×10\^(-?\d+)$/);
-  if (scientific) return { type: "sci_exp", mantissa: scientific[1], exponent: scientific[2] };
+  if (scientific) {
+    return { type: "sci_exp", mantissa: scientific[1].replace("-", "−"), exponent: scientific[2] };
+  }
   const chars = Array.from(String(display).replace(/([.,]\d*)\((\d+)\)/g, "$1₍$2₎"));
   return new Math2dEmitter(chars, { isResult: true }).row(
     new LinearParser(chars, true).parseSequence(false), 0, chars.length

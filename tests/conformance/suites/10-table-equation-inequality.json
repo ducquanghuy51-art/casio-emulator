@@ -255,7 +255,7 @@
     {
       "id": "EQN-005",
       "mode": "Equation",
-      "description": "Cubic with 3 real roots and local max/min: x^3 - 3x = 0",
+      "description": "Cubic with 3 real roots and local max/min: x^3 - 3x = 0 (roots in the order of example 5, manual p. 169)",
       "input": {
         "eqnType": "Polynomial",
         "degree": 3,
@@ -270,9 +270,9 @@
         "status": "ok",
         "outputs": {
           "roots": [
+            -1.7320508076,
             1.7320508076,
-            0,
-            -1.7320508076
+            0
           ],
           "localMax": {
             "x": -1,

@@ -249,7 +249,7 @@ pub fn eval_complex_expression(
                 let th = val.arg(state.setup.angle_unit)?.round_casio_15()?;
                 (r, th)
             };
-            let r_str = format_real(&RealValue::from_dec(r), &state.setup)?;
+            let r_str = format_complex_component(r, &state.setup)?;
             let th_str = format_real(&RealValue::from_dec(theta), &state.setup)?;
             (
                 format!("{r_str}∠{th_str}"),
@@ -281,13 +281,7 @@ fn format_complex_component(
     setup: &crate::state::SetupState,
 ) -> Result<String, CasioError> {
     if setup.input_output.is_math_output() {
-        let plain = v.to_plain_string(15);
-        if let Some(rat) = ExactRational::from_decimal_str(&plain)
-            && rat.den() > 1
-            && rat.den() <= 10_000
-        {
-            return format_real(&RealValue::from_rational(rat)?, setup);
-        }
+        return format_real(&RealValue::recover(v), setup);
     }
     format_real(&RealValue::from_dec(v), setup)
 }

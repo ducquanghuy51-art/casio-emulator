@@ -8,6 +8,7 @@
 use std::cmp::Ordering;
 
 use crate::kernel::dec24::Dec24;
+use crate::kernel::exact_surd::{ExactValue, RealValue};
 use crate::kernel::transcendental;
 use crate::modes::m02_complex::ComplexVal;
 use crate::types::{CasioError, CasioErrorCode};
@@ -49,7 +50,7 @@ pub struct QuadExtremum {
 
 #[derive(Debug, Clone)]
 pub struct PolySolution {
-    /// Roots sorted Casio-style: real descending, then complex conjugate pairs (`+im` before `-im`).
+    /// In the order of the calculator, see `sort_roots_casio`.
     pub roots: Vec<ComplexVal>,
     pub quad_extremum: Option<QuadExtremum>,
     pub local_max: Option<Point2D>,
@@ -192,7 +193,7 @@ pub fn solve_polynomial(
         }
     }
 
-    sort_roots_casio(&mut cleaned);
+    sort_roots_casio(&mut cleaned, coeffs);
 
     // Extrema for degree 2 (vertex) and degree 3 (local max / local min)
     let (quad_extremum, local_max, local_min) = match degree {
@@ -240,6 +241,113 @@ pub fn solve_polynomial(
         local_max,
         local_min,
     })
+}
+
+/// Fractions and square roots that the solutions of a polynomial are written with.
+#[derive(Debug, Clone, Default)]
+pub struct ExactForms(Vec<RealValue>);
+
+impl ExactForms {
+    /// Roots and turning points of `coeffs[0]*x^n + ... + coeffs[n]`, given its real roots as
+    /// decimals. Square roots are written out up to degree 3, as on the calculator: the quartic in
+    /// the manual (p. 170) shows 0.6180339887, not (-1+√5)/2.
+    pub fn new(coeffs: &[Dec24], real_roots: &[Dec24]) -> Self {
+        let mut forms = Vec::new();
+        let exact: Vec<RealValue> = coeffs
+            .iter()
+            .map(|c| RealValue::recover_rational(*c))
+            .collect();
+        if exact.iter().all(|c| c.exact.is_some()) {
+            // Whatever overflows on the way has no exact form
+            let _ = Self::collect(&exact, real_roots, &mut forms);
+        }
+        if coeffs.len() > 4 {
+            forms.retain(|v| matches!(v.exact, Some(ExactValue::Rational(_))));
+        }
+        Self(forms)
+    }
+
+    fn collect(
+        coeffs: &[RealValue],
+        real_roots: &[Dec24],
+        forms: &mut Vec<RealValue>,
+    ) -> Result<(), CasioError> {
+        let n = |v: i64| RealValue::from_int(v);
+        // Turning points: -b/2a, (-b±√(b²-3ac))/3a
+        let (a, b) = (&coeffs[0], &coeffs[1]);
+        let turning = match coeffs {
+            [_, _, _] => vec![b.neg().div(&n(2).mul(a)?)?],
+            [_, _, c, _] => {
+                let disc = b.mul(b)?.sub(&n(3).mul(a)?.mul(c)?)?;
+                if disc.dec.is_negative() {
+                    Vec::new()
+                } else {
+                    let (root, three_a) = (disc.sqrt()?, n(3).mul(a)?);
+                    vec![
+                        b.neg().sub(&root)?.div(&three_a)?,
+                        b.neg().add(&root)?.div(&three_a)?,
+                    ]
+                }
+            }
+            _ => Vec::new(),
+        };
+        for x in turning {
+            forms.push(horner(coeffs, &x)?.1);
+            forms.push(x);
+        }
+
+        // Divide the rational roots out; a quadratic that is left has the others
+        let mut rest = coeffs.to_vec();
+        for root in real_roots {
+            let root = RealValue::recover_rational(*root);
+            while root.exact.is_some() && rest.len() > 1 {
+                let (quotient, value) = horner(&rest, &root)?;
+                if !matches!(value.exact, Some(ExactValue::Rational(r)) if r.is_zero()) {
+                    break;
+                }
+                forms.push(root.clone());
+                rest = quotient;
+            }
+        }
+        if let [a, b, c] = &rest[..] {
+            let disc = b.mul(b)?.sub(&n(4).mul(a)?.mul(c)?)?;
+            let two_a = n(2).mul(a)?;
+            if disc.dec.is_negative() {
+                forms.push(b.neg().div(&two_a)?);
+                forms.push(disc.neg().sqrt()?.div(&two_a)?);
+                // Modulus of both roots, for the form r∠θ
+                forms.push(c.div(a)?.sqrt()?);
+            } else {
+                forms.push(b.neg().add(&disc.sqrt()?)?.div(&two_a)?);
+                forms.push(b.neg().sub(&disc.sqrt()?)?.div(&two_a)?);
+            }
+        }
+        Ok(())
+    }
+
+    /// `value` with its exact form, if it has one. Imaginary parts are found in either sign.
+    pub fn of(&self, value: Dec24) -> RealValue {
+        let tolerance = Dec24::from_i128_exp(1, -11)
+            .and_then(|t| t.mul(value.abs().max(Dec24::ONE)))
+            .unwrap_or(Dec24::ZERO);
+        let close = |v: &RealValue| v.dec.sub(value).is_ok_and(|d| d.abs() <= tolerance);
+        self.0
+            .iter()
+            .find_map(|v| [v.clone(), v.neg()].into_iter().find(close))
+            .unwrap_or_else(|| RealValue::from_dec(value))
+    }
+}
+
+/// Quotient of a polynomial by `x - at`, and its value at `at`.
+fn horner(coeffs: &[RealValue], at: &RealValue) -> Result<(Vec<RealValue>, RealValue), CasioError> {
+    let mut acc = RealValue::ZERO;
+    let mut quotient = Vec::with_capacity(coeffs.len());
+    for c in coeffs {
+        acc = acc.mul(at)?.add(c)?;
+        quotient.push(acc.clone());
+    }
+    quotient.pop();
+    Ok((quotient, acc))
 }
 
 /// Returns ALL `degree` roots (including multiplicities) in `ComplexVal` (`Dec24`).
@@ -595,19 +703,23 @@ fn eval_horner_complex_and_deriv(
     Ok((p, dp))
 }
 
-fn sort_roots_casio(roots: &mut [ComplexVal]) {
-    roots.sort_by(|a, b| {
-        // Real roots first (descending), then complex pairs (`re` descending, `+im` before `-im`)
-        match (a.is_real(), b.is_real()) {
-            (true, false) => Ordering::Less,
-            (false, true) => Ordering::Greater,
-            (true, true) => b.re.cmp(&a.re),
-            (false, false) => b
-                .re
-                .cmp(&a.re)
-                .then_with(|| b.im.cmp(&a.im)),
-        }
+/// Real roots first, then complex pairs (`+im` before `-im`). Real roots descend, except:
+/// - quadratics start with (-b+√D)/2a, which is the smaller root when `a < 0`;
+/// - three real roots of a cubic come as smallest, largest, middle: the manual (p. 169) solves
+///   x³+3x²-2=0 as -1-√3, -1+√3, -1, the order of the trigonometric formula.
+fn sort_roots_casio(roots: &mut [ComplexVal], coeffs: &[Dec24]) {
+    roots.sort_by(|a, b| match (a.is_real(), b.is_real()) {
+        (true, false) => Ordering::Less,
+        (false, true) => Ordering::Greater,
+        (true, true) => b.re.cmp(&a.re),
+        (false, false) => b.re.cmp(&a.re).then_with(|| b.im.cmp(&a.im)),
     });
+    let real = roots.iter().filter(|z| z.is_real()).count();
+    match (coeffs.len(), real) {
+        (3, 2) if coeffs[0].is_negative() => roots.reverse(),
+        (4, 3) => roots.rotate_right(1),
+        _ => {}
+    }
 }
 
 #[cfg(test)]

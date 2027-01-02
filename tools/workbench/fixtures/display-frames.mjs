@@ -124,7 +124,7 @@ export const DISPLAY_FRAME_FIXTURES = Object.freeze([
       ],
       indicators: ["IND_MATH", "IND_DEG"],
       view: {
-        kind: "matrixEditor", name: "MatA", cells: [["1", "2", "3"], ["0", "4", "5"], ["1", "0", "6"]], row: 0, col: 0,
+        kind: "matrix", title: "MatA=", value: "1", cells: [["1", "2", "3"], ["0", "4", "5"], ["1", "0", "6"]], row: 0, col: 0,
       },
     },
   },

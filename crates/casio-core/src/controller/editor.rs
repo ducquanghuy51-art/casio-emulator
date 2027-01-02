@@ -316,6 +316,13 @@ impl ExprEditor {
         }
         (current, cur_offset)
     }
+
+    /// Text typed so far with the caret position in characters, `None` before the first key.
+    pub fn typed(&self) -> Option<(String, usize)> {
+        let (text, offset) = self.flatten_with_cursor();
+        let caret = text[..offset].chars().count();
+        (!self.is_empty()).then_some((text, caret))
+    }
 }
 
 fn render_template(kind: TemplateKind, slots: &[String]) -> String {

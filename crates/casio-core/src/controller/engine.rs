@@ -4,38 +4,33 @@
 //! into a single deterministic, panic-free state machine consumable by Native, WASM, FFI, and CLI.
 
 use crate::controller::editor::ExprEditor;
+use crate::controller::grids::param_form;
 use crate::controller::keymap::{
     KeyAction, base_n_hex_digit, digit_key_value, resolve_action,
     resolve_key_code, resolve_key_spec,
 };
 use crate::controller::menu_fsm::{ScreenState, initial_screen_for_mode};
-use crate::controller::menus::{STAT_TYPES, list_of, reset_target};
+use crate::controller::menus::{DIST_TYPES, STAT_TYPES, list_of, reset_target};
 use crate::formatter::{format_real, sd_toggle_cycle};
 use crate::json::JsonValue;
 use crate::kernel::arithmetic_ext::{format_prime_factors, prime_factorize};
 use crate::kernel::dec24::Dec24;
 use crate::kernel::exact_surd::{ExactValue, RealValue};
-use crate::modes::m01_calculate::{SpecialOutput, eval_calc, eval_expression, eval_solve};
+use crate::modes::m01_calculate::eval_expression;
 use crate::modes::m02_complex::eval_complex_expression;
 use crate::modes::m03_base_n::{eval_base_n_expression, format_base_n};
 use crate::modes::m04_matrix::eval_matrix_expression;
 use crate::modes::m05_vector::eval_vector_expression;
-use crate::modes::m06_statistics::{StatType, compute_one_var, compute_regression};
-use crate::modes::m07_distribution::{
-    DistType, MAX_DIST_LIST_LEN, binomial_cd, binomial_pd, inverse_normal, normal_cd, normal_pd,
-    poisson_cd, poisson_pd,
-};
-use crate::modes::m08_table::{TableCell, generate_table};
-use crate::modes::m09_equation_func::{SimulSolution, solve_polynomial, solve_simul};
-use crate::modes::m10_inequality::{IneqOp, solve_inequality};
+use crate::modes::m07_distribution::DistType;
+use crate::modes::m10_inequality::IneqOp;
 use crate::modes::m11_verify::eval_verify_expression;
-use crate::modes::m12_ratio::{RatioType, solve_ratio};
+use crate::modes::m12_ratio::RatioType;
 use crate::parser::ast::{ExprArena, ExprId, ExprNode};
 use crate::parser::parser::{Statement, parse_program};
 use crate::ssot::MODES;
 use crate::state::{MachineState, MatrixData, ResetKind, StoredScalar, VectorData};
 use crate::types::{
-    BaseNRadix, CalcMode, CasioError, CasioErrorCode, DecimalMark, FractionResult,
+    BaseNRadix, CalcMode, CasioError, CasioErrorCode, CellsLayout, DecimalMark, FractionResult,
     InputOutputFormat, MatSlot, ScreenView, ScrollFlags, StatusIndicatorId, TableMode, VarSlot,
     VctSlot, VirtualDisplayFrame, engineer_symbol_suffix,
 };
@@ -58,6 +53,10 @@ pub struct CalcEngine {
     history_idx: Option<usize>,
     /// Lists passed on the way to the current one; `LEFT` walks back through them.
     pub(super) menu_stack: Vec<ScreenState>,
+    /// Editor that an error interrupted; leaving the error goes back to it.
+    interrupted: Option<Box<ScreenState>>,
+    /// Highlighted element of `MatAns` or `VctAns`.
+    pub(super) answer_idx: usize,
 }
 
 impl Default for CalcEngine {
@@ -84,6 +83,8 @@ impl CalcEngine {
             eng_exp: None,
             history_idx: None,
             menu_stack: Vec::new(),
+            interrupted: None,
+            answer_idx: 0,
         }
     }
 
@@ -221,8 +222,16 @@ impl CalcEngine {
 
     /// Returns all logical output screens (multi-screen results, S⇔D toggle history, or single display).
     pub fn all_result_screens(&self) -> Vec<String> {
-        if let ScreenState::MultiScreenResult { screens, .. } = &self.screen {
-            return screens.clone();
+        match &self.screen {
+            ScreenState::MultiScreenResult { screens, .. } => return screens.clone(),
+            ScreenState::TableResult { rows, .. } => {
+                return rows.iter().map(|row| self.table_line(row)).collect();
+            }
+            ScreenState::DistListEditor { items, probs, .. } if !probs.is_empty() => {
+                let lines = items.iter().zip(probs);
+                return lines.map(|(x, p)| self.list_line(x, p.as_ref())).collect();
+            }
+            _ => {}
         }
         if self.sd_visited.len() >= 2 {
             return self.sd_visited.clone();
@@ -257,11 +266,15 @@ impl CalcEngine {
                     },
                 )
             }
-            ScreenState::MultiScreenResult { screens, index, .. } => {
-                let up = *index > 0;
-                let down = *index + 1 < screens.len();
-                if screens.len() > 1 {
-                    indicators.push(StatusIndicatorId::Disp);
+            ScreenState::MultiScreenResult {
+                screens,
+                pages,
+                index,
+                back,
+                ..
+            } => {
+                if matches!(**back, ScreenState::EqnPolyGrid { .. }) {
+                    indicators.extend(self.complex_roots_indicator());
                 }
                 (
                     screens.get(*index).cloned().unwrap_or_default(),
@@ -269,10 +282,9 @@ impl CalcEngine {
                     0,
                     None,
                     ScrollFlags {
-                        up,
-                        down,
-                        left: false,
-                        right: false,
+                        up: *index > 0,
+                        down: *index + 1 < pages.len(),
+                        ..ScrollFlags::default()
                     },
                 )
             }
@@ -396,196 +408,30 @@ impl CalcEngine {
                 idx,
                 values,
                 cell_editor,
-            } => {
-                let var_name = vars.get(*idx).map_or("x", |v| v.name());
-                let cur_val = if cell_editor.is_empty() {
-                    values.get(*idx).cloned().unwrap_or_else(|| "0".to_string())
-                } else {
-                    cell_editor.to_expression_string()
-                };
-                let cur = if cell_editor.is_empty() {
-                    cur_val.len()
-                } else {
-                    cell_editor.cursor_index()
-                };
-                (
-                    cur_val.clone(),
-                    vec![expression.clone(), format!("{var_name}? = {cur_val}")],
-                    cur,
-                    None,
-                    ScrollFlags::default(),
-                )
             }
-            ScreenState::SolvePrompt {
-                equation,
-                target,
-                seed_committed,
-                seed_value,
+            | ScreenState::SolvePrompt {
+                equation: expression,
+                vars,
+                idx,
+                values,
                 cell_editor,
             } => {
-                let cur_val = if cell_editor.is_empty() {
-                    seed_value.clone()
+                let (value, cursor) = if cell_editor.is_empty() {
+                    (values[*idx].clone(), values[*idx].len())
                 } else {
-                    cell_editor.to_expression_string()
+                    cell_editor.flatten_with_cursor()
                 };
-                let hint = if *seed_committed {
-                    "Press [=] to Solve"
-                } else {
-                    "Enter initial value then [=]"
-                };
+                let line = format!("{} = {value}", vars[*idx].name());
                 (
-                    cur_val.clone(),
-                    vec![
-                        equation.clone(),
-                        format!("{} = {cur_val}", target.name()),
-                        hint.to_string(),
-                    ],
-                    if cell_editor.is_empty() {
-                        cur_val.len()
-                    } else {
-                        cell_editor.cursor_index()
-                    },
-                    None,
-                    ScrollFlags::default(),
-                )
-            }
-            ScreenState::MatrixGrid {
-                slot,
-                rows,
-                cols,
-                cells,
-                cursor,
-                cell_editor,
-            } => {
-                let r = (*cursor / usize::from(*cols)) + 1;
-                let c = (*cursor % usize::from(*cols)) + 1;
-                let val = if cell_editor.is_empty() {
-                    cells.get(*cursor).cloned().unwrap_or_else(|| "0".to_string())
-                } else {
-                    cell_editor.to_expression_string()
-                };
-                let mut lines = vec![format!("{} ({rows}×{cols}) [{r},{c}] = {val}", slot.name())];
-                for ri in 0..usize::from(*rows) {
-                    let start = ri * usize::from(*cols);
-                    let end = (start + usize::from(*cols)).min(cells.len());
-                    lines.push(format!("[{}]", cells[start..end].join(", ")));
-                }
-                (
-                    val,
-                    lines,
-                    cell_editor.cursor_index(),
-                    None,
-                    ScrollFlags::default(),
-                )
-            }
-            ScreenState::VectorGrid {
-                slot,
-                dim,
-                cells,
-                cursor,
-                cell_editor,
-            } => {
-                let val = if cell_editor.is_empty() {
-                    cells.get(*cursor).cloned().unwrap_or_else(|| "0".to_string())
-                } else {
-                    cell_editor.to_expression_string()
-                };
-                (
-                    val.clone(),
-                    vec![
-                        format!("{} ({dim}D) [{}] = {val}", slot.name(), cursor + 1),
-                        format!("[{}]", cells.join(", ")),
-                    ],
-                    cell_editor.cursor_index(),
-                    None,
-                    ScrollFlags::default(),
-                )
-            }
-            ScreenState::StatTable {
-                stat_type,
-                rows,
-                row_idx,
-                col_idx,
-                cell_editor,
-            } => {
-                let col_name = match col_idx {
-                    0 => "x",
-                    1 => "y",
-                    _ => "Freq",
-                };
-                let cur_val = if cell_editor.is_empty() {
-                    rows.get(*row_idx)
-                        .map(|r| match col_idx {
-                            0 => r.0.clone(),
-                            1 => r.1.clone(),
-                            _ => r.2.clone(),
-                        })
-                        .unwrap_or_default()
-                } else {
-                    cell_editor.to_expression_string()
-                };
-                (
-                    cur_val.clone(),
-                    vec![
-                        format!("Stat {:?} ({} rows)", stat_type, rows.len()),
-                        format!("Row {} [{col_name}] = {cur_val}", row_idx + 1),
-                    ],
-                    cell_editor.cursor_index(),
+                    value,
+                    vec![expression.clone(), line],
+                    cursor,
                     None,
                     ScrollFlags {
-                        up: *row_idx > 0,
-                        down: *row_idx + 1 < rows.len(),
-                        left: *col_idx > 0,
-                        right: true,
+                        up: *idx > 0,
+                        down: *idx + 1 < vars.len(),
+                        ..ScrollFlags::default()
                     },
-                )
-            }
-            ScreenState::DistListEditor {
-                dist_type,
-                items,
-                cell_editor,
-            } => {
-                let cur = cell_editor.to_expression_string();
-                (
-                    cur.clone(),
-                    vec![
-                        format!("{dist_type:?} List ({} items)", items.len()),
-                        format!("x[{}] = {cur}", items.len() + 1),
-                    ],
-                    cell_editor.cursor_index(),
-                    None,
-                    ScrollFlags::default(),
-                )
-            }
-            ScreenState::DistParamForm {
-                dist_type,
-                field_names,
-                values,
-                idx,
-                cell_editor,
-                ..
-            } => {
-                let cur_val = if cell_editor.is_empty() {
-                    values.get(*idx).cloned().unwrap_or_default()
-                } else {
-                    cell_editor.to_expression_string()
-                };
-                let mut lines = vec![format!("{dist_type:?}")];
-                for (i, &name) in field_names.iter().enumerate() {
-                    let v = if i == *idx && !cell_editor.is_empty() {
-                        &cur_val
-                    } else {
-                        values.get(i).map_or("", String::as_str)
-                    };
-                    let mark = if i == *idx { ">" } else { " " };
-                    lines.push(format!("{mark}{name} = {v}"));
-                }
-                (
-                    cur_val,
-                    lines,
-                    cell_editor.cursor_index(),
-                    None,
-                    ScrollFlags::default(),
                 )
             }
             ScreenState::TableInputFx { editor } => {
@@ -608,140 +454,34 @@ impl CalcEngine {
                     ScrollFlags::default(),
                 )
             }
-            ScreenState::TableRangeForm {
-                values,
-                idx,
-                cell_editor,
-                ..
-            } => {
-                let cur_val = if cell_editor.is_empty() {
-                    values.get(*idx).cloned().unwrap_or_default()
-                } else {
-                    cell_editor.to_expression_string()
-                };
-                let labels = ["Start", "End", "Step"];
-                let mut lines = vec!["Table Range".to_string()];
-                for (i, &lbl) in labels.iter().enumerate() {
-                    let v = if i == *idx && !cell_editor.is_empty() {
-                        cur_val.as_str()
-                    } else {
-                        values[i].as_str()
+            ScreenState::MatrixGrid { .. }
+            | ScreenState::VectorGrid { .. }
+            | ScreenState::StatTable { .. }
+            | ScreenState::DistListEditor { .. }
+            | ScreenState::DistParamForm { .. }
+            | ScreenState::TableRangeForm { .. }
+            | ScreenState::TableResult { .. }
+            | ScreenState::EqnSimulGrid { .. }
+            | ScreenState::EqnPolyGrid { .. }
+            | ScreenState::IneqGrid { .. }
+            | ScreenState::RatioGrid { .. } => match self.cells_view(&self.screen) {
+                Some(view) => {
+                    if matches!(self.screen, ScreenState::EqnPolyGrid { .. }) {
+                        indicators.extend(self.complex_roots_indicator());
+                    }
+                    let lines = view.lines();
+                    let form = view.layout == CellsLayout::Form;
+                    let (text, caret) = view.typing.unwrap_or((view.value, 0));
+                    let cursor = text.chars().take(caret).map(char::len_utf8).sum();
+                    let scroll = ScrollFlags {
+                        up: form && view.start > 0,
+                        down: form && view.more,
+                        ..ScrollFlags::default()
                     };
-                    let mark = if i == *idx { ">" } else { " " };
-                    lines.push(format!("{mark}{lbl} = {v}"));
+                    (text, lines, cursor, None, scroll)
                 }
-                (
-                    cur_val,
-                    lines,
-                    cell_editor.cursor_index(),
-                    None,
-                    ScrollFlags::default(),
-                )
-            }
-            ScreenState::EqnSimulGrid {
-                unknowns,
-                cells,
-                idx,
-                cell_editor,
-                ..
-            } => {
-                let stride = *unknowns + 1;
-                let row = (*idx / stride) + 1;
-                let col = (*idx % stride) + 1;
-                let val = if cell_editor.is_empty() {
-                    cells.get(*idx).cloned().unwrap_or_else(|| "0".to_string())
-                } else {
-                    cell_editor.to_expression_string()
-                };
-                (
-                    val.clone(),
-                    vec![format!("Simul {unknowns}×{unknowns} [{row},{col}] = {val}")],
-                    cell_editor.cursor_index(),
-                    None,
-                    ScrollFlags::default(),
-                )
-            }
-            ScreenState::EqnPolyGrid {
-                degree,
-                cells,
-                idx,
-                cell_editor,
-                ..
-            } => {
-                let val = if cell_editor.is_empty() {
-                    cells.get(*idx).cloned().unwrap_or_else(|| "0".to_string())
-                } else {
-                    cell_editor.to_expression_string()
-                };
-                let coeff_names = ["a", "b", "c", "d", "e"];
-                let cname = coeff_names.get(*idx).copied().unwrap_or("?");
-                (
-                    val.clone(),
-                    vec![
-                        format!("Poly deg {degree}: {cname} = {val}"),
-                        format!("[{}]", cells.join(", ")),
-                    ],
-                    cell_editor.cursor_index(),
-                    None,
-                    ScrollFlags::default(),
-                )
-            }
-            ScreenState::IneqGrid {
-                degree,
-                op,
-                cells,
-                idx,
-                cell_editor,
-                ..
-            } => {
-                let val = if cell_editor.is_empty() {
-                    cells.get(*idx).cloned().unwrap_or_else(|| "0".to_string())
-                } else {
-                    cell_editor.to_expression_string()
-                };
-                let coeff_names = ["a", "b", "c", "d", "e"];
-                let cname = coeff_names.get(*idx).copied().unwrap_or("?");
-                (
-                    val.clone(),
-                    vec![
-                        format!("Ineq deg {degree} ({op:?}): {cname} = {val}"),
-                        format!("[{}]", cells.join(", ")),
-                    ],
-                    cell_editor.cursor_index(),
-                    None,
-                    ScrollFlags::default(),
-                )
-            }
-            ScreenState::RatioGrid {
-                ratio_type,
-                cells,
-                idx,
-                cell_editor,
-                ..
-            } => {
-                let labels = match ratio_type {
-                    RatioType::UnknownC => ["A", "B", "D"],
-                    RatioType::UnknownD => ["A", "B", "C"],
-                };
-                let val = if cell_editor.is_empty() {
-                    cells.get(*idx).cloned().unwrap_or_else(|| "0".to_string())
-                } else {
-                    cell_editor.to_expression_string()
-                };
-                (
-                    val.clone(),
-                    vec![
-                        format!("Ratio: {} = {val}", labels.get(*idx).copied().unwrap_or("?")),
-                        format!(
-                            "{}={}  {}={}  {}={}",
-                            labels[0], cells[0], labels[1], cells[1], labels[2], cells[2]
-                        ),
-                    ],
-                    cell_editor.cursor_index(),
-                    None,
-                    ScrollFlags::default(),
-                )
-            }
+                None => Default::default(),
+            },
         };
 
         if (scroll.up || scroll.down) && !indicators.contains(&StatusIndicatorId::ScrollV) {
@@ -795,6 +535,9 @@ impl CalcEngine {
                 ScreenView::Recall { vars }
             }
             ScreenState::NormalInput => {
+                if let Some(answer) = self.answer_view() {
+                    return Some(ScreenView::Cells(answer));
+                }
                 let idle = self.editor.is_empty() && !self.showing_result;
                 let mode_label = match self.state.mode {
                     _ if !idle => Vec::new(),
@@ -824,19 +567,36 @@ impl CalcEngine {
                 prefix: "g(𝑥)=",
                 mode_label: Vec::new(),
             },
-            ScreenState::EqnSimulGrid {
-                unknowns,
-                cells,
+            ScreenState::CalcPrompt {
+                expression,
+                vars,
                 idx,
+                values,
                 cell_editor,
-                ..
-            } => ScreenView::Simul {
-                cells: cells.chunks(unknowns + 1).map(<[String]>::to_vec).collect(),
-                row: idx / (unknowns + 1),
-                col: idx % (unknowns + 1),
-                typing: (!cell_editor.is_empty()).then(|| cell_editor.to_expression_string()),
-            },
+            }
+            | ScreenState::SolvePrompt {
+                equation: expression,
+                vars,
+                idx,
+                values,
+                cell_editor,
+            } => {
+                let (value, cursor) = match cell_editor.typed() {
+                    Some((text, cursor)) => (text, Some(cursor)),
+                    None => (self.full_value(&values[*idx]), None),
+                };
+                ScreenView::Prompt {
+                    expression: expression.clone(),
+                    name: vars[*idx].name(),
+                    value,
+                    cursor,
+                }
+            }
+            ScreenState::MultiScreenResult { pages, index, .. } => pages[*index].view.clone(),
             screen => {
+                if let Some(cells) = self.cells_view(screen) {
+                    return Some(ScreenView::Cells(cells));
+                }
                 let (_, mut list) = list_of(screen)?;
                 list.can_go_back = !self.menu_stack.is_empty();
                 ScreenView::List(list)
@@ -844,7 +604,29 @@ impl CalcEngine {
         })
     }
 
-    fn enter_error(&mut self, err: CasioError) {
+    /// The `𝑖` symbol while complex roots are on.
+    fn complex_roots_indicator(&self) -> Option<StatusIndicatorId> {
+        let on = self.state.setup.eqn_complex_roots;
+        on.then_some(StatusIndicatorId::ComplexRect)
+    }
+
+    /// Error while `editor` was open.
+    pub(super) fn fail_on(&mut self, editor: ScreenState, err: CasioError) {
+        self.enter_error(err);
+        self.interrupted = Some(Box::new(editor));
+    }
+
+    pub(super) fn show_real_result(&mut self, expression: &str, value: RealValue, display: String) {
+        self.last_decimal = Some(value.dec.to_f64());
+        self.last_real = Some(value);
+        self.showing_result = true;
+        self.push_history(expression, &display);
+        self.last_display = display;
+        self.screen = ScreenState::NormalInput;
+    }
+
+    pub(super) fn enter_error(&mut self, err: CasioError) {
+        self.interrupted = None;
         self.last_error = Some(err.code);
         self.last_display = err.code.as_str().to_string();
         self.showing_result = false;
@@ -858,6 +640,15 @@ impl CalcEngine {
     pub(super) fn dispatch_on_screen(&mut self, key_id: &str, action: KeyAction) {
         let cur_screen = std::mem::replace(&mut self.screen, ScreenState::NormalInput);
         match cur_screen {
+            ScreenState::ErrorScreen { .. }
+                if self.interrupted.is_some()
+                    && matches!(action, KeyAction::Ac | KeyAction::Left | KeyAction::Right) =>
+            {
+                self.last_error = None;
+                if let Some(editor) = self.interrupted.take() {
+                    self.screen = *editor;
+                }
+            }
             ScreenState::ErrorScreen { code, span } => match action {
                 KeyAction::Ac => {
                     self.last_error = None;
@@ -908,65 +699,23 @@ impl CalcEngine {
                 self.handle_conv_menu(category, page, key_id, &action);
             }
             ScreenState::RecallScreen => self.handle_recall_screen(key_id, action),
-            ScreenState::CalcPrompt {
-                expression,
-                vars,
-                idx,
-                values,
-                cell_editor,
-            } => self.handle_calc_prompt(expression, vars, idx, values, cell_editor, action),
-            ScreenState::MultiScreenResult {
-                screens,
-                mut index,
-                primary_decimal,
-            } => match action {
-                KeyAction::Down | KeyAction::Execute => {
-                    if index + 1 < screens.len() {
-                        index += 1;
-                    }
-                    self.screen = ScreenState::MultiScreenResult {
-                        screens,
-                        index,
-                        primary_decimal,
-                    };
-                }
-                KeyAction::Up => {
-                    index = index.saturating_sub(1);
-                    self.screen = ScreenState::MultiScreenResult {
-                        screens,
-                        index,
-                        primary_decimal,
-                    };
-                }
-                KeyAction::Ac => {
-                    self.editor.clear();
-                    self.showing_result = false;
-                    self.screen = ScreenState::NormalInput;
-                }
-                _ => {
-                    self.screen = ScreenState::MultiScreenResult {
-                        screens,
-                        index,
-                        primary_decimal,
-                    };
-                }
-            },
-            ScreenState::SolvePrompt {
-                equation,
-                target,
-                seed_committed,
-                seed_value,
-                cell_editor,
-            } => {
-                self.handle_solve_prompt(
-                    equation,
-                    target,
-                    seed_committed,
-                    seed_value,
-                    cell_editor,
-                    action,
-                );
+            ScreenState::CalcPrompt { .. } | ScreenState::SolvePrompt { .. } => {
+                self.handle_calc_prompt(cur_screen, action);
             }
+            ScreenState::MultiScreenResult { .. } => {
+                self.handle_result(cur_screen, key_id, &action);
+            }
+            ScreenState::MatrixGrid { .. }
+            | ScreenState::VectorGrid { .. }
+            | ScreenState::DistParamForm { .. }
+            | ScreenState::TableRangeForm { .. }
+            | ScreenState::EqnSimulGrid { .. }
+            | ScreenState::EqnPolyGrid { .. }
+            | ScreenState::IneqGrid { .. }
+            | ScreenState::RatioGrid { .. } => self.handle_grid(cur_screen, action),
+            ScreenState::StatTable { .. } => self.handle_stat_table(cur_screen, action),
+            ScreenState::DistListEditor { .. } => self.handle_dist_list_editor(cur_screen, action),
+            ScreenState::TableResult { .. } => self.handle_table_result(cur_screen, action),
             ScreenState::MatrixSelectSlot { edit_existing } => {
                 self.handle_matrix_select_slot(edit_existing, key_id, action);
             }
@@ -976,42 +725,14 @@ impl CalcEngine {
             ScreenState::MatrixSelectCols { slot, rows } => {
                 self.handle_matrix_select_cols(slot, rows, key_id, action);
             }
-            ScreenState::MatrixGrid {
-                slot,
-                rows,
-                cols,
-                cells,
-                cursor,
-                cell_editor,
-            } => {
-                self.handle_matrix_grid(slot, rows, cols, cells, cursor, cell_editor, action);
-            }
             ScreenState::VectorSelectSlot { edit_existing } => {
                 self.handle_vector_select_slot(edit_existing, key_id, action);
             }
             ScreenState::VectorSelectDim { slot } => {
                 self.handle_vector_select_dim(slot, key_id, action);
             }
-            ScreenState::VectorGrid {
-                slot,
-                dim,
-                cells,
-                cursor,
-                cell_editor,
-            } => {
-                self.handle_vector_grid(slot, dim, cells, cursor, cell_editor, action);
-            }
             ScreenState::StatSelectType { page } => {
                 self.handle_stat_select_type(page, key_id, action);
-            }
-            ScreenState::StatTable {
-                stat_type,
-                rows,
-                row_idx,
-                col_idx,
-                cell_editor,
-            } => {
-                self.handle_stat_table(stat_type, rows, row_idx, col_idx, cell_editor, action);
             }
             ScreenState::DistSelectType { page } => {
                 self.handle_dist_select_type(page, key_id, action);
@@ -1019,102 +740,20 @@ impl CalcEngine {
             ScreenState::DistListOrVar { dist_type } => {
                 self.handle_dist_list_or_var(dist_type, key_id, action);
             }
-            ScreenState::DistListEditor {
-                dist_type,
-                items,
-                cell_editor,
-            } => {
-                self.handle_dist_list_editor(dist_type, items, cell_editor, action);
-            }
-            ScreenState::DistParamForm {
-                dist_type,
-                x_list,
-                field_names,
-                values,
-                idx,
-                committed_all,
-                cell_editor,
-            } => {
-                self.handle_dist_param_form(
-                    dist_type,
-                    x_list,
-                    field_names,
-                    values,
-                    idx,
-                    committed_all,
-                    cell_editor,
-                    action,
-                );
-            }
             ScreenState::TableInputFx { editor } => {
                 self.handle_table_input_fx(editor, action);
             }
             ScreenState::TableInputGx { fx, editor } => {
                 self.handle_table_input_gx(fx, editor, action);
             }
-            ScreenState::TableRangeForm {
-                fx,
-                gx,
-                values,
-                idx,
-                committed_all,
-                cell_editor,
-            } => {
-                self.handle_table_range_form(
-                    fx,
-                    gx,
-                    values,
-                    idx,
-                    committed_all,
-                    cell_editor,
-                    action,
-                );
-            }
             ScreenState::EqnSelectType => self.handle_eqn_select_type(key_id, action),
             ScreenState::EqnSimulSelectN => self.handle_eqn_simul_select_n(key_id, action),
-            ScreenState::EqnSimulGrid {
-                unknowns,
-                cells,
-                idx,
-                committed_all,
-                cell_editor,
-            } => {
-                self.handle_eqn_simul_grid(unknowns, cells, idx, committed_all, cell_editor, action);
-            }
             ScreenState::EqnPolySelectDeg => self.handle_eqn_poly_select_deg(key_id, action),
-            ScreenState::EqnPolyGrid {
-                degree,
-                cells,
-                idx,
-                committed_all,
-                cell_editor,
-            } => {
-                self.handle_eqn_poly_grid(degree, cells, idx, committed_all, cell_editor, action);
-            }
             ScreenState::IneqSelectDeg => self.handle_ineq_select_deg(key_id, action),
             ScreenState::IneqSelectOp { degree } => {
                 self.handle_ineq_select_op(degree, key_id, action);
             }
-            ScreenState::IneqGrid {
-                degree,
-                op,
-                cells,
-                idx,
-                committed_all,
-                cell_editor,
-            } => {
-                self.handle_ineq_grid(degree, op, cells, idx, committed_all, cell_editor, action);
-            }
             ScreenState::RatioSelectType => self.handle_ratio_select_type(key_id, action),
-            ScreenState::RatioGrid {
-                ratio_type,
-                cells,
-                idx,
-                committed_all,
-                cell_editor,
-            } => {
-                self.handle_ratio_grid(ratio_type, cells, idx, committed_all, cell_editor, action);
-            }
             ScreenState::NormalInput => self.handle_normal_input(key_id, action),
         }
     }
@@ -1142,6 +781,10 @@ impl CalcEngine {
             }
             let mut buf = [0u8; 4];
             self.editor.insert_text(hex_ch.encode_utf8(&mut buf));
+            return;
+        }
+
+        if self.move_in_answer(&action) {
             return;
         }
 
@@ -1344,14 +987,17 @@ impl CalcEngine {
             KeyAction::SolvePrompt => {
                 if self.state.mode == CalcMode::Calculate {
                     let eq = self.editor.to_expression_string();
-                    match find_first_equation_var(&eq) {
-                        Ok(target) => {
-                            let cur = self.state.memory.get_var(target).re_string();
+                    match equation_vars(&eq) {
+                        Ok(vars) => {
+                            let values = vars
+                                .iter()
+                                .map(|&v| self.state.memory.get_var(v).re_string())
+                                .collect();
                             self.screen = ScreenState::SolvePrompt {
                                 equation: eq,
-                                target,
-                                seed_committed: false,
-                                seed_value: cur,
+                                vars,
+                                idx: 0,
+                                values,
                                 cell_editor: ExprEditor::new(),
                             };
                         }
@@ -1401,8 +1047,9 @@ impl CalcEngine {
                         crate::controller::keymap::TemplateKind::Pow
                             | crate::controller::keymap::TemplateKind::Frac
                     ) {
+                        let ans = self.answer_name();
                         self.editor.clear();
-                        self.editor.insert_text("Ans");
+                        self.editor.insert_text(ans);
                     } else {
                         self.editor.clear();
                     }
@@ -1424,11 +1071,11 @@ impl CalcEngine {
             }
             KeyAction::InsertText(text) if !text.is_empty() => {
                 if self.showing_result {
-                    let continues_ans =
-                        ANS_OPERATORS.contains(&text);
+                    let continues_ans = ANS_OPERATORS.contains(&text);
+                    let ans = self.answer_name();
                     self.editor.clear();
                     if continues_ans {
-                        self.editor.insert_text("Ans");
+                        self.editor.insert_text(ans);
                     }
                     self.showing_result = false;
                     self.eng_exp = None;
@@ -1437,6 +1084,15 @@ impl CalcEngine {
                 self.editor.insert_text(text);
             }
             _ => {}
+        }
+    }
+
+    /// What an operator typed after a result works on.
+    fn answer_name(&self) -> &'static str {
+        match self.state.mode {
+            _ if self.answer_cells().is_none() => "Ans",
+            CalcMode::Matrix => "MatAns",
+            _ => "VctAns",
         }
     }
 
@@ -1524,7 +1180,7 @@ impl CalcEngine {
         VarSlot::parse(name).map(|slot| *self.state.memory.get_var(slot))
     }
 
-    fn set_variable(&mut self, name: &str, value: StoredScalar) {
+    pub(super) fn set_variable(&mut self, name: &str, value: StoredScalar) {
         match VarSlot::parse(name) {
             Some(slot) => self.state.memory.set_var(slot, value),
             None => self.state.memory.independent_m = value,
@@ -1535,6 +1191,7 @@ impl CalcEngine {
         let line = self.editor.to_expression_string();
         let (expr, store_target) = split_store_target(&line);
         self.showing_result = false;
+        self.answer_idx = 0;
         self.last_error = None;
         self.sd_cycle.clear();
         self.sd_idx = 0;
@@ -1619,6 +1276,7 @@ impl CalcEngine {
                     self.last_display = out.display.to_string();
                     self.last_decimal = None;
                     self.showing_result = true;
+                    self.push_history(&line, out.display);
                 }
                 Err(e) => self.enter_error(e),
             },
@@ -1628,84 +1286,6 @@ impl CalcEngine {
             && self.showing_result
         {
             self.store_result(name);
-        }
-    }
-
-    // --- SOLVE prompt ---
-    fn handle_solve_prompt(
-        &mut self,
-        equation: String,
-        target: VarSlot,
-        mut seed_committed: bool,
-        mut seed_value: String,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        match action {
-            KeyAction::Ac => self.screen = ScreenState::NormalInput,
-            KeyAction::Execute => {
-                if !cell_editor.is_empty() {
-                    seed_value = cell_editor.to_expression_string();
-                    cell_editor.clear();
-                    seed_committed = true;
-                    self.screen = ScreenState::SolvePrompt {
-                        equation,
-                        target,
-                        seed_committed,
-                        seed_value,
-                        cell_editor,
-                    };
-                } else if !seed_committed {
-                    seed_committed = true;
-                    self.screen = ScreenState::SolvePrompt {
-                        equation,
-                        target,
-                        seed_committed,
-                        seed_value,
-                        cell_editor,
-                    };
-                } else {
-                    let seed_dec = Dec24::parse_str(&seed_value).unwrap_or(Dec24::ZERO);
-                    match eval_solve(&mut self.state, &equation, Some(target), &[(target, seed_dec)])
-                    {
-                        Ok(out) => {
-                            let (root_dec, res_dec) = match out.special {
-                                Some(SpecialOutput::Solve { root, residual, .. }) => {
-                                    (root, residual)
-                                }
-                                _ => (out.value.dec, Dec24::ZERO),
-                            };
-                            let root_str = format_real(&RealValue::from_dec(root_dec), &self.state.setup)
-                                .unwrap_or_else(|_| root_dec.to_plain_string(10));
-                            let res_str = format_real(&RealValue::from_dec(res_dec), &self.state.setup)
-                                .unwrap_or_else(|_| "0".to_string());
-                            let screens = vec![
-                                format!("{} = {root_str}", target.name()),
-                                format!("L - R = {res_str}"),
-                            ];
-                            self.last_display = screens[0].clone();
-                            self.last_decimal = Some(root_dec.to_f64());
-                            self.showing_result = true;
-                            self.screen = ScreenState::MultiScreenResult {
-                                screens,
-                                index: 0,
-                                primary_decimal: Some(root_dec.to_f64()),
-                            };
-                        }
-                        Err(e) => self.enter_error(e),
-                    }
-                }
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::SolvePrompt {
-                    equation,
-                    target,
-                    seed_committed,
-                    seed_value,
-                    cell_editor,
-                };
-            }
         }
     }
 
@@ -1786,70 +1366,6 @@ impl CalcEngine {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn handle_matrix_grid(
-        &mut self,
-        slot: MatSlot,
-        rows: u8,
-        cols: u8,
-        mut cells: Vec<String>,
-        mut cursor: usize,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        let total = (rows as usize) * (cols as usize);
-        match action {
-            KeyAction::Ac => {
-                self.state.memory.set_matrix(
-                    slot,
-                    MatrixData {
-                        rows,
-                        cols,
-                        entries: cells,
-                    },
-                );
-                self.editor.clear();
-                self.screen = ScreenState::NormalInput;
-            }
-            KeyAction::Execute => {
-                if !cell_editor.is_empty() && cursor < total {
-                    cells[cursor] = eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
-                    cell_editor.clear();
-                }
-                self.state.memory.set_matrix(
-                    slot,
-                    MatrixData {
-                        rows,
-                        cols,
-                        entries: cells.clone(),
-                    },
-                );
-                if cursor + 1 < total {
-                    cursor += 1;
-                }
-                self.screen = ScreenState::MatrixGrid {
-                    slot,
-                    rows,
-                    cols,
-                    cells,
-                    cursor,
-                    cell_editor,
-                };
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::MatrixGrid {
-                    slot,
-                    rows,
-                    cols,
-                    cells,
-                    cursor,
-                    cell_editor,
-                };
-            }
-        }
-    }
-
     // --- Mode 5: Vector wizards ---
     fn handle_vector_select_slot(&mut self, edit_existing: bool, key_id: &str, action: KeyAction) {
         if matches!(action, KeyAction::Ac) {
@@ -1906,64 +1422,6 @@ impl CalcEngine {
         }
     }
 
-    fn handle_vector_grid(
-        &mut self,
-        slot: VctSlot,
-        dim: u8,
-        mut cells: Vec<String>,
-        mut cursor: usize,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        let total = dim as usize;
-        match action {
-            KeyAction::Ac => {
-                self.state.memory.set_vector(
-                    slot,
-                    VectorData {
-                        dim,
-                        entries: cells,
-                    },
-                );
-                self.editor.clear();
-                self.screen = ScreenState::NormalInput;
-            }
-            KeyAction::Execute => {
-                if !cell_editor.is_empty() && cursor < total {
-                    cells[cursor] = eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
-                    cell_editor.clear();
-                }
-                self.state.memory.set_vector(
-                    slot,
-                    VectorData {
-                        dim,
-                        entries: cells.clone(),
-                    },
-                );
-                if cursor + 1 < total {
-                    cursor += 1;
-                }
-                self.screen = ScreenState::VectorGrid {
-                    slot,
-                    dim,
-                    cells,
-                    cursor,
-                    cell_editor,
-                };
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::VectorGrid {
-                    slot,
-                    dim,
-                    cells,
-                    cursor,
-                    cell_editor,
-                };
-            }
-        }
-    }
-
     // --- Mode 6: Statistics wizards ---
     fn handle_stat_select_type(&mut self, page: u8, key_id: &str, action: KeyAction) {
         match action {
@@ -1992,231 +1450,11 @@ impl CalcEngine {
                 rows: Vec::new(),
                 row_idx: 0,
                 col_idx: 0,
+                top: 0,
                 cell_editor: ExprEditor::new(),
             };
         } else {
             self.screen = ScreenState::StatSelectType { page };
-        }
-    }
-
-    fn handle_stat_table(
-        &mut self,
-        stat_type: StatType,
-        mut rows: Vec<(String, String, String)>,
-        mut row_idx: usize,
-        mut col_idx: usize,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        let max_col = match (stat_type == StatType::OneVar, self.state.setup.stat_freq) {
-            (true, false) => 0,
-            (true, true) => 1,
-            (false, false) => 1,
-            (false, true) => 2,
-        };
-
-        match action {
-            // Calculation screen; the data stays and OPTN › Data brings the table back
-            KeyAction::Ac if cell_editor.is_empty() => {
-                self.editor.clear();
-                self.showing_result = false;
-                self.screen = ScreenState::NormalInput;
-            }
-            KeyAction::Right => {
-                if col_idx < max_col {
-                    col_idx += 1;
-                }
-                self.screen = ScreenState::StatTable {
-                    stat_type,
-                    rows,
-                    row_idx,
-                    col_idx,
-                    cell_editor,
-                };
-            }
-            KeyAction::Left => {
-                col_idx = col_idx.saturating_sub(1);
-                self.screen = ScreenState::StatTable {
-                    stat_type,
-                    rows,
-                    row_idx,
-                    col_idx,
-                    cell_editor,
-                };
-            }
-            KeyAction::Up => {
-                row_idx = row_idx.saturating_sub(1);
-                self.screen = ScreenState::StatTable {
-                    stat_type,
-                    rows,
-                    row_idx,
-                    col_idx,
-                    cell_editor,
-                };
-            }
-            KeyAction::Down => {
-                if row_idx < rows.len() {
-                    row_idx += 1;
-                }
-                self.screen = ScreenState::StatTable {
-                    stat_type,
-                    rows,
-                    row_idx,
-                    col_idx,
-                    cell_editor,
-                };
-            }
-            KeyAction::Execute => {
-                if !cell_editor.is_empty() {
-                    let val = eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
-                    cell_editor.clear();
-                    while rows.len() <= row_idx {
-                        rows.push(("0".to_string(), "0".to_string(), "1".to_string()));
-                    }
-                    if stat_type == StatType::OneVar {
-                        if col_idx == 0 {
-                            rows[row_idx].0 = val;
-                        } else {
-                            rows[row_idx].2 = val;
-                        }
-                    } else if col_idx == 0 {
-                        rows[row_idx].0 = val;
-                    } else if col_idx == 1 {
-                        rows[row_idx].1 = val;
-                    } else {
-                        rows[row_idx].2 = val;
-                    }
-                    self.state.memory.stat_rows = rows.clone();
-                    row_idx += 1;
-                }
-                self.screen = ScreenState::StatTable {
-                    stat_type,
-                    rows,
-                    row_idx,
-                    col_idx,
-                    cell_editor,
-                };
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::StatTable {
-                    stat_type,
-                    rows,
-                    row_idx,
-                    col_idx,
-                    cell_editor,
-                };
-            }
-        }
-    }
-
-    pub(super) fn execute_stat_calc(&mut self, regression: bool) {
-        self.screen = ScreenState::NormalInput;
-        let rows = &self.state.memory.stat_rows;
-        let Some(stat_type) = self.state.memory.stat_type else {
-            return;
-        };
-
-        let mut xs = Vec::with_capacity(rows.len());
-        let mut ys = Vec::with_capacity(rows.len());
-        let mut fs = Vec::with_capacity(rows.len());
-        for (rx, ry, rf) in rows {
-            match (Dec24::parse_str(rx), Dec24::parse_str(ry), Dec24::parse_str(rf)) {
-                (Ok(x), Ok(y), Ok(f)) => {
-                    xs.push(x);
-                    ys.push(y);
-                    fs.push(f);
-                }
-                _ => {
-                    self.enter_error(CasioError::new(CasioErrorCode::MathError));
-                    return;
-                }
-            }
-        }
-
-        let freq_on = self.state.setup.stat_freq;
-        if !regression {
-            let freq = freq_on.then_some(&fs[..]);
-            let both = compute_one_var(&xs, freq, freq_on).and_then(|x| {
-                let y = (stat_type != StatType::OneVar).then(|| compute_one_var(&ys, freq, freq_on));
-                Ok((x, y.transpose()?))
-            });
-            match both {
-                Ok((st, stats_y)) => {
-                    let fmt = |d: Dec24| {
-                        format_real(&RealValue::from_dec(d), &self.state.setup)
-                            .unwrap_or_else(|_| d.to_plain_string(10))
-                    };
-                    let mut screens = vec![
-                        format!("x̄ = {}", fmt(st.mean_x)),
-                        format!("n = {}", fmt(st.n)),
-                        format!("min(x) = {}", fmt(st.min_x)),
-                    ];
-                    if let Some(sy) = &stats_y {
-                        screens.insert(2, format!("ȳ = {}", fmt(sy.mean_x)));
-                    }
-                    if let Some(q1) = st.q1 {
-                        screens.push(format!("Q1 = {}", fmt(q1)));
-                    }
-                    if let Some(med) = st.med {
-                        screens.push(format!("Med = {}", fmt(med)));
-                    }
-                    if let Some(q3) = st.q3 {
-                        screens.push(format!("Q3 = {}", fmt(q3)));
-                    }
-                    screens.push(format!("max(x) = {}", fmt(st.max_x)));
-                    if let Some(sy) = &stats_y {
-                        screens.retain(|s| !s.starts_with('Q') && !s.starts_with("Med"));
-                        screens.push(format!("min(y) = {}", fmt(sy.min_x)));
-                        screens.push(format!("max(y) = {}", fmt(sy.max_x)));
-                    }
-                    self.last_display = screens[0].clone();
-                    self.last_decimal = Some(st.mean_x.to_f64());
-                    self.showing_result = true;
-                    self.screen = ScreenState::MultiScreenResult {
-                        screens,
-                        index: 0,
-                        primary_decimal: Some(st.mean_x.to_f64()),
-                    };
-                }
-                Err(e) => self.enter_error(e),
-            }
-        } else {
-            match compute_regression(
-                stat_type,
-                &xs,
-                &ys,
-                if freq_on { Some(&fs) } else { None },
-                freq_on,
-                None,
-                None,
-            ) {
-                Ok(reg) => {
-                    let fmt = |d: Dec24| {
-                        format_real(&RealValue::from_dec(d), &self.state.setup)
-                            .unwrap_or_else(|_| d.to_plain_string(10))
-                    };
-                    let mut screens = vec![
-                        format!("a = {}", fmt(reg.a)),
-                        format!("b = {}", fmt(reg.b)),
-                    ];
-                    if let Some(c) = reg.c {
-                        screens.push(format!("c = {}", fmt(c)));
-                    }
-                    if let Some(r) = reg.r {
-                        screens.push(format!("r = {}", fmt(r)));
-                    }
-                    self.last_display = screens[0].clone();
-                    self.last_decimal = Some(reg.a.to_f64());
-                    self.showing_result = true;
-                    self.screen = ScreenState::MultiScreenResult {
-                        screens,
-                        index: 0,
-                        primary_decimal: Some(reg.a.to_f64()),
-                    };
-                }
-                Err(e) => self.enter_error(e),
-            }
         }
     }
 
@@ -2233,61 +1471,16 @@ impl CalcEngine {
             }
             _ => {}
         }
-        let chosen = match (page, digit_key_value(key_id)) {
-            (0, Some(1)) => Some(DistType::NormalPd),
-            (0, Some(2)) => Some(DistType::NormalCd),
-            (0, Some(3)) => Some(DistType::InverseNormal),
-            (0, Some(4)) => Some(DistType::BinomialPd),
-            (1, Some(1)) => Some(DistType::BinomialCd),
-            (1, Some(2)) => Some(DistType::PoissonPd),
-            (1, Some(3)) => Some(DistType::PoissonCd),
-            _ => None,
-        };
-        if let Some(dt) = chosen {
-            match dt {
-                DistType::NormalPd => {
-                    self.screen = ScreenState::DistParamForm {
-                        dist_type: dt,
-                        x_list: None,
-                        field_names: vec!["x", "σ", "μ"],
-                        values: vec!["0".into(), "1".into(), "0".into()],
-                        idx: 0,
-                        committed_all: false,
-                        cell_editor: ExprEditor::new(),
-                    };
-                }
-                DistType::NormalCd => {
-                    self.screen = ScreenState::DistParamForm {
-                        dist_type: dt,
-                        x_list: None,
-                        field_names: vec!["Lower", "Upper", "σ", "μ"],
-                        values: vec!["0".into(), "0".into(), "1".into(), "0".into()],
-                        idx: 0,
-                        committed_all: false,
-                        cell_editor: ExprEditor::new(),
-                    };
-                }
-                DistType::InverseNormal => {
-                    self.screen = ScreenState::DistParamForm {
-                        dist_type: dt,
-                        x_list: None,
-                        field_names: vec!["Area", "σ", "μ"],
-                        values: vec!["0.5".into(), "1".into(), "0".into()],
-                        idx: 0,
-                        committed_all: false,
-                        cell_editor: ExprEditor::new(),
-                    };
-                }
-                DistType::BinomialPd
-                | DistType::BinomialCd
-                | DistType::PoissonPd
-                | DistType::PoissonCd => {
-                    self.screen = ScreenState::DistListOrVar { dist_type: dt };
-                }
+        let chosen = digit_key_value(key_id)
+            .filter(|d| (1..=4).contains(d))
+            .and_then(|d| DIST_TYPES.get(usize::from(page * 4 + d - 1)).copied());
+        self.screen = match chosen {
+            None => ScreenState::DistSelectType { page },
+            Some(dt @ (DistType::NormalPd | DistType::NormalCd | DistType::InverseNormal)) => {
+                param_form(dt, None)
             }
-        } else {
-            self.screen = ScreenState::DistSelectType { page };
-        }
+            Some(dt) => ScreenState::DistListOrVar { dist_type: dt },
+        };
     }
 
     fn handle_dist_list_or_var(&mut self, dist_type: DistType, key_id: &str, action: KeyAction) {
@@ -2300,232 +1493,15 @@ impl CalcEngine {
                 self.screen = ScreenState::DistListEditor {
                     dist_type,
                     items: Vec::new(),
+                    probs: Vec::new(),
+                    row: 0,
+                    col: 0,
+                    top: 0,
                     cell_editor: ExprEditor::new(),
                 };
             }
-            Some(2) => {
-                let (field_names, values) = match dist_type {
-                    DistType::BinomialPd | DistType::BinomialCd => {
-                        (vec!["x", "N", "p"], vec!["0".into(), "1".into(), "0.5".into()])
-                    }
-                    _ => (vec!["x", "λ"], vec!["0".into(), "1".into()]),
-                };
-                self.screen = ScreenState::DistParamForm {
-                    dist_type,
-                    x_list: None,
-                    field_names,
-                    values,
-                    idx: 0,
-                    committed_all: false,
-                    cell_editor: ExprEditor::new(),
-                };
-            }
+            Some(2) => self.screen = param_form(dist_type, None),
             _ => self.screen = ScreenState::DistListOrVar { dist_type },
-        }
-    }
-
-    fn handle_dist_list_editor(
-        &mut self,
-        dist_type: DistType,
-        mut items: Vec<String>,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        match action {
-            KeyAction::Execute => {
-                if !cell_editor.is_empty() {
-                    if items.len() >= MAX_DIST_LIST_LEN {
-                        self.enter_error(CasioError::new(CasioErrorCode::RangeError));
-                        return;
-                    }
-                    items.push(eval_cell_scalar(
-                        &mut self.state,
-                        &cell_editor.to_expression_string(),
-                    ));
-                    cell_editor.clear();
-                    self.screen = ScreenState::DistListEditor {
-                        dist_type,
-                        items,
-                        cell_editor,
-                    };
-                } else {
-                    // Empty `=` advances from List editor to parameter form (`N, p` or `λ`)
-                    let (field_names, values) = match dist_type {
-                        DistType::BinomialPd | DistType::BinomialCd => {
-                            (vec!["N", "p"], vec!["1".into(), "0.5".into()])
-                        }
-                        _ => (vec!["λ"], vec!["1".into()]),
-                    };
-                    self.screen = ScreenState::DistParamForm {
-                        dist_type,
-                        x_list: Some(items),
-                        field_names,
-                        values,
-                        idx: 0,
-                        committed_all: false,
-                        cell_editor: ExprEditor::new(),
-                    };
-                }
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::DistListEditor {
-                    dist_type,
-                    items,
-                    cell_editor,
-                };
-            }
-        }
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    fn handle_dist_param_form(
-        &mut self,
-        dist_type: DistType,
-        x_list: Option<Vec<String>>,
-        field_names: Vec<&'static str>,
-        mut values: Vec<String>,
-        mut idx: usize,
-        mut committed_all: bool,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        match action {
-            KeyAction::Execute => {
-                if !cell_editor.is_empty() && idx < values.len() {
-                    values[idx] = eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
-                    cell_editor.clear();
-                    if idx + 1 < values.len() {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::DistParamForm {
-                        dist_type,
-                        x_list,
-                        field_names,
-                        values,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else if !committed_all {
-                    if idx + 1 < values.len() {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::DistParamForm {
-                        dist_type,
-                        x_list,
-                        field_names,
-                        values,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else {
-                    self.execute_distribution_form(dist_type, x_list, &values);
-                }
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::DistParamForm {
-                    dist_type,
-                    x_list,
-                    field_names,
-                    values,
-                    idx,
-                    committed_all,
-                    cell_editor,
-                };
-            }
-        }
-    }
-
-    fn execute_distribution_form(
-        &mut self,
-        dist_type: DistType,
-        x_list: Option<Vec<String>>,
-        values: &[String],
-    ) {
-        let parse_v = |i: usize| -> Result<Dec24, CasioError> {
-            let s = values
-                .get(i)
-                .ok_or_else(|| CasioError::new(CasioErrorCode::ArgumentError))?;
-            Dec24::parse_str(s)
-        };
-        let fmt_prob = |p: Dec24, setup: &crate::state::SetupState| -> String {
-            format_real(&RealValue::from_dec(p), setup).unwrap_or_else(|_| p.to_plain_string(10))
-        };
-
-        if let Some(xs_raw) = x_list {
-            let mut screens = Vec::with_capacity(xs_raw.len());
-            let mut first_dec = None;
-            for x_str in xs_raw {
-                let x = match Dec24::parse_str(&x_str) {
-                    Ok(v) => v,
-                    Err(e) => {
-                        self.enter_error(e);
-                        return;
-                    }
-                };
-                let prob_res = match dist_type {
-                    DistType::BinomialPd => parse_v(0).and_then(|n| parse_v(1).and_then(|p| binomial_pd(x, n, p))),
-                    DistType::BinomialCd => parse_v(0).and_then(|n| parse_v(1).and_then(|p| binomial_cd(x, n, p))),
-                    DistType::PoissonPd => parse_v(0).and_then(|lam| poisson_pd(x, lam)),
-                    DistType::PoissonCd => parse_v(0).and_then(|lam| poisson_cd(x, lam)),
-                    _ => Err(CasioError::new(CasioErrorCode::ArgumentError)),
-                };
-                match prob_res {
-                    Ok(pr) => {
-                        if first_dec.is_none() {
-                            first_dec = Some(pr.to_f64());
-                        }
-                        // SSOT 07-distribution.md (official CASIO example): the List result
-                        // `P` column shows `0.004701849846` in plain decimal, i.e. list cells
-                        // use the Norm 2 switch-over threshold (|x| < 10^-9) for Norm 1/2.
-                        let mut cell_setup = self.state.setup.clone();
-                        if cell_setup.number_format == crate::types::NumberFormat::Norm1 {
-                            cell_setup.number_format = crate::types::NumberFormat::Norm2;
-                        }
-                        screens.push(format!("{x_str}: {}", fmt_prob(pr, &cell_setup)));
-                    }
-                    Err(e) => {
-                        self.enter_error(e);
-                        return;
-                    }
-                }
-            }
-            self.last_display = screens.first().cloned().unwrap_or_default();
-            self.last_decimal = first_dec;
-            self.showing_result = true;
-            self.screen = ScreenState::MultiScreenResult {
-                screens,
-                index: 0,
-                primary_decimal: first_dec,
-            };
-            return;
-        }
-
-        let res = match dist_type {
-            DistType::NormalPd => parse_v(0).and_then(|x| parse_v(1).and_then(|s| parse_v(2).and_then(|m| normal_pd(x, s, m)))),
-            DistType::NormalCd => parse_v(0).and_then(|lo| parse_v(1).and_then(|hi| parse_v(2).and_then(|s| parse_v(3).and_then(|m| normal_cd(lo, hi, s, m))))),
-            DistType::InverseNormal => parse_v(0).and_then(|a| parse_v(1).and_then(|s| parse_v(2).and_then(|m| inverse_normal(a, s, m)))),
-            DistType::BinomialPd => parse_v(0).and_then(|x| parse_v(1).and_then(|n| parse_v(2).and_then(|p| binomial_pd(x, n, p)))),
-            DistType::BinomialCd => parse_v(0).and_then(|x| parse_v(1).and_then(|n| parse_v(2).and_then(|p| binomial_cd(x, n, p)))),
-            DistType::PoissonPd => parse_v(0).and_then(|x| parse_v(1).and_then(|lam| poisson_pd(x, lam))),
-            DistType::PoissonCd => parse_v(0).and_then(|x| parse_v(1).and_then(|lam| poisson_cd(x, lam))),
-        };
-        match res {
-            Ok(val) => {
-                self.state.memory.ans = StoredScalar::from_dec(val);
-                self.last_display = fmt_prob(val, &self.state.setup);
-                self.last_decimal = Some(val.to_f64());
-                self.showing_result = true;
-                self.screen = ScreenState::NormalInput;
-            }
-            Err(e) => self.enter_error(e),
         }
     }
 
@@ -2590,110 +1566,6 @@ impl CalcEngine {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn handle_table_range_form(
-        &mut self,
-        fx: String,
-        gx: Option<String>,
-        mut values: [String; 3],
-        mut idx: usize,
-        mut committed_all: bool,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        match action {
-            KeyAction::Execute => {
-                if !cell_editor.is_empty() && idx < 3 {
-                    values[idx] = eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
-                    cell_editor.clear();
-                    if idx < 2 {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::TableRangeForm {
-                        fx,
-                        gx,
-                        values,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else if !committed_all {
-                    if idx < 2 {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::TableRangeForm {
-                        fx,
-                        gx,
-                        values,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else {
-                    let res = Dec24::parse_str(&values[0]).and_then(|start| {
-                        Dec24::parse_str(&values[1]).and_then(|end| {
-                            Dec24::parse_str(&values[2]).and_then(|step| {
-                                generate_table(&mut self.state, &fx, gx.as_deref(), start, end, step)
-                            })
-                        })
-                    });
-                    match res {
-                        Ok(tbl) => {
-                            let fmt = |d: Dec24| {
-                                format_real(&RealValue::from_dec(d), &self.state.setup)
-                                    .unwrap_or_else(|_| d.to_plain_string(10))
-                            };
-                            let screens: Vec<String> = tbl
-                                .rows
-                                .iter()
-                                .map(|r| {
-                                    let xs = fmt(r.x);
-                                    let fxs = match r.fx {
-                                        TableCell::Value(v) => fmt(v),
-                                        TableCell::Error => "ERROR".to_string(),
-                                    };
-                                    if let Some(g_cell) = &r.gx {
-                                        let gxs = match g_cell {
-                                            TableCell::Value(v) => fmt(*v),
-                                            TableCell::Error => "ERROR".to_string(),
-                                        };
-                                        format!("x={xs} -> {fxs}, {gxs}")
-                                    } else {
-                                        format!("x={xs} -> {fxs}")
-                                    }
-                                })
-                                .collect();
-                            self.last_display = screens.first().cloned().unwrap_or_default();
-                            self.last_decimal = None;
-                            self.showing_result = true;
-                            self.screen = ScreenState::MultiScreenResult {
-                                screens,
-                                index: 0,
-                                primary_decimal: None,
-                            };
-                        }
-                        Err(e) => self.enter_error(e),
-                    }
-                }
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::TableRangeForm {
-                    fx,
-                    gx,
-                    values,
-                    idx,
-                    committed_all,
-                    cell_editor,
-                };
-            }
-        }
-    }
-
     // --- Mode 9: Equation/Func wizards ---
     fn handle_eqn_select_type(&mut self, key_id: &str, action: KeyAction) {
         if matches!(action, KeyAction::Ac) {
@@ -2726,110 +1598,6 @@ impl CalcEngine {
         }
     }
 
-    fn handle_eqn_simul_grid(
-        &mut self,
-        unknowns: usize,
-        mut cells: Vec<String>,
-        mut idx: usize,
-        mut committed_all: bool,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        let total = unknowns * (unknowns + 1);
-        match action {
-            KeyAction::Execute => {
-                if !cell_editor.is_empty() && idx < total {
-                    cells[idx] = eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
-                    cell_editor.clear();
-                    if idx + 1 < total {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::EqnSimulGrid {
-                        unknowns,
-                        cells,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else if !committed_all {
-                    if idx + 1 < total {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::EqnSimulGrid {
-                        unknowns,
-                        cells,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else {
-                    let mut matrix = Vec::with_capacity(unknowns);
-                    let cols = unknowns + 1;
-                    for r in 0..unknowns {
-                        let mut row = Vec::with_capacity(cols);
-                        for c in 0..cols {
-                            match Dec24::parse_str(&cells[r * cols + c]) {
-                                Ok(v) => row.push(v),
-                                Err(e) => {
-                                    self.enter_error(e);
-                                    return;
-                                }
-                            }
-                        }
-                        matrix.push(row);
-                    }
-                    match solve_simul(unknowns, &matrix) {
-                        Ok(SimulSolution::Unique(vals)) => {
-                            let names = ["x", "y", "z", "t"];
-                            let screens: Vec<String> = vals
-                                .iter()
-                                .enumerate()
-                                .map(|(i, &v)| {
-                                    let s = format_real(&RealValue::from_dec(v), &self.state.setup)
-                                        .unwrap_or_else(|_| v.to_plain_string(10));
-                                    format!("{} = {s}", names[i])
-                                })
-                                .collect();
-                            self.last_display = screens[0].clone();
-                            self.last_decimal = Some(vals[0].to_f64());
-                            self.showing_result = true;
-                            self.screen = ScreenState::MultiScreenResult {
-                                screens,
-                                index: 0,
-                                primary_decimal: Some(vals[0].to_f64()),
-                            };
-                        }
-                        Ok(SimulSolution::NoSolution) => {
-                            self.last_display = "No Solution".to_string();
-                            self.showing_result = true;
-                            self.screen = ScreenState::NormalInput;
-                        }
-                        Ok(SimulSolution::InfiniteSolutions) => {
-                            self.last_display = "Infinite Sol".to_string();
-                            self.showing_result = true;
-                            self.screen = ScreenState::NormalInput;
-                        }
-                        Err(e) => self.enter_error(e),
-                    }
-                }
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::EqnSimulGrid {
-                    unknowns,
-                    cells,
-                    idx,
-                    committed_all,
-                    cell_editor,
-                };
-            }
-        }
-    }
-
     fn handle_eqn_poly_select_deg(&mut self, key_id: &str, action: KeyAction) {
         if matches!(action, KeyAction::Ac) {
             self.screen = ScreenState::EqnSelectType;
@@ -2846,135 +1614,6 @@ impl CalcEngine {
             };
         } else {
             self.screen = ScreenState::EqnPolySelectDeg;
-        }
-    }
-
-    fn handle_eqn_poly_grid(
-        &mut self,
-        degree: usize,
-        mut cells: Vec<String>,
-        mut idx: usize,
-        mut committed_all: bool,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        let total = degree + 1;
-        match action {
-            KeyAction::Execute => {
-                if !cell_editor.is_empty() && idx < total {
-                    cells[idx] = eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
-                    cell_editor.clear();
-                    if idx + 1 < total {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::EqnPolyGrid {
-                        degree,
-                        cells,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else if !committed_all {
-                    if idx + 1 < total {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::EqnPolyGrid {
-                        degree,
-                        cells,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else {
-                    let mut coeffs = Vec::with_capacity(total);
-                    for s in &cells {
-                        match Dec24::parse_str(s) {
-                            Ok(v) => coeffs.push(v),
-                            Err(e) => {
-                                self.enter_error(e);
-                                return;
-                            }
-                        }
-                    }
-                    match solve_polynomial(degree, &coeffs, self.state.setup.eqn_complex_roots) {
-                        Ok(sol) => {
-                            let fmt = |d: Dec24| {
-                                format_real(&RealValue::from_dec(d), &self.state.setup)
-                                    .unwrap_or_else(|_| d.to_plain_string(10))
-                            };
-                            let mut screens = Vec::new();
-                            let multi_roots = sol.roots.len() > 1;
-                            for (i, z) in sol.roots.iter().enumerate() {
-                                let label = if multi_roots {
-                                    format!("x{}", i + 1)
-                                } else {
-                                    "x".to_string()
-                                };
-                                let val_str = if z.is_real() {
-                                    fmt(z.re)
-                                } else {
-                                    let im_abs = z.im.abs();
-                                    let im_s = if im_abs == Dec24::ONE {
-                                        "i".to_string()
-                                    } else {
-                                        format!("{}i", fmt(im_abs))
-                                    };
-                                    if z.re.is_zero() {
-                                        if z.im.is_negative() {
-                                            format!("-{im_s}")
-                                        } else {
-                                            im_s
-                                        }
-                                    } else {
-                                        let sign = if z.im.is_negative() { "-" } else { "+" };
-                                        format!("{}{sign}{im_s}", fmt(z.re))
-                                    }
-                                };
-                                screens.push(format!("{label} = {val_str}"));
-                            }
-                            if let Some(ext) = sol.quad_extremum {
-                                screens.push(format!("{} x = {}", ext.kind.as_str(), fmt(ext.x)));
-                                screens.push(format!("{} y = {}", ext.kind.as_str(), fmt(ext.y)));
-                            }
-                            if let Some(lmax) = sol.local_max {
-                                screens.push(format!("Local Max x = {}", fmt(lmax.x)));
-                                screens.push(format!("Local Max y = {}", fmt(lmax.y)));
-                            }
-                            if let Some(lmin) = sol.local_min {
-                                screens.push(format!("Local Min x = {}", fmt(lmin.x)));
-                                screens.push(format!("Local Min y = {}", fmt(lmin.y)));
-                            }
-                            if screens.is_empty() {
-                                screens.push("No Real Root".to_string());
-                            }
-                            let primary = sol.roots.first().map(|z| z.re.to_f64());
-                            self.last_display = screens[0].clone();
-                            self.last_decimal = primary;
-                            self.showing_result = true;
-                            self.screen = ScreenState::MultiScreenResult {
-                                screens,
-                                index: 0,
-                                primary_decimal: primary,
-                            };
-                        }
-                        Err(e) => self.enter_error(e),
-                    }
-                }
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::EqnPolyGrid {
-                    degree,
-                    cells,
-                    idx,
-                    committed_all,
-                    cell_editor,
-                };
-            }
         }
     }
 
@@ -3017,86 +1656,6 @@ impl CalcEngine {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn handle_ineq_grid(
-        &mut self,
-        degree: usize,
-        op: IneqOp,
-        mut cells: Vec<String>,
-        mut idx: usize,
-        mut committed_all: bool,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        let total = degree + 1;
-        match action {
-            KeyAction::Execute => {
-                if !cell_editor.is_empty() && idx < total {
-                    cells[idx] = eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
-                    cell_editor.clear();
-                    if idx + 1 < total {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::IneqGrid {
-                        degree,
-                        op,
-                        cells,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else if !committed_all {
-                    if idx + 1 < total {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::IneqGrid {
-                        degree,
-                        op,
-                        cells,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else {
-                    let mut coeffs = Vec::with_capacity(total);
-                    for s in &cells {
-                        match Dec24::parse_str(s) {
-                            Ok(v) => coeffs.push(v),
-                            Err(e) => {
-                                self.enter_error(e);
-                                return;
-                            }
-                        }
-                    }
-                    match solve_inequality(degree, op, &coeffs, &self.state.setup) {
-                        Ok(sol) => {
-                            self.last_display = sol.display;
-                            self.last_decimal = None;
-                            self.showing_result = true;
-                            self.screen = ScreenState::NormalInput;
-                        }
-                        Err(e) => self.enter_error(e),
-                    }
-                }
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::IneqGrid {
-                    degree,
-                    op,
-                    cells,
-                    idx,
-                    committed_all,
-                    cell_editor,
-                };
-            }
-        }
-    }
-
     // --- Mode C: Ratio wizards ---
     fn handle_ratio_select_type(&mut self, key_id: &str, action: KeyAction) {
         if matches!(action, KeyAction::Ac) {
@@ -3126,71 +1685,6 @@ impl CalcEngine {
         }
     }
 
-    fn handle_ratio_grid(
-        &mut self,
-        ratio_type: RatioType,
-        mut cells: [String; 3],
-        mut idx: usize,
-        mut committed_all: bool,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        match action {
-            KeyAction::Execute => {
-                if !cell_editor.is_empty() && idx < 3 {
-                    cells[idx] = eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
-                    cell_editor.clear();
-                    if idx < 2 {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::RatioGrid {
-                        ratio_type,
-                        cells,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else if !committed_all {
-                    if idx < 2 {
-                        idx += 1;
-                    } else {
-                        committed_all = true;
-                    }
-                    self.screen = ScreenState::RatioGrid {
-                        ratio_type,
-                        cells,
-                        idx,
-                        committed_all,
-                        cell_editor,
-                    };
-                } else {
-                    match solve_ratio(&mut self.state, ratio_type, &cells[0], &cells[1], &cells[2])
-                    {
-                        Ok(out) => {
-                            self.last_display = out.display;
-                            self.last_decimal = Some(out.value.dec.to_f64());
-                            self.showing_result = true;
-                            self.screen = ScreenState::NormalInput;
-                        }
-                        Err(e) => self.enter_error(e),
-                    }
-                }
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::RatioGrid {
-                    ratio_type,
-                    cells,
-                    idx,
-                    committed_all,
-                    cell_editor,
-                };
-            }
-        }
-    }
-
     fn handle_recall_screen(&mut self, key_id: &str, action: KeyAction) {
         if matches!(action, KeyAction::Ac) {
             self.screen = ScreenState::NormalInput;
@@ -3208,66 +1702,6 @@ impl CalcEngine {
             self.screen = ScreenState::NormalInput;
         } else {
             self.screen = ScreenState::RecallScreen;
-        }
-    }
-
-    fn handle_calc_prompt(
-        &mut self,
-        expression: String,
-        vars: Vec<VarSlot>,
-        mut idx: usize,
-        mut values: Vec<String>,
-        mut cell_editor: ExprEditor,
-        action: KeyAction,
-    ) {
-        match action {
-            KeyAction::Ac => self.screen = ScreenState::NormalInput,
-            KeyAction::Execute => {
-                if idx < vars.len() {
-                    if !cell_editor.is_empty() {
-                        values[idx] =
-                            eval_cell_scalar(&mut self.state, &cell_editor.to_expression_string());
-                        cell_editor.clear();
-                    }
-                    idx += 1;
-                }
-                if idx < vars.len() {
-                    self.screen = ScreenState::CalcPrompt {
-                        expression,
-                        vars,
-                        idx,
-                        values,
-                        cell_editor,
-                    };
-                } else {
-                    let mut pairs = Vec::with_capacity(vars.len());
-                    for (slot, val_s) in vars.iter().zip(values.iter()) {
-                        let d = Dec24::parse_str(val_s).unwrap_or(Dec24::ZERO);
-                        pairs.push((*slot, d));
-                    }
-                    match eval_calc(&mut self.state, &expression, &pairs) {
-                        Ok(out) => {
-                            self.last_display = out.display.clone();
-                            self.last_decimal = Some(out.value.dec.to_f64());
-                            self.last_real = Some(out.value.clone());
-                            self.showing_result = true;
-                            self.push_history(&expression, &out.display);
-                            self.screen = ScreenState::NormalInput;
-                        }
-                        Err(e) => self.enter_error(e),
-                    }
-                }
-            }
-            other => {
-                apply_cell_edit(&mut cell_editor, other);
-                self.screen = ScreenState::CalcPrompt {
-                    expression,
-                    vars,
-                    idx,
-                    values,
-                    cell_editor,
-                };
-            }
         }
     }
 }
@@ -3304,11 +1738,7 @@ pub(super) fn sto_key_target(key_id: &str) -> Option<&'static str> {
     }
 }
 
-fn apply_cell_edit(editor: &mut ExprEditor, action: KeyAction) {
-    apply_expr_edit(editor, action, true);
-}
-
-fn apply_expr_edit(editor: &mut ExprEditor, action: KeyAction, math_input: bool) {
+pub(super) fn apply_expr_edit(editor: &mut ExprEditor, action: KeyAction, math_input: bool) {
     match action {
         KeyAction::InsertText(t) => editor.insert_text(t),
         KeyAction::InsertVar(slot) => editor.insert_text(slot.name()),
@@ -3328,25 +1758,8 @@ fn apply_expr_edit(editor: &mut ExprEditor, action: KeyAction, math_input: bool)
     }
 }
 
-fn eval_cell_scalar(state: &mut MachineState, raw: &str) -> String {
-    let trimmed = raw.trim();
-    if trimmed.is_empty() {
-        return "0".to_string();
-    }
-    if let Ok(d) = Dec24::parse_str(trimmed) {
-        return d.to_plain_string(15);
-    }
-    if let Ok(prog) = parse_program(trimmed)
-        && prog.statements.len() == 1
-        && let Statement::Expr(root) = prog.statements[0]
-        && let Ok(rv) = crate::modes::m01_calculate::eval_single_expr(state, &prog.arena, root, false, None)
-    {
-        return rv.dec.to_plain_string(15);
-    }
-    trimmed.to_string()
-}
-
-fn find_first_equation_var(equation: &str) -> Result<VarSlot, CasioError> {
+/// Variables of an equation in the order they appear; `Variable ERROR` if there is none.
+fn equation_vars(equation: &str) -> Result<Vec<VarSlot>, CasioError> {
     let prog = parse_program(equation)?;
     if prog.statements.len() != 1 {
         return Err(CasioError::new(CasioErrorCode::SyntaxError));
@@ -3362,11 +1775,7 @@ fn find_first_equation_var(equation: &str) -> Result<VarSlot, CasioError> {
     if vars.is_empty() {
         return Err(CasioError::new(CasioErrorCode::VariableError));
     }
-    if vars.contains(&VarSlot::X) {
-        Ok(VarSlot::X)
-    } else {
-        Ok(vars[0])
-    }
+    Ok(vars)
 }
 
 fn collect_vars(arena: &ExprArena, id: ExprId, out: &mut Vec<VarSlot>) {

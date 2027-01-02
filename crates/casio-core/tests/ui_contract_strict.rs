@@ -151,7 +151,12 @@ fn ui_contract_rcl_calc_const_conv_and_calculate_optn() {
         ],
     );
     assert!(matches!(eng.screen, ScreenState::CalcPrompt { .. }));
-    assert!(eng.display_frame().output_lines.iter().any(|l| l.contains("x?")));
+    assert!(
+        eng.display_frame()
+            .output_lines
+            .iter()
+            .any(|l| l == "x = 0")
+    );
     press_all(&mut eng, &["KEY_4", "KEY_EQ", "KEY_EQ"]);
     assert_eq!(eng.last_display, "13");
     assert_eq!(eng.state.memory.get_var(VarSlot::X).re_string(), "4");

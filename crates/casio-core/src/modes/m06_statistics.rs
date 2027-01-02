@@ -191,6 +191,29 @@ pub fn compute_one_var(
     })
 }
 
+/// `Σxy`, `Σx³`, `Σx²y`, `Σx⁴`. `freqs` is `None` when the frequency column is off.
+pub fn cross_sums(
+    xs: &[Dec24],
+    ys: &[Dec24],
+    freqs: Option<&[Dec24]>,
+) -> Result<[Dec24; 4], CasioError> {
+    let mut sums = [Dec24::ZERO; 4];
+    for (i, (&x, &y)) in xs.iter().zip(ys).enumerate() {
+        let f = freqs.map_or(Dec24::ONE, |fs| fs[i]);
+        let x2 = x.mul(x)?;
+        for (sum, term) in sums
+            .iter_mut()
+            .zip([x.mul(y)?, x2.mul(x)?, x2.mul(y)?, x2.mul(x2)?])
+        {
+            *sum = sum.add(term.mul(f)?)?;
+        }
+    }
+    for sum in &mut sums {
+        *sum = sum.round_casio_15()?;
+    }
+    Ok(sums)
+}
+
 /// Exact Casio fx-580VN X Moore & McCabe quartile calculation on sorted `(value, frequency)` pairs.
 fn moore_mccabe_quartiles(
     sorted_pairs: &[(Dec24, u64)],

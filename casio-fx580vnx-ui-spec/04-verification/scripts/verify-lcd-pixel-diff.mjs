@@ -739,6 +739,7 @@ function runLinearMath2dChecks() {
   const input = (line, cursorIndex, overwrite) => show(inputLineToMath2d(line, { cursorIndex, overwrite }));
   const result = (text) => show(resultToMath2d(text));
   const checks = [
+    // The sign of a result is the short "−" of 38-eqn-poly2-root-x1.png, not the "-" between terms
     [input("1/2+1/3"), "{1/2}+{1/3}"],
     [input("2π/3"), "2{π/3}"],
     [input("sin(30)/2"), "{sin(30)/2}"],
@@ -766,12 +767,12 @@ function runLinearMath2dChecks() {
     [input("√(2)", 3), "√[2|]"],
     [input("123", 1, true), "1▸23"],
     [result("5/6"), "{5/6}"],
-    [result("-3√2/2"), "-{3√[2]/2}"],
+    [result("-3√2/2"), "−{3√[2]/2}"],
     [result("(√6-√2)/4"), "{√[6]-√[2]/4}"],
     [result("(1/2)π"), "{1/2}π"],
-    [result("-2 1/3"), "-2{1/3}"],
+    [result("-2 1/3"), "−2{1/3}"],
     [result("1+√2"), "1+√[2]"],
-    [result("-1.5×10^-12"), "-1.5e-12"],
+    [result("-1.5×10^-12"), "−1.5e-12"],
   ];
   const bad = checks.filter(([got, want]) => got !== want);
   for (const [got, want] of bad) console.error(`[FAIL][L6] linear math: got ${got}, want ${want}`);

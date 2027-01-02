@@ -552,13 +552,132 @@ pub enum ScreenView {
         prefix: &'static str,
         mode_label: Vec<&'static str>,
     },
-    /// Coefficients of simultaneous equations, one row per equation.
-    Simul {
-        cells: Vec<Vec<String>>,
-        row: usize,
-        col: usize,
-        typing: Option<String>,
+    /// Question of `CALC` and `SOLVE`: a variable below the expression.
+    Prompt {
+        expression: String,
+        name: &'static str,
+        value: String,
+        /// Caret position inside `value` while it is being typed.
+        cursor: Option<usize>,
     },
+    /// Solution of `SOLVE` with the check `L-R`.
+    Solved {
+        expression: String,
+        name: &'static str,
+        value: String,
+        residual: String,
+    },
+    /// Cells with one highlighted: editors, forms, tables.
+    Cells(CellsView),
+    /// One value below a heading, such as a root of an equation.
+    Result {
+        heading: Vec<String>,
+        text: String,
+        /// Steps of 8 pixels that `RIGHT` has moved a value wider than the screen.
+        pan: usize,
+    },
+    /// Labelled values in small characters: statistics, regression.
+    Values {
+        layout: ValuesLayout,
+        heading: Option<String>,
+        rows: Vec<(String, String)>,
+        page: usize,
+        pages: usize,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ValuesLayout {
+    /// Two columns without a heading.
+    Plain,
+    /// Coefficients below the regression formula.
+    Formula,
+    /// End points below the form of a solution set, values at the right edge.
+    Bounds,
+}
+
+impl ValuesLayout {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Plain => "plain",
+            Self::Formula => "formula",
+            Self::Bounds => "bounds",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CellsLayout {
+    /// Square brackets, title `MatA=`. Vectors are one column.
+    Matrix,
+    /// Ruled columns with headings in `labels`; `title` stands to the right of them.
+    Table,
+    /// One value per line after its label.
+    Form,
+    /// One equation per row, right-hand side in the last column.
+    Simul,
+    /// Coefficients from the highest power down, three on a line. `labels` is the relation sign.
+    Poly,
+    /// `title` is the proportion, `A:B=X:D`.
+    Ratio,
+}
+
+impl CellsLayout {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Matrix => "matrix",
+            Self::Table => "table",
+            Self::Form => "form",
+            Self::Simul => "simul",
+            Self::Poly => "poly",
+            Self::Ratio => "ratio",
+        }
+    }
+}
+
+/// The part of a grid that is on the screen.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CellsView {
+    pub layout: CellsLayout,
+    pub title: String,
+    pub labels: Vec<&'static str>,
+    /// Text that fits the cells: at most six characters, cut off without rounding.
+    pub cells: Vec<Vec<String>>,
+    /// Rows scrolled off above the first one in `cells`.
+    pub start: usize,
+    /// Whether more rows follow the last one in `cells`.
+    pub more: bool,
+    /// Highlighted cell, counted within `cells`.
+    pub row: usize,
+    pub col: usize,
+    /// Highlighted value in full.
+    pub value: String,
+    /// Text being typed and the caret position in it.
+    pub typing: Option<(String, usize)>,
+}
+
+impl CellsView {
+    /// The grid in plain text, the highlighted cell in brackets.
+    pub fn lines(&self) -> Vec<String> {
+        let form = self.layout == CellsLayout::Form;
+        let title = (!self.title.is_empty()).then(|| self.title.clone());
+        let labels = (!form && !self.labels.is_empty()).then(|| self.labels.join("  "));
+        let rows = self.cells.iter().enumerate().map(|(r, row)| {
+            let mark = |(c, text): (usize, &String)| {
+                if (r, c) == (self.row, self.col) {
+                    format!("[{text}]")
+                } else {
+                    text.clone()
+                }
+            };
+            let cells: Vec<String> = row.iter().enumerate().map(mark).collect();
+            match self.labels.get(r).filter(|_| form) {
+                Some(label) => format!("{label} = {}", cells.join("  ")),
+                None => cells.join("  "),
+            }
+        });
+        title.into_iter().chain(labels).chain(rows).collect()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

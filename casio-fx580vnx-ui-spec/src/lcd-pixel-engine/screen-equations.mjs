@@ -8,6 +8,8 @@
  */
 
 import { buildMathBox, paintBoxWithOverflow } from "./math2d-layout.mjs";
+import { paintBottomLine } from "./screen-calc.mjs";
+import { invertRect, paintSmallText, smallTextWidth } from "./small-text.mjs";
 
 /**
  * Draws the exact Casio left curly brace `{` spanning `rows` equations (2, 3, or 4)
@@ -33,41 +35,16 @@ function drawSimulBrace(fb, rows) {
 }
 
 /**
- * Draws a 42x10 compact_6x9 coefficient cell (used by Simul, Poly, and Ineq editors).
- * Cell spans [x .. x+41], text right-aligned to x+42; active cell renders inverted 42x10 black rect.
+ * Draws a 42x10 compact_6x9 coefficient cell (used by Simul, Poly, and Ineq editors), text right-aligned
+ * to x+42. Highlighting also covers the place of the `sign` ({ x, text }) before the second and third column.
  */
-function drawCoeffCell(fb, x, y, text, active, atlas) {
+function drawCoeffCell(fb, column, y, { x = 9 + column * 62, value = "0", sign } = {}, active, atlas) {
   const compact = atlas.fonts.compact;
-  const str = String(text ?? "0");
-  const chars = Array.from(str);
-  const tx = x + 43 - chars.length * compact.cellWidth;
-  if (active) {
-    fb.fillRect(x, y, 42, 10, 1);
-    if (str.length > 0) {
-      fb.drawText(tx, y, str, compact, { invert: true, transparentZero: false });
-      fb.fillRect(x + 42, y, 1, 9, 0);
-    }
-  } else if (str.length > 0) {
-    fb.drawText(tx, y, str, compact, { transparentZero: true });
-  }
-}
-
-function drawBottomPreview(fb, frame, atlas) {
-  const font = atlas.fonts.primary;
-  if (frame?.typingText !== undefined && frame?.typingText !== null) {
-    const t = String(frame.typingText);
-    fb.drawText(0, 49, t, font, { transparentZero: true });
-    if (frame?.typingCursor) {
-      fb.fillRect(Array.from(t).length * font.cellWidth, 49, 3, 13, 1);
-    }
-    return;
-  }
-  const val = frame?.activeValue;
-  if (val !== undefined && val !== null && val !== "") {
-    const s = String(val);
-    const x = Math.max(0, 192 - Array.from(s).length * font.cellWidth);
-    fb.drawText(x, 49, s, font, { transparentZero: true });
-  }
+  if (sign) fb.drawText(sign.x, y, sign.text, compact, { transparentZero: true });
+  paintSmallText(fb, x + 43 - smallTextWidth(value, compact), y, value, compact);
+  if (!active) return;
+  const left = column > 0 ? x - 7 : x;
+  invertRect(fb, left, y, x + 42 - left, 10);
 }
 
 /**
@@ -98,7 +75,7 @@ export function renderSimulGridScreen(fb, frame, atlas) {
       const cell = cols[c];
       const cx = 9 + c * 62;
       const isAct = r === activeRow && c === activeCol;
-      drawCoeffCell(fb, cx, y, cell?.value ?? "0", isAct, atlas);
+      drawCoeffCell(fb, c, y, cell, isAct, atlas);
       if (cell?.suffix) {
         const sx = cx + 43 + (cell.suffixOffset ?? 0);
         // Support custom per-character suffix parts or plain compact string
@@ -113,7 +90,7 @@ export function renderSimulGridScreen(fb, frame, atlas) {
     }
   }
 
-  drawBottomPreview(fb, frame, atlas);
+  paintBottomLine(fb, frame, atlas);
 }
 
 /**
@@ -147,7 +124,7 @@ export function renderPolyIneqEditorScreen(fb, frame, atlas) {
       const cell = cols[c];
       const cx = cell?.x ?? (9 + c * 62);
       const isAct = r === activeRow && c === activeCol;
-      drawCoeffCell(fb, cx, y, cell?.value ?? "0", isAct, atlas);
+      drawCoeffCell(fb, c, y, cell, isAct, atlas);
       if (cell?.suffix) {
         if (Array.isArray(cell.suffix)) {
           for (const part of cell.suffix) {
@@ -168,7 +145,7 @@ export function renderPolyIneqEditorScreen(fb, frame, atlas) {
     }
   }
 
-  drawBottomPreview(fb, frame, atlas);
+  paintBottomLine(fb, frame, atlas);
 }
 
 /**
@@ -201,9 +178,12 @@ export function renderEquationResultScreen(fb, frame, atlas) {
     ? buildMathBox(frame.resultMath2d, atlas)
     : buildMathBox(String(frame.display), atlas);
 
-  const showLeft = Boolean(frame?.resultOverflowLeft);
-  const showRight = Boolean(frame?.resultOverflowRight);
-  const scrollX = frame?.resultScrollX ?? 0;
+  // ▶ moves a wide result by 8 px until its end is on the screen (45-…-right.png, 63-…-right.png)
+  const limit = Math.max(0, Math.ceil((resBox.width - 192) / 8)) * 8;
+  const pan = frame?.resultPan === undefined ? null : Math.min(limit, frame.resultPan * 8);
+  const showLeft = pan === null ? Boolean(frame?.resultOverflowLeft) : pan > 0;
+  const showRight = pan === null ? Boolean(frame?.resultOverflowRight) : pan < limit;
+  const scrollX = pan ?? frame?.resultScrollX ?? 0;
 
   const resY = frame?.resultY ?? (resBox.height <= 13 ? 49 : Math.max(0, 62 - resBox.height));
   if (showLeft || showRight || scrollX > 0) {

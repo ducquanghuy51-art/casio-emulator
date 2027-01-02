@@ -208,6 +208,30 @@ impl ExactRational {
         n.div(d)
     }
 
+    /// Fraction with a denominator up to `max_den` that equals `value` in its first `digits` digits.
+    pub fn nearest(value: Dec24, max_den: i128, digits: u32) -> Option<Self> {
+        let target = value.round_sig_figs(digits).ok()?;
+        let mut rest = target.abs();
+        let (mut n0, mut d0, mut n1, mut d1) = (0i128, 1i128, 1i128, 0i128);
+        loop {
+            let whole = i128::from(rest.trunc().to_i64_exact()?);
+            (n0, n1) = (n1, whole.checked_mul(n1)?.checked_add(n0)?);
+            (d0, d1) = (d1, whole.checked_mul(d1)?.checked_add(d0)?);
+            if d1 > max_den {
+                return None;
+            }
+            let found = Self::new(if target.is_negative() { -n1 } else { n1 }, d1)?;
+            if found.to_dec24().ok()?.round_sig_figs(digits).ok()? == target {
+                return Some(found);
+            }
+            let fraction = rest.fract().ok()?;
+            if fraction.is_zero() {
+                return None;
+            }
+            rest = Dec24::ONE.div(fraction).ok()?;
+        }
+    }
+
     /// Parses a finite decimal string (e.g. `"0.25"`) into an exact rational if it fits.
     pub fn from_decimal_str(s: &str) -> Option<Self> {
         let trimmed = s.trim();

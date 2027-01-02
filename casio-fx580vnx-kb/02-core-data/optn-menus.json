@@ -356,6 +356,27 @@
             }
           ],
           "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Tính toán phân phối", "emulator_verified": false, "notes": "Mục 1 theo fx-580VNX_VI.pdf tr. 156. Trang cuối có ba mục chung giống ảnh 07-matrix-optn-p3.png; suy ra từ thanh cuộn, chưa có ảnh riêng.", "todo_check": "Vào một form Distribution, bấm OPTN và đọc các trang." }
+        },
+        {
+          "context_name": "distribution_list",
+          "pages": [
+            {
+              "page": 1,
+              "items": [
+                { "index": 1, "label_en": "Select Type", "label_vi": "Chọn loại phân phối", "action": "DIST_SELECT_TYPE" },
+                { "index": 2, "label_en": "Editor", "label_vi": "Soạn thảo", "submenu": "STAT_EDITOR" }
+              ]
+            },
+            {
+              "page": 2,
+              "items": [
+                { "index": 1, "label_en": "Hyperbolic Func", "label_vi": "Hàm Hyperbolic", "submenu": "HYPERBOLIC_FUNC" },
+                { "index": 2, "label_en": "Angle Unit", "label_vi": "Đơn vị góc", "submenu": "ANGLE_UNIT" },
+                { "index": 3, "label_en": "Engineer Symbol", "label_vi": "Ký hiệu kỹ thuật", "submenu": "ENGINEER_SYMBOL" }
+              ]
+            }
+          ],
+          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Tính toán phân phối", "emulator_verified": false, "notes": "Màn hình danh sách x; hai mục trang 1 theo ảnh ở fx-580VNX_VI.pdf tr. 156, Editor theo tr. 158. Trang cuối có ba mục chung giống ảnh 07-matrix-optn-p3.png; suy ra từ thanh cuộn, chưa có ảnh riêng.", "todo_check": "Vào danh sách x của Binomial PD, bấm OPTN và đọc các trang." }
         }
       ]
     },
