@@ -31,7 +31,7 @@ use crate::ssot::MODES;
 use crate::state::{MachineState, MatrixData, ResetKind, StoredScalar, VectorData};
 use crate::types::{
     BaseNRadix, CalcMode, CasioError, CasioErrorCode, CellsLayout, DecimalMark, FractionResult,
-    InputOutputFormat, MatSlot, ScreenView, ScrollFlags, StatusIndicatorId, TableMode, VarSlot,
+    InputOutputFormat, LineSyntax, MatSlot, ScreenView, ScrollFlags, StatusIndicatorId, TableMode, VarSlot,
     VctSlot, VirtualDisplayFrame, engineer_symbol_suffix,
 };
 
@@ -51,6 +51,10 @@ pub struct CalcEngine {
     mixed_toggle_showing_mixed: bool,
     eng_exp: Option<i32>,
     history_idx: Option<usize>,
+    /// `M+` or `M−` after the line whose result is shown.
+    memory_op: &'static str,
+    /// Characters a result wider than the display is scrolled by.
+    pub result_scroll: usize,
     /// Lists passed on the way to the current one; `LEFT` walks back through them.
     pub(super) menu_stack: Vec<ScreenState>,
     /// Editor that an error interrupted; leaving the error goes back to it.
@@ -82,6 +86,8 @@ impl CalcEngine {
             mixed_toggle_showing_mixed: false,
             eng_exp: None,
             history_idx: None,
+            memory_op: "",
+            result_scroll: 0,
             menu_stack: Vec::new(),
             interrupted: None,
             answer_idx: 0,
@@ -91,7 +97,8 @@ impl CalcEngine {
     pub fn reset_all(&mut self) {
         self.state.reset(ResetKind::InitializeAll);
         self.screen = ScreenState::NormalInput;
-        self.editor.clear();
+        self.editor = ExprEditor::new();
+        self.start_result();
         self.last_display = "0".to_string();
         self.last_decimal = None;
         self.last_error = None;
@@ -244,7 +251,10 @@ impl CalcEngine {
         let mut indicators = self.state.active_indicators();
         let (input_line, output_lines, cursor_index, error_code, scroll) = match &self.screen {
             ScreenState::NormalInput => {
-                let (expr, cur) = self.editor.flatten_with_cursor();
+                let (mut expr, cur) = self.editor.flatten_with_cursor();
+                if self.showing_result {
+                    expr.push_str(self.memory_op);
+                }
                 let has_hist = !self.state.memory.history.is_empty();
                 let up = has_hist && self.history_idx != Some(0);
                 let down = self.history_idx.is_some_and(|i| i + 1 < self.state.memory.history.len());
@@ -619,6 +629,7 @@ impl CalcEngine {
     pub(super) fn show_real_result(&mut self, expression: &str, value: RealValue, display: String) {
         self.last_decimal = Some(value.dec.to_f64());
         self.last_real = Some(value);
+        self.start_result();
         self.showing_result = true;
         self.push_history(expression, &display);
         self.last_display = display;
@@ -849,8 +860,9 @@ impl CalcEngine {
                         };
                         self.history_idx = Some(next_idx);
                         if let Some(entry) = self.state.memory.history.get(next_idx) {
-                            self.editor.set_text(&entry.expression);
+                            self.editor.set_text(&entry.expression, self.state.line_syntax());
                             self.last_display = entry.result_display.clone();
+                            self.start_result();
                             self.showing_result = true;
                         }
                     }
@@ -865,8 +877,9 @@ impl CalcEngine {
                         let next_idx = i + 1;
                         self.history_idx = Some(next_idx);
                         if let Some(entry) = self.state.memory.history.get(next_idx) {
-                            self.editor.set_text(&entry.expression);
+                            self.editor.set_text(&entry.expression, self.state.line_syntax());
                             self.last_display = entry.result_display.clone();
+                            self.start_result();
                             self.showing_result = true;
                         }
                     } else {
@@ -876,11 +889,20 @@ impl CalcEngine {
                     }
                 }
             }
+            KeyAction::Left | KeyAction::Right
+                if self.showing_result && self.max_result_scroll() > 0 =>
+            {
+                let step = if matches!(action, KeyAction::Right) { 1 } else { -1 };
+                self.result_scroll = self
+                    .result_scroll
+                    .saturating_add_signed(step)
+                    .min(self.max_result_scroll());
+            }
             KeyAction::Left => {
                 if self.showing_result {
                     self.showing_result = false;
                     self.eng_exp = None;
-                    self.editor.jump_right();
+                    self.editor.move_to_end();
                 } else {
                     self.editor.move_left();
                 }
@@ -889,7 +911,7 @@ impl CalcEngine {
                 if self.showing_result {
                     self.showing_result = false;
                     self.eng_exp = None;
-                    self.editor.jump_left();
+                    self.editor.move_to_start();
                 } else {
                     self.editor.move_right();
                 }
@@ -1024,10 +1046,16 @@ impl CalcEngine {
                             match next.and_then(Dec24::round_casio_15) {
                                 Ok(nm) => {
                                     self.state.memory.independent_m = StoredScalar::from_dec(nm);
+                                    self.start_result();
+                                    self.memory_op = match action {
+                                        KeyAction::MPlus => "M+",
+                                        _ => "M-",
+                                    };
                                     self.last_display = out.display;
                                     self.last_decimal = Some(out.value.dec.to_f64());
                                     self.last_real = Some(out.value);
                                     self.showing_result = true;
+                                    self.push_history(&line, &self.last_display.clone());
                                 }
                                 Err(e) => self.enter_error(e),
                             }
@@ -1067,7 +1095,7 @@ impl CalcEngine {
                     self.eng_exp = None;
                     self.history_idx = None;
                 }
-                self.editor.insert_text(slot.name());
+                self.editor.insert_var(slot);
             }
             KeyAction::InsertText(text) if !text.is_empty() => {
                 if self.showing_result {
@@ -1081,7 +1109,7 @@ impl CalcEngine {
                     self.eng_exp = None;
                     self.history_idx = None;
                 }
-                self.editor.insert_text(text);
+                self.editor.insert_key(text, self.state.is_math_input());
             }
             _ => {}
         }
@@ -1094,6 +1122,32 @@ impl CalcEngine {
             CalcMode::Matrix => "MatAns",
             _ => "VctAns",
         }
+    }
+
+    /// Forgets what the previous result left on the screen.
+    fn start_result(&mut self) {
+        self.memory_op = "";
+        self.result_scroll = 0;
+    }
+
+    /// Most steps the shown result can be scrolled by, 0 when it fits. Fractions and roots are drawn
+    /// narrower than their text and never reach the edge; `LineI` gives each half of a pair its row.
+    fn max_result_scroll(&self) -> usize {
+        let pair_on_rows =
+            self.state.line_syntax() == LineSyntax::Linear && self.last_display.contains(", ");
+        if pair_on_rows || self.last_display.contains(['/', '√']) {
+            return 0;
+        }
+        let mut width = 0;
+        for (i, part) in self.last_display.replace(", ", ",").split("×10^").enumerate() {
+            let chars = part.chars().count();
+            let exponent = part.chars().take_while(|c| c.is_ascii_digit() || *c == '-').count();
+            width += chars * CELL_WIDTH;
+            if i > 0 {
+                width = width + POWER_OF_TEN_WIDTH - exponent * (CELL_WIDTH - EXPONENT_CELL_WIDTH);
+            }
+        }
+        width.saturating_sub(LCD_WIDTH).div_ceil(SCROLL_STEP)
     }
 
     fn push_history(&mut self, expression: &str, result_display: &str) {
@@ -1153,7 +1207,8 @@ impl CalcEngine {
             return;
         }
         let expr = split_store_target(&line).0;
-        self.editor.set_text(&format!("{expr}{STORE_ARROW}{name}"));
+        self.editor
+            .set_text(&format!("{expr}{STORE_ARROW}{name}"), self.state.line_syntax());
         self.execute_normal_expression(false);
     }
 
@@ -1190,6 +1245,7 @@ impl CalcEngine {
     fn execute_normal_expression(&mut self, approx_decimal: bool) {
         let line = self.editor.to_expression_string();
         let (expr, store_target) = split_store_target(&line);
+        self.start_result();
         self.showing_result = false;
         self.answer_idx = 0;
         self.last_error = None;
@@ -1209,7 +1265,13 @@ impl CalcEngine {
                     self.state.setup.input_output = prev_io;
                 }
                 match res {
-                    Ok(out) => {
+                    Ok(mut out) => {
+                        // The quotient alone is stored, and shown: manual, p. 43, 5÷R2→𝑥
+                        if store_target.is_some()
+                            && let Some((quotient, _)) = out.display.split_once(", R=")
+                        {
+                            out.display = quotient.to_string();
+                        }
                         self.last_display = out.display.clone();
                         self.last_decimal = Some(out.value.dec.to_f64());
                         self.last_real = Some(out.value.clone());
@@ -1695,7 +1757,8 @@ impl CalcEngine {
         {
             let disp = format_real(&RealValue::from_dec(val.re), &self.state.setup)
                 .unwrap_or_else(|_| val.re_string());
-            self.editor.set_text(name);
+            self.editor.set_text(name, self.state.line_syntax());
+            self.start_result();
             self.last_display = disp;
             self.last_decimal = Some(val.re.to_f64());
             self.showing_result = true;
@@ -1705,6 +1768,14 @@ impl CalcEngine {
         }
     }
 }
+
+/// Dots on a line, in a character, in a small `×10` and in a digit of its exponent.
+const LCD_WIDTH: usize = 192;
+const CELL_WIDTH: usize = 11;
+const POWER_OF_TEN_WIDTH: usize = 24;
+const EXPONENT_CELL_WIDTH: usize = 9;
+/// Dots a wide result moves by at each press: `45-eqn2-x2-surd-overflow-right.png`.
+const SCROLL_STEP: usize = 8;
 
 /// Typed right after a result, these work on `Ans`; anything else starts a new expression.
 const ANS_OPERATORS: [&str; 15] = [
@@ -1740,12 +1811,14 @@ pub(super) fn sto_key_target(key_id: &str) -> Option<&'static str> {
 
 pub(super) fn apply_expr_edit(editor: &mut ExprEditor, action: KeyAction, math_input: bool) {
     match action {
-        KeyAction::InsertText(t) => editor.insert_text(t),
-        KeyAction::InsertVar(slot) => editor.insert_text(slot.name()),
+        KeyAction::InsertText(t) => editor.insert_key(t, math_input),
+        KeyAction::InsertVar(slot) => editor.insert_var(slot),
         KeyAction::InsertTemplate(k) => editor.insert_template(k, math_input),
         KeyAction::Del => editor.delete_back(),
         KeyAction::Left => editor.move_left(),
         KeyAction::Right => editor.move_right(),
+        KeyAction::JumpLeft => editor.jump_left(),
+        KeyAction::JumpRight => editor.jump_right(),
         KeyAction::Up => {
             editor.move_up_slot();
         }

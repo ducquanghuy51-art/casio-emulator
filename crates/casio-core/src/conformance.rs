@@ -1234,6 +1234,10 @@ impl ConformanceSession {
             JsonValue::Bool(self.engine.showing_result),
         );
         map.insert(
+            "resultScroll".to_string(),
+            JsonValue::Number(self.engine.result_scroll as f64),
+        );
+        map.insert(
             "angleUnit".to_string(),
             JsonValue::String(self.engine.state.setup.angle_unit.as_str().to_string()),
         );

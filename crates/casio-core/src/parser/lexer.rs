@@ -4,7 +4,8 @@
 
 use crate::parser::tokens::{Token, TokenKind};
 use crate::types::{
-    AngleUnit, CasioError, CasioErrorCode, MatSlot, VarSlot, VctSlot, engineer_symbol_exp,
+    AngleUnit, CasioError, CasioErrorCode, INVISIBLE_TIMES, MatSlot, VarSlot, VctSlot,
+    engineer_symbol_exp,
 };
 
 pub fn tokenize(input: &str) -> Result<Vec<Token>, CasioError> {
@@ -21,7 +22,7 @@ fn scan_raw_tokens(input: &str) -> Result<Vec<Token>, CasioError> {
 
     while i < chars.len() {
         let (start, ch) = chars[i];
-        if ch.is_whitespace() {
+        if ch.is_whitespace() || ch == INVISIBLE_TIMES {
             i += 1;
             continue;
         }
@@ -148,7 +149,7 @@ fn scan_raw_tokens(input: &str) -> Result<Vec<Token>, CasioError> {
                 i += 1;
                 continue;
             }
-            '°' => {
+            '°' | '◦' => {
                 tokens.push(Token::new(
                     TokenKind::AngleOverride(AngleUnit::Degree),
                     start,
@@ -164,6 +165,31 @@ fn scan_raw_tokens(input: &str) -> Result<Vec<Token>, CasioError> {
                     start + ch.len_utf8(),
                 ));
                 i += 1;
+                continue;
+            }
+            '⏨' => {
+                // Key `10^■`: `2⏨^(3)` is 2×10³, not 210³
+                if tokens.last().is_some_and(|t| is_value_ending(&t.kind)) {
+                    tokens.push(Token::new(TokenKind::ImplicitMul, start, start));
+                }
+                tokens.push(Token::new(
+                    TokenKind::Number("10".to_string()),
+                    start,
+                    start + ch.len_utf8(),
+                ));
+                i += 1;
+                continue;
+            }
+            '𝑷' | '𝑪' => {
+                let kind = if ch == '𝑷' { TokenKind::NPr } else { TokenKind::NCr };
+                tokens.push(Token::new(kind, start, start + ch.len_utf8()));
+                i += 1;
+                continue;
+            }
+            'ˣ' if chars.get(i + 1).is_some_and(|&(_, c)| c == '√') => {
+                let end = chars[i + 1].0 + '√'.len_utf8();
+                tokens.push(Token::new(TokenKind::RootInfix, start, end));
+                i += 2;
                 continue;
             }
             '⌟' => {
@@ -293,7 +319,7 @@ fn scan_number_or_special(
     }
 
     // Check sexagesimal literal: `a°b'c"` (or `a°b′c″`)
-    if i < chars.len() && chars[i].1 == '°' {
+    if i < chars.len() && matches!(chars[i].1, '°' | '◦') {
         let deg_end = chars[i].0;
         let deg_str = input[start_byte..deg_end].to_string();
         let after_deg = i + 1;
@@ -426,31 +452,27 @@ fn scan_identifier(
 
     // Special syntax: `CONST(...)` and `CONV(...)`
     let rest = &input[start_byte..];
-    if let Some(after) = rest.strip_prefix("CONST(") {
-        if let Some(close_rel) = after.find(')') {
-            let sym = after[..close_rel].trim().to_string();
-            let end_byte = start_byte + 6 + close_rel + 1;
-            let next_i = advance_to_byte(chars, start_i, end_byte);
-            return Ok((Token::new(TokenKind::ConstRef(sym), start_byte, end_byte), next_i));
-        }
-        return Err(CasioError::with_span(
-            CasioErrorCode::SyntaxError,
-            start_byte,
-            input.len(),
-        ));
-    }
-    if let Some(after) = rest.strip_prefix("CONV(") {
-        if let Some(close_rel) = after.find(')') {
-            let code = after[..close_rel].trim().to_string();
-            let end_byte = start_byte + 5 + close_rel + 1;
-            let next_i = advance_to_byte(chars, start_i, end_byte);
-            return Ok((Token::new(TokenKind::ConvOp(code), start_byte, end_byte), next_i));
-        }
-        return Err(CasioError::with_span(
-            CasioErrorCode::SyntaxError,
-            start_byte,
-            input.len(),
-        ));
+    for name in ["CONST(", "CONV("] {
+        let Some(after) = rest.strip_prefix(name) else {
+            continue;
+        };
+        // Units have parentheses of their own: `CONV(gal(US)▸L)`
+        let Some((inner, tail)) = group(after) else {
+            return Err(CasioError::with_span(
+                CasioErrorCode::SyntaxError,
+                start_byte,
+                input.len(),
+            ));
+        };
+        let symbol = inner.trim().to_string();
+        let kind = if name == "CONST(" {
+            TokenKind::ConstRef(symbol)
+        } else {
+            TokenKind::ConvOp(symbol)
+        };
+        let end_byte = input.len() - tail.len();
+        let next_i = advance_to_byte(chars, start_i, end_byte);
+        return Ok((Token::new(kind, start_byte, end_byte), next_i));
     }
 
     // Check longest known keywords / multi-char functions first
@@ -495,12 +517,18 @@ fn scan_identifier(
         ("GCD", "GCD"),
         ("LCM", "LCM"),
         ("sum", "sum"),
+        ("root", "root"),
         ("ln", "ln"),
     ];
 
     // Check PreAns / Ans / Matrix / Vector identifiers before single letters
-    if let Some(tok) = try_keyword(chars, start_i, rest, "PreAns", TokenKind::PreAns) {
-        return Ok(tok);
+    for (kw, kind) in [("PreAns", TokenKind::PreAns), ("Ans", TokenKind::Ans)] {
+        // No word starts with these two, so `Ansx` is Ans×x
+        if rest.starts_with(kw) {
+            let end_byte = start_byte + kw.len();
+            let token = Token::new(kind, start_byte, end_byte);
+            return Ok((token, advance_to_byte(chars, start_i, end_byte)));
+        }
     }
     if let Some(tok) = try_keyword(chars, start_i, rest, "MatAns", TokenKind::MatAns) {
         return Ok(tok);
@@ -530,9 +558,6 @@ fn scan_identifier(
         return Ok(tok);
     }
     if let Some(tok) = try_keyword(chars, start_i, rest, "VctD", TokenKind::Vct(VctSlot::VctD)) {
-        return Ok(tok);
-    }
-    if let Some(tok) = try_keyword(chars, start_i, rest, "Ans", TokenKind::Ans) {
         return Ok(tok);
     }
     if let Some(tok) = try_keyword(chars, start_i, rest, "pi", TokenKind::Pi) {
@@ -739,4 +764,18 @@ fn insert_implicit_multiplication(tokens: &mut Vec<Token>) {
         out.push(tok);
     }
     *tokens = out;
+}
+
+/// Text up to the `)` that closes the group `s` starts in, and the text after it.
+pub(crate) fn group(s: &str) -> Option<(&str, &str)> {
+    let mut depth = 0usize;
+    for (i, c) in s.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' if depth == 0 => return Some((&s[..i], &s[i + 1..])),
+            ')' => depth -= 1,
+            _ => {}
+        }
+    }
+    None
 }

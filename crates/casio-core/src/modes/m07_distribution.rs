@@ -233,10 +233,14 @@ fn acklam_inv_norm_f64(p: f64) -> f64 {
 }
 
 /// Inverse Normal (Left tail `P(X <= x) = Area`), achieving 20+ decimal digits via
-/// Acklam seed + Halley refinement on `Dec24`.
+/// Acklam seed + Halley refinement on `Dec24`. The manual (p. 157) allows `0 <= Area <= 1`: at the
+/// ends the calculator shows ∓9.99×10^99 (`33-dist-inverse-normal-area-0.png`, `Area = 1` by symmetry).
 pub fn inverse_normal(area: Dec24, sigma: Dec24, mu: Dec24) -> Result<Dec24, CasioError> {
-    if !sigma.is_positive() || !area.is_positive() || area >= Dec24::ONE {
+    if !sigma.is_positive() || area.is_negative() || area > Dec24::ONE {
         return Err(CasioError::new(CasioErrorCode::MathError));
+    }
+    if area.is_zero() || area == Dec24::ONE {
+        return Dec24::from_i128_exp(if area.is_zero() { -999 } else { 999 }, 97);
     }
     let half = Dec24::from_i128_exp(5, -1)?;
     if area == half {
@@ -480,7 +484,11 @@ mod tests {
         assert!((inv.to_f64() - 1.959963984540054).abs() < 1e-13);
 
         assert_eq!(
-            inverse_normal(Dec24::ONE, Dec24::ONE, Dec24::ZERO)
+            inverse_normal(Dec24::ZERO, Dec24::ONE, Dec24::ZERO),
+            Dec24::parse_str("-9.99E99")
+        );
+        assert_eq!(
+            inverse_normal(Dec24::from_i64(2), Dec24::ONE, Dec24::ZERO)
                 .unwrap_err()
                 .code,
             CasioErrorCode::MathError

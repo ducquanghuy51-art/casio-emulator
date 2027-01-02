@@ -2,7 +2,9 @@
 //! `main`, `shift_yellow`, `alpha_red`, `complex_purple`, `base_n_blue`).
 
 use crate::ssot::{KEYS, KeySpec, find_key, find_key_by_code};
-use crate::types::{BaseNRadix, CalcMode, CasioError, CasioErrorCode, VarSlot};
+use crate::types::{
+    BaseNRadix, CalcMode, CasioError, CasioErrorCode, EXPONENT_MARK, VarSlot,
+};
 
 /// Normalized 2D template kinds inserted into the `MathI` editor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -154,8 +156,8 @@ pub fn resolve_action(
             "KEY_7" => KeyAction::OpenConstMenu,
             "KEY_8" => KeyAction::OpenConvMenu,
             "KEY_DEL" => KeyAction::ToggleIns,
-            "KEY_MUL" => KeyAction::InsertText("P"),
-            "KEY_DIV" => KeyAction::InsertText("C"),
+            "KEY_MUL" => KeyAction::InsertText("𝑷"),
+            "KEY_DIV" => KeyAction::InsertText("𝑪"),
             "KEY_PLUS" => KeyAction::InsertText("Pol("),
             "KEY_MINUS" => KeyAction::InsertText("Rec("),
             "KEY_0" => KeyAction::InsertText("Rnd("),
@@ -234,8 +236,8 @@ pub fn resolve_action(
         "KEY_POW" => KeyAction::InsertTemplate(TemplateKind::Pow),
         "KEY_LOG_BASE" => KeyAction::InsertTemplate(TemplateKind::LogBase),
         "KEY_LN" => KeyAction::InsertText("ln("),
-        "KEY_NEG" => KeyAction::InsertText("-"),
-        "KEY_DMS" => KeyAction::InsertText("°"),
+        "KEY_NEG" => KeyAction::InsertText("−"),
+        "KEY_DMS" => KeyAction::InsertText("◦"),
         "KEY_INV" => KeyAction::InsertText("⁻¹"),
         "KEY_SIN" => KeyAction::InsertText("sin("),
         "KEY_COS" => KeyAction::InsertText("cos("),
@@ -263,7 +265,7 @@ pub fn resolve_action(
         "KEY_8" => KeyAction::InsertText("8"),
         "KEY_9" => KeyAction::InsertText("9"),
         "KEY_DOT" => KeyAction::InsertText("."),
-        "KEY_EXP" => KeyAction::InsertText("E"),
+        "KEY_EXP" => KeyAction::InsertText(EXPONENT_MARK),
         "KEY_ANS" => KeyAction::InsertText("Ans"),
         "KEY_EQ" => KeyAction::Execute,
         _ => KeyAction::InsertText(""),

@@ -249,6 +249,7 @@ export const TASKS = {
   "T3.4": [
     img("modes-and-editors/86-dist-normal-pd-input.png", "MENU 7 1 2 EQ 3 EQ 4 EQ", "MENU 7 1 2 EQ 3 EQ 4"),
     img("modes-and-editors/87-dist-normal-pd-result.png", "MENU 7 1 2 EQ 3 EQ 4 EQ EQ"),
+    img("calc-results-and-errors/33-dist-inverse-normal-area-0.png", "MENU 7 3 EQ*4", "MENU 7 3 0 EQ EQ*3"),
     drawn("Binomial PD: chọn List/Variable", "MENU 7 4"),
     drawn("Binomial PD: nhập List", "MENU 7 4 1"),
   ],
@@ -309,6 +310,7 @@ export const TASKS = {
   "T3.9": [
     img("modes-and-editors/79-basen-result-dec-255.png", "MENU 3 2 5 5 EQ"),
     img("modes-and-editors/80-basen-result-hex-ff.png", "MENU 3 2 5 5 EQ POW"),
+    img("calc-results-and-errors/32-basen-hex-00abcdef.png", "MENU 3 1 1 2 5 9 3 7 5 EQ POW"),
     img("modes-and-editors/81-basen-result-bin-32bit.png", "MENU 3 2 5 5 EQ LOG_BASE"),
     img("modes-and-editors/82-basen-result-oct-377.png", "MENU 3 2 5 5 EQ LN"),
     img("modes-and-editors/73-verify-result-true.png", "MENU DMS 2 PLUS 3 OPTN 1 5 EQ"),
@@ -342,6 +344,7 @@ export const TASKS = {
     img("primary-keys/05-primary-sqrt-2d.png", "SQRT"),
     img("shift-keys/15-shift-abs-2d.png", "SHIFT LPAREN"),
     img("calc-results-and-errors/24-frac-2d-num-1-cursor.png", "FRAC 1"),
+    img("calc-results-and-errors/34-superscript-digits-0-9.png", "1 POW 0 RIGHT 1 POW 1 RIGHT 1 POW 2 RIGHT 1 POW 3 RIGHT 1 POW 4 RIGHT 1 POW 5 RIGHT 1 POW 6 RIGHT 1 POW 7 RIGHT 1 POW 8 RIGHT 1 POW 9"),
     sym("log₂(8)", "LOG_BASE 2 RIGHT 8 EQ"),
     drawn("∛8", "SHIFT SQRT 8 EQ"),
   ],
@@ -401,8 +404,9 @@ export const TASKS = {
     img("calc-results-and-errors/28-result-rec-2-60.png", "SHIFT MINUS 2 SHIFT RPAREN 6 0 RPAREN EQ"),
   ],
   "T4.5": [
-    img("calc-results-and-errors/31-result-lineio-eng-left-123.png", "SHIFT MENU 1 3 1 2 3 EQ SHIFT ENG"),
-    img("calc-results-and-errors/05-lineio-1div2-underscore-cursor.png", "SHIFT MENU 1 3 1 DIV 2"),
+    img("calc-results-and-errors/31-result-lineio-eng-left-123.png", "SHIFT MENU 1 3 1 2 3 EQ UP SHIFT ENG"),
+    // `_` is the overwrite cursor of LineI: manual, p. 20
+    img("calc-results-and-errors/05-lineio-1div2-underscore-cursor.png", "SHIFT MENU 1 3 SHIFT DEL 1 DIV 2"),
     drawn("√(2) ở LineI", "SHIFT MENU 1 3 SQRT 2 RPAREN EQ"),
     drawn("∛(8) ở LineI", "SHIFT MENU 1 3 SHIFT SQRT 8 RPAREN EQ"),
   ],

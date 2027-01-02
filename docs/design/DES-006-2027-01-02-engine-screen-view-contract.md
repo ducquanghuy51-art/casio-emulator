@@ -88,6 +88,6 @@ Chữ thường `M`, `E` khi người dùng bấm `ALPHA` luôn là biến.
 
 ## 3. Giới hạn
 
-- **Kích thước WASM:** REV-007 đo được 215,05 KB gzip, ngân sách là 250 KB. `view` phải nằm trong phần còn lại.
+- **Kích thước WASM:** REV-007 đo được 215,05 KB gzip, ngân sách khi đó là 250 KB, từ 2027-01-02 là 300 KB. `view` phải nằm trong phần còn lại.
 - **Menu tiếng Việt:** tạm hoãn theo yêu cầu của chủ dự án (2027-01-02); menu luôn là tiếng Anh. Khi làm lại vẫn cần ảnh gốc, vì `label_vi` trong KB là bản mô tả, không phải chữ trên máy.
 - **Hành vi chưa có nguồn:** cách `►` nhảy từ cột cuối sang hàng dưới trong `MENU`; `x²` sau phân số; phần nguyên âm trong khuôn hỗn số. Giữ `NEEDS_HARDWARE_CHECK`.

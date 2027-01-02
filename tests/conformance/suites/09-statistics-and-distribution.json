@@ -347,10 +347,10 @@
     {
       "id": "DIST-006",
       "mode": "Distribution",
-      "description": "Inverse Normal with Area=1 raises Math ERROR",
+      "description": "Inverse Normal with Area=1.1 raises Math ERROR (the manual allows 0 to 1, p. 157)",
       "input": {
         "distType": "Inverse Normal",
-        "area": 1,
+        "area": 1.1,
         "sigma": 1,
         "mu": 0
       },

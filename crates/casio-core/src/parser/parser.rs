@@ -112,6 +112,7 @@ pub fn parse_program(
 
 /// Left binding power of fractions (Level 4).
 const FRAC_BP: u8 = 70;
+const ROOT_BP: u8 = 81;
 
 struct PrattParser {
     tokens: Vec<Token>,
@@ -198,6 +199,17 @@ impl PrattParser {
                 continue;
             }
 
+            // `5ˣ√(32)`
+            if matches!(tok.kind, TokenKind::RootInfix) {
+                if ROOT_BP < min_bp {
+                    break;
+                }
+                self.advance();
+                let radicand = self.parse_prefix()?;
+                lhs = self.nth_root(lhs, radicand);
+                continue;
+            }
+
             // 2. Check infix binary operators
             let Some((l_bp, r_bp, bin_op)) = infix_binding_power(&tok.kind) else {
                 break;
@@ -244,6 +256,18 @@ impl PrattParser {
             operand,
             span: (start, end),
         }))
+    }
+
+    /// The n-th root of `radicand` is its power 1/`degree`.
+    fn nth_root(&mut self, degree: ExprId, radicand: ExprId) -> ExprId {
+        let span = self.arena.get(degree).map_or((0, 0), ExprNode::span);
+        let one = self.arena.alloc(ExprNode::Number {
+            raw: "1".to_string(),
+            is_sci_literal: false,
+            span,
+        });
+        let exponent = self.alloc_binary(BinOp::Frac, one, degree);
+        self.alloc_binary(BinOp::Pow, radicand, exponent)
     }
 
     fn alloc_binary(&mut self, op: BinOp, lhs: ExprId, rhs: ExprId) -> ExprId {
@@ -431,6 +455,16 @@ impl PrattParser {
                     self.peek().end
                 };
                 self.paren_depth -= 1;
+                if name == "root" {
+                    let [degree, radicand] = args[..] else {
+                        return Err(CasioError::with_span(
+                            CasioErrorCode::ArgumentError,
+                            tok.start,
+                            end_byte,
+                        ));
+                    };
+                    return Ok(self.nth_root(degree, radicand));
+                }
                 Ok(self.arena.alloc(ExprNode::Call {
                     name,
                     args,

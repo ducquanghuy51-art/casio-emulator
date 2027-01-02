@@ -92,6 +92,11 @@ pub fn eval_expression(
         state
             .memory
             .push_ans_calculate(StoredScalar::from_dec(Dec24::from_i64(q)));
+        // Manual, p. 43: the quotient is kept in E and the remainder in F
+        for (slot, number) in [(VarSlot::E, q), (VarSlot::F, r)] {
+            let value = StoredScalar::from_dec(Dec24::from_i64(number));
+            state.memory.set_var(slot, value);
+        }
         return Ok(CalcEvalOutput {
             value: q_val,
             display: format!("{q}, R={r}"),

@@ -200,7 +200,9 @@ pub fn find_optn_menu(mode_id: &str, context: &str) -> Option<&'static MenuSpec>
 }
 
 pub fn find_constant(symbol: &str) -> Option<&'static ScientificConstant> {
-    SCIENTIFIC_CONSTANTS.iter().find(|c| c.symbol == symbol)
+    SCIENTIFIC_CONSTANTS
+        .iter()
+        .find(|c| c.symbol == symbol || c.lcd == symbol)
 }
 
 pub fn find_conversion(code: &str) -> Option<&'static MetricConversion> {

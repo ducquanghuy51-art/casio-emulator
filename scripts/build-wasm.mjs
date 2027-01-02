@@ -2,7 +2,7 @@
 /**
  * Builds `crates/casio-wasm` for `wasm32-unknown-unknown` using `[profile.wasm-release]`,
  * optimizes with `wasm-opt -Oz` when available, copies the binary to
- * `packages/web-sdk/dist/casio_wasm.wasm`, and verifies Gate G7 footprint (< 250 KB gzip/brotli).
+ * `packages/web-sdk/dist/casio_wasm.wasm`, and verifies Gate G7 footprint (< 300 KB gzip/brotli).
  */
 
 import { execFileSync } from "node:child_process";
@@ -19,7 +19,8 @@ const RAW_WASM = path.join(
 );
 const DIST_DIR = path.join(REPO_ROOT, "packages/web-sdk/dist");
 const DIST_WASM = path.join(DIST_DIR, "casio_wasm.wasm");
-const MAX_COMPRESSED_BYTES = 250 * 1024; // 250 KB hard budget (DES-001 §6.1)
+const BUDGET_KB = 300; // DES-001 §6.1, raised from 250 by the project owner on 2027-01-02
+const MAX_COMPRESSED_BYTES = BUDGET_KB * 1024;
 
 function run(cmd, args, opts = {}) {
   return execFileSync(cmd, args, {
@@ -112,8 +113,8 @@ function main() {
   console.log(`[build-wasm] Output: ${path.relative(REPO_ROOT, DIST_WASM)}`);
   console.log(`[build-wasm]   rustc raw : ${kb(rawBytes.length)}`);
   console.log(`[build-wasm]   final raw : ${kb(finalBytes.length)}`);
-  console.log(`[build-wasm]   gzip -9   : ${kb(gzipBytes.length)}  (budget < 250 KB)`);
-  console.log(`[build-wasm]   brotli -11: ${kb(brotliBytes.length)}  (budget < 250 KB)`);
+  console.log(`[build-wasm]   gzip -9   : ${kb(gzipBytes.length)}  (budget < ${BUDGET_KB} KB)`);
+  console.log(`[build-wasm]   brotli -11: ${kb(brotliBytes.length)}  (budget < ${BUDGET_KB} KB)`);
 
   if (gzipBytes.length >= MAX_COMPRESSED_BYTES) {
     console.error(
@@ -127,7 +128,7 @@ function main() {
     );
     process.exit(1);
   }
-  console.log("[PASS] Gate G7 WASM footprint budget satisfied (< 250 KB).");
+  console.log(`[PASS] Gate G7 WASM footprint budget satisfied (< ${BUDGET_KB} KB).`);
 }
 
 main();

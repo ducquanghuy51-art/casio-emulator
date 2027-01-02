@@ -1,82 +1,70 @@
-//! 2D (`MathI`) and 1D (`LineI`) expression editor for Casio fx-580VN X.
+//! Expression editor of the Casio fx-580VN X: 2D templates in `MathI`, one line of text in `LineI`.
 //!
-//! Supports nested 2D math templates (`√(■)`, `∛(■)`, `x^■`, `e^■`, `10^■`, `∫_a^b(f)dx`,
-//! `d/dx(f)|_a`, `Σ`, `∏`, `log_a(b)`, `|■|`), slot navigation via `KEY_LEFT`/`KEY_RIGHT`,
-//! `DEL`, `INS` overwrite toggle, `UNDO`, and cursor jump to error byte offsets.
+//! The line is a list of elements. A key adds one element, and `◀`, `▶` and `DEL` work on whole
+//! elements (`sin(`, `Ans`, a slot border), as on the calculator. Modes read the line through
+//! [`ExprEditor::flatten_with_cursor`].
 
 use crate::controller::keymap::TemplateKind;
+use crate::parser::lexer::group;
+use crate::types::{EXPONENT_MARK, INVISIBLE_TIMES, LineSyntax, VarSlot};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct ActiveTemplate {
-    kind: TemplateKind,
-    slots: Vec<String>,
-    current_slot: usize,
-    /// Expression prefix before this template was opened.
-    prefix: String,
-    /// Expression suffix after the cursor when this template was opened mid-expression.
-    suffix: String,
+enum Element {
+    Text(String),
+    /// Start of a template. Its slots are separated by `NextSlot` and end at `Close`.
+    Open(TemplateKind),
+    NextSlot,
+    Close,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct EditorSnapshot {
-    buf: String,
-    cursor: usize,
-    templates: Vec<ActiveTemplate>,
+struct Snapshot {
+    line: Vec<Element>,
+    caret: usize,
 }
 
-/// Interactive expression editor supporting both `MathI` 2D template navigation and `LineI` linear editing.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// Interactive expression editor supporting `MathI` templates and `LineI` text.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ExprEditor {
-    buf: String,
-    cursor: usize,
+    line: Vec<Element>,
+    /// Index of the element after the caret.
+    caret: usize,
     overwrite_mode: bool,
-    templates: Vec<ActiveTemplate>,
-    undo_stack: Vec<EditorSnapshot>,
+    undo_stack: Vec<Snapshot>,
 }
 
-impl Default for ExprEditor {
-    fn default() -> Self {
-        Self::new()
-    }
+/// Template around an element position.
+struct Enclosing {
+    open: usize,
+    /// Positions of the slot borders: every `NextSlot`, then `Close`.
+    borders: Vec<usize>,
+    slot: usize,
 }
 
 impl ExprEditor {
     pub fn new() -> Self {
-        Self {
-            buf: String::new(),
-            cursor: 0,
-            overwrite_mode: false,
-            templates: Vec::new(),
-            undo_stack: Vec::new(),
-        }
+        Self::default()
     }
 
     pub fn clear(&mut self) {
-        self.buf.clear();
-        self.cursor = 0;
-        self.templates.clear();
+        self.line.clear();
+        self.caret = 0;
         self.undo_stack.clear();
     }
 
-    pub fn set_text(&mut self, text: &str) {
-        self.buf = text.to_string();
-        self.cursor = self.buf.len();
-        self.templates.clear();
-        self.undo_stack.clear();
+    pub fn set_text(&mut self, text: &str, syntax: LineSyntax) {
+        self.clear();
+        self.line = split_elements(text, syntax);
+        self.caret = self.line.len();
     }
 
     pub fn is_empty(&self) -> bool {
-        self.buf.is_empty() && self.templates.is_empty()
+        self.line.is_empty()
     }
 
-    /// Exact UTF-8 byte offset of the cursor inside `to_expression_string()` (even when inside
-    /// nested 2D `MathI` templates). Guaranteed `<= input.len()` and on a UTF-8 char boundary.
+    /// Byte offset of the caret inside `to_expression_string()`.
     pub fn cursor_index(&self) -> usize {
         self.flatten_with_cursor().1
-    }
-
-    pub fn has_open_template(&self) -> bool {
-        !self.templates.is_empty()
     }
 
     pub fn toggle_overwrite(&mut self) {
@@ -87,234 +75,269 @@ impl ExprEditor {
         self.overwrite_mode
     }
 
+    /// Puts the caret before the element that holds byte `byte_pos` of `to_expression_string()`.
     pub fn set_cursor_clamped(&mut self, byte_pos: usize) {
-        if !self.templates.is_empty() {
-            // Flatten templates before jumping to a flattened parser error offset
-            let flat = self.to_expression_string();
-            self.templates.clear();
-            self.buf = flat;
-        }
-        let mut pos = byte_pos.min(self.buf.len());
-        while pos > 0 && !self.buf.is_char_boundary(pos) {
-            pos -= 1;
-        }
-        self.cursor = pos;
+        let (_, starts) = self.flatten();
+        self.caret = starts.iter().rposition(|&start| start <= byte_pos).unwrap_or(0);
     }
 
     fn save_undo(&mut self) {
         if self.undo_stack.len() >= 32 {
             self.undo_stack.remove(0);
         }
-        self.undo_stack.push(EditorSnapshot {
-            buf: self.buf.clone(),
-            cursor: self.cursor,
-            templates: self.templates.clone(),
-        });
+        self.undo_stack.push(Snapshot { line: self.line.clone(), caret: self.caret });
     }
 
     pub fn undo(&mut self) {
-        if let Some(snap) = self.undo_stack.pop() {
-            self.buf = snap.buf;
-            self.cursor = snap.cursor;
-            self.templates = snap.templates;
+        if let Some(Snapshot { line, caret }) = self.undo_stack.pop() {
+            self.line = line;
+            self.caret = caret;
         }
     }
 
-    /// Inserts text at the current cursor position (or inside the active template slot).
+    /// Inserts one key's text at the caret.
     pub fn insert_text(&mut self, text: &str) {
         if text.is_empty() {
             return;
         }
         self.save_undo();
-        if self.overwrite_mode
-            && self.cursor < self.buf.len()
-            && let Some(ch) = self.buf[self.cursor..].chars().next()
-        {
-            self.buf.drain(self.cursor..(self.cursor + ch.len_utf8()));
+        if self.overwrite_mode && matches!(self.line.get(self.caret), Some(Element::Text(_))) {
+            self.line.remove(self.caret);
         }
-        self.buf.insert_str(self.cursor, text);
-        self.cursor += text.len();
+        // The constant 𝑒 and the variable E are not the exponent mark of `2E3`
+        let element = if text == "e" { format!("{INVISIBLE_TIMES}e") } else { text.to_string() };
+        self.line.insert(self.caret, Element::Text(element));
+        self.caret += 1;
     }
 
-    /// Opens a 2D `MathI` template (or inserts 1D syntax if `math_input == false`).
+    /// Inserts what a text key types. In `MathI` a power with nothing in front of it opens an empty
+    /// base and leaves the caret there (`06-primary-square-2d.png`).
+    pub fn insert_key(&mut self, text: &str, math_input: bool) {
+        let needs_base =
+            math_input && ["²", "³", "⁻¹"].contains(&text) && !self.caret_follows_value();
+        self.insert_text(text);
+        if needs_base {
+            self.caret -= 1;
+        }
+    }
+
+    pub fn insert_var(&mut self, slot: VarSlot) {
+        match slot {
+            VarSlot::E => self.insert_text(&format!("{INVISIBLE_TIMES}E")),
+            _ => self.insert_text(slot.name()),
+        }
+    }
+
+    /// Opens a 2D `MathI` template, or inserts its one-line form when `math_input` is false.
     pub fn insert_template(&mut self, kind: TemplateKind, math_input: bool) {
         if !math_input {
-            let linear = match kind {
-                TemplateKind::Sqrt => "√(",
-                TemplateKind::Cbrt => "∛(",
-                TemplateKind::Pow => "^(",
-                TemplateKind::ExpE => "e^(",
-                TemplateKind::Exp10 => "10^(",
-                TemplateKind::Frac | TemplateKind::MixedFrac => "⌟",
-                TemplateKind::LogBase => "log_base(",
-                TemplateKind::NthRoot => "^(1/",
-                TemplateKind::Integrate => "integrate(",
-                TemplateKind::Diff => "diff(",
-                TemplateKind::Sum => "sum(",
-                TemplateKind::Prod => "prod(",
-                TemplateKind::Abs => "Abs(",
-            };
-            self.insert_text(linear);
+            self.insert_text(linear_form(kind));
             return;
         }
+        // `1 [a/b] 2` continues the value as `1/2`; elsewhere the key opens the fraction ■/□
+        if kind == TemplateKind::Frac && self.caret_follows_value() {
+            self.insert_text("/");
+            return;
+        }
+        self.save_undo();
+        let mut template = vec![Element::Open(kind)];
+        template.extend((1..slot_count(kind)).map(|_| Element::NextSlot));
+        template.push(Element::Close);
+        self.line.splice(self.caret..self.caret, template);
+        self.caret += 1;
+    }
 
-        // In MathI, `KEY_FRAC` after a value token acts as infix `/` (`1 [a/b] 2` -> `1/2`),
-        // whereas at start or after an operator/open-paren it opens a 2-slot fraction box `■/□`.
-        if kind == TemplateKind::Frac {
-            let prev_ch = self.buf[..self.cursor].chars().next_back();
-            let after_value = prev_ch.is_some_and(|c| {
+    fn caret_follows_value(&self) -> bool {
+        match self.caret.checked_sub(1).map(|i| &self.line[i]) {
+            Some(Element::Close) => true,
+            Some(Element::Text(t)) => t.chars().next_back().is_some_and(|c| {
                 c.is_ascii_alphanumeric() || matches!(c, ')' | '²' | '³' | '¹' | 'π' | '!' | '%')
-            });
-            if after_value {
-                self.insert_text("/");
-                return;
+            }),
+            _ => false,
+        }
+    }
+
+    fn enclosing(&self) -> Option<Enclosing> {
+        let mut depth = 0usize;
+        let open = (0..self.caret).rev().find(|&i| match self.line[i] {
+            Element::Close => {
+                depth += 1;
+                false
+            }
+            Element::Open(_) if depth == 0 => true,
+            Element::Open(_) => {
+                depth -= 1;
+                false
+            }
+            _ => false,
+        })?;
+        let borders = self.borders(open);
+        let slot = borders.iter().filter(|&&b| b < self.caret).count();
+        Some(Enclosing { open, borders, slot })
+    }
+
+    fn borders(&self, open: usize) -> Vec<usize> {
+        let mut depth = 0usize;
+        let mut borders = Vec::new();
+        for (i, element) in self.line.iter().enumerate().skip(open + 1) {
+            match element {
+                Element::Open(_) => depth += 1,
+                Element::NextSlot if depth == 0 => borders.push(i),
+                Element::Close if depth == 0 => {
+                    borders.push(i);
+                    break;
+                }
+                Element::Close => depth -= 1,
+                _ => {}
             }
         }
-
-        self.save_undo();
-        let slot_count = match kind {
-            TemplateKind::Sqrt
-            | TemplateKind::Cbrt
-            | TemplateKind::Pow
-            | TemplateKind::ExpE
-            | TemplateKind::Exp10
-            | TemplateKind::Abs => 1,
-            TemplateKind::Diff | TemplateKind::LogBase | TemplateKind::NthRoot | TemplateKind::Frac => 2,
-            TemplateKind::MixedFrac
-            | TemplateKind::Integrate
-            | TemplateKind::Sum
-            | TemplateKind::Prod => 3,
-        };
-
-        let suffix = self.buf.split_off(self.cursor);
-        let prefix = std::mem::take(&mut self.buf);
-        self.cursor = 0;
-        self.templates.push(ActiveTemplate {
-            kind,
-            slots: vec![String::new(); slot_count],
-            current_slot: 0,
-            prefix,
-            suffix,
-        });
+        borders
     }
 
-    /// Moves from numerator to denominator inside a 2D fraction (returns `true` if handled).
+    /// `▼` inside a template with two slots above each other; `true` when the caret moved.
     pub fn move_down_slot(&mut self) -> bool {
-        self.move_between_fraction_slots(0, 1)
+        self.move_vertically(|(upper, lower)| (upper, lower))
     }
 
-    /// Moves from denominator to numerator inside a 2D fraction (returns `true` if handled).
     pub fn move_up_slot(&mut self) -> bool {
-        self.move_between_fraction_slots(1, 0)
+        self.move_vertically(|(upper, lower)| (lower, upper))
     }
 
-    /// `from` and `to`: 0 = numerator, 1 = denominator.
-    fn move_between_fraction_slots(&mut self, from: usize, to: usize) -> bool {
-        let Some(top) = self.templates.last_mut() else {
+    /// `direction` turns the pair (upper slot, lower slot) into (from, to).
+    fn move_vertically(&mut self, direction: fn((usize, usize)) -> (usize, usize)) -> bool {
+        let Some(at) = self.enclosing() else {
             return false;
         };
-        let numerator = match top.kind {
-            TemplateKind::Frac => 0,
-            TemplateKind::MixedFrac => 1, // slot 0 is the whole part
+        let stacked = match self.line[at.open] {
+            Element::Open(TemplateKind::Frac) => (0, 1),
+            Element::Open(TemplateKind::MixedFrac) => (1, 2), // slot 0 is the whole part
+            Element::Open(TemplateKind::Integrate | TemplateKind::Sum | TemplateKind::Prod) => (2, 1),
             _ => return false,
         };
-        if top.current_slot != numerator + from {
+        let (from, to) = direction(stacked);
+        if at.slot != from {
             return false;
         }
-        top.slots[numerator + from] = std::mem::take(&mut self.buf);
-        top.current_slot = numerator + to;
-        self.buf = std::mem::take(&mut top.slots[numerator + to]);
-        self.cursor = self.buf.len();
+        self.caret = at.borders[to];
         true
     }
 
-    /// Moves cursor right or advances to the next slot / exits the active 2D template!
     pub fn move_right(&mut self) {
-        if self.cursor < self.buf.len() {
-            if let Some(ch) = self.buf[self.cursor..].chars().next() {
-                self.cursor += ch.len_utf8();
-            }
-            return;
-        }
-        // At end of current slot: advance to next slot or close current 2D template
-        if let Some(top) = self.templates.last_mut() {
-            let slot_idx = top.current_slot;
-            top.slots[slot_idx] = std::mem::take(&mut self.buf);
-            if slot_idx + 1 < top.slots.len() {
-                top.current_slot += 1;
-                self.buf = std::mem::take(&mut top.slots[top.current_slot]);
-                self.cursor = self.buf.len();
-            } else if let Some(done) = self.templates.pop() {
-                let rendered = render_template(done.kind, &done.slots);
-                let new_cursor = done.prefix.len() + rendered.len();
-                self.buf = format!("{}{rendered}{}", done.prefix, done.suffix);
-                self.cursor = new_cursor;
-            }
-        }
+        self.caret = (self.caret + 1).min(self.line.len());
     }
 
-    /// Moves cursor left or navigates back to the previous slot inside an active 2D template.
     pub fn move_left(&mut self) {
-        if self.cursor > 0 {
-            if let Some(ch) = self.buf[..self.cursor].chars().next_back() {
-                self.cursor -= ch.len_utf8();
-            }
+        self.caret = self.caret.saturating_sub(1);
+    }
+
+    /// `SHIFT ◀`: just before the template around the caret, else to the start of the line.
+    pub fn jump_left(&mut self) {
+        self.caret = self.enclosing().map_or(0, |at| at.open);
+    }
+
+    /// `SHIFT ▶`: just after the template around the caret, else to the end of the line.
+    pub fn jump_right(&mut self) {
+        self.caret = match self.enclosing() {
+            Some(at) => at.borders.last().map_or(self.line.len(), |close| close + 1),
+            None => self.line.len(),
+        };
+    }
+
+    pub fn move_to_start(&mut self) {
+        self.caret = 0;
+    }
+
+    pub fn move_to_end(&mut self) {
+        self.caret = self.line.len();
+    }
+
+    /// Deletes the element before the caret. After a template it works on the template's last slot,
+    /// at the start of a template it removes the template and keeps what the slots hold.
+    pub fn delete_back(&mut self) {
+        if self.caret == 0 {
             return;
         }
-        if let Some(top) = self.templates.last_mut()
-            && top.current_slot > 0
-        {
-            let cur = top.current_slot;
-            top.slots[cur] = std::mem::take(&mut self.buf);
-            top.current_slot -= 1;
-            self.buf = std::mem::take(&mut top.slots[top.current_slot]);
-            self.cursor = self.buf.len();
-        }
-    }
-
-    pub fn jump_left(&mut self) {
-        self.cursor = 0;
-    }
-
-    pub fn jump_right(&mut self) {
-        self.cursor = self.buf.len();
-    }
-
-    /// Deletes one character before the cursor (or unwraps an empty template).
-    pub fn delete_back(&mut self) {
         self.save_undo();
-        if self.cursor > 0 {
-            if let Some(ch) = self.buf[..self.cursor].chars().next_back() {
-                let start = self.cursor - ch.len_utf8();
-                self.buf.drain(start..self.cursor);
-                self.cursor = start;
+        if self.line[self.caret - 1] == Element::Close {
+            self.caret -= 1;
+        }
+        match self.line[self.caret - 1] {
+            Element::Text(_) => {
+                self.caret -= 1;
+                self.line.remove(self.caret);
             }
-        } else if let Some(top) = self.templates.pop() {
-            let new_cursor = top.prefix.len();
-            self.buf = format!("{}{}", top.prefix, top.suffix);
-            self.cursor = new_cursor;
+            Element::Open(_) => {
+                self.caret -= 1;
+                for border in self.borders(self.caret).into_iter().rev() {
+                    self.line.remove(border);
+                }
+                self.line.remove(self.caret);
+            }
+            Element::NextSlot | Element::Close => self.caret -= 1,
         }
     }
 
-    /// Flattens the entire editor state (including any still-open 2D templates) into a
-    /// canonical Casio expression string ready for `casio-core`'s parser & mode evaluators.
+    /// Expression text for the parser and the mode evaluators.
     pub fn to_expression_string(&self) -> String {
-        self.flatten_with_cursor().0
+        self.flatten().0
     }
 
-    /// Returns `(flattened_expression, exact_cursor_byte_offset)` in one pass.
+    /// The expression text and the caret as a byte offset in it.
     pub fn flatten_with_cursor(&self) -> (String, usize) {
-        let mut current = self.buf.clone();
-        let mut cur_offset = self.cursor.min(current.len());
-        for tmpl in self.templates.iter().rev() {
-            let mut slots = tmpl.slots.clone();
-            slots[tmpl.current_slot] = current;
-            let (rendered, rel_cursor) =
-                render_template_with_cursor(tmpl.kind, &slots, tmpl.current_slot, cur_offset);
-            cur_offset = tmpl.prefix.len() + rel_cursor;
-            current = format!("{}{rendered}{}", tmpl.prefix, tmpl.suffix);
+        let (text, starts) = self.flatten();
+        let caret = starts[self.caret];
+        (text, caret)
+    }
+
+    /// The expression text and the byte offset where each element starts, then the text length.
+    /// Parentheses left open inside a slot are closed at its end.
+    fn flatten(&self) -> (String, Vec<usize>) {
+        let mut text = String::new();
+        let mut starts = Vec::with_capacity(self.line.len() + 1);
+        // (template, slot, parentheses open in that slot)
+        let mut open: Vec<(TemplateKind, usize, usize)> = Vec::new();
+        for element in &self.line {
+            starts.push(text.len());
+            match element {
+                Element::Text(t) => {
+                    let after_digit =
+                        text.ends_with(|c: char| c.is_ascii_digit() || c == '.');
+                    text.push_str(match t.as_str() {
+                        EXPONENT_MARK if after_digit => "E",
+                        t if after_digit => t,
+                        t => t.trim_start_matches(INVISIBLE_TIMES),
+                    });
+                    if let Some((_, _, depth)) = open.last_mut() {
+                        for c in t.chars() {
+                            match c {
+                                '(' => *depth += 1,
+                                ')' => *depth = depth.saturating_sub(1),
+                                _ => {}
+                            }
+                        }
+                    }
+                }
+                Element::Open(kind) => {
+                    text.push_str(template_head(*kind));
+                    open.push((*kind, 0, 0));
+                }
+                Element::NextSlot => {
+                    if let Some((kind, slot, depth)) = open.last_mut() {
+                        text.push_str(&")".repeat(*depth));
+                        text.push_str(slot_separator(*kind));
+                        *slot += 1;
+                        *depth = 0;
+                    }
+                }
+                Element::Close => {
+                    if let Some((_, _, depth)) = open.pop() {
+                        text.push_str(&")".repeat(depth + 1));
+                    }
+                }
+            }
         }
-        (current, cur_offset)
+        starts.push(text.len());
+        (text, starts)
     }
 
     /// Text typed so far with the caret position in characters, `None` before the first key.
@@ -325,129 +348,252 @@ impl ExprEditor {
     }
 }
 
-fn render_template(kind: TemplateKind, slots: &[String]) -> String {
-    render_template_with_cursor(kind, slots, 0, 0).0
+fn slot_count(kind: TemplateKind) -> usize {
+    match kind {
+        TemplateKind::Sqrt
+        | TemplateKind::Cbrt
+        | TemplateKind::Pow
+        | TemplateKind::ExpE
+        | TemplateKind::Exp10
+        | TemplateKind::Abs => 1,
+        TemplateKind::Diff | TemplateKind::LogBase | TemplateKind::NthRoot | TemplateKind::Frac => 2,
+        TemplateKind::MixedFrac
+        | TemplateKind::Integrate
+        | TemplateKind::Sum
+        | TemplateKind::Prod => 3,
+    }
 }
 
-fn render_template_with_cursor(
-    kind: TemplateKind,
-    slots: &[String],
-    active_slot: usize,
-    inner_cursor: usize,
-) -> (String, usize) {
-    let s0 = slots.first().map_or("", String::as_str);
-    let s1 = slots.get(1).map_or("", String::as_str);
-    let s2 = slots.get(2).map_or("", String::as_str);
+fn template_head(kind: TemplateKind) -> &'static str {
     match kind {
-        TemplateKind::Sqrt => (format!("√({s0})"), "√(".len() + inner_cursor),
-        TemplateKind::Cbrt => (format!("∛({s0})"), "∛(".len() + inner_cursor),
-        TemplateKind::Pow => (format!("^({s0})"), "^(".len() + inner_cursor),
-        TemplateKind::ExpE => (format!("e^({s0})"), "e^(".len() + inner_cursor),
-        TemplateKind::Exp10 => (format!("10^({s0})"), "10^(".len() + inner_cursor),
-        TemplateKind::Abs => (format!("Abs({s0})"), "Abs(".len() + inner_cursor),
-        TemplateKind::Frac => {
-            let text = format!("({s0})/({s1})");
-            let off = if active_slot == 0 {
-                1 + inner_cursor
-            } else {
-                1 + s0.len() + ")/(".len() + inner_cursor
-            };
-            (text, off)
+        TemplateKind::Sqrt => "√(",
+        TemplateKind::Cbrt => "∛(",
+        TemplateKind::Pow => "^(",
+        TemplateKind::ExpE => "e^(",
+        TemplateKind::Exp10 => "⏨^(",
+        TemplateKind::Frac | TemplateKind::MixedFrac => "(",
+        TemplateKind::LogBase => "log_base(",
+        TemplateKind::NthRoot => "root(",
+        TemplateKind::Integrate => "integrate(",
+        TemplateKind::Diff => "diff(",
+        TemplateKind::Sum => "sum(",
+        TemplateKind::Prod => "prod(",
+        TemplateKind::Abs => "Abs(",
+    }
+}
+
+fn slot_separator(kind: TemplateKind) -> &'static str {
+    match kind {
+        TemplateKind::Frac => ")/(",
+        TemplateKind::MixedFrac => ")⌟(",
+        _ => ",",
+    }
+}
+
+/// What the template keys type in `LineI`.
+fn linear_form(kind: TemplateKind) -> &'static str {
+    match kind {
+        TemplateKind::Frac | TemplateKind::MixedFrac => "⌟",
+        TemplateKind::LogBase => "log(",
+        TemplateKind::NthRoot => "ˣ√(",
+        _ => template_head(kind),
+    }
+}
+
+/// Templates written as a call, longest head first.
+const CALL_TEMPLATES: [TemplateKind; 12] = [
+    TemplateKind::Integrate,
+    TemplateKind::LogBase,
+    TemplateKind::NthRoot,
+    TemplateKind::Diff,
+    TemplateKind::Prod,
+    TemplateKind::Sum,
+    TemplateKind::Abs,
+    TemplateKind::Exp10,
+    TemplateKind::ExpE,
+    TemplateKind::Sqrt,
+    TemplateKind::Cbrt,
+    TemplateKind::Pow,
+];
+
+/// Words that one key or menu item types, longest first where one starts like another.
+const WORDS: &[&str] = &[
+    "integrate(", "Identity(", "log_base(", "RanInt#(", "Conjg(", "Angle(", "UnitV(", "asinh(",
+    "acosh(", "atanh(", "PreAns", "MatAns", "VctAns", "▶r∠θ", "▶a+bi", "diff(", "prod(", "root(",
+    "sinh(", "cosh(", "tanh(", "asin(", "acos(", "atan(", "Intg(", "Ran#", "MatA", "MatB", "MatC",
+    "MatD", "VctA", "VctB", "VctC", "VctD", "sin(", "cos(", "tan(", "log(", "Abs(", "Arg(", "ReP(",
+    "ImP(", "Det(", "Trn(", "Int(", "Rnd(", "Pol(", "Rec(", "GCD(", "LCM(", "Ref(", "sum(", "Rref(",
+    "Ans", "ln(", "⏨^(", "e^(", "ˣ√(", "√(", "∛(", "^(", "⁻¹", "÷R", ".(",
+];
+
+/// Splits a finished line (history, `STO`) back into elements.
+fn split_elements(text: &str, syntax: LineSyntax) -> Vec<Element> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    while !rest.is_empty() {
+        if syntax == LineSyntax::Math
+            && let Some((template, after)) = split_template(rest)
+        {
+            out.extend(template);
+            rest = after;
+            continue;
         }
-        TemplateKind::MixedFrac => {
-            let text = format!("({s0})⌟({s1})⌟({s2})");
-            let off = match active_slot {
-                0 => 1 + inner_cursor,
-                1 => 1 + s0.len() + ")⌟(".len() + inner_cursor,
-                _ => 1 + s0.len() + s1.len() + 2 * ")⌟(".len() + inner_cursor,
-            };
-            (text, off)
-        }
-        TemplateKind::LogBase => {
-            let text = format!("log_base({s0},{s1})");
-            let off = if active_slot == 0 {
-                "log_base(".len() + inner_cursor
-            } else {
-                "log_base(".len() + s0.len() + 1 + inner_cursor
-            };
-            (text, off)
-        }
-        TemplateKind::NthRoot => {
-            // Display order in parser is `({s1})^(1/({s0}))`
-            let text = format!("({s1})^(1/({s0}))");
-            let off = if active_slot == 1 {
-                1 + inner_cursor
-            } else {
-                1 + s1.len() + ")^(1/(".len() + inner_cursor
-            };
-            (text, off)
-        }
-        TemplateKind::Diff => {
-            let text = format!("diff({s0},{s1})");
-            let off = if active_slot == 0 {
-                "diff(".len() + inner_cursor
-            } else {
-                "diff(".len() + s0.len() + 1 + inner_cursor
-            };
-            (text, off)
-        }
-        TemplateKind::Integrate => {
-            let text = format!("integrate({s0},{s1},{s2})");
-            let base = "integrate(".len();
-            let off = match active_slot {
-                0 => base + inner_cursor,
-                1 => base + s0.len() + 1 + inner_cursor,
-                _ => base + s0.len() + 1 + s1.len() + 1 + inner_cursor,
-            };
-            (text, off)
-        }
-        TemplateKind::Sum => {
-            let text = format!("sum({s0},{s1},{s2})");
-            let base = "sum(".len();
-            let off = match active_slot {
-                0 => base + inner_cursor,
-                1 => base + s0.len() + 1 + inner_cursor,
-                _ => base + s0.len() + 1 + s1.len() + 1 + inner_cursor,
-            };
-            (text, off)
-        }
-        TemplateKind::Prod => {
-            let text = format!("prod({s0},{s1},{s2})");
-            let base = "prod(".len();
-            let off = match active_slot {
-                0 => base + inner_cursor,
-                1 => base + s0.len() + 1 + inner_cursor,
-                _ => base + s0.len() + 1 + s1.len() + 1 + inner_cursor,
-            };
-            (text, off)
+        let len = word_len(rest);
+        let word = &rest[..len];
+        let after_digit = text[..text.len() - rest.len()]
+            .ends_with(|c: char| c.is_ascii_digit() || c == '.');
+        out.push(Element::Text(match word {
+            "E" if syntax == LineSyntax::BaseN => word.to_string(),
+            "E" if after_digit => EXPONENT_MARK.to_string(),
+            "E" | "e" => format!("{INVISIBLE_TIMES}{word}"),
+            _ => word.to_string(),
+        }));
+        rest = &rest[len..];
+    }
+    out
+}
+
+fn word_len(rest: &str) -> usize {
+    for name in ["CONST(", "CONV("] {
+        if let Some((_, after)) = rest.strip_prefix(name).and_then(group) {
+            return rest.len() - after.len();
         }
     }
+    let marker = if rest.starts_with(INVISIBLE_TIMES) { INVISIBLE_TIMES.len_utf8() } else { 0 };
+    WORDS.iter().find(|w| rest.starts_with(**w)).map_or_else(
+        || marker + rest[marker..].chars().next().map_or(0, char::len_utf8),
+        |w| w.len(),
+    )
+}
+
+/// Reads one template at the start of `rest`.
+fn split_template(rest: &str) -> Option<(Vec<Element>, &str)> {
+    let (kind, slots, after) = CALL_TEMPLATES
+        .iter()
+        .find_map(|&kind| {
+            let (inner, after) = group(rest.strip_prefix(template_head(kind))?)?;
+            let slots = split_slots(inner);
+            (slots.len() == slot_count(kind)).then_some((kind, slots, after))
+        })
+        .or_else(|| {
+            [TemplateKind::MixedFrac, TemplateKind::Frac].into_iter().find_map(|kind| {
+                let mut slots = Vec::new();
+                let (first, mut after) = group(rest.strip_prefix('(')?)?;
+                slots.push(first);
+                while slots.len() < slot_count(kind) {
+                    let (slot, tail) = group(after.strip_prefix(&slot_separator(kind)[1..])?)?;
+                    slots.push(slot);
+                    after = tail;
+                }
+                Some((kind, slots, after))
+            })
+        })?;
+    let mut out = vec![Element::Open(kind)];
+    for (i, slot) in slots.iter().enumerate() {
+        if i > 0 {
+            out.push(Element::NextSlot);
+        }
+        out.extend(split_elements(slot, LineSyntax::Math));
+    }
+    out.push(Element::Close);
+    Some((out, after))
+}
+
+fn split_slots(inner: &str) -> Vec<&str> {
+    let mut depth = 0usize;
+    let mut start = 0;
+    let mut slots = Vec::new();
+    for (i, c) in inner.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            ',' if depth == 0 => {
+                slots.push(&inner[start..i]);
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    slots.push(&inner[start..]);
+    slots
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn editor_2d_integral_and_surd_navigation() {
+    fn typed(keys: &[&str]) -> ExprEditor {
         let mut ed = ExprEditor::new();
-        ed.insert_template(TemplateKind::Integrate, true);
-        ed.insert_text("sin(");
-        ed.insert_text("x");
-        ed.insert_text(")");
-        ed.move_right();
-        ed.insert_text("0");
-        ed.move_right();
-        ed.insert_text("π");
-        assert_eq!(ed.to_expression_string(), "integrate(sin(x),0,π)");
+        for key in keys {
+            match *key {
+                "<" => ed.move_left(),
+                ">" => ed.move_right(),
+                "DEL" => ed.delete_back(),
+                "√" => ed.insert_template(TemplateKind::Sqrt, true),
+                "^" => ed.insert_template(TemplateKind::Pow, true),
+                "frac" => ed.insert_template(TemplateKind::Frac, true),
+                "∫" => ed.insert_template(TemplateKind::Integrate, true),
+                "10^" => ed.insert_template(TemplateKind::Exp10, true),
+                "E" => ed.insert_var(VarSlot::E),
+                "×10" => ed.insert_text(EXPONENT_MARK),
+                text => ed.insert_text(text),
+            }
+        }
+        ed
+    }
 
-        ed.clear();
-        ed.insert_template(TemplateKind::Sqrt, true);
-        ed.insert_text("2");
-        ed.move_right();
-        ed.insert_text("+");
-        ed.insert_template(TemplateKind::Sqrt, true);
-        ed.insert_text("8");
+    #[test]
+    fn templates_are_filled_slot_by_slot() {
+        let ed = typed(&["∫", "sin(", "x", ")", ">", "0", ">", "π"]);
+        assert_eq!(ed.to_expression_string(), "integrate(sin(x),0,π)");
+        let ed = typed(&["√", "2", ">", "+", "√", "8"]);
         assert_eq!(ed.to_expression_string(), "√(2)+√(8)");
+    }
+
+    #[test]
+    fn caret_goes_back_into_a_closed_template() {
+        let ed = typed(&["√", "2", ">", "<", "3"]);
+        assert_eq!(ed.flatten_with_cursor(), ("√(23)".to_string(), "√(23".len()));
+        // ◀ steps over `^(` as one element, never between its characters
+        let ed = typed(&["2", "^", "3", ">", "<", "<", "<", "1"]);
+        assert_eq!(ed.to_expression_string(), "21^(3)");
+    }
+
+    #[test]
+    fn del_removes_whole_words_and_keeps_slot_contents() {
+        assert_eq!(typed(&["sin(", "DEL"]).to_expression_string(), "");
+        assert_eq!(typed(&["√", "2", ">", "DEL"]).to_expression_string(), "√()");
+        assert_eq!(typed(&["√", "2", "<", "DEL"]).to_expression_string(), "2");
+    }
+
+    #[test]
+    fn parentheses_left_open_in_a_slot_end_with_it() {
+        let ed = typed(&["√", "sin(", "3", "0", ">", "+", "5"]);
+        assert_eq!(ed.to_expression_string(), "√(sin(30))+5");
+    }
+
+    #[test]
+    fn exponent_mark_differs_from_the_letters_e() {
+        assert_eq!(typed(&["2", "×10", "3"]).to_expression_string(), "2E3");
+        assert_eq!(typed(&["2", "E", "-", "3"]).to_expression_string(), "2\u{2062}E-3");
+        assert_eq!(typed(&["2", "e", "-", "3"]).to_expression_string(), "2\u{2062}e-3");
+        assert_eq!(typed(&["E", "+", "1"]).to_expression_string(), "E+1");
+        assert_eq!(typed(&["2", "10^", "3"]).to_expression_string(), "2⏨^(3)");
+    }
+
+    #[test]
+    fn a_finished_line_reads_back_into_the_same_elements() {
+        for keys in [
+            &["∫", "x", "²", ">", "0", ">", "1"][..],
+            &["frac", "1", ">", "2", ">", "+", "√", "^", "3"][..],
+            &["2", "E", "-", "Ans", "sin(", "3", ")"][..],
+        ] {
+            let mut ed = typed(keys);
+            let text = ed.to_expression_string();
+            ed.move_to_end();
+            let mut read = ExprEditor::new();
+            read.set_text(&text, LineSyntax::Math);
+            assert_eq!(read.line, ed.line, "{text}");
+        }
     }
 }

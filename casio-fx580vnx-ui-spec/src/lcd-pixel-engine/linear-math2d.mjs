@@ -9,17 +9,63 @@
  * Cursor positions are code-point indices into the input line.
  */
 
-const FUNCTION_NAMES = [
-  "RanInt#", "Conjg", "log_base", "integrate", "diff", "prod", "sinh", "cosh", "tanh", "Intg",
+import { textCells } from "./framebuffer.mjs";
+
+export const ITALIC_VARIABLES = { x: "𝑥", y: "𝑦", z: "𝑧", e: "𝑒" };
+/** Words of the input line, longest first where one starts like another, and how the LCD writes them. */
+const WORDS = [
+  "sinh⁻¹", "cosh⁻¹", "tanh⁻¹", "sin⁻¹", "cos⁻¹", "tan⁻¹",
+  "integrate", "Identity", "log_base", "RanInt#", "PreAns", "MatAns", "VctAns", "Conjg", "Angle",
+  "UnitV", "asinh", "acosh", "atanh", "asin", "acos", "atan", "sinh", "cosh", "tanh", "diff", "prod",
+  "root", "Intg", "Ran#", "Rref", "MatA", "MatB", "MatC", "MatD", "VctA", "VctB", "VctC", "VctD",
   "sin", "cos", "tan", "log", "sum", "Abs", "Pol", "Rec", "Rnd", "GCD", "LCM", "Arg", "ReP", "ImP",
-  "Int", "Det", "det", "Trn", "Ref", "Rref", "Identity", "UnitV", "Angle", "ln",
+  "Int", "Det", "det", "Trn", "Ref", "Ans", "xnor", "xor", "and", "or", "ln",
 ];
-export const ITALIC_VARIABLES = { x: "𝑥", y: "𝑦", z: "𝑧" };
-const POSTFIX_MARKS = new Set(["!", "%", "°", "′", "″"]);
+const WORD_LABELS = {
+  asin: "sin⁻¹", acos: "cos⁻¹", atan: "tan⁻¹", asinh: "sinh⁻¹", acosh: "cosh⁻¹", atanh: "tanh⁻¹",
+  // Names of the templates in LineI: manual, pp. 63–67
+  integrate: "∫", diff: "d/d𝑥", sum: "Σ", prod: "∏", log_base: "log",
+};
+const POSTFIX_MARKS = new Set(["!", "%", "°", "◦", "′", "″"]);
+
+const INVISIBLE_TIMES = "\u2062";
+/** What key ×10ˣ types, drawn as a small ×10 two cells wide. */
+const EXPONENT_MARK = "ᴇ";
 
 const isDigit = (ch) => ch !== undefined && ch >= "0" && ch <= "9";
 const isNumberChar = (ch) => isDigit(ch) || ch === ".";
-const isLetter = (ch) => ch !== undefined && /^[A-Za-z_]$/.test(ch);
+const isLetter = (ch) => ch !== undefined && /^[A-Za-z]$/.test(ch);
+
+/** Word starting at `pos`, a letter on its own included; null for anything else. */
+function readWord(chars, pos) {
+  if (!isLetter(chars[pos])) return null;
+  const rest = chars.slice(pos, pos + 9).join("");
+  return WORDS.find((word) => rest.startsWith(word)) ?? chars[pos];
+}
+
+/** `CONST(c₀)` or `CONV(in▸cm)` at `pos`: one symbol named by its parentheses. */
+function readNamedSymbol(chars, pos) {
+  const name = chars.slice(pos).join("").match(/^(?:CONST|CONV)\(((?:[^()]|\([^()]*\))*)\)/);
+  return name && { label: name[1], end: pos + Array.from(name[0]).length };
+}
+
+/**
+ * Engine text -> characters with one meaning each: `E` after a number is the exponent mark, the
+ * same letter after the invisible times sign a variable. Returns the cursor moved along.
+ */
+function readLine(line, cursorIndex) {
+  const raw = Array.from(String(line ?? ""));
+  const chars = [];
+  let cursor = cursorIndex === null ? null : Math.max(0, Math.min(cursorIndex, raw.length));
+  raw.forEach((ch, i) => {
+    if (ch === INVISIBLE_TIMES) {
+      if (cursorIndex !== null && i < cursorIndex) cursor -= 1;
+    } else {
+      chars.push(ch === "E" && isNumberChar(raw[i - 1]) ? EXPONENT_MARK : ch);
+    }
+  });
+  return { chars, cursor };
+}
 
 /** Recursive-descent parser producing nodes that remember their [start, end) source span. */
 class LinearParser {
@@ -80,10 +126,6 @@ class LinearParser {
       } else if (next === "⁻" && this.chars[this.pos + 1] === "¹") {
         this.pos += 2;
         node = { kind: "sup", start, end: this.pos, base: node, literal: "-1" };
-        // sin⁻¹( ... ) is one function call, not a product
-        if (node.base?.isFunctionName && this.chars[this.pos] === "(") {
-          node = { kind: "call", start, name: node, group: this.parseGroup(), end: this.pos };
-        }
       } else if (next === "^") {
         this.pos += 1;
         const group = this.chars[this.pos] === "(" ? this.parseGroup() : this.parseBareExponent();
@@ -123,8 +165,8 @@ class LinearParser {
   parseNumber() {
     const start = this.pos;
     while (isNumberChar(this.chars[this.pos])) this.pos += 1;
-    if (this.chars[this.pos] === "E") {
-      const sign = this.chars[this.pos + 1] === "-" ? 1 : 0;
+    if (this.chars[this.pos] === EXPONENT_MARK) {
+      const sign = "-−".includes(this.chars[this.pos + 1] ?? " ") ? 1 : 0;
       if (isDigit(this.chars[this.pos + 1 + sign])) {
         this.pos += 1 + sign;
         while (isDigit(this.chars[this.pos])) this.pos += 1;
@@ -158,8 +200,8 @@ class LinearParser {
       return number;
     }
     if (ch === "(") return this.parseGroup();
-    if (ch === "√") return this.parseRoot();
-    if (isLetter(ch)) return this.parseLetters();
+    if (ch === "√" || ch === "∛") return this.parseRoot();
+    if (isLetter(ch)) return this.parseWord();
 
     this.pos += 1;
     return { kind: "text", start, end: this.pos, operator: this.isOperator(ch) };
@@ -167,52 +209,41 @@ class LinearParser {
 
   parseRoot() {
     const start = this.pos;
+    const cubic = this.chars[start] === "∛";
     this.pos += 1;
     if (this.chars[this.pos] === "(") {
       const group = this.parseGroup();
-      return { kind: "root", start, end: this.pos, group };
+      return { kind: "root", start, end: this.pos, group, cubic };
     }
     const lo = this.pos;
     let items = [];
     if (isNumberChar(this.chars[this.pos])) items = [this.parseNumber()];
-    return { kind: "root", start, end: this.pos, group: { lo, hi: this.pos, items } };
+    return { kind: "root", start, end: this.pos, group: { lo, hi: this.pos, items }, cubic };
   }
 
-  parseLetters() {
+  parseWord() {
     const start = this.pos;
-    let end = start;
-    while (isLetter(this.chars[end])) end += 1;
-    const callsFunction =
-      this.chars[end] === "(" ||
-      (this.chars[end] === "⁻" && this.chars[end + 1] === "¹" && this.chars[end + 2] === "(");
-    const run = this.chars.slice(start, end).join("");
-
-    if (callsFunction) {
-      const fn = FUNCTION_NAMES.find((name) => run.endsWith(name));
-      if (fn) {
-        if (fn.length < run.length) {
-          // Variables written directly before a function: "Asin(" is A·sin(
-          this.pos = end - fn.length;
-          return { kind: "text", start, end: this.pos };
-        }
-        this.pos = end;
-        const name = { kind: "text", start, end, isFunctionName: true };
-        if (this.chars[end] !== "(") return name;
-        return { kind: "call", start, name, group: this.parseGroup(), end: this.pos };
-      }
+    const symbol = readNamedSymbol(this.chars, start);
+    if (symbol) {
+      this.pos = symbol.end;
+      return { kind: "text", start, end: this.pos, label: symbol.label };
     }
-    this.pos = end;
-    return { kind: "text", start, end, isVariable: run.length === 1 };
+    const word = readWord(this.chars, start);
+    this.pos += word.length;
+    const name = { kind: "text", start, end: this.pos, word };
+    if (word.length === 1 || this.chars[this.pos] !== "(") return name;
+    return { kind: "call", start, name, group: this.parseGroup(), end: this.pos };
   }
 }
 
 /** Turns parsed nodes into the box engine's AST, placing the cursor exactly once. */
 class Math2dEmitter {
-  constructor(chars, { isResult = false, cursor = null, overwrite = false } = {}) {
+  constructor(chars, { isResult = false, cursor = null, overwrite = false, hidden = false } = {}) {
     this.chars = chars;
     this.isResult = isResult;
     this.cursor = cursor;
     this.overwrite = overwrite;
+    this.hidden = hidden;
   }
 
   takeCursor(lo, hi) {
@@ -233,12 +264,12 @@ class Math2dEmitter {
   }
 
   cursorNode(compact) {
-    return { type: "cursor", style: "insert", compact };
+    return { type: "cursor", style: "insert", compact, hidden: this.hidden };
   }
 
   /** Template slot: shows the □ placeholder when empty. */
   slot(items, lo, hi, compact = false) {
-    if (items.length === 0) return { type: "placeholder", active: this.takeCursor(lo, hi), compact };
+    if (items.length === 0) return { type: "placeholder", active: this.takeCursor(lo, hi), compact, hidden: this.hidden };
     return this.row(items, lo, hi, compact);
   }
 
@@ -249,8 +280,8 @@ class Math2dEmitter {
       return { type: "text", value: "−", compact };
     }
     // Solution sets ("x<1,5<x") are in upright letters
-    const value = item.isVariable && !this.isResult ? ITALIC_VARIABLES[raw] ?? raw : raw;
-    return { type: "text", value, compact };
+    const value = item.label ?? WORD_LABELS[item.word] ?? (this.isResult ? raw : ITALIC_VARIABLES[raw] ?? raw);
+    return { type: "text", value: this.isResult ? value : value.replace(EXPONENT_MARK, "⨯⏨"), compact };
   }
 
   textNodes(item, compact) {
@@ -258,11 +289,15 @@ class Math2dEmitter {
     const c = this.cursor;
     const from = this.overwrite ? start : start + 1;
     if (c === null || c < from || c >= end) return [this.text(start, end, compact, item)];
+    if (this.overwrite && (item.word ?? item.label)) {
+      this.cursor = null;
+      return [{ type: "cursor", style: "overwrite", char: this.text(start, end, compact, item).value, hidden: this.hidden }];
+    }
     this.cursor = null;
     const before = c > start ? [this.text(start, c, compact)] : [];
     if (!this.overwrite) return [...before, this.cursorNode(compact), this.text(c, end, compact)];
     const after = c + 1 < end ? [this.text(c + 1, end, compact)] : [];
-    return [...before, { type: "cursor", style: "overwrite", char: this.chars[c] }, ...after];
+    return [...before, { type: "cursor", style: "overwrite", char: this.chars[c], hidden: this.hidden }, ...after];
   }
 
   /** Fraction operand: the parentheses a template writes around its slots are not displayed. */
@@ -279,7 +314,7 @@ class Math2dEmitter {
   }
 
   base(item, at, compact) {
-    if (!item) return { type: "placeholder", active: this.takeCursor(at, at), compact };
+    if (!item) return { type: "placeholder", active: this.takeCursor(at, at), compact, hidden: this.hidden };
     return { type: "row", items: this.node(item, compact) };
   }
 
@@ -313,14 +348,13 @@ class Math2dEmitter {
         return [{ type: "sup", base, exp }];
       }
       case "root":
-        return [{ type: "sqrt", inner: this.slot(item.group.items, item.group.lo, item.group.hi, compact) }];
-      case "call": {
-        const isAbs = item.name.kind === "text" && this.text(item.name.start, item.name.end).value === "Abs";
-        if (isAbs) {
-          return [{ type: "abs", inner: this.slot(item.group.items, item.group.lo, item.group.hi, compact) }];
-        }
-        return [...this.node(item.name, compact), this.group(item.group, compact)];
-      }
+        return [{
+          type: "sqrt",
+          ...(item.cubic ? { index: { type: "text", value: "3", compact: true } } : {}),
+          inner: this.slot(item.group.items, item.group.lo, item.group.hi, compact),
+        }];
+      case "call":
+        return this.template(item, compact) ?? [...this.node(item.name, compact), this.group(item.group, compact)];
       case "group":
         if (this.isResult && item.items.length === 1 && item.items[0].kind === "frac") {
           return this.node(item.items[0], compact); // "(1/2)π" displays as ½π
@@ -338,6 +372,55 @@ class Math2dEmitter {
     }
   }
 
+  /** Slots of a template written as a call, or null when it has another number of arguments. */
+  slots(group, count) {
+    const slots = [{ items: [], lo: group.lo, hi: group.hi }];
+    for (const item of group.items) {
+      if (item.kind === "text" && this.chars[item.start] === ",") {
+        slots.at(-1).hi = item.start;
+        slots.push({ items: [], lo: item.end, hi: group.hi });
+      } else {
+        slots.at(-1).items.push(item);
+      }
+    }
+    return slots.length === count ? slots : null;
+  }
+
+  /** Two-dimensional form of `integrate(f,a,b)` and the like, null for other functions. */
+  template({ name, group }, compact) {
+    const fill = ({ items, lo, hi }, small = compact) => this.slot(items, lo, hi, small);
+    switch (name.word) {
+      case "Abs":
+        return [{ type: "abs", inner: fill(group) }];
+      case "integrate": {
+        const slots = this.slots(group, 3);
+        if (!slots) return null;
+        return [{ type: "integral", body: fill(slots[0]), lower: fill(slots[1], true), upper: fill(slots[2], true) }];
+      }
+      case "diff": {
+        const slots = this.slots(group, 2);
+        return slots && [{ type: "derivative", body: fill(slots[0]), at: fill(slots[1], true) }];
+      }
+      case "sum":
+      case "prod": {
+        const slots = this.slots(group, 3);
+        if (!slots) return null;
+        const sign = WORD_LABELS[name.word];
+        return [{ type: "bigop", sign, body: fill(slots[0]), lower: fill(slots[1], true), upper: fill(slots[2], true) }];
+      }
+      case "log_base": {
+        const slots = this.slots(group, 2);
+        return slots && [{ type: "logbase", base: fill(slots[0], true), inner: fill(slots[1]) }];
+      }
+      case "root": {
+        const slots = this.slots(group, 2);
+        return slots && [{ type: "sqrt", index: fill(slots[0], true), inner: fill(slots[1]) }];
+      }
+      default:
+        return null;
+    }
+  }
+
   group(item, compact) {
     return {
       type: "paren",
@@ -348,17 +431,47 @@ class Math2dEmitter {
   }
 }
 
-/** Input line -> AST. Pass `cursorIndex: null` when no cursor is shown. */
-export function inputLineToMath2d(line, { cursorIndex = null, overwrite = false } = {}) {
-  const chars = Array.from(String(line ?? ""));
-  const cursor = cursorIndex === null ? null : Math.max(0, Math.min(cursorIndex, chars.length));
-  const emitter = new Math2dEmitter(chars, { cursor, overwrite });
+/**
+ * Input line -> AST. Pass `cursorIndex: null` when the line has no cursor, `hidden` while the
+ * blinking cursor is off.
+ */
+export function inputLineToMath2d(line, { cursorIndex = null, overwrite = false, hidden = false } = {}) {
+  const { chars, cursor } = readLine(line, cursorIndex);
+  const emitter = new Math2dEmitter(chars, { cursor, overwrite, hidden });
   return emitter.row(new LinearParser(chars, false).parseSequence(false), 0, chars.length);
+}
+
+/** Input line -> the text LineI writes, with the cursor as a cell index in it. */
+export function inputLineToCells(line, { cursorIndex = null } = {}) {
+  const { chars, cursor } = readLine(line, cursorIndex);
+  const cells = [];
+  let cursorCell = null;
+  for (let pos = 0; pos < chars.length; ) {
+    if (cursor !== null && cursorCell === null && pos >= cursor) cursorCell = cells.length;
+    const symbol = readNamedSymbol(chars, pos);
+    const word = symbol ? null : readWord(chars, pos);
+    const ch = chars[pos];
+    const label = symbol?.label ?? WORD_LABELS[word] ?? ITALIC_VARIABLES[word] ?? word
+      ?? { "∛": "³√", [EXPONENT_MARK]: "⨯⏨" }[ch] ?? ch;
+    cells.push(...textCells(label));
+    pos = symbol?.end ?? pos + (word?.length ?? (ch === "⁻" && chars[pos + 1] === "¹" ? 2 : 1));
+    if (ch === "⁻" && !word && !symbol) cells.splice(-1, 1, "⁻¹");
+  }
+  return { cells, cursor: cursor === null ? null : cursorCell ?? cells.length };
+}
+
+const SCIENTIFIC = /^(-?[\d.,]+)×10\^(-?\d+)$/;
+
+/** Result string -> one line of text, fractions as `1⌟7`: manual, pp. 28, 34. */
+export function resultToLine(display) {
+  if (SCIENTIFIC.test(display)) return resultToMath2d(display);
+  const text = String(display).replace(/([.,]\d*)\((\d+)\)/g, "$1₍$2₎").replace(/[ /]/g, "⌟");
+  return { type: "text", value: text.replace(/(^|[=(×])-/g, "$1−") };
 }
 
 /** Result string -> AST (fractions, surds, mixed numbers, ×10ⁿ, recurring decimals). */
 export function resultToMath2d(display) {
-  const scientific = String(display).match(/^(-?[\d.,]+)×10\^(-?\d+)$/);
+  const scientific = String(display).match(SCIENTIFIC);
   if (scientific) {
     return { type: "sci_exp", mantissa: scientific[1].replace("-", "−"), exponent: scientific[2] };
   }

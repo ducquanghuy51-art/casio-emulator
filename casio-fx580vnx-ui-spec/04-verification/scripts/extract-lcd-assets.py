@@ -192,6 +192,8 @@ PRIMARY_FONT_SOURCES = [
     ("alpha-keys/01-alpha-vars-abcdefmxyz.png", 0, 0, "ABCDEFM𝑥𝑦𝑧"),
     ("calc-results-and-errors/27-result-dms-1-30-0.png", 192 - 7 * 11, 49, "1°30′0″"),
     ("calc-results-and-errors/30-result-eng-symbol-1200-comma.png", 192 - 4 * 11, 49, "1,2𝐤"),
+    ("calc-results-and-errors/32-basen-hex-00abcdef.png", 192 - 8 * 11, 28, "00𝗔𝗕𝗖𝗗𝗘𝗙"),  # hex digits; exa 𝐄 is narrower
+    ("calc-results-and-errors/33-dist-inverse-normal-area-0.png", 0, 0, "xInv="),
     ("shift-keys/28-shift-ran.png", 0, 0, "Ran#"),
     ("shift-keys/29-shift-pi.png", 0, 0, "π"),
     ("shift-keys/30-shift-percent.png", 0, 0, "%"),
@@ -226,12 +228,36 @@ PRIMARY_FONT_SOURCES = [
     ("modes-and-editors/20-optn-angle-unit.png", 99, 0, "2:ʳ"),
     ("modes-and-editors/20-optn-angle-unit.png", 0, 16, "3:ᵍ"),
     ("modes-and-editors/21-optn-hyperbolic-func.png", 99, 16, ["4", ":", "s", "i", "n", "h", "⁻¹"]),
+    # PLAN-006 T4.3: one-line symbols typed by the keys. ⨯⏨ is the small ×10 of key ×10ˣ, two cells wide
+    ("primary-keys/19-primary-exp10.png", 0, 0, "⨯⏨"),
+    ("shift-keys/23-shift-npr.png", 0, 0, "𝑷"),
+    ("shift-keys/24-shift-ncr.png", 0, 0, "𝑪"),
 ]
 
 # Glyphs that only appear in the official manual (00-official-sources/manuals/fx-580VNX_VI.pdf), whose
 # LCD pictures are scaled by 1.675. Sampled at cell centres; the neighbouring known glyphs in the same
 # picture come out with 0 wrong pixels. Page numbers are the printed ones.
 MANUAL_GLYPHS = {
+    "√": ("p.60, √(2) in LineI", [
+        ".......####", ".......#...", ".......#...", ".......#...", ".###..##...", "..##..#....",
+        "..##..#....", "...##.#....", "...##.#....", "...####....", "....##.....", "....##.....",
+        "...........",
+    ]),
+    "ˣ": ("p.60, 5ˣ√(32)", [
+        "...........", "...###.##..", "....###....", ".....#.....", "....##.....", "...####.#..",
+        "..##.###...", "...........", "...........", "...........", "...........", "...........",
+        "...........",
+    ]),
+    "∫": ("p.63, ∫(ln(𝑥),1,𝑒)", [
+        ".......###.", ".....######", ".....###...", ".....###...", ".....###...", ".....###...",
+        ".....##....", ".....##....", ".....##....", ".....##....", ".....##....", "..##.##....",
+        "...##......",
+    ]),
+    "∏": ("p.67, ∏(𝑥+1,1,5)", [
+        ".##########", "..##....##.", "..##....##.", "..##....##.", "..##....##.", "..##....##.",
+        "..##....##.", "..##....##.", "..##....##.", "..##....##.", "..##....##.", ".####..####",
+        "...........",
+    ]),
     "→": ("p.49, 4×6→𝑥", [
         "...........", "...........", ".......#...", ".......##..", ".......###.", ".##########",
         ".##########", ".......###.", ".......##..", ".......#...", "...........", "...........",
@@ -276,29 +302,6 @@ MANUAL_GLYPHS = {
         ".....###...", "....####...", "...##.##...", "...#..##...", "..##..#####", ".##....####",
         "...........",
     ]),
-    "𝐁": ("p.96, menu Hex digits", [
-        ".########..", "..####.###.", "..####..##.", "..####..##.", "..####.###.", "..########.",
-        "..####.###.", "..####..##.", "..####..##.", "..####..##.", "..####.###.", ".########..",
-        "...........",
-    ]),
-}
-# Hexadecimal digits that no official picture shows, drawn from A, C, D with the wide stems of 𝐁 𝐄 𝐅.
-DRAWN_GLYPHS = {
-    "𝐀": [
-        "....###....", "....###....", "...#.###...", "...#.###...", "...#.###...", "..#...###..",
-        "..#...###..", "..#######..", ".#.....###.", ".#.....###.", ".#.....###.", "####..#####",
-        "...........",
-    ],
-    "𝐂": [
-        "....#####.#", "..####..###", "..###....##", ".####.....#", ".###.......", ".###.......",
-        ".###.......", ".###.......", ".####.....#", "..###.....#", "..####...#.", "....#####..",
-        "...........",
-    ],
-    "𝐃": [
-        ".########..", "..####.###.", "..####..##.", "..####..###", "..####..###", "..####..###",
-        "..####..###", "..####..###", "..####..###", "..####..##.", "..####.###.", ".########..",
-        "...........",
-    ],
 }
 MANUAL_GLYPHS_COMPACT = {
     "−": ("58-ineq-deg3-gt-editor-filled.png, sign of a coefficient", [
@@ -359,6 +362,12 @@ MANUAL_GLYPHS_COMPACT = {
     "<": ("p.173, ax²+bx+c<0", [
         "......", "...#..", "..#...", ".#....", "#.....", ".#....",
         "..#...", "...#..", "......",
+    ]),
+    "π": ("p.63, upper limit of ∫ sin(x) dx", [
+        "......", "......", "#####.", ".#.#..", ".#.#..", ".#.#..", ".#.#..", ".#.##.", "#..#..",
+    ]),
+    "𝑒": ("p.63, upper limit of ∫ ln(x) dx", [
+        "......", "......", "..##..", ".#..#.", "##.#..", "###...", "##....", "##..#.", ".###..",
     ]),
     # No picture in the manual: "≥" of 55-ineq-deg2-ge-editor-filled.png mirrored
     "≤": ("mirror of ≥", [
@@ -421,6 +430,8 @@ MANUAL_GLYPHS_MINI = {
 # Compact 6x9 fixed-pitch font sources (x = x_start + col * 6, y = y0, w = 6, h = 9)
 # Format: (relative_png, x_start, y0, exact_string)
 COMPACT_FONT_SOURCES = [
+    # 1⁰1¹…1⁹: eleven columns of "1", one of space, then the exponent
+    *(("calc-results-and-errors/34-superscript-digits-0-9.png", 12 + 19 * n, 0, str(n)) for n in range(10)),
     ("shift-keys/14-shift-recall-vars.png", 1,  0,  "A=0"),
     ("shift-keys/14-shift-recall-vars.png", 97, 0,  "B=0"),
     ("shift-keys/14-shift-recall-vars.png", 1,  12, "C=0"),
@@ -699,9 +710,6 @@ def extract_primary_font():
 
     for ch, (origin, rows) in MANUAL_GLYPHS.items():
         record_glyph(ch, [[int(c == "#") for c in row] for row in rows], f"fx-580VNX_VI.pdf {origin}")
-
-    for ch, rows in DRAWN_GLYPHS.items():
-        record_glyph(ch, [[int(c == "#") for c in row] for row in rows], "drawn:no-official-picture")
 
     # Extract ' ' (space) cleanly as 11x13 zeros if not already recorded
     if " " not in glyphs:

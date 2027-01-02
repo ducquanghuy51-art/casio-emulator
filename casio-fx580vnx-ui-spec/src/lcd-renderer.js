@@ -175,7 +175,9 @@ export function renderMainMenuGrid(container, lcdTokens, activeCode = "1", indic
 }
 
 /**
- * Main live LCD frame renderer driven by casio-core DisplayFrame JSON.
+ * Main live LCD frame renderer driven by casio-core DisplayFrame JSON. `options.renderBody` draws
+ * what is below the status bar of every screen but MENU and the errors; without it the text is
+ * written in the browser's font.
  */
 export function renderDisplayFrame(svgContainer, frame, lcdTokens, options = {}) {
   svgContainer.replaceChildren();
@@ -215,6 +217,11 @@ export function renderDisplayFrame(svgContainer, frame, lcdTokens, options = {})
       el("text", { x: 16, y: 45, fill: ink, "font-family": "monospace", "font-size": "8.4", "font-weight": "700" }, "[AC]  :Cancel"),
       el("text", { x: 16, y: 56.5, fill: ink, "font-family": "monospace", "font-size": "8.4", "font-weight": "700" }, "[◀][▶]:Goto")
     );
+    return;
+  }
+
+  if (options.renderBody) {
+    options.renderBody(svgContainer, frame, ink);
     return;
   }
 

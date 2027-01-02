@@ -186,15 +186,14 @@ export function buildPublishTarget(targetId, rootDir = REPO_ROOT) {
       path.join(rootDir, "casio-fx580vnx-ui-spec/src/lcd-renderer.js"),
       path.join(outDir, "casio-fx580vnx-ui-spec/src/lcd-renderer.js")
     );
-    const needsPixelEngine =
-      targetConfig.include.lcds.includes("casio-fx580vnx/lcd/stn-pixel-exact-192x63") ||
-      targetConfig.include.lcds.includes("casio-fx580vnx/lcd/high-contrast-oled");
-    if (needsPixelEngine) {
-      copyDirClean(
-        path.join(rootDir, "casio-fx580vnx-ui-spec/src/lcd-pixel-engine"),
-        path.join(outDir, "casio-fx580vnx-ui-spec/src/lcd-pixel-engine")
-      );
-    }
+    copyFileClean(
+      path.join(rootDir, "casio-fx580vnx-ui-spec/src/svg-lcd.mjs"),
+      path.join(outDir, "casio-fx580vnx-ui-spec/src/svg-lcd.mjs")
+    );
+    copyDirClean(
+      path.join(rootDir, "casio-fx580vnx-ui-spec/src/lcd-pixel-engine"),
+      path.join(outDir, "casio-fx580vnx-ui-spec/src/lcd-pixel-engine")
+    );
   }
 
   // 4. Copy ONLY included plugin directories (and trimmed model manifests)

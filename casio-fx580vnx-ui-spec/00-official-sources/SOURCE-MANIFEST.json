@@ -3449,6 +3449,39 @@
       "verified_model": "fx-580VN X",
       "note": "Ordered LCD light-mode golden reference (modes_and_editors #01): MatA Rows? 1~4 - Matrix size prompt: MatA / Number of Rows? / Select 1~4 + back arrow ◀",
       "id": "lcd-ref-modes-and-editors-89-matrix-result-matans-2x2"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/32-basen-hex-00abcdef.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T08:36:09.413394+00:00",
+      "sha256": "740230532f3277a83c39a72cb9b51be3e8da19541b659da620fb874cc05f1eea",
+      "size_bytes": 4427,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: Base-N: decimal 11259375 shown in Hex as 00ABCDEF, bold A-F digits"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/33-dist-inverse-normal-area-0.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T08:36:09.413394+00:00",
+      "sha256": "040ba08d45c14a39739813fea17bb296669de845dd999dd6e6ca0b03692a660c",
+      "size_bytes": 3909,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: Inverse Normal result heading xInv= and the value -9.99×10^99; Area=0 is inferred from the manual range 0≤Area≤1 (p.157)"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/34-superscript-digits-0-9.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T08:36:09.413394+00:00",
+      "sha256": "0d7156594a4d34ff123abdb935403e0e6c2bf2ef42fb16d48cde8db9dbf53ca3",
+      "size_bytes": 4498,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: Exponent digits 0-9 of the 2D input line"
     }
   ],
   "rejected_low_res_or_watermarked_candidates": [

@@ -15,7 +15,9 @@ use crate::modes::m10_inequality::IneqOp;
 use crate::modes::m12_ratio::RatioType;
 use crate::parser::parser::{Statement, parse_program};
 use crate::state::{MachineState, MatrixData, VectorData};
-use crate::types::{CalcMode, CasioError, CasioErrorCode, CellsLayout, CellsView, VarSlot};
+use crate::types::{
+    CalcMode, CasioError, CasioErrorCode, CellsLayout, CellsView, LineSyntax, VarSlot,
+};
 
 /// Rows of a table on the screen.
 const TABLE_ROWS: usize = 4;
@@ -256,7 +258,7 @@ impl CalcEngine {
                 return;
             }
             ScreenState::TableRangeForm { fx, .. } => {
-                self.screen = table_function(fx);
+                self.screen = table_function(fx, self.state.line_syntax());
                 return;
             }
             ScreenState::DistParamForm { .. } => None,
@@ -414,7 +416,7 @@ impl CalcEngine {
             match (action, above) {
                 (KeyAction::Ac, _) => {
                     self.showing_result = false;
-                    self.screen = table_function(fx);
+                    self.screen = table_function(fx, self.state.line_syntax());
                     return;
                 }
                 (KeyAction::Execute | KeyAction::InsertText("+"), Some(x)) if *cursor.col == 0 => {
@@ -863,9 +865,9 @@ impl CalcEngine {
 
 pub(super) const ERROR_CELL: &str = "ERROR";
 
-fn table_function(fx: &str) -> ScreenState {
+fn table_function(fx: &str, syntax: LineSyntax) -> ScreenState {
     let mut editor = ExprEditor::new();
-    editor.set_text(fx);
+    editor.set_text(fx, syntax);
     ScreenState::TableInputFx { editor }
 }
 

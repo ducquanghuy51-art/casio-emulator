@@ -49,6 +49,7 @@ const ENTRY_RE = /^\.\/.+\.m?js$/;
  * @property {Object|null} [math2d]
  * @property {Object|null} [resultMath2d]
  * @property {string} [ioFormat]
+ * @property {number} [resultScroll] presses of ▶ a wide result has been scrolled by
  * @property {boolean} [cursorVisible]
  * @property {boolean} [canGoBack]
  * @property {number} [pageIndex]

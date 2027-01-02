@@ -12,6 +12,8 @@
  *   - Horizontal viewport clipping with exact dot-matrix overflow arrows ◀ ([2,2..9,9]) & ▶ ([183,2..190,9])
  */
 
+import { textCells } from "./framebuffer.mjs";
+
 const COMPACT_TIMES10_ROWS = [
   "#....#..............",
   "##..##....##...###..",
@@ -22,10 +24,12 @@ const COMPACT_TIMES10_ROWS = [
   "#....#....##...###..",
 ];
 
-// Dedicated 8x7 scientific exponent font (y=49..55 in 07-result-scientific-2pow50.png)
+// Exponent font of ×10ⁿ, 7 rows in 9-pixel cells: 07-result-scientific-2pow50.png,
+// 33-dist-inverse-normal-area-0.png
+const SCI_EXP_PITCH = 9;
 const SCI_EXP_GLYPHS = {
   "0": [".#####..", "##...##.", "##...##.", "##...##.", "##...##.", "##...##.", ".#####.."],
-  "1": ["..##....", ".###....", "..##....", "..##....", "..##....", "..##....", ".####..."],
+  "1": ["...##...", "..###...", "...##...", "...##...", "...##...", "...##...", "..####.."],
   "2": [".#####..", "##...##.", ".....##.", "..####..", ".##.....", "##......", "#######."],
   "3": [".#####..", "##...##.", ".....##.", "..####..", ".....##.", "##...##.", ".#####.."],
   "4": ["....##..", "...###..", "..####..", ".##.##..", "#######.", "....##..", "....##.."],
@@ -37,6 +41,40 @@ const SCI_EXP_GLYPHS = {
   "-": ["........", "........", "........", "######..", "........", "........", "........"],
 };
 
+// Signs of 07-shift-summation.png and 13-alpha-product-2d.png, 13 rows
+const BIG_SIGNS = {
+  "Σ": {
+    left: 0,
+    rows: [
+      "#############", ".###.......##", "..###.......#", "...###.......", "....###......", ".....###.....",
+      ".....##......", "....##.......", "...##........", "..##........#", ".##........##", "#############",
+      "#############",
+    ],
+  },
+  "∏": {
+    left: 1,
+    rows: ["###########", ...Array(11).fill(".##.....##."), "####...####"],
+  },
+};
+
+function paintRows(fb, x, y, rows) {
+  rows.forEach((row, dy) => {
+    for (let dx = 0; dx < row.length; dx++) {
+      if (row[dx] === "#") fb.setPixel(x + dx, y + dy, 1);
+    }
+  });
+}
+
+/** ∫ of 02-primary-integral-2d.png, 28 rows there; the stem stretches with the integrand. */
+function paintIntegralSign(fb, x, y, height) {
+  paintRows(fb, x + 3, y, [".###", "##.##"]);
+  const bend = Math.floor((height * 17) / 28);
+  fb.fillRect(x + 3, y + 2, 2, bend - 2, 1);
+  fb.fillRect(x + 2, y + bend, 2, height - 2 - bend, 1);
+  fb.setPixel(x + 4, y + bend, 1);
+  paintRows(fb, x - 1, y + height - 2, ["##.##", ".###"]);
+}
+
 // 8x8 dot-matrix horizontal overflow arrows (◀ and ▶) & MathI overwrite cursor (▸)
 export function drawDotArrowLeft(fb, x0, y0) {
   const widths = [2, 4, 6, 8, 8, 6, 4, 2];
@@ -47,6 +85,11 @@ export function drawDotArrowLeft(fb, x0, y0) {
   }
 }
 
+/** ▷ beside an input line that continues while its result is shown: manual, p. 63. */
+function drawHollowArrowRight(fb, x0, y0) {
+  paintRows(fb, x0, y0, ["##", "#.##", "#...##", "#.....##", "#.....##", "#...##", "#.##", "##"]);
+}
+
 export function drawDotArrowRight(fb, x0, y0) {
   const widths = [2, 4, 6, 8, 8, 6, 4, 2];
   for (let dy = 0; dy < 8; dy++) {
@@ -55,11 +98,16 @@ export function drawDotArrowRight(fb, x0, y0) {
   }
 }
 
-export function drawPlaceholderBox(fb, x, y, { activeCursor = false, compact = false } = {}) {
-  if (activeCursor) fb.markCursor?.(x);
+export function drawPlaceholderBox(fb, x, y, { activeCursor = false, compact = false, wideCaret = false } = {}) {
   if (compact) {
     // Exact 5x9 compact superscript placeholder box from 07-primary-power-2d.png
-    if (activeCursor) {
+    if (activeCursor && wideCaret) {
+      // 04-shift-nth-root.png, 08-primary-log-base-2d.png
+      fb.fillRect(x, y, 3, 9, 1);
+      fb.drawHLine(x, y, 6, 1);
+      fb.drawHLine(x, y + 8, 6, 1);
+      fb.drawVLine(x + 5, y, 9, 1);
+    } else if (activeCursor) {
       fb.fillRect(x, y, 2, 9, 1);
       fb.drawHLine(x, y, 5, 1);
       fb.drawHLine(x, y + 8, 5, 1);
@@ -122,10 +170,13 @@ function paintRadical(fb, x, y, innerW, innerH) {
   fb.setPixel(hx + 2, b + 5, 1);
 }
 
-/** Parenthesis stretched to enclose 2D content taller than one text line. */
+/**
+ * Parenthesis around content taller than a text line, one dot shorter than it: manual, pp. 22, 60–61,
+ * (1+2⌟5)², (5²)³, (√2+1).
+ */
 function paintTallParen(fb, x, y, height, isOpen) {
   const px = (col) => (isOpen ? x + 3 + col : x + 7 - col);
-  const curve = [4, 3, 2, 1, 1];
+  const curve = [3, 2, 1, 1];
   for (let dy = 0; dy < height; dy++) {
     const fromEdge = Math.min(dy, height - 1 - dy);
     const col = curve[fromEdge] ?? 0;
@@ -147,6 +198,14 @@ export function findCursorX(box) {
   return cursorX;
 }
 
+const compactText = (value) => ({ type: "text", value, compact: true });
+
+/** Text in a slot left of the base line starts one dot after the edge of the empty slot. */
+const textIndent = (node) => (node.type === "placeholder" ? 0 : 1);
+
+/** Slots left of the base line show a wider caret while they are empty. */
+const withWideCaret = (node) => (node.type === "placeholder" ? { ...node, wideCaret: true } : node);
+
 /**
  * Builds a measurable & paintable 2D Box from a structured Math2D AST node.
  */
@@ -156,9 +215,8 @@ export function buildMathBox(node, atlas) {
   }
 
   if (typeof node === "string") {
-    const chars = Array.from(node);
     const font = atlas.fonts.primary;
-    const width = chars.length * font.cellWidth;
+    const width = textCells(node).length * font.cellWidth;
     return {
       width,
       height: font.cellHeight,
@@ -171,10 +229,11 @@ export function buildMathBox(node, atlas) {
 
   switch (node.type) {
     case "text": {
-      const chars = Array.from(String(node.value || ""));
+      const chars = textCells(node.value);
       // The compact ROM font has no √ π × ( ) etc.: fall back to the primary font, never to blanks
-      const compact = Boolean(node.compact) && chars.every((ch) => atlas.fonts.compact.glyphs.has(ch));
-      const font = compact ? atlas.fonts.compact : atlas.fonts.primary;
+      const { compact: small, primary } = atlas.fonts;
+      const compact = Boolean(node.compact) && chars.every((ch) => small.glyphs.has(ch));
+      const font = compact ? small : primary;
       const width = chars.length * font.cellWidth;
       const axis = compact ? 4 : 6;
       return {
@@ -191,13 +250,16 @@ export function buildMathBox(node, atlas) {
     }
 
     case "placeholder": {
+      // While the blinking caret is off the slot is drawn empty, and the line stays scrolled to it
+      const activeCursor = Boolean(node.active) && !node.hidden;
       if (node.compact) {
         return {
           width: 6,
           height: 9,
           axis: 4,
           paint(fb, x, y) {
-            drawPlaceholderBox(fb, x, y, { activeCursor: Boolean(node.active), compact: true });
+            if (node.active) fb.markCursor?.(x);
+            drawPlaceholderBox(fb, x, y, { activeCursor, compact: true, wideCaret: Boolean(node.wideCaret) });
           },
         };
       }
@@ -206,7 +268,8 @@ export function buildMathBox(node, atlas) {
         height: 13,
         axis: 6,
         paint(fb, x, y) {
-          drawPlaceholderBox(fb, x, y, { activeCursor: Boolean(node.active), compact: false });
+          if (node.active) fb.markCursor?.(x);
+          drawPlaceholderBox(fb, x, y, { activeCursor });
         },
       };
     }
@@ -232,7 +295,7 @@ export function buildMathBox(node, atlas) {
           paint(fb, x, y) {
             fb.markCursor?.(x);
             under.paint(fb, x, y);
-            drawDotArrowRight(fb, x + 2, y + 2);
+            if (!node.hidden) drawDotArrowRight(fb, x + 2, y + 2);
           },
         };
       }
@@ -243,7 +306,7 @@ export function buildMathBox(node, atlas) {
           axis: 4,
           paint(fb, x, y) {
             fb.markCursor?.(x);
-            fb.fillRect(x, y, 2, 9, 1);
+            if (!node.hidden) fb.fillRect(x - 1, y, 3, 9, 1); // manual, p. 21, 2³
           },
         };
       }
@@ -255,7 +318,7 @@ export function buildMathBox(node, atlas) {
         axis: 6,
         paint(fb, x, y) {
           fb.markCursor?.(x);
-          fb.fillRect(x, y, 3, 13, 1);
+          if (!node.hidden) fb.fillRect(x, y, 3, 13, 1);
         },
       };
     }
@@ -292,10 +355,12 @@ export function buildMathBox(node, atlas) {
     case "frac": {
       const num = buildMathBox(node.num, atlas);
       const den = buildMathBox(node.den, atlas);
-      const innerW = Math.max(num.width, den.width, 11);
+      // ⅔ in an exponent and π⁄2 under the bar of d/dx are narrower: manual, pp. 60, 65
+      const compact = num.height < 13 && den.height < 13;
+      const innerW = Math.max(num.width, den.width, compact ? 6 : 11);
       // Exact Casio hardware formula: barW = innerW + 3, childX = barX + floor((barW - 1 - childW)/2)
       const barW = innerW + 3;
-      const marginL = node.marginL ?? 1;
+      const marginL = node.marginL ?? (compact ? 0 : 1);
       const marginR = node.marginR ?? 0;
       const totalW = marginL + barW + marginR;
       const barY = num.height + 1;
@@ -307,8 +372,8 @@ export function buildMathBox(node, atlas) {
         axis: barY,
         paint(fb, x, y) {
           const barX = x + marginL;
-          const numX = barX + Math.floor((barW - 1 - num.width) / 2);
-          const denX = barX + Math.floor((barW - 1 - den.width) / 2);
+          const numX = barX + Math.floor((barW - 1 - num.width) / 2) + (compact ? 1 : 0);
+          const denX = barX + Math.floor((barW - 1 - den.width) / 2) + (compact ? 1 : 0);
           num.paint(fb, numX, y);
           fb.drawHLine(barX, y + barY, barW, 1);
           den.paint(fb, denX, y + denY);
@@ -340,19 +405,124 @@ export function buildMathBox(node, atlas) {
       const padTop = 3;
       // Verified across 05-primary-sqrt-2d, 08-result-2d-nested-sqrt-frac, 09-result-2d-sqrt-plus-frac:
       // totalW = 10 (hook) + inner.width + 4 (right overhang + spacing)
-      const width = hookW + inner.width + 4;
       const height = inner.height + padTop;
-      const axis = inner.axis + padTop;
+      if (!node.index) {
+        return {
+          width: hookW + inner.width + 4,
+          height,
+          axis: inner.axis + padTop,
+          paint(fb, x, y) {
+            paintRadical(fb, x, y, inner.width, inner.height);
+            inner.paint(fb, x + hookW, y + padTop);
+          },
+        };
+      }
+      // The index stands on the hook: 02-shift-cbrt.png, 04-shift-nth-root.png
+      const index = buildMathBox(withWideCaret(node.index), atlas);
+      const radicalX = index.width;
+      const rise = Math.max(0, index.height + 11 - height);
       return {
-        width,
-        height,
-        axis,
+        width: radicalX + hookW + inner.width + 2, // ∛5+∛(−27): manual, p. 61
+        height: height + rise,
+        axis: inner.axis + padTop + rise,
         paint(fb, x, y) {
-          paintRadical(fb, x, y, inner.width, inner.height);
-          inner.paint(fb, x + hookW, y + padTop);
+          index.paint(fb, x + 2 + textIndent(node.index), y + rise + height - 11 - index.height);
+          paintRadical(fb, x + radicalX, y + rise, inner.width, inner.height);
+          inner.paint(fb, x + radicalX + hookW, y + rise + padTop);
         },
       };
     }
+
+    case "integral": {
+      const body = buildMathBox(node.body, atlas);
+      const upper = buildMathBox(node.upper, atlas);
+      const lower = buildMathBox(node.lower, atlas);
+      const dx = buildMathBox("d𝑥", atlas);
+      const limitX = 12;
+      const upperY = 2;
+      const bodyY = upperY + upper.height;
+      const lowerY = bodyY + body.height - 2;
+      const bodyX = limitX + Math.max(upper.width, lower.width) + 1;
+      return {
+        width: bodyX + body.width + dx.width,
+        height: lowerY + lower.height,
+        axis: bodyY + body.axis,
+        paint(fb, x, y) {
+          paintIntegralSign(fb, x + 2, y + 1, lowerY + 6);
+          body.paint(fb, x + bodyX, y + bodyY);
+          lower.paint(fb, x + limitX, y + lowerY);
+          upper.paint(fb, x + limitX, y + upperY);
+          dx.paint(fb, x + bodyX + body.width, y + bodyY + body.axis - dx.axis);
+        },
+      };
+    }
+
+    case "derivative": {
+      const operator = buildMathBox({ type: "frac", num: "d", den: "d𝑥" }, atlas);
+      const body = buildMathBox({ type: "paren", inner: node.body, closed: true }, atlas);
+      const at = buildMathBox({ type: "row", items: [compactText("𝑥="), node.at] }, atlas);
+      const head = buildMathBox({ type: "row", items: [{ type: "box", box: operator }, { type: "box", box: body }] }, atlas);
+      const bodyTop = head.axis - body.axis;
+      // The bar keeps its length beside a fraction: manual, p. 65, at π⁄2
+      const atAxis = bodyTop + body.height + 2;
+      const atY = Math.max(0, atAxis - at.axis);
+      return {
+        width: head.width + 7 + at.width,
+        height: Math.max(head.height, atY + at.height, atAxis + 7),
+        axis: head.axis,
+        paint(fb, x, y) {
+          head.paint(fb, x, y);
+          fb.fillRect(x + head.width + 1, y + bodyTop, 2, atAxis + 7 - bodyTop, 1);
+          at.paint(fb, x + head.width + 7, y + atY);
+        },
+      };
+    }
+
+    case "bigop": {
+      const { left, rows } = BIG_SIGNS[node.sign];
+      const body = buildMathBox({ type: "paren", inner: node.body, closed: true }, atlas);
+      const upper = buildMathBox(node.upper, atlas);
+      const lower = buildMathBox({ type: "row", items: [compactText("𝑥="), node.lower] }, atlas);
+      const columnW = Math.max(upper.width, lower.width);
+      const signY = upper.height + 1;
+      const lowerY = signY + rows.length + 1;
+      const above = Math.max(signY + 6, body.axis);
+      const signTop = above - signY - 6;
+      const center = (box) => 1 + Math.floor((columnW - box.width) / 2);
+      return {
+        width: 1 + columnW + body.width,
+        height: Math.max(signTop + lowerY + lower.height, above + body.height - body.axis),
+        axis: above,
+        paint(fb, x, y) {
+          body.paint(fb, x + 1 + columnW, y + above - body.axis);
+          lower.paint(fb, x + center(lower), y + signTop + lowerY);
+          upper.paint(fb, x + center(upper), y + signTop);
+          paintRows(fb, x + 1 + left + Math.floor((columnW - 13) / 2), y + signTop + signY, rows);
+        },
+      };
+    }
+
+    case "logbase": {
+      const name = buildMathBox("log", atlas);
+      const base = buildMathBox(withWideCaret(node.base), atlas);
+      const arg = buildMathBox({ type: "paren", inner: node.inner, closed: true }, atlas);
+      const above = Math.max(name.axis, arg.axis);
+      const baseY = above + 1;
+      const argX = name.width + base.width;
+      return {
+        width: argX + arg.width,
+        height: Math.max(baseY + base.height, above + arg.height - arg.axis),
+        axis: above,
+        paint(fb, x, y) {
+          name.paint(fb, x, y + above - name.axis);
+          base.paint(fb, x + name.width + textIndent(node.base), y + baseY);
+          arg.paint(fb, x + argX, y + above - arg.axis);
+        },
+      };
+    }
+
+    case "box":
+      return node.box;
 
     case "sup": {
       const base = buildMathBox(node.base, atlas);
@@ -380,7 +550,7 @@ export function buildMathBox(node, atlas) {
 
     case "paren": {
       const inner = buildMathBox(node.inner, atlas);
-      if (inner.height < 26) {
+      if (inner.height <= atlas.fonts.primary.cellHeight) {
         const mark = (value) => ({ type: "text", value, compact: node.compact });
         return buildMathBox(
           { type: "row", items: [mark("("), node.inner, ...(node.closed ? [mark(")")] : [])] },
@@ -393,9 +563,9 @@ export function buildMathBox(node, atlas) {
         height: inner.height,
         axis: inner.axis,
         paint(fb, x, y) {
-          paintTallParen(fb, x, y, inner.height, true);
+          paintTallParen(fb, x, y, inner.height - 1, true);
           inner.paint(fb, x + markW, y);
-          if (node.closed) paintTallParen(fb, x + markW + inner.width, y, inner.height, false);
+          if (node.closed) paintTallParen(fb, x + markW + inner.width, y, inner.height - 1, false);
         },
       };
     }
@@ -421,8 +591,8 @@ export function buildMathBox(node, atlas) {
     case "sci_exp": {
       const mant = buildMathBox(node.mantissa, atlas);
       const expStr = String(node.exponent ?? "");
-      const prefixW = 25; // 3px gap + 20px compact ×10 + 2px gap
-      const expW = expStr.length * 8 + 1;
+      const prefixW = 24; // 3px gap + 20px compact ×10 + 1px gap
+      const expW = expStr.length * SCI_EXP_PITCH;
       const width = mant.width + prefixW + expW;
       return {
         width,
@@ -438,7 +608,7 @@ export function buildMathBox(node, atlas) {
               if (row[dx] === "#") fb.setPixel(t10X + dx, y + 5 + dy, 1);
             }
           }
-          // Paint dedicated 8x7 scientific exponent digits at (x + mant.width + 25, y..y + 6)
+          // Paint the scientific exponent digits at (x + mant.width + 24, y..y + 6)
           let ex = x + mant.width + prefixW;
           for (const ch of expStr) {
             const rows = SCI_EXP_GLYPHS[ch];
@@ -449,7 +619,7 @@ export function buildMathBox(node, atlas) {
                 }
               }
             }
-            ex += 8;
+            ex += SCI_EXP_PITCH;
           }
         },
       };
@@ -462,28 +632,33 @@ export function buildMathBox(node, atlas) {
 
 /**
  * Paints a Box into a horizontal clipped region [0..191] with optional dot-matrix
- * overflow arrows ◀ (at x=2..9) and ▶ (at x=183..190).
+ * overflow arrows ◀ (at x=2..9) and ▶ (at x=183..190) beside its text line. Only that line is cut
+ * off in front of an arrow, an exponent above it is not: manual, p. 63, ∫(sin(x)+cos(x))².
  */
 export function paintBoxWithOverflow(fb, box, x, y, {
   scrollX = 0,
   showLeftArrow = false,
   showRightArrow = false,
+  hollow = false,
   arrowY = null,
 } = {}) {
-  const clipMinX = showLeftArrow ? 11 : 0;
-  const clipMaxX = showRightArrow ? 180 : 191;
+  const ay = arrowY ?? y + box.axis - 4;
+  const shows = (px, py) => {
+    const besideArrow = py >= ay - 2 && py < ay + 11;
+    return px >= (besideArrow && showLeftArrow ? 11 : 0) && px <= (besideArrow && showRightArrow ? 180 : 191);
+  };
 
   // Render onto a temporary clipped proxy so scrolled glyphs never bleed into the arrow gutters
   const proxy = {
     markCursor() {},
     setPixel(px, py, v) {
-      if (px >= clipMinX && px <= clipMaxX) fb.setPixel(px, py, v);
+      if (shows(px, py)) fb.setPixel(px, py, v);
     },
     fillRect(rx, ry, rw, rh, v) {
       for (let dy = 0; dy < rh; dy++) {
         for (let dx = 0; dx < rw; dx++) {
           const px = rx + dx;
-          if (px >= clipMinX && px <= clipMaxX) fb.setPixel(px, ry + dy, v);
+          if (shows(px, ry + dy)) fb.setPixel(px, ry + dy, v);
         }
       }
     },
@@ -499,7 +674,7 @@ export function paintBoxWithOverflow(fb, box, x, y, {
       for (let sy = 0; sy < h; sy++) {
         for (let sx = 0; sx < w; sx++) {
           const px = dstX + sx;
-          if (px < clipMinX || px > clipMaxX) continue;
+          if (!shows(px, dstY + sy)) continue;
           const bit = bits[sy * w + sx] ? 1 : 0;
           if (tZero && !bit && !inv) continue;
           fb.setPixel(px, dstY + sy, inv ? (bit ^ 1) : bit);
@@ -508,7 +683,7 @@ export function paintBoxWithOverflow(fb, box, x, y, {
     },
     drawText(tx, ty, text, font, opts) {
       let cx = tx;
-      for (const ch of String(text || "")) {
+      for (const ch of textCells(text)) {
         const g = font.glyphs.get(ch);
         if (g) this.blit1Bit(cx, ty, g.width, g.height, g.bits, opts);
         cx += font.cellWidth;
@@ -518,7 +693,6 @@ export function paintBoxWithOverflow(fb, box, x, y, {
 
   box.paint(proxy, x - scrollX, y);
 
-  const ay = arrowY ?? (y + 2);
   if (showLeftArrow) drawDotArrowLeft(fb, 2, ay);
-  if (showRightArrow) drawDotArrowRight(fb, 183, ay);
+  if (showRightArrow) (hollow ? drawHollowArrowRight : drawDotArrowRight)(fb, 183, ay);
 }

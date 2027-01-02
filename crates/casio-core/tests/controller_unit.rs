@@ -63,6 +63,10 @@ fn controller_ins_overwrite_mode_toggle() {
     assert!(!eng.editor.is_overwrite(), "second INS should disable overwrite mode");
     run_keys(&mut eng, &["KEY_0", "KEY_EQ"]);
     assert_eq!(eng.last_display, "9023");
+
+    run_keys(&mut eng, &["KEY_SHIFT", "KEY_DEL"]);
+    eng.reset_all();
+    assert!(!eng.editor.is_overwrite(), "a reset should disable overwrite mode");
 }
 
 #[test]
@@ -206,4 +210,75 @@ fn controller_shift_9_reset_menu_all_three_options_and_cancel() {
     run_keys(&mut eng, &["KEY_SHIFT", "KEY_9", "KEY_3", "KEY_EQ", "KEY_AC"]);
     assert_eq!(eng.state.setup.angle_unit, AngleUnit::Degree);
     assert_eq!(eng.state.memory.get_var(VarSlot::A).re_string(), "0");
+}
+
+fn result_of(keys: &str) -> CalcEngine {
+    let mut eng = CalcEngine::new();
+    for key in keys.split(' ') {
+        eng.press_key(&format!("KEY_{key}"))
+            .unwrap_or_else(|e| panic!("key '{key}' failed unexpectedly: {e}"));
+    }
+    eng
+}
+
+#[test]
+fn variables_e_are_not_read_as_an_exponent() {
+    // 2𝑒−3 and 2E−3 once read as 2×10⁻³
+    assert_eq!(result_of("2 ALPHA EXP MINUS 3 EQ").last_display, "2.436563657");
+    assert_eq!(result_of("2 ALPHA COS MINUS 3 EQ").last_display, "-3");
+    assert_eq!(result_of("2 EXP NEG 3 EQ").last_display, "2×10^-3");
+}
+
+#[test]
+fn typed_symbols_keep_their_meaning_next_to_other_text() {
+    // 2 then 10^■, the variables C and x behind other operands
+    assert_eq!(result_of("2 SHIFT LOG_BASE 3 EQ").last_display, "2000");
+    assert_eq!(result_of("3 STO X 5 SHIFT MUL X EQ").last_display, "60");
+    assert_eq!(result_of("3 STO X 5 EQ ANS X EQ").last_display, "15");
+}
+
+#[test]
+fn division_with_remainder_fills_e_and_f() {
+    // Manual, p. 43
+    assert_eq!(result_of("5 ALPHA FRAC 2 EQ").last_display, "2, R=1");
+    assert_eq!(result_of("5 ALPHA FRAC 2 EQ AC ALPHA COS EQ").last_display, "2");
+    assert_eq!(result_of("5 ALPHA FRAC 2 EQ AC ALPHA TAN EQ").last_display, "1");
+    assert_eq!(result_of("5 ALPHA FRAC 2 STO X").last_display, "2");
+}
+
+#[test]
+fn arrows_scroll_a_result_wider_than_the_line() {
+    let pol = "SHIFT MENU 2 2 SHIFT PLUS 2 SHIFT RPAREN 2 RPAREN EQ";
+    let mut eng = result_of(pol);
+    run_keys(&mut eng, &["KEY_LEFT"]);
+    assert_eq!(eng.result_scroll, 0);
+    for _ in 0..40 {
+        run_keys(&mut eng, &["KEY_RIGHT"]);
+    }
+    // "r=2.828427125,θ=0.7853981634": 28 characters of 11 dots on 192 dots, 8 dots a step
+    assert_eq!(eng.result_scroll, 15);
+    assert!(eng.showing_result);
+
+    // LineI writes `r=` and `θ=` on a row each: ◀ goes back to the expression
+    let mut eng = result_of(&format!("SHIFT MENU 1 3 {pol}"));
+    run_keys(&mut eng, &["KEY_LEFT"]);
+    assert!(!eng.showing_result);
+}
+
+#[test]
+fn nth_root_in_both_input_forms() {
+    // Manual, p. 60
+    assert_eq!(result_of("SHIFT POW 5 RIGHT 3 2 EQ").last_display, "2");
+    assert_eq!(result_of("SHIFT POW 3 RIGHT NEG 8 EQ").last_display, "-2");
+    assert_eq!(result_of("SHIFT MENU 1 3 5 SHIFT POW 3 2 RPAREN EQ").last_display, "2");
+    // The root binds tighter than × and than the sign in front of it
+    assert_eq!(
+        result_of("SHIFT MENU 1 3 3 MUL 5 SHIFT POW 3 2 RPAREN PLUS 1 EQ").last_display,
+        "7"
+    );
+    // A root without its degree
+    for keys in ["SHIFT POW EQ", "SHIFT MENU 1 3 SHIFT POW 8 RPAREN EQ"] {
+        let screen = result_of(keys).screen;
+        assert!(matches!(screen, ScreenState::ErrorScreen { .. }), "{keys}");
+    }
 }

@@ -13,7 +13,7 @@
  */
 
 import { textCells } from "./framebuffer.mjs";
-import { resultToMath2d } from "./linear-math2d.mjs";
+import { resultToLine, resultToMath2d } from "./linear-math2d.mjs";
 import { buildMathBox, findCursorX, paintBoxWithOverflow } from "./math2d-layout.mjs";
 import { invertRect } from "./small-text.mjs";
 
@@ -63,7 +63,7 @@ function buildResultBox(frame, atlas) {
  */
 function autoViewport(box) {
   const cursorX = findCursorX(box);
-  const fits = box.width <= 192 && (cursorX === null || cursorX <= 189);
+  const fits = box.width <= 192 && (cursorX === null || cursorX <= 190); // 34-superscript-digits-0-9.png
   if (fits) return { scrollX: 0, showLeft: false, showRight: false };
   const maxScroll = Math.max(0, box.width - 175);
   const scrollX = cursorX === null ? 0 : Math.min(maxScroll, Math.max(0, cursorX - 168));
@@ -109,6 +109,20 @@ export function paintBottomLine(fb, frame, atlas) {
   box.paint(fb, Math.max(0, 192 - box.width), BOTTOM_Y);
 }
 
+/** ▶ moves a wide result by 8 px until its end is on the screen (45-…-right.png, 63-…-right.png). */
+export function resultViewport(box, frame) {
+  if (frame.resultPan === undefined) {
+    return {
+      scrollX: frame.resultScrollX ?? 0,
+      showLeft: Boolean(frame.resultOverflowLeft),
+      showRight: Boolean(frame.resultOverflowRight),
+    };
+  }
+  const limit = Math.max(0, Math.ceil((box.width - 192) / 8)) * 8;
+  const scrollX = Math.min(limit, frame.resultPan * 8);
+  return { scrollX, showLeft: scrollX > 0, showRight: scrollX < limit };
+}
+
 /** Draws the input expression (MathI 2D or LineI 1D) at row `inputY`, scrolled to the cursor. */
 export function paintInput(fb, frame, atlas, inputY) {
   const inputBox = buildInputBox(frame, atlas);
@@ -126,7 +140,8 @@ export function paintInput(fb, frame, atlas, inputY) {
       scrollX,
       showLeftArrow: showLeft,
       showRightArrow: showRight,
-      arrowY: frame?.inputArrowY ?? 2,
+      hollow: Boolean(frame?.showingResult),
+      arrowY: frame?.inputArrowY ?? (frame?.autoScroll ? null : 2),
     });
   } else {
     inputBox.paint(fb, inputX, inputY);
@@ -134,21 +149,64 @@ export function paintInput(fb, frame, atlas, inputY) {
   return inputBox;
 }
 
-export function renderCalcScreen(fb, frame, atlas) {
-  fb.clear();
-  if (Array.isArray(frame?.indicators)) {
-    fb.setAnnunciators(frame.indicators);
-  }
-
-  const inputY = frame?.inputY ?? 0;
-  const inputBox = paintInput(fb, frame, atlas, inputY);
-
-  // Mode name at the bottom right while the line is empty
+/** Mode name at the bottom right while the line is empty. */
+function paintModeLabel(fb, frame, atlas) {
   const label = frame?.modeLabel ?? [];
   label.forEach((text, i) => {
     const y = 49 - (label.length - 1 - i) * 14;
     fb.drawText(192 - textCells(text).length * atlas.fonts.primary.cellWidth, y, text, atlas.fonts.primary);
   });
+}
+
+const LINE_HEIGHT = 14;
+const LINE_ROWS = 4;
+const LINE_CELLS = 17;
+
+/**
+ * LineI/LineO: text rows of 17 characters, then the results right below them, aligned to the right
+ * edge (31-result-lineio-eng-left-123.png; manual, pp. 20, 65, 69).
+ */
+function renderLinearScreen(fb, { cells, cursor, overwrite, results }, atlas) {
+  const font = atlas.fonts.primary;
+  // A full row moves the next character, and the results, down: manual, p. 64, ∫(1⌟𝑥²,1,5,1×10−7)
+  const rows = Math.floor(cells.length / LINE_CELLS) + 1;
+  const focus = cursor === null ? rows - 1 : Math.floor(cursor / LINE_CELLS);
+  const first = Math.max(0, focus - (LINE_ROWS - results.length) + 1);
+  const rowY = (row) => (row - first) * LINE_HEIGHT;
+  cells.forEach((cell, i) => {
+    const row = Math.floor(i / LINE_CELLS);
+    if (row >= first) fb.drawText((i % LINE_CELLS) * font.cellWidth, rowY(row), cell, font);
+  });
+  if (cursor !== null) {
+    const x = (cursor % LINE_CELLS) * font.cellWidth;
+    const y = rowY(focus);
+    // `_` in overwrite mode (05-lineio-1div2-underscore-cursor.png), a bar otherwise (manual, p. 20)
+    if (overwrite) fb.fillRect(x + 1, y + 10, 10, 3, 1);
+    else fb.fillRect(x, y, 3, 13, 1);
+  }
+  results.forEach(({ label, value }, i) => {
+    const y = Math.min(rowY(rows), (LINE_ROWS - results.length) * LINE_HEIGHT) + i * LINE_HEIGHT;
+    fb.drawText(0, y, label, font);
+    const box = buildMathBox(resultToLine(value), atlas);
+    box.paint(fb, 192 - box.width, y);
+  });
+}
+
+export function renderCalcScreen(fb, frame, atlas) {
+  fb.clear();
+  if (Array.isArray(frame?.indicators)) {
+    fb.setAnnunciators(frame.indicators);
+  }
+  if (frame?.linear && !frame.solvePrompt && !frame.calcPrompt && !frame.solveResult) {
+    renderLinearScreen(fb, frame.linear, atlas);
+    paintModeLabel(fb, frame, atlas);
+    return;
+  }
+
+  const inputY = frame?.inputY ?? 0;
+  const inputBox = paintInput(fb, frame, atlas, inputY);
+
+  paintModeLabel(fb, frame, atlas);
 
   // 2. SOLVE / CALC inverted bottom prompt bar (e.g., `𝑥 =5` or `𝑥 =0`)
   if (frame?.solvePrompt || frame?.calcPrompt) {
@@ -180,11 +238,12 @@ export function renderCalcScreen(fb, frame, atlas) {
       const resX = Math.max(0, resRightX - resBox.width);
       // Single-line 13px result sits at y=49 (bottom=61); taller 2D result aligns its bottom to y=61!
       const resY = frame?.resultY ?? (resBox.height <= 13 ? 49 : Math.max(0, 62 - resBox.height));
-      if (frame?.resultOverflowLeft || frame?.resultOverflowRight || frame?.resultScrollX) {
+      const { scrollX, showLeft, showRight } = resultViewport(resBox, { resultPan: frame?.resultScroll, ...frame });
+      if (showLeft || showRight || scrollX > 0) {
         paintBoxWithOverflow(fb, resBox, resX, resY, {
-          scrollX: frame?.resultScrollX ?? 0,
-          showLeftArrow: Boolean(frame?.resultOverflowLeft),
-          showRightArrow: Boolean(frame?.resultOverflowRight),
+          scrollX,
+          showLeftArrow: showLeft,
+          showRightArrow: showRight,
           arrowY: resY + 2,
         });
       } else {

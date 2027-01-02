@@ -146,11 +146,11 @@ fn every_constant_and_conversion_is_reachable() {
     };
     let constants = SCIENTIFIC_CONSTANTS
         .iter()
-        .map(|c| (c.category, format!("CONST({})", c.symbol)));
+        .map(|c| (c.category, format!("CONST({})", c.lcd)));
     reachable("SHIFT 7", constants.collect());
     let conversions = METRIC_CONVERSIONS
         .iter()
-        .map(|c| (c.category, format!("CONV({})", c.code)));
+        .map(|c| (c.category, format!("CONV({})", c.label)));
     reachable("SHIFT 8", conversions.collect());
     // A key beyond the last item changes nothing
     assert_eq!(list(&after("SHIFT 7 DOWN 2 2")).rows, [["1:t"]]);

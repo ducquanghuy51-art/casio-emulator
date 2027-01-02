@@ -3,7 +3,7 @@
 
 use crate::state::memory::MemoryStore;
 use crate::state::setup::SetupState;
-use crate::types::{CalcMode, StatusIndicatorId};
+use crate::types::{CalcMode, LineSyntax, StatusIndicatorId};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ResetKind {
@@ -92,6 +92,15 @@ impl MachineState {
 
     /// Natural (2D) input. Base-N, Matrix, Vector, Statistics and Distribution always use one line,
     /// whatever `SETUP` says: the official screens of these modes never show `IND_MATH`.
+    /// How a line of this mode is split into elements.
+    pub fn line_syntax(&self) -> LineSyntax {
+        match self.mode {
+            CalcMode::BaseN => LineSyntax::BaseN,
+            _ if self.is_math_input() => LineSyntax::Math,
+            _ => LineSyntax::Linear,
+        }
+    }
+
     pub fn is_math_input(&self) -> bool {
         let one_line = matches!(
             self.mode,

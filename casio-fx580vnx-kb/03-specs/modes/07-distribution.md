@@ -37,7 +37,7 @@
 ## 6. Các trường hợp biên & Mã lỗi đặc thù (Edge Cases)
 - `σ ≤ 0` trong các phân phối chuẩn → **`Math ERROR`**.
 - `Normal CD` với `Lower ≥ Upper` → trả về **`0`** (`NEEDS_HARDWARE_CHECK` xác nhận trường hợp `Lower > Upper` trả `0` trên máy thật).
-- `Inverse Normal` với `Area ≤ 0` hoặc `Area ≥ 1` → **`Math ERROR`**.
+- `Inverse Normal` nhận `0 ≤ Area ≤ 1` (fx-580VNX_VI.pdf tr. 157): `Area = 0` cho `-9.99×10^99` (ảnh `33-dist-inverse-normal-area-0.png`), `Area = 1` cho `9.99×10^99` (suy ra từ đối xứng, `NEEDS_HARDWARE_CHECK`). Ngoài khoảng này → **`Math ERROR`**.
 - `Binomial`: `p < 0` hoặc `p > 1` hoặc `N` không nguyên dương → **`Math ERROR`**.
 - `Poisson`: `λ ≤ 0` hoặc `x < 0` → **`Math ERROR`**.
 - Tham số quá lớn làm quá trình tính tích lũy không kịp hội tụ → **`Time Out`**.

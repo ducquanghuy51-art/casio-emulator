@@ -8,7 +8,7 @@
  */
 
 import { buildMathBox, paintBoxWithOverflow } from "./math2d-layout.mjs";
-import { paintBottomLine } from "./screen-calc.mjs";
+import { paintBottomLine, resultViewport } from "./screen-calc.mjs";
 import { invertRect, paintSmallText, smallTextWidth } from "./small-text.mjs";
 
 /**
@@ -178,12 +178,7 @@ export function renderEquationResultScreen(fb, frame, atlas) {
     ? buildMathBox(frame.resultMath2d, atlas)
     : buildMathBox(String(frame.display), atlas);
 
-  // ▶ moves a wide result by 8 px until its end is on the screen (45-…-right.png, 63-…-right.png)
-  const limit = Math.max(0, Math.ceil((resBox.width - 192) / 8)) * 8;
-  const pan = frame?.resultPan === undefined ? null : Math.min(limit, frame.resultPan * 8);
-  const showLeft = pan === null ? Boolean(frame?.resultOverflowLeft) : pan > 0;
-  const showRight = pan === null ? Boolean(frame?.resultOverflowRight) : pan < limit;
-  const scrollX = pan ?? frame?.resultScrollX ?? 0;
+  const { scrollX, showLeft, showRight } = resultViewport(resBox, frame ?? {});
 
   const resY = frame?.resultY ?? (resBox.height <= 13 ? 49 : Math.max(0, 62 - resBox.height));
   if (showLeft || showRight || scrollX > 0) {

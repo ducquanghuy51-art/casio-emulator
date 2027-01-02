@@ -101,8 +101,8 @@ Mỗi bộ phận gồm `plugin.manifest.json` (khai báo) và `index.mjs` (mã 
 | Bộ phận | Tên hiển thị | Mặc định của dòng máy | Mã dùng chung mà nó gọi |
 | --- | --- | :---: | --- |
 | [`models/casio-fx580vnx/lcds/high-contrast-oled`](../models/casio-fx580vnx/lcds/high-contrast-oled) | High-Contrast OLED (Pixel-Exact Dark Mode · Luminous Cyan) |  | [`casio-fx580vnx-ui-spec/src/lcd-pixel-engine/dom-canvas-adapter.mjs`](../casio-fx580vnx-ui-spec/src/lcd-pixel-engine/dom-canvas-adapter.mjs) |
-| [`models/casio-fx580vnx/lcds/stn-classic-192x63`](../models/casio-fx580vnx/lcds/stn-classic-192x63) | STN Classic 192×63 (Authentic ClassWiz Monochrome) | ✓ | [`casio-fx580vnx-ui-spec/src/lcd-renderer.js`](../casio-fx580vnx-ui-spec/src/lcd-renderer.js) |
-| [`models/casio-fx580vnx/lcds/stn-math2d-svg`](../models/casio-fx580vnx/lcds/stn-math2d-svg) | STN Math2D SVG (Phân số xếp tầng · Căn thức · Lũy thừa 2D) |  | [`casio-fx580vnx-ui-spec/src/lcd-renderer.js`](../casio-fx580vnx-ui-spec/src/lcd-renderer.js) |
+| [`models/casio-fx580vnx/lcds/stn-classic-192x63`](../models/casio-fx580vnx/lcds/stn-classic-192x63) | STN Classic 192×63 (Authentic ClassWiz Monochrome) | ✓ | [`casio-fx580vnx-ui-spec/src/svg-lcd.mjs`](../casio-fx580vnx-ui-spec/src/svg-lcd.mjs) |
+| [`models/casio-fx580vnx/lcds/stn-math2d-svg`](../models/casio-fx580vnx/lcds/stn-math2d-svg) | STN Math2D SVG (Phân số xếp tầng · Căn thức · Lũy thừa 2D) |  | [`casio-fx580vnx-ui-spec/src/svg-lcd.mjs`](../casio-fx580vnx-ui-spec/src/svg-lcd.mjs) |
 | [`models/casio-fx580vnx/lcds/stn-pixel-exact-192x63`](../models/casio-fx580vnx/lcds/stn-pixel-exact-192x63) | STN Pixel-Exact 194×73 (Hardware ROM 0-Diff) |  | [`casio-fx580vnx-ui-spec/src/lcd-pixel-engine/dom-canvas-adapter.mjs`](../casio-fx580vnx-ui-spec/src/lcd-pixel-engine/dom-canvas-adapter.mjs) |
 | [`models/demo-scientific-lite/lcds/mono-amber-160x48`](../models/demo-scientific-lite/lcds/mono-amber-160x48) | Retro Amber 160×48 LCD | ✓ | Không |
 
@@ -126,7 +126,8 @@ Mỗi bộ phận gồm `plugin.manifest.json` (khai báo) và `index.mjs` (mã 
 | [`crates/casio-wasm/src`](../crates/casio-wasm/src) | Cầu nối `casio-core` sang WebAssembly |
 | [`crates/casio-ffi/src`](../crates/casio-ffi/src) | Cầu nối `casio-core` sang C ABI cho ứng dụng native |
 | [`casio-fx580vnx-ui-spec/src/faceplate-renderer.js`](../casio-fx580vnx-ui-spec/src/faceplate-renderer.js) | Bộ vẽ vỏ máy dùng chung cho các Faceplate fx-580VN X |
-| [`casio-fx580vnx-ui-spec/src/lcd-renderer.js`](../casio-fx580vnx-ui-spec/src/lcd-renderer.js) | Bộ vẽ LCD dạng SVG |
+| [`casio-fx580vnx-ui-spec/src/lcd-renderer.js`](../casio-fx580vnx-ui-spec/src/lcd-renderer.js) | Thanh trạng thái, MENU và màn hình lỗi dạng SVG |
+| [`casio-fx580vnx-ui-spec/src/svg-lcd.mjs`](../casio-fx580vnx-ui-spec/src/svg-lcd.mjs) | LCD dạng SVG dùng chung cho STN Classic và STN Math2D |
 | [`casio-fx580vnx-ui-spec/src/lcd-pixel-engine`](../casio-fx580vnx-ui-spec/src/lcd-pixel-engine) | Bộ vẽ LCD khớp từng pixel 194×73 |
 | [`casio-fx580vnx-ui-spec/02-extracted-blueprint`](../casio-fx580vnx-ui-spec/02-extracted-blueprint) | Số đo, bảng màu, ma trận phím, font và biểu tượng LCD |
 | [`casio-fx580vnx-ui-spec/03-svg-glyphs`](../casio-fx580vnx-ui-spec/03-svg-glyphs) | Ký hiệu phím dạng vector |

@@ -18,7 +18,7 @@ import {
   IMAGE_HEIGHT_3X,
 } from "./framebuffer.mjs";
 import { resolveTheme } from "./themes.mjs";
-import { inputLineToMath2d, resultToMath2d } from "./linear-math2d.mjs";
+import { inputLineToCells, inputLineToMath2d, resultToMath2d } from "./linear-math2d.mjs";
 import { renderDisplayFrameToFramebuffer } from "./index.mjs";
 import { frameFromView } from "./view-frames.mjs";
 
@@ -145,7 +145,9 @@ export function normalizePixelDisplayFrame(backendFrame) {
       autoScroll: true,
       modeLabel: rawFrame.view?.modeLabel,
       ...(isBaseN ? baseNFields(rawFrame) : {}),
-      ...(rawFrame.indicators?.includes("IND_MATH") ? buildMath2dFields(rawFrame, inputLine, display, prefix) : {}),
+      ...(rawFrame.indicators?.includes("IND_MATH")
+        ? buildMath2dFields(rawFrame, inputLine, display, prefix)
+        : isBaseN ? {} : buildLinearFields(rawFrame, inputLine, display, prefix)),
     };
   }
 
@@ -154,7 +156,7 @@ export function normalizePixelDisplayFrame(backendFrame) {
 
 /** Digits of a 32-bit value. */
 const BASE_N_WIDTH = { HEX: 8, OCT: 11 };
-const HEX_LETTERS = { A: "𝐀", B: "𝐁", C: "𝐂", D: "𝐃", E: "𝐄", F: "𝐅" };
+const HEX_LETTERS = { A: "𝗔", B: "𝗕", C: "𝗖", D: "𝗗", E: "𝗘", F: "𝗙" };
 
 /**
  * Base-N writes the active base above the input, hexadecimal and octal values with leading zeros
@@ -172,27 +174,58 @@ function baseNFields({ baseNRadix, display, showingResult }) {
   return fields;
 }
 
+/** `r=5, θ=53.1` and `3, R=2` are written without the space: 12-result-pol-3-4.png, 10-result-div-remainder.png */
+const resultText = (frame, display) => {
+  const text = display ?? frame.outputLines?.[0] ?? "";
+  if (!frame.showingResult) return "";
+  // The names of a pair are in the letters of the variables: 28-result-rec-2-60.png
+  return String(text).replaceAll(", ", ",").replace(/^x=(.*),y=/, "𝑥=$1,𝑦=");
+};
+
+/** LineI writes the line as text, 17 characters to a row, and the results below it. */
+function buildLinearFields(frame, inputLine, display, prefix) {
+  const line = inputLineToCells(prefix + inputLine, {
+    cursorIndex: frame.cursorIndex === undefined ? null : frame.cursorIndex + Array.from(prefix).length,
+  });
+  const showCursor = frame.cursorVisible ?? !frame.showingResult;
+  const text = resultText(frame, display);
+  // `r=` and `θ=` take a row each, with the value on the right: manual, pp. 43, 68–69
+  const pair = text.match(/^([r𝑥])=(.*),([θ𝑦])=(.*)$/u) ?? text.match(/^()(\d+),(R)=(\d+)$/);
+  return {
+    linear: {
+      cells: line.cells,
+      cursor: showCursor ? line.cursor ?? line.cells.length : null,
+      overwrite: Boolean(frame.overwrite),
+      results: pair
+        ? [{ label: pair[1], text: pair[2] }, { label: pair[3], text: pair[4] }].map(({ label, text: value }) => ({
+            label: label && `${label}=`, value,
+          }))
+        : text === "" ? [] : [{ label: "", value: text }],
+    },
+  };
+}
+
 /** MathI/MathO content arrives as linear text; supply the 2D trees unless the backend already did. */
 function buildMath2dFields(frame, inputLine, display, prefix) {
-  const showCursor = frame.cursorVisible ?? !frame.showingResult;
-  const result = display ?? frame.outputLines?.[0] ?? null;
+  const result = resultText(frame, display);
   const input =
     frame.math2d ??
     inputLineToMath2d(inputLine, {
-      cursorIndex: showCursor ? frame.cursorIndex ?? Array.from(String(inputLine)).length : null,
+      cursorIndex: frame.showingResult ? null : frame.cursorIndex ?? Array.from(String(inputLine)).length,
       overwrite: Boolean(frame.overwrite),
+      hidden: frame.cursorVisible === false,
     });
   return {
     math2d: prefix ? { type: "row", items: [prefix, input] } : input,
     resultMath2d:
       frame.resultMath2d ??
-      (frame.showingResult && result !== null && result !== "" ? resultToMath2d(result) : undefined),
+      (result === "" ? undefined : resultToMath2d(result)),
   };
 }
 
 const atlasCache = new Map();
 
-async function resolveAtlas(options = {}) {
+export async function resolveAtlas(options = {}) {
   if (options.assets?.compiledAtlas) return options.assets.compiledAtlas;
   if (options.assets?.annunciatorsJson) {
     return compileLcdAtlas(options.assets);

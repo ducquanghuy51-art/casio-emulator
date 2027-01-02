@@ -705,7 +705,7 @@ impl CalcEngine {
         match chosen {
             Ok(constant) => self
                 .editor
-                .insert_text(&format!("CONST({})", constant.symbol)),
+                .insert_text(&format!("CONST({})", constant.lcd)),
             Err((category, page)) => self.screen = ScreenState::ConstMenu { category, page },
         }
     }
@@ -740,7 +740,7 @@ impl CalcEngine {
         match chosen {
             Ok(conversion) => self
                 .editor
-                .insert_text(&format!(" CONV({})", conversion.code)),
+                .insert_text(&format!("CONV({})", conversion.label)),
             Err((category, page)) => self.screen = ScreenState::ConvMenu { category, page },
         }
     }

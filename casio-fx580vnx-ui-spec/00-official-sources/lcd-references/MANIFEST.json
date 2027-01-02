@@ -1,7 +1,7 @@
 {
   "model": "Casio fx-580VN X",
   "schema_version": "1.0.0",
-  "updated_at": "2027-01-02T04:24:38.191664+00:00",
+  "updated_at": "2027-01-02T08:36:09.413394+00:00",
   "capture_format": {
     "image_dimensions_px": {
       "width": 582,
@@ -3251,7 +3251,7 @@
     },
     "calc_results_and_errors": {
       "description": "Horizontal overflow arrows, insert/overwrite/LineI cursors, 2D & formatted Calculate results, and Error screen layout",
-      "count": 31,
+      "count": 34,
       "screens": [
         {
           "order": 1,
@@ -3767,6 +3767,52 @@
           "sha256": "91ca44cf43ad766d69e16944abbc1d3b2293505c63b0c02da6fdc99cf5038e1b",
           "verified_dotmatrix_192x63_errors": 0,
           "provenance": "Capture supplied by the project owner on 2027-01-02; same values as fx-580VNX_VI.pdf p.40, example 2"
+        },
+        {
+          "order": 32,
+          "id": "32_basen_hex_00abcdef",
+          "token": "11259375 = HEX",
+          "active_annunciators": [
+            "IND_SCROLL_UP"
+          ],
+          "description": "Base-N: decimal 11259375 shown in Hex as 00ABCDEF, bold A-F digits",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/32-basen-hex-00abcdef.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4427,
+          "sha256": "740230532f3277a83c39a72cb9b51be3e8da19541b659da620fb874cc05f1eea",
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 33,
+          "id": "33_dist_inverse_normal_area_0",
+          "token": "Inverse Normal Area=0",
+          "active_annunciators": [
+            "IND_DEG"
+          ],
+          "description": "Inverse Normal result heading xInv= and the value -9.99×10^99; Area=0 is inferred from the manual range 0≤Area≤1 (p.157)",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/33-dist-inverse-normal-area-0.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3909,
+          "sha256": "040ba08d45c14a39739813fea17bb296669de845dd999dd6e6ca0b03692a660c",
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 34,
+          "id": "34_superscript_digits_0_9",
+          "token": "1^0 1^1 … 1^9",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG"
+          ],
+          "description": "Exponent digits 0-9 of the 2D input line",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/34-superscript-digits-0-9.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4498,
+          "sha256": "0d7156594a4d34ff123abdb935403e0e6c2bf2ef42fb16d48cde8db9dbf53ca3",
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
         }
       ]
     },
@@ -5856,9 +5902,9 @@
   },
   "summary": {
     "root_directory": "casio-fx580vnx-ui-spec/00-official-sources/lcd-references/",
-    "tier_a_pixel_exact_3x_count": 256,
+    "tier_a_pixel_exact_3x_count": 259,
     "tier_b_manual_web_count": 51,
-    "total_lcd_reference_files": 307,
+    "total_lcd_reference_files": 310,
     "related_zone_crop": "casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png",
     "coverage_inventory_doc": "docs/lcd-reference-inventory.md"
   }

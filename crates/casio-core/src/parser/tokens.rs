@@ -53,6 +53,7 @@ pub enum TokenKind {
     Pow,         // ^ (Level 3)
     NPr,         // P (Level 8)
     NCr,         // C (Level 8)
+    RootInfix,   // ˣ√ (Level 3, `LineI` form of the n-th root)
     PolarAngle,  // ∠ (Level 8, Complex polar coordinate)
     DotProd,     // • (Level 9, Vector dot product — higher than × Level 10!)
 

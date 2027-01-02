@@ -3,7 +3,8 @@
 - **Mã kế hoạch:** `PLAN-006` · **Ngày lập:** `2027-01-02`
 - **Thiết kế:** [`DES-006`](../design/DES-006-2027-01-02-engine-screen-view-contract.md)
 - **Vấn đề cần sửa:** [`REV-008`](../reviews/REV-008-2027-01-02-lcd-symbols-and-operations-audit.md)
-- **Báo cáo:** mỗi mốc một báo cáo trong `docs/reviews/`. M1: [`REV-009`](../reviews/REV-009-2027-01-02-plan-006-m1-silent-wrong-values.md) · M2: [`REV-010`](../reviews/REV-010-2027-01-02-plan-006-m2-menus-and-lists.md) · M3: [`REV-011`](../reviews/REV-011-2027-01-02-plan-006-m3-grids-forms-results.md)
+- **Báo cáo:** mỗi mốc một báo cáo trong `docs/reviews/`. M1: [`REV-009`](../reviews/REV-009-2027-01-02-plan-006-m1-silent-wrong-values.md) · M2: [`REV-010`](../reviews/REV-010-2027-01-02-plan-006-m2-menus-and-lists.md) · M3: [`REV-011`](../reviews/REV-011-2027-01-02-plan-006-m3-grids-forms-results.md) · M4: [`REV-012`](../reviews/REV-012-2027-01-02-plan-006-m4-2d-math-notation.md)
+- **Lỗi để lại:** [`docs/known-issues.md`](../known-issues.md)
 
 ## 1. Tiến độ
 
@@ -14,15 +15,15 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 - Chống lệch: `npm run plan:006:check` nằm trong `test:platform`, báo lỗi khi bảng không khớp thực tế (kể cả khi có phần đã xong bị hỏng lại).
 
 <!-- progress:begin -->
-**Tổng: 21/36 việc xong · 252/311 kiểm tra đạt (81%)**
+**Tổng: 28/36 việc xong · 293/314 kiểm tra đạt (93%)**
 
 | Mốc | Việc xong | Kiểm tra đạt | |
 | --- | :---: | :---: | --- |
 | **M0** Đo lường | 1/1 | — | — |
 | **M1** Giá trị sai không báo lỗi | 3/3 | 17/17 | `██████████` |
 | **M2** Menu và danh sách | 7/7 | 94/94 | `██████████` |
-| **M3** Lưới nhập, form, kết quả | 9/9 | 80/80 | `██████████` |
-| **M4** Ký hiệu toán 2D | 0/7 | 51/89 | `█████░░░░░` |
+| **M3** Lưới nhập, form, kết quả | 9/9 | 82/82 | `██████████` |
+| **M4** Ký hiệu toán 2D | 7/7 | 90/90 | `██████████` |
 | **M5** Phím và phép toán còn thiếu | 1/7 | 10/26 | `███░░░░░░░` |
 | **M6** Engine dự phòng và nghiệm thu | 0/2 | 0/5 | `░░░░░░░░░░` |
 
@@ -42,19 +43,19 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | T3.1 | `CALC` và `SOLVE` | 7/7 | Xong |
 | T3.2 | Matrix và Vector | 9/9 | Xong |
 | T3.3 | Statistics | 6/6 | Xong |
-| T3.4 | Distribution | 4/4 | Xong |
+| T3.4 | Distribution | 5/5 | Xong |
 | T3.5 | Table | 6/6 | Xong |
 | T3.6 | Equation | 26/26 | Xong |
 | T3.7 | Inequality | 11/11 | Xong |
 | T3.8 | Ratio | 3/3 | Xong |
-| T3.9 | Base-N, Verify, Complex | 8/8 | Xong |
-| T4.1 | `∫` `d/dx` `Σ` `∏` | 0/8 | Chưa đạt |
-| T4.2 | `log_a` `∛` `ⁿ√` và các khuôn mũ | 7/15 | Một phần |
-| T4.3 | Ký hiệu một dòng trên từng phím | 31/45 | Một phần |
-| T4.4 | Cuộn dòng dài | 3/6 | Một phần |
-| T4.5 | Chế độ LineI | 1/4 | Một phần |
-| T4.6 | Định dạng kết quả | 9/11 | Một phần |
-| T4.7 | LCD Classic và Math2D | kiểm tay | Chưa làm |
+| T3.9 | Base-N, Verify, Complex | 9/9 | Xong |
+| T4.1 | `∫` `d/dx` `Σ` `∏` | 8/8 | Xong |
+| T4.2 | `log_a` `∛` `ⁿ√` và các khuôn mũ | 16/16 | Xong |
+| T4.3 | Ký hiệu một dòng trên từng phím | 45/45 | Xong |
+| T4.4 | Cuộn dòng dài | 6/6 | Xong |
+| T4.5 | Chế độ LineI | 4/4 | Xong |
+| T4.6 | Định dạng kết quả | 11/11 | Xong |
+| T4.7 | LCD Classic và Math2D | kiểm tay | Xong |
 | T5.1 | Độ phút giây `°′″` | 0/3 | Chưa đạt |
 | T5.2 | Số tuần hoàn | 1/3 | Một phần |
 | T5.3 | Đa câu lệnh `:` và `Disp` | 3/5 | Một phần |
@@ -79,6 +80,8 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | 2027-01-02 | 12/36 | 194/311 |
 | 2027-01-02 | 20/36 | 249/311 |
 | 2027-01-02 | 21/36 | 252/311 |
+| 2027-01-02 | 27/36 | 292/314 |
+| 2027-01-02 | 28/36 | 293/314 |
 <!-- progress-log:end -->
 
 ### Việc kiểm tay
@@ -86,7 +89,7 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 Đánh dấu `[x]` khi xong, `(tạm hoãn)` khi chủ dự án chưa cần; bảng trên đọc từ đây.
 
 - [x] **T0.1** Bộ đo `tests/lcd-e2e/` và `scripts/plan-progress.mjs`, baseline đã ghi.
-- [ ] **T4.7** LCD Classic và Math2D: chụp trong trình duyệt các ca của M4, không còn chữ thô, không cắt mép.
+- [x] **T4.7** LCD Classic và Math2D: chụp trong trình duyệt các ca của M4, không còn chữ thô, không cắt mép.
 - [ ] **T5.7** (tạm hoãn) Menu tiếng Việt: chủ dự án chưa cần (2027-01-02). Không tính vào tổng số việc.
 - [ ] **T6.2** `npm run test:everything` đạt và có báo cáo tổng kết.
 
@@ -165,7 +168,7 @@ T2.2 glyph ─────▶ M4 ký hiệu 2D ─▶ M5 phím ─────�
 2. `npm run test:ssot`, `test:conformance:validate`, `cargo clippy`, `cargo test --workspace` đạt.
 3. 225 ca conformance và 36 ca golden đạt. Ca nào đổi vì hành vi cũ sai thì ghi rõ nguồn trong commit.
 4. `test:ui:lcd` đạt, 0 pixel lệch ở 194 màn hình cũ.
-5. WASM dưới 250 KB gzip.
+5. WASM dưới 300 KB gzip (nâng từ 250 KB theo quyết định của chủ dự án, tinh gọn lại sau).
 
 ## 10. Rủi ro
 

@@ -38,6 +38,7 @@ function normalizeFrame(raw) {
       : (frame.inputLine ?? "").length,
     overwrite: Boolean(frame.overwrite),
     showingResult: Boolean(frame.showingResult),
+    resultScroll: frame.resultScroll ?? 0,
     display: frame.display ?? null,
     outputLines: Array.isArray(frame.outputLines) ? frame.outputLines : [],
     indicators: Array.isArray(frame.indicators) ? frame.indicators : ["IND_MATH", "IND_DEG"],

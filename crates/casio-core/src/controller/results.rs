@@ -450,7 +450,7 @@ impl CalcEngine {
         let p = probability(dist_type, &values)?;
         self.state.memory.ans = StoredScalar::from_dec(p);
         let result = RealValue::from_dec(p);
-        // Inverse Normal gives a value of x; the manual has no picture of it
+        // Inverse Normal gives a value of x: 33-dist-inverse-normal-area-0.png
         let heading = if dist_type == DistType::InverseNormal {
             "xInv="
         } else {

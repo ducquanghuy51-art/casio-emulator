@@ -710,6 +710,23 @@ pub struct VirtualDisplayFrame {
     pub view: Option<ScreenView>,
 }
 
+/// How a line of text is split into elements.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LineSyntax {
+    /// `√(2)`, `(1)/(2)`… are templates.
+    Math,
+    Linear,
+    /// `A`–`F` are digits.
+    BaseN,
+}
+
+/// Written between a digit and the letter `E` or `e` when the letter is not the exponent mark of
+/// `2E3`. It has no width.
+pub const INVISIBLE_TIMES: char = '\u{2062}';
+
+/// What key `×10ˣ` types. After a digit the line has `E` instead, as in `2E3`.
+pub const EXPONENT_MARK: &str = "ᴇ";
+
 /// The 11 engineer symbols in `OPTN` › Engineer Symbol order, with their power of ten. The calculator
 /// writes them bold, which keeps `𝐌` (mega) and `𝐄` (exa) apart from the variables `M` and `E`.
 pub const ENGINEER_SYMBOLS: [(char, i32); 11] = [

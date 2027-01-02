@@ -649,8 +649,8 @@ fn boost_setup_types_ssot_json_formatter_and_conformance_errors() {
 
     assert!(normal_pd(Dec24::ZERO, d("-1"), Dec24::ZERO).is_err());
     assert!(normal_cd(d("0"), d("1"), Dec24::ZERO, Dec24::ZERO).is_err());
-    assert!(inverse_normal(d("0"), Dec24::ONE, Dec24::ZERO).is_err());
-    assert!(inverse_normal(d("1"), Dec24::ONE, Dec24::ZERO).is_err());
+    assert!(inverse_normal(d("-0.1"), Dec24::ONE, Dec24::ZERO).is_err());
+    assert!(inverse_normal(d("1.1"), Dec24::ONE, Dec24::ZERO).is_err());
     assert!(binomial_pd(d("-1"), d("5"), d("0.5")).is_err());
     assert_eq!(binomial_cd(d("6"), d("5"), d("0.5")).unwrap(), Dec24::ONE);
     assert!(binomial_cd(d("2"), d("5"), d("1.5")).is_err());

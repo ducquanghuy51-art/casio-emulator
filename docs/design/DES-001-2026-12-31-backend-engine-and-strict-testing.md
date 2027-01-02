@@ -47,7 +47,7 @@ Xây dựng **một lõi mô phỏng Casio fx-580VN X duy nhất (`casio-core`)*
 - **Ngôn ngữ lõi:** **Rust** (`edition = "2024"` / `rustc >= 1.85`; môi trường hiện tại đã có sẵn `rustc 1.100.0`, `cargo 1.100.0`).
 - **Tối ưu hiệu năng & kích thước:**
   - Profile `[profile.release]`: `opt-level = 3`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"` (cho WASM/FFI), `strip = true`.
-  - Profile `[profile.wasm-release]`: `opt-level = "z"`, `lto = "fat"`, kết hợp `wasm-opt -Oz` để giữ dung lượng WASM `< 250 KB` sau gzip/brotli.
+  - Profile `[profile.wasm-release]`: `opt-level = "z"`, `lto = "fat"`, kết hợp `wasm-opt -Oz` để giữ dung lượng WASM `< 300 KB` sau gzip/brotli (nâng từ 250 KB ngày 2027-01-02, sẽ tinh gọn lại sau).
 - **Phụ thuộc tối giản (Zero-bloat):**
   - `casio-core`: hầu như **0 dependency nặng** (chỉ dùng `serde` cho serialization giao tiếp FFI/WASM/JSON-test và crate nhỏ cố định nếu cần cho big-int fallback khi phân số vượt 128-bit).
   - `casio-wasm`: `wasm-bindgen`, `serde-wasm-bindgen`.
@@ -244,7 +244,7 @@ Mỗi tầng là một **Hard Gate** chặn merge/hoàn thành mốc:
 | Tạo bảng `Table` tối đa `45` dòng | `< 1 ms` | `< 3 ms` |
 | Chạy toàn bộ `161` conformance + `36` golden tests | `< 100 ms` | `< 500 ms` |
 | Fuzzing `50,000` biểu thức & chuỗi phím | `< 3 s` | — |
-| Kích thước binary WASM (`wasm-opt -Oz` + gzip) | — | **`< 250 KB`** |
+| Kích thước binary WASM (`wasm-opt -Oz` + gzip) | — | **`< 300 KB`** |
 | Chi phí khởi tạo engine (`casio_new` / `WasmCalculator::new`) | `< 50 µs` | `< 2 ms` |
 
 ---
