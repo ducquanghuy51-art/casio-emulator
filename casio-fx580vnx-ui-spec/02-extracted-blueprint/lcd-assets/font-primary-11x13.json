@@ -6,7 +6,7 @@
   "cell_height": 13,
   "chars_per_row": 17,
   "list_row_pitch": 16,
-  "count": 88,
+  "count": 103,
   "glyphs": {
     " ": {
       "width": 11,
@@ -17,6 +17,16 @@
       "width": 11,
       "height": 13,
       "bits_b64": "BgDAGAMAYAwBgDAAAAAYAwAA"
+    },
+    "#": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "BsDYGw/w2BsDYGw/w2BsDYAA"
+    },
+    "%": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "OM2ZtjbDsAwBgG4bY2zNmOAA"
     },
     "&": {
       "width": 11,
@@ -47,6 +57,11 @@
       "width": 11,
       "height": 13,
       "bits_b64": "AAAAAAAAAP/f+AAAAAAAAAAA"
+    },
+    ".": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAAAAAAAAAAAA4BwDgAA"
     },
     "/": {
       "width": 11,
@@ -383,6 +398,11 @@
       "height": 13,
       "bits_b64": "AAAAAAADwszQ8AAAAAAAAAAA"
     },
+    "°": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "HgZghBCDMDwAAAAAAAAAAAAA"
+    },
     "²": {
       "width": 11,
       "height": 13,
@@ -392,6 +412,11 @@
       "width": 11,
       "height": 13,
       "bits_b64": "AAAAAAAAYB4DwDAAAAAAAAAA"
+    },
+    "×": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAQJw5zh+B4DwPw5zhyBAAAA"
     },
     "÷": {
       "width": 11,
@@ -403,6 +428,11 @@
       "height": 13,
       "bits_b64": "B4GYYYwzDn+cMwZhjDDMDwAA"
     },
+    "π": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAB/22BsGYNgbBmDPMOAA"
+    },
     "ế": {
       "width": 11,
       "height": 13,
@@ -412,6 +442,31 @@
       "width": 11,
       "height": 13,
       "bits_b64": "DgNgAAeBmGGMMf4wAxA8AABg"
+    },
+    "′": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "DgHAOAMAwAAAAAAAAAAAAAAA"
+    },
+    "″": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "O4dw7gzDMAAAAAAAAAAAAAAA"
+    },
+    "₍": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAAAAAAAwDAMAYAwAwAw"
+    },
+    "₎": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAAAAAABgBgBgDAGAYBg"
+    },
+    "−": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAAAAD8H4AAAAAAAAAAA"
     },
     "∠": {
       "width": 11,
@@ -433,6 +488,16 @@
       "height": 13,
       "bits_b64": "AAAAAwHg/H+P8H4DwBgAAAAA"
     },
+    "◦": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "PgRAiBED4AAAAAAAAAAAAAAA"
+    },
+    "𝐤": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "eAcA4BzziHIOgfg7h3DnPfAA"
+    },
     "𝑒": {
       "width": 11,
       "height": 13,
@@ -447,6 +512,16 @@
       "width": 11,
       "height": 13,
       "bits_b64": "AAAAAB427p8BwDAOA+XdseAA"
+    },
+    "𝑦": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAwyxhmDMGwHgGGYNgOA"
+    },
+    "𝑧": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAA/zHAcBwDAOA4DjP8AA"
     }
   }
 }

@@ -186,6 +186,18 @@ PRIMARY_FONT_SOURCES = [
     ("calc-results-and-errors/13-error-math-error.png", 0, 32, "[AC]  :Cancel"),
     ("calc-results-and-errors/13-error-math-error.png", 0, 48, "[◀][▶]:Goto"),
     ("calc-results-and-errors/15-error-syntax-error.png", 0, 0, "Syntax ERROR"),
+
+    # Full primary math/operator/symbol glyphs from Tier A captures
+    ("chars-and-modifiers/01-digits-ops-normal.png", 0, 0, "0123456789×÷-+."),
+    ("alpha-keys/01-alpha-vars-abcdefmxyz.png", 0, 0, "ABCDEFM𝑥𝑦𝑧"),
+    ("calc-results-and-errors/27-result-dms-1-30-0.png", 192 - 7 * 11, 49, "1°30′0″"),
+    ("calc-results-and-errors/30-result-eng-symbol-1200-comma.png", 192 - 4 * 11, 49, "1,2𝐤"),
+    ("shift-keys/28-shift-ran.png", 0, 0, "Ran#"),
+    ("shift-keys/29-shift-pi.png", 0, 0, "π"),
+    ("shift-keys/30-shift-percent.png", 0, 0, "%"),
+    ("calc-results-and-errors/06-result-recurring-1div7.png", 192 - 10 * 11, 49, "0.₍142857₎"),
+    ("primary-keys/10-primary-negation.png", 0, 0, "−"),
+    ("primary-keys/11-primary-dms-deg.png", 0, 0, "◦"),
 ]
 
 # Compact 6x9 fixed-pitch font sources (x = x_start + col * 6, y = y0, w = 6, h = 9)
@@ -223,6 +235,7 @@ COMPACT_FONT_SOURCES = [
     ("shift-keys/36-shift-const-physico-chem.png", 122, 10, "6:R"),
     ("shift-keys/36-shift-const-physico-chem.png", 2, 20, "7:c"),
     ("shift-keys/37-shift-const-adopted-values.png", 62, 0, "2:atm"),
+    ("primary-keys/12-primary-reciprocal-2d.png", 12, 0, "-1"),
 ]
 
 

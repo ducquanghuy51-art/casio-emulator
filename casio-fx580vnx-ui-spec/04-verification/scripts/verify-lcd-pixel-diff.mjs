@@ -420,26 +420,287 @@ const GATE_L3B_ERRORS_OPTN_DIALOGS = [
   }],
 ];
 
-function runFullFrameSuite(gateLabel, cases, atlas) {
+const GATE_L4_CALC_AND_2D_MATH = [
+  // Completes 14/14 Mode Entry and 36/36 SETUP/Indicators
+  ["mode-entry/10-mode-8-table.png", {
+    screen: "NormalInput", inputLine: "f(𝑥)=", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["setup-and-indicators/05-ind-mem-1mplus.png", {
+    screen: "NormalInput", inputLine: "1M+", showingResult: true, display: "1",
+    indicators: ["IND_MEM", "IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+
+  // Chars & Modifiers (normal, SHIFT, ALPHA) + ALPHA vars
+  ["chars-and-modifiers/01-digits-ops-normal.png", {
+    screen: "NormalInput", inputLine: "0123456789×÷-+.", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["chars-and-modifiers/02-digits-ops-shift.png", {
+    screen: "NormalInput", inputLine: "0123456789×÷-+.", cursorVisible: true, indicators: ["IND_SHIFT", "IND_MATH", "IND_DEG"],
+  }],
+  ["chars-and-modifiers/03-digits-ops-alpha.png", {
+    screen: "NormalInput", inputLine: "0123456789×÷-+.", cursorVisible: false, indicators: ["IND_ALPHA", "IND_MATH", "IND_DEG"],
+  }],
+  ["alpha-keys/01-alpha-vars-abcdefmxyz.png", {
+    screen: "NormalInput", inputLine: "ABCDEFM𝑥𝑦𝑧", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+
+  // Primary & SHIFT token inputs & 2D Templates (Fraction, Sqrt, Square, Power, Reciprocal, Abs)
+  ["primary-keys/04-primary-fraction-2d.png", {
+    screen: "NormalInput", indicators: ["IND_MATH", "IND_DEG"],
+    math2d: { type: "frac", num: { type: "placeholder", active: true }, den: { type: "placeholder", active: false } },
+  }],
+  ["primary-keys/05-primary-sqrt-2d.png", {
+    screen: "NormalInput", indicators: ["IND_MATH", "IND_DEG"],
+    math2d: { type: "sqrt", inner: { type: "placeholder", active: true } },
+  }],
+  ["primary-keys/06-primary-square-2d.png", {
+    screen: "NormalInput", indicators: ["IND_MATH", "IND_DEG"],
+    math2d: { type: "sup", base: { type: "placeholder", active: true }, exp: "2" },
+  }],
+  ["primary-keys/07-primary-power-2d.png", {
+    screen: "NormalInput", indicators: ["IND_MATH", "IND_DEG"],
+    math2d: { type: "sup", base: { type: "placeholder", active: false }, exp: { type: "placeholder", active: false, compact: true } },
+  }],
+  ["primary-keys/09-primary-ln.png", {
+    screen: "NormalInput", inputLine: "ln(", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["primary-keys/10-primary-negation.png", {
+    screen: "NormalInput", inputLine: "−", cursorVisible: false, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["primary-keys/11-primary-dms-deg.png", {
+    screen: "NormalInput", inputLine: "◦", cursorVisible: false, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["primary-keys/12-primary-reciprocal-2d.png", {
+    screen: "NormalInput", indicators: ["IND_MATH", "IND_DEG"],
+    math2d: { type: "sup", base: { type: "placeholder", active: false }, exp: "-1" },
+  }],
+  ["primary-keys/13-primary-sin.png", {
+    screen: "NormalInput", inputLine: "sin(", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["primary-keys/14-primary-cos.png", {
+    screen: "NormalInput", inputLine: "cos(", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["primary-keys/15-primary-tan.png", {
+    screen: "NormalInput", inputLine: "tan(", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["primary-keys/16-primary-sto.png", {
+    screen: "NormalInput", inputLine: "", cursorVisible: false, indicators: ["IND_STO", "IND_MATH", "IND_DEG"],
+  }],
+  ["primary-keys/17-primary-lparen.png", {
+    screen: "NormalInput", inputLine: "(", cursorVisible: false, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["primary-keys/18-primary-rparen.png", {
+    screen: "NormalInput", inputLine: ")", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["primary-keys/20-primary-ans.png", {
+    screen: "NormalInput", inputLine: "Ans", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["shift-keys/09-shift-log10.png", {
+    screen: "NormalInput", inputLine: "log(", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["shift-keys/15-shift-abs-2d.png", {
+    screen: "NormalInput", indicators: ["IND_MATH", "IND_DEG"],
+    math2d: { type: "abs", inner: { type: "placeholder", active: true } },
+  }],
+  ["shift-keys/16-shift-comma.png", {
+    screen: "NormalInput", inputLine: ",", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["shift-keys/25-shift-pol.png", {
+    screen: "NormalInput", inputLine: "Pol(", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["shift-keys/26-shift-rec.png", {
+    screen: "NormalInput", inputLine: "Rec(", cursorVisible: false, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["shift-keys/27-shift-rnd.png", {
+    screen: "NormalInput", inputLine: "Rnd(", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["shift-keys/28-shift-ran.png", {
+    screen: "NormalInput", inputLine: "Ran#", cursorVisible: false, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["shift-keys/29-shift-pi.png", {
+    screen: "NormalInput", inputLine: "π", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["shift-keys/30-shift-percent.png", {
+    screen: "NormalInput", inputLine: "%", cursorVisible: true, indicators: ["IND_MATH", "IND_DEG"],
+  }],
+
+  // Horizontal overflow arrows (◀, ▶) + Insert/Overwrite cursors + LineI underscore cursor
+  ["calc-results-and-errors/01-overflow-both-arrows-insert.png", {
+    screen: "NormalInput", inputLine: "885500178886677555555",
+    cursorVisible: true, cursorIndex: 16,
+    inputScrollX: 8, inputOverflowLeft: true, inputOverflowRight: true,
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+  ["calc-results-and-errors/02-overflow-right-arrow-only.png", {
+    screen: "NormalInput", inputLine: "885500178886677555555",
+    cursorVisible: false,
+    inputScrollX: 0, inputOverflowLeft: false, inputOverflowRight: true,
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+  ["calc-results-and-errors/03-overflow-left-arrow-only.png", {
+    screen: "NormalInput", inputLine: "885500178886677555555",
+    cursorVisible: false,
+    inputScrollX: 56, inputOverflowLeft: true, inputOverflowRight: false,
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+  ["calc-results-and-errors/04-overflow-both-arrows-overwrite.png", {
+    screen: "NormalInput", inputLine: "885500178886677555555",
+    cursorVisible: true, cursorIndex: 16, overwrite: true,
+    inputScrollX: 8, inputOverflowLeft: true, inputOverflowRight: true,
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+  ["calc-results-and-errors/05-lineio-1div2-underscore-cursor.png", {
+    screen: "NormalInput", inputLine: "1÷2", ioFormat: "LineI/LineO", cursorVisible: true, indicators: ["IND_DEG"],
+  }],
+
+  // Recurring, Scientific Notation, Nested 2D Radicals+Fractions, ÷R, Prime FACT, Pol, Rec, Disp, DMS, Mixed Fraction, Eng Symbol, SOLVE, CALC
+  ["calc-results-and-errors/06-result-recurring-1div7.png", {
+    screen: "NormalInput", inputLine: "1÷7", showingResult: true, display: "0.₍142857₎",
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+  ["calc-results-and-errors/07-result-scientific-2pow50.png", {
+    screen: "NormalInput", showingResult: true,
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+    math2d: { type: "sup", base: "2", exp: "50" },
+    resultMath2d: { type: "sci_exp", mantissa: "1.125899907", exponent: "15" },
+  }],
+  ["calc-results-and-errors/08-result-2d-nested-sqrt-frac.png", {
+    screen: "NormalInput", showingResult: true,
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+    math2d: { type: "sqrt", inner: { type: "row", items: ["2+", { type: "frac", num: "1", den: "2" }] } },
+    resultMath2d: { type: "frac", marginL: 0, num: { type: "sqrt", inner: "10" }, den: "2" },
+  }],
+  ["calc-results-and-errors/09-result-2d-sqrt-plus-frac.png", {
+    screen: "NormalInput", showingResult: true,
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+    math2d: { type: "row", items: [{ type: "sqrt", inner: "2" }, "+", { type: "frac", num: "1", den: "2" }] },
+    resultMath2d: { type: "frac", marginL: 0, num: { type: "row", items: ["1+2", { type: "sqrt", inner: "2" }] }, den: "2" },
+  }],
+  ["calc-results-and-errors/10-result-div-remainder.png", {
+    screen: "NormalInput", inputLine: "17÷R5", showingResult: true, display: "3,R=2",
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+  ["calc-results-and-errors/11-result-prime-fact-360.png", {
+    screen: "NormalInput", inputLine: "360", showingResult: true,
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+    resultMath2d: {
+      type: "row",
+      items: [
+        { type: "sup", base: "2", exp: "3" },
+        "×",
+        { type: "sup", base: "3", exp: "2" },
+        "×5",
+      ],
+    },
+  }],
+  ["calc-results-and-errors/12-result-pol-3-4.png", {
+    screen: "NormalInput", inputLine: "Pol(3,4)", showingResult: true, display: "r=5,θ=53.13010235",
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+  ["calc-results-and-errors/14-ind-disp-multistatement-1colon2.png", {
+    screen: "NormalInput", inputLine: "1", showingResult: true, display: "1",
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP", "IND_DISP"],
+  }],
+  ["calc-results-and-errors/16-solve-equation-input.png", {
+    screen: "NormalInput", indicators: ["IND_MATH", "IND_DEG"],
+    math2d: {
+      type: "row",
+      items: [{ type: "sup", base: "𝑥", exp: "2" }, "-𝑥=0", { type: "cursor", style: "insert" }],
+    },
+  }],
+  ["calc-results-and-errors/17-solve-initial-value-prompt.png", {
+    screen: "SolvePrompt", indicators: ["IND_MATH", "IND_DEG"],
+    math2d: { type: "row", items: [{ type: "sup", base: "𝑥", exp: "2" }, "-𝑥=0"] },
+    solvePrompt: { varName: "𝑥", value: "5" },
+  }],
+  ["calc-results-and-errors/18-solve-result-lr-zero.png", {
+    screen: "SolveResult", indicators: ["IND_MATH", "IND_DEG"],
+    math2d: { type: "row", items: [{ type: "sup", base: "𝑥", exp: "2" }, "-𝑥=0"] },
+    solveResult: { varName: "𝑥", value: "1", residual: "0" },
+  }],
+  ["calc-results-and-errors/19-calc-result-with-scroll-up.png", {
+    screen: "NormalInput", showingResult: true, display: "30",
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+    math2d: { type: "row", items: [{ type: "sup", base: "𝑥", exp: "2" }, "-𝑥"] },
+  }],
+  ["calc-results-and-errors/24-frac-2d-num-1-cursor.png", {
+    screen: "NormalInput", indicators: ["IND_MATH", "IND_DEG"],
+    math2d: {
+      type: "frac",
+      num: { type: "row", items: ["1", { type: "cursor", style: "insert" }] },
+      den: { type: "placeholder", active: false },
+    },
+  }],
+  ["calc-results-and-errors/25-calc-var-prompt-x.png", {
+    screen: "CalcPrompt", inputLine: "𝑥+𝑦",
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_DOWN"],
+    calcPrompt: { varName: "𝑥", value: "0" },
+  }],
+  ["calc-results-and-errors/26-result-mixed-fraction-2-1-3.png", {
+    screen: "NormalInput", inputLine: "7÷3", showingResult: true,
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+    resultMath2d: { type: "mixed_frac", whole: "2", num: "1", den: "3" },
+  }],
+  ["calc-results-and-errors/27-result-dms-1-30-0.png", {
+    screen: "NormalInput", inputLine: "1.5", showingResult: true, display: "1°30′0″",
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+  ["calc-results-and-errors/28-result-rec-2-60.png", {
+    screen: "NormalInput", inputLine: "Rec(2,60)", showingResult: true, display: "𝑥=1,𝑦=1.732050808",
+    indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+  ["calc-results-and-errors/29-calc-idle-with-history-up.png", {
+    screen: "ModeIdle", indicators: ["IND_MATH", "IND_DEG", "IND_SCROLL_UP"],
+  }],
+  ["calc-results-and-errors/30-result-eng-symbol-1200-comma.png", {
+    screen: "NormalInput", inputLine: "1200", showingResult: true, display: "1,2𝐤",
+    indicators: ["IND_MATH", "IND_DEG", "IND_ENG_SYM", "IND_SCROLL_UP"],
+  }],
+  ["modes-and-editors/66-complex-conjg-input.png", {
+    screen: "NormalInput", inputLine: "Conjg(", cursorVisible: false,
+    indicators: ["IND_MATH", "IND_DEG", "IND_COMPLEX_RECT"],
+  }],
+  ["modes-and-editors/14-table-fx-prompt-blank.png", {
+    screen: "NormalInput", inputLine: "f(𝑥)=", cursorVisible: false,
+    indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["modes-and-editors/15-table-fx-input-x-plus-6.png", {
+    screen: "NormalInput", inputLine: "f(𝑥)=𝑥+6", cursorVisible: true,
+    indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["modes-and-editors/16-table-gx-prompt.png", {
+    screen: "NormalInput", inputLine: "g(𝑥)=", cursorVisible: true,
+    indicators: ["IND_MATH", "IND_DEG"],
+  }],
+  ["modes-and-editors/17-table-gx-input-x2-minus-x.png", {
+    screen: "NormalInput", indicators: ["IND_MATH", "IND_DEG"],
+    math2d: { type: "row", items: ["g(𝑥)=", { type: "sup", base: "𝑥", exp: "2" }, "-𝑥", { type: "cursor", style: "insert" }] },
+  }],
+];
+
+function runFullFrameSuite(gateLabel, cases, atlas, { maxAllowedDiffPct = 0 } = {}) {
   let diffTotal = 0;
   let dualityTotal = 0;
   let failed = 0;
+  const pxPerFrame = IMAGE_WIDTH_3X * IMAGE_HEIGHT_3X;
   for (const [relPath, frame] of cases) {
     const gt = decodePngRgba(path.join(REF_ROOT, relPath));
     const light = renderDisplayFrameToRgba3x(frame, atlas, "light-pure-bw", { exactMode: true });
     const dark = renderDisplayFrameToRgba3x(frame, atlas, "dark-pure-bw", { exactMode: true });
     const res = compareRegion(light, gt.rgba, 0, 0, IMAGE_WIDTH_3X - 1, IMAGE_HEIGHT_3X - 1, 1);
     const dual = verifyLightDarkDuality(light, dark);
+    const diffPct = (res.diffPixels / pxPerFrame) * 100;
     diffTotal += res.diffPixels;
     dualityTotal += dual;
-    if (res.diffPixels > 0 || dual > 0) {
-      console.error(`[FAIL][${gateLabel}] ${relPath}: diffPixels=${res.diffPixels}, dualityMismatch=${dual}`);
+    if (diffPct > maxAllowedDiffPct || dual > 0) {
+      console.error(`[FAIL][${gateLabel}] ${relPath}: diffPixels=${res.diffPixels} (${diffPct.toFixed(3)}%), dualityMismatch=${dual}`);
       failed++;
     }
   }
-  const totalPx = cases.length * IMAGE_WIDTH_3X * IMAGE_HEIGHT_3X;
+  const totalPx = cases.length * pxPerFrame;
+  const totalPct = (diffTotal / totalPx) * 100;
   console.log(
-    `[${failed === 0 ? "PASS" : "FAIL"}] ${gateLabel}: ${cases.length - failed}/${cases.length} screens, totalDiffPixels=${diffTotal}/${totalPx}, dualityMismatch=${dualityTotal}`
+    `[${failed === 0 ? "PASS" : "FAIL"}] ${gateLabel}: ${cases.length - failed}/${cases.length} screens, totalDiffPixels=${diffTotal}/${totalPx} (${totalPct.toFixed(4)}%), dualityMismatch=${dualityTotal}`
   );
   return failed;
 }
@@ -503,8 +764,16 @@ function main() {
   // --- Gate L3b: 29/29 Errors, OPTN, CONST/CONV, RECALL, Prompts ---
   failures += runFullFrameSuite("Gate L3b (29/29 Errors/OPTN/CONST/CONV/RECALL 582x219)", GATE_L3B_ERRORS_OPTN_DIALOGS, atlas);
 
-  const totalFullFrames = menuCases.length + GATE_L2B_MODE_ENTRY.length + GATE_L3A_SETUP_AND_RESET.length + GATE_L3B_ERRORS_OPTN_DIALOGS.length;
-  console.log(`[${failures === 0 ? "PASS" : "FAIL"}] TOTAL M-LCD-2 COVERAGE: ${totalFullFrames} full 582x219 screens + ${l1Count} top-bars verified (failures=${failures})`);
+  // --- Gate L4: 47 Calc, 2D Math, Cursors, SOLVE/CALC, DMS, Mixed Frac, Eng Symbol ---
+  failures += runFullFrameSuite("Gate L4 (59/59 Calc/2D Math/Overflow/Cursors/SOLVE/CALC 582x219)", GATE_L4_CALC_AND_2D_MATH, atlas);
+
+  const totalFullFrames =
+    menuCases.length +
+    GATE_L2B_MODE_ENTRY.length +
+    GATE_L3A_SETUP_AND_RESET.length +
+    GATE_L3B_ERRORS_OPTN_DIALOGS.length +
+    GATE_L4_CALC_AND_2D_MATH.length;
+  console.log(`[${failures === 0 ? "PASS" : "FAIL"}] TOTAL M-LCD-3 COVERAGE: ${totalFullFrames} full 582x219 screens + ${l1Count} top-bars verified (failures=${failures})`);
 
   if (failures > 0) process.exit(1);
 }

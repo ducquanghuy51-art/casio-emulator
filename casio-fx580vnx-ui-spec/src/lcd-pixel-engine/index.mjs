@@ -42,19 +42,29 @@ export {
   renderRecallTable,
   renderModeIdle,
 } from "./screen-dialog.mjs";
+export {
+  buildMathBox,
+  paintBoxWithOverflow,
+  drawDotArrowLeft,
+  drawDotArrowRight,
+  drawPlaceholderBox,
+} from "./math2d-layout.mjs";
+export { renderCalcScreen } from "./screen-calc.mjs";
 
 import { LcdFramebuffer } from "./framebuffer.mjs";
 import { renderMainMenu } from "./screen-menu.mjs";
 import { renderListMenu } from "./screen-list.mjs";
 import { renderDialogScreen, renderModeIdle } from "./screen-dialog.mjs";
+import { renderCalcScreen } from "./screen-calc.mjs";
 
 /**
  * Renders a DisplayFrame into an LcdFramebuffer instance.
- * Supported screen archetypes (M-LCD-1 + M-LCD-2):
+ * Supported screen archetypes (M-LCD-1 + M-LCD-2 + M-LCD-3):
  *   - MainMenu (12 modes, 2 pages, 0-pixel-diff)
  *   - ListMenu / SetupMenu (SETUP 1..4 pages, OPTN, Mode Entry, CONST/CONV, inline prompts)
  *   - ErrorScreen / ErrorOverlay (all 10 official fx-580VN X errors)
  *   - DialogScreen (ResetConfirm, ResetDone, Contrast, RecallTable)
+ *   - NormalInput / CalcScreen (MathI/MathO 2D, LineI, cursors, overflow, SOLVE/CALC, Disp)
  *   - ModeIdle (Calculate/Complex/Base-N/Matrix/Verify idle states)
  */
 export function renderDisplayFrameToFramebuffer(fb, frame, atlas) {
@@ -83,10 +93,15 @@ export function renderDisplayFrameToFramebuffer(fb, frame, atlas) {
       renderDialogScreen(fb, frame, atlas);
       return fb;
 
-    case "ModeIdle":
-      renderModeIdle(fb, frame, atlas);
+    case "NormalInput":
+    case "CalcScreen":
+    case "SolvePrompt":
+    case "SolveResult":
+    case "CalcPrompt":
+      renderCalcScreen(fb, frame, atlas);
       return fb;
 
+    case "ModeIdle":
     default:
       renderModeIdle(fb, frame, atlas);
       return fb;

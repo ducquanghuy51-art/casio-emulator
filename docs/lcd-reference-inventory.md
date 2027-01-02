@@ -12,9 +12,9 @@
 
 ---
 
-## 1. Tổng Quan Kho Dữ Liệu Đã Tổng Hợp (281 Tệp Ảnh Gốc)
+## 1. Tổng Quan Kho Dữ Liệu Đã Tổng Hợp (288 Tệp Ảnh Gốc)
 
-Toàn bộ ảnh gốc đối chiếu LCD (bao gồm **230 ảnh chụp pixel-exact mới** từ phần mềm giả lập chính hãng Casio fx-580VN X và **51 ảnh minh họa từ hướng dẫn trực tuyến chính hãng Casio** trước đây nằm rải ở `00-official-sources/lcd-screens/`) đã được gom về **một thư mục duy nhất** [`00-official-sources/lcd-references/`](../casio-fx580vnx-ui-spec/00-official-sources/lcd-references/), khóa SHA-256 toàn phần và xác thực qua `npm run test:ui:integrity`:
+Toàn bộ ảnh gốc đối chiếu LCD (bao gồm **237 ảnh chụp pixel-exact mới** từ phần mềm giả lập chính hãng Casio fx-580VN X và **51 ảnh minh họa từ hướng dẫn trực tuyến chính hãng Casio** trước đây nằm rải ở `00-official-sources/lcd-screens/`) đã được gom về **một thư mục duy nhất** [`00-official-sources/lcd-references/`](../casio-fx580vnx-ui-spec/00-official-sources/lcd-references/), khóa SHA-256 toàn phần và xác thực qua `npm run test:ui:integrity`:
 
 | Hạng mục | Thư mục con trong `lcd-references/` | Số tệp | Độ phân giải | Chất lượng / Vai trò đối chiếu |
 | --- | --- | ---: | --- | --- |
@@ -25,18 +25,18 @@ Toàn bộ ảnh gốc đối chiếu LCD (bao gồm **230 ảnh chụp pixel-ex
 | **Tier A — 05** | `shift-keys/` | 38 | `582×219` (`3×`) | **Pixel-exact** — Toàn bộ phím vàng `SHIFT`, **đủ 6/6 nhóm hằng số `CONST` (47 hằng số)**, `CONV` (`Energy`, `Power` & 3 trang chính), `RECALL`, `RESET`, `INS`, `Pol/Rec`, `nPr/nCr`, `%`, ... |
 | **Tier A — 06** | `primary-keys/` | 20 | `582×219` (`3×`) | **Pixel-exact** — Toàn bộ phím trắng chính (`OPTN`, tích phân 2D, `x`, phân số 2D, căn 2D, `□²`, `□^□`, `log_□(□)`, `ln(`, `(-)`, `°`, `□⁻¹`, `sin/cos/tan`, `STO`, `(`, `)`, `×10`, `Ans`) |
 | **Tier A — 07** | `setup-and-indicators/` | 36 | `582×219` (`3×`) | **Pixel-exact** — Đủ 100% 4 trang `SETUP` (14/14 menu con), 6 hộp thoại `RESET` (Xác nhận + Hoàn tất), và tổ hợp kích hoạt **17/17 chỉ báo phần cứng** trên thanh trạng thái |
-| **Tier A — 08** | `calc-results-and-errors/` | 23 | `582×219` (`3×`) | **Pixel-exact** — Tràn ngang (`◀`/`▶`), con trỏ chèn/đè (`▸`)/`LineI` (`_`), kết quả 2D căn/phân số, thập phân tuần hoàn `0.₍142857₎`, khoa học, `÷R`, `FACT`, `Pol`, `Disp` `[||]`, **6 màn hình lỗi** (`Math`, `Syntax`, `Dimension`, `Variable`, `Cannot Solve`, `Range`), `SOLVE` prompt + `L-R=0`, `CALC` result |
+| **Tier A — 08** | `calc-results-and-errors/` | 30 | `582×219` (`3×`) | **Pixel-exact** — Tràn ngang (`◀`/`▶`), con trỏ chèn/đè (`▸`)/`LineI` (`_`)/tử phân số `1|`, kết quả 2D căn/phân số/hỗn số `2 1/3`, DMS `1°30′0″`, `Rec(2,60)`, thập phân tuần hoàn `0.₍142857₎`, khoa học `×10¹⁵`, Engineer Symbol `1,2𝐤` (`IND_ENG_SYM`), `÷R`, `FACT`, `Pol`, `Disp` `[||]`, **6 màn hình lỗi** (`Math`, `Syntax`, `Dimension`, `Variable`, `Cannot Solve`, `Range`), `SOLVE` prompt + `L-R=0`, `CALC` prompt `𝑥 =0` + result, idle có lịch sử `▲` |
 | **Tier A — 09** | `modes-and-editors/` | 71 | `582×219` (`3×`) | **Pixel-exact** — Trình soạn thảo, `OPTN` & kết quả chuyên sâu cho `Complex` (`OPTN` 2 trang + `Conjg(`), `Base-N` (`OPTN` 2 trang), `Matrix` (`OPTN` 3 trang), `Vector` (`OPTN` 3 trang), `Statistics 1-Var` (`+ Norm Dist`), `Table`, `OPTN` (Calculate), `Equation/Func` (Hệ PT 2–4 ẩn, Đa thức bậc 2–3 + nghiệm phức + cực trị 2D), `Inequality` (bậc 2–4 + cuộn nghiệm) |
 | **Tier B — 10** | `manual-official-web/` *(gộp từ `lcd-screens/`)* | 51 | `331×130`, `98×47`, biểu đồ | **Minh họa chính hãng** từ `support.casio.com/global/vi/fx/manual/fx-580VNX_VI/` (33 màn hình mẫu, 12 icon MENU tách rời, 6 sơ đồ chú thích phần cứng/luồng thao tác) |
-| **Tổng cộng** | **`lcd-references/`** | **281** | **230 Tier A + 51 Tier B** | **100% khóa SHA-256** (`0` lỗi điểm ảnh dot-matrix trên 230/230 ảnh Tier A) |
+| **Tổng cộng** | **`lcd-references/`** | **288** | **237 Tier A + 51 Tier B** | **100% khóa SHA-256** (`0` lỗi điểm ảnh dot-matrix trên 237/237 ảnh Tier A) |
 
 > **Ghi chú tệp liên quan ngoài thư mục:** Ảnh cắt khung vỏ + màn hình LCD [`casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png`](../casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png) vẫn giữ nguyên tại `01-zone-crops/` để phục vụ Gate V2/V4 kiểm định mặt máy (faceplate), đồng thời được tham chiếu trong `MANIFEST.json`.
 
 ---
 
-## 2. Quy Cách Phần Cứng Đã Đo Đạc & Khóa Chuẩn Từ 230 Ảnh Tier A
+## 2. Quy Cách Phần Cứng Đã Đo Đạc & Khóa Chuẩn Từ 237 Ảnh Tier A
 
-Tất cả 230/230 ảnh Tier A đều đạt **0 lỗi điểm ảnh** theo thông số hình học đo trực tiếp:
+Tất cả 237/237 ảnh Tier A đều đạt **0 lỗi điểm ảnh** theo thông số hình học đo trực tiếp:
 
 1. **Kích thước ảnh & lưới logic:** `582 × 219 px` = tỷ lệ nguyên chính xác **`3×`** của lưới logic **`194 × 73`**:
    - **Lề ngoài:** `1 px` logic (`3 px` ảnh) ở cạnh trái (`x=0..2`), cạnh phải (`x=579..581`) và cạnh đáy (`y=216..218`).
@@ -56,7 +56,7 @@ Tất cả 230/230 ảnh Tier A đều đạt **0 lỗi điểm ảnh** theo th�
      - `Verify` **không có chỉ báo trên thanh trạng thái** — nhãn `Verify` (tương tự `Matrix`, `Statistics / 1-Variable`) được vẽ ở góc dưới-phải trong ma trận `192×63`.
    - **Màn hình báo lỗi đồng nhất 100% (`Math`, `Syntax`, `Dimension`, `Variable`, `Cannot Solve`, `Range`):** không có dải đen tiêu đề — chữ thường căn trái ở dòng 0, dòng 1 trống, dòng 2 `[AC]  :Cancel`, dòng 3 `[◀][▶]:Goto` (kể cả `Cannot Solve`).
    - **Đính chính `SETUP` trên `fx-580VN X`:** Đã xác minh trực tiếp trên phần mềm giả lập chính hãng lẫn `fx-580VNX_VI.pdf` (0 kết quả): **`fx-580VN X` KHÔNG có mục `MultiLine Font`** (`Normal Font`/`Small Font` là tính năng của dòng khác như `fx-991EX`); trang 4 `SETUP` trên `fx-580VN X` chỉ có đúng **2 mục**: `1:Language` và `2:Contrast` (tổng cộng 14 mục `SETUP`, đã phủ 100%).
-   - **Con trỏ & cuộn ngang:** Con trỏ chèn `MathI` là thanh dọc `3×13 px`; con trỏ ghi đè (`SHIFT+INS`) là **tam giác đặc `▸` phủ lên ký tự**; con trỏ `LineI` là gạch chân dày `10×3 px` (`_`). Mũi tên tràn ngang `◀` / `▶` vẽ **bên trong dot-matrix** ngay trên dòng nhập/kết quả.
+   - **Con trỏ, khuôn 2D & cuộn ngang:** Con trỏ chèn `MathI` là thanh dọc `3×13 px` phủ trực tiếp lên mép trái ký tự (không đẩy ngang văn bản); con trỏ ghi đè (`SHIFT+INS`) là **tam giác đặc `▸` (`8×8`) phủ lên ký tự**; con trỏ `LineI` là gạch chân dày `10×3 px` (`_`). Mũi tên tràn ngang `◀` / `▶` vẽ **bên trong dot-matrix** ngay trên dòng nhập/kết quả.
 
 ---
 
@@ -71,23 +71,23 @@ Tất cả 230/230 ảnh Tier A đều đạt **0 lỗi điểm ảnh** theo th�
 
 | # | Phân nhóm | Mục tiêu đối chiếu (theo SSOT) | Đã có (Tier A / Tier B) | Trạng thái | Phần còn thiếu cần bổ sung (nếu muốn phủ 100%) |
 | :---: | --- | --- | --- | :---: | --- |
-| A1 | **17 chỉ báo phần cứng** | 17/17 điện cực trên top-bar (`status-indicators.json`) | **17/17** vị trí & mask `3×` (Gate L1: `230/230` ảnh **0 px lệch**) | ✅ Đủ Tier A | Không thiếu |
+| A1 | **17 chỉ báo phần cứng** | 17/17 điện cực trên top-bar (`status-indicators.json`) | **17/17** vị trí & mask `3×` (Gate L1: `237/237` ảnh **0 px lệch**) | ✅ Đủ Tier A | Không thiếu |
 | A2 | **Menu chính 12 Mode** | 12 ô `1..9, A..C`, 2 trang lưới `4×2`, thanh chân | **12/12** (`menu/01..12`, Gate L2a **0 px lệch**) + `12` icon Tier B | ✅ Đủ Tier A | Không thiếu (Tiếng Việt xem nhóm D) |
-| A3 | **Màn hình vào 12 Mode** | Trạng thái ngay khi chọn từng mode `1..C` | **14/14** (`mode-entry/01..14`, Gate L2b `13/13` **0 px lệch**) | ✅ Đủ Tier A | Không thiếu |
-| A4 | **Phím bấm & Khuôn 2D** | Chữ số, phép toán, phím trắng, `SHIFT`, `ALPHA` | **74 ảnh** (`chars-and-modifiers/` 3, `primary-keys/` 20, `shift-keys/` 38 gồm **6/6 `CONST`**, `alpha-keys/` 13) | ✅ Đủ Tier A | Phụ: Các submenu còn lại của `CONV` (Length/Area/Volume/Mass/Velocity/Pressure/Temp); `RECALL` khi biến ≠ 0 |
-| A5 | **Cài đặt (`SETUP`)** | Đủ 4 trang chính + 14/14 menu con (`fx-580VN X` không có `MultiLine Font`) | **30 ảnh** (`setup-and-indicators/01..30`, Gate L3a **0 px lệch**) | ✅ Đủ Tier A | **Không thiếu (100%)** |
+| A3 | **Màn hình vào 12 Mode** | Trạng thái ngay khi chọn từng mode `1..C` | **14/14** (`mode-entry/01..14`, Gate L2b + L4 `14/14` **0 px lệch**) | ✅ Đủ Tier A | Không thiếu |
+| A4 | **Phím bấm & Khuôn 2D** | Chữ số, phép toán, phím trắng, `SHIFT`, `ALPHA` | **74 ảnh** (`chars-and-modifiers/` 3, `primary-keys/` 20, `shift-keys/` 38 gồm **6/6 `CONST`**, `alpha-keys/` 13; Gate L4 **0 px lệch**) | ✅ Đủ Tier A | Phụ: Các submenu còn lại của `CONV` (Length/Area/Volume/Mass/Velocity/Pressure/Temp); `RECALL` khi biến ≠ 0 |
+| A5 | **Cài đặt (`SETUP`)** | Đủ 4 trang chính + 14/14 menu con (`fx-580VN X` không có `MultiLine Font`) | **30 ảnh** (`setup-and-indicators/01..30`, Gate L3a + L4 **0 px lệch**) | ✅ Đủ Tier A | **Không thiếu (100%)** |
 | A6 | **Đặt lại (`RESET`)** | Menu `SHIFT+9`, 3 xác nhận & 3 hoàn tất | **7 ảnh** (`shift-keys/22-shift-reset-menu.png` + `setup-and-indicators/31..36`, Gate L3a/b **0 px lệch**) | ✅ Đủ Tier A | **Không thiếu (100%)** |
-| A7 | **Con trỏ & Tràn ngang** | Con trỏ chèn `|`, đè `▸`, `LineI _`, cuộn `◀`/`▶` | **5 ảnh** (`calc-results-and-errors/01..05`) + 1 ảnh Tier B (`CY-235_start_v2_003.png`) | ✅ Đủ Tier A | Phụ: Con trỏ mini nằm bên trong khuôn 2D sâu (tử/mẫu phân số, chỉ số `log_□`, cận tích phân `∫`) |
+| A7 | **Con trỏ & Tràn ngang** | Con trỏ chèn `|`, đè `▸`, `LineI _`, cuộn `◀`/`▶`, con trỏ trong tử phân số `1|` | **6 ảnh** (`calc-results-and-errors/01..05, 24`, Gate L4 **0 px lệch**) + 1 ảnh Tier B | ✅ Đủ Tier A | Phụ: Con trỏ mini bên trong `log_□` hoặc cận tích phân `∫` |
 | A8 | **10 Thông báo Lỗi** | 10 mã lỗi trong `error-codes.json` | **6/10 Tier A** (`Math`, `Syntax`, `Dimension`, `Variable`, `Cannot Solve`, `Range` — Gate L3b **0 px lệch**) + 3 Tier B | ✅ Đủ khuôn | Phụ: 4 chuỗi còn lại (`Stack ERROR`, `Argument ERROR`, `Time Out`, `Insufficient MEM`) dùng chung 100% cùng khuôn 4 dòng |
 
 ### 3.2. Nhóm B — Chi Tiết Chế Độ `Calculate` (`MODE 1`), `CALC` & `SOLVE`
 
 | # | Tính năng / Định dạng | Đã có (Tier A / Tier B) | Trạng thái | Phần còn thiếu cần bổ sung |
 | :---: | --- | --- | :---: | --- |
-| B1 | **Kết quả 2D phân số & căn** | `08-result-2d-nested-sqrt-frac.png` (`√10/2`), `09-result-2d-sqrt-plus-frac.png` (`(1+2√2)/2`) + Tier B `08_Natural_Format_01..04` | ✅ Đủ Tier A | Phụ: Kết quả hỗn số `a b/c` (`Fraction Result = ab/c`), phân số chứa `π` (`π/6`) |
-| B2 | **Định dạng số đặc biệt** | Tuần hoàn `0.₍142857₎`, khoa học `×10^15`, chia dư `3, R=2`, thừa số `2³×3²×5`, `Pol`, đa câu lệnh `Disp` `[||]` | ✅ Đủ Tier A | Phụ: Kết quả độ-phút-giây `° ' "`, `Rec(r,θ)`, `Digit Separator On` (`1 234 567`), `Decimal Mark Comma` (`1,25`), `Engineer Symbol On` (`1.2k`) |
-| B3 | **Luồng `CALC` & `SOLVE`** | `SOLVE` nhập PT, hộp thoại `x =5`, kết quả `x=1 / L-R=0`, `CALC` kết quả `30` (`16..19`) | ✅ Đủ Tier A | Phụ: Hộp hỏi biến của `CALC` (`x?`) |
-| B4 | **`OPTN` trong Calculate** | Menu gốc `primary-keys/01` + đủ 3 menu con (`20, 21, 22`) | ✅ Đủ Tier A | Phụ: Trang 2 của `Engineer Symbol` |
+| B1 | **Kết quả 2D phân số, hỗn số & căn** | `08` (`√10/2`), `09` (`(1+2√2)/2`), `24` (`1|/□`), `26` (hỗn số `2 1/3`) — **Gate L4 0 px lệch** + Tier B `08_Natural_Format_01..04` | ✅ Đủ Tier A | Không thiếu (phụ: phân số chứa `π` như `π/6` dùng chung 100% khuôn `FracBox` + glyph `π` đã trích) |
+| B2 | **Định dạng số đặc biệt** | Tuần hoàn `0.₍142857₎`, khoa học `×10¹⁵`, DMS `1°30′0″`, `Rec(2,60)`, Engineer Symbol + dấu phẩy `1,2𝐤`, chia dư `3,R=2`, thừa số `2³×3²×5`, `Pol(3,4)`, đa câu lệnh `Disp` `[||]` — **Gate L4 0 px lệch** | ✅ Đủ Tier A | Phụ: `Digit Separator On` (`1 234 567`) |
+| B3 | **Luồng `CALC` & `SOLVE`** | `SOLVE` nhập PT, hộp thoại `𝑥 =5`, kết quả `𝑥=1 / L-R=0`, `CALC` hộp thoại `𝑥 =0` (`25`), `CALC` kết quả `30` (`19`), idle có lịch sử `▲` (`29`) — **Gate L4 0 px lệch** | ✅ Đủ Tier A | **Không thiếu (100%)** |
+| B4 | **`OPTN` trong Calculate** | Menu gốc `primary-keys/01` + đủ 3 menu con (`20, 21, 22`) — **Gate L3b 0 px lệch** | ✅ Đủ Tier A | Phụ: Trang 2 của `Engineer Symbol` |
 
 ### 3.3. Nhóm C — Chi Tiết 11 Chế Độ Chuyên Sâu Còn Lại (`MODE 2` → `MODE C`)
 
