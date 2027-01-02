@@ -41,7 +41,9 @@ function ratio(n, d = 1n) {
   return { n: big(n / g), d: big(d / g) };
 }
 
-const isRatio = (exact) => Boolean(exact) && !exact.pi && !exact.terms;
+export const isRatio = (exact) => Boolean(exact) && !exact.pi && !exact.terms;
+/** 1/3, and not 2 */
+export const isFraction = (exact) => isRatio(exact) && exact.d !== 1n;
 const isNothing = (exact) => isRatio(exact) && exact.n === 0n;
 const addRatios = (a, b) => {
   const g = gcd(a.d, b.d);
@@ -162,13 +164,16 @@ export const typedNumber = (digits, exponent) => ({
   exact: exponent === undefined ? exactDecimal(digits) : null,
 });
 
+/** What a memory holds: 15 digits, with the fraction or the roots. π is only a number there (manual, p. 49). */
+export const memorized = ({ dec, exact }) => ({ dec: stored(dec), exact: exact?.pi ? null : exact });
+
 /**
  * What is read back from a memory. A number that uses all 15 digits has most likely been cut off
- * there, as 1/3 is, and stands for no fraction.
+ * there, as 0.333333333333333 is, and stands for no fraction.
  */
-export const remembered = (dec) => ({
+export const remembered = ({ dec, exact }) => ({
   dec,
-  exact: toInteger(dec) !== null || same(roundDigits(dec, 14), dec) ? exactDecimal(plainText(dec)) : null,
+  exact: exact ?? (toInteger(dec) !== null || same(roundDigits(dec, 14), dec) ? exactDecimal(plainText(dec)) : null),
 });
 
 /**

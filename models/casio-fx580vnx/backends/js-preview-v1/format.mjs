@@ -1,6 +1,7 @@
 /** How a result is written in `LineO` and `DecimalO`, as crates/casio-core/src/formatter/output.rs does. */
 
 import { plainText, roundDigits, roundPlaces, size, stored, topPower } from "./decimal.mjs";
+import { isFraction, isRatio } from "./values.mjs";
 
 const SHOWN_DIGITS = 10;
 /** `Norm 1` and `Norm 2` write smaller numbers as `×10ⁿ`. */
@@ -53,8 +54,6 @@ export function decimalText(dec, setup) {
   return punctuated(plainText(rounded, SHOWN_DIGITS), setup);
 }
 
-const isFraction = (exact) => Boolean(exact) && !exact.terms && !exact.pi;
-
 /** A fraction of at most 10 characters, as `a b/c` or `d/c`; null when it is longer. */
 function fractionText({ n, d }, mixed) {
   const top = size(n);
@@ -81,11 +80,10 @@ function recurringText({ n, d }, setup) {
   return null;
 }
 
-/** The form a result comes up in. */
+/** The first form of a result: a fraction where there is one. */
 export function resultText({ dec, exact }, setup) {
   const shown = stored(dec);
-  // For the manual's "a fraction only when one was typed" in LineO (p. 28), change this one place
-  if (setup.output === "LineO" && setup.number.kind === "Norm" && isFraction(exact)) {
+  if (setup.output === "LineO" && setup.number.kind === "Norm" && isRatio(exact)) {
     const text = fractionText(exact, setup.mixed);
     if (text) return exact.d === 1n ? punctuated(text, setup) : text;
   }
@@ -95,15 +93,44 @@ export function resultText({ dec, exact }, setup) {
 /** The forms S⇔D goes through. */
 export function resultForms(value, setup) {
   const forms = [resultText(value, setup)];
-  const recurring = setup.recurring && isFraction(value.exact) ? recurringText(value.exact, setup) : null;
+  const recurring = setup.recurring && isRatio(value.exact) ? recurringText(value.exact, setup) : null;
   for (const form of [recurring, decimalText(value.dec, setup)]) {
     if (form && !forms.includes(form)) forms.push(form);
   }
   return forms;
 }
 
+const RECALL_WIDTH = 10;
+
+/** `(√6+2√3)/2` on one line: `(√(6)+2√(3))⌟2`. The larger root comes first unless it is the only negative one. */
+function rootsText({ terms, d }) {
+  let [first, second] = terms;
+  const swap = second && first[1] > 1n && (first[0] < 0n ? second[0] > 0n : second[1] > first[1]);
+  if (swap) [first, second] = [second, first];
+  const text = [first, ...(second ? [second] : [])].map(([c, r], i) => {
+    const sign = c < 0n ? "-" : i > 0 ? "+" : "";
+    return sign + (r > 1n ? `${size(c) === 1n ? "" : size(c)}√(${r})` : size(c));
+  }).join("");
+  return d === 1n ? text : `${second ? `(${text})` : text}⌟${d}`;
+}
+
+/**
+ * A variable on the RECALL screen: always in Norm 1 (manual, p. 50), cut off after 10 characters. Null
+ * when that cuts off a digit before the decimal mark: -1234567890 is not -123456789.
+ */
+export function recallText({ dec, exact }, setup) {
+  const linear = exact?.terms ? rootsText(exact) : isFraction(exact) ? `${exact.n}⌟${exact.d}` : null;
+  if (linear && linear.length <= RECALL_WIDTH) return linear;
+  const text = decimalText(dec, { ...setup, number: { kind: "Norm", digits: 1 }, separator: false });
+  const [number, power] = text.split("×10^");
+  // `×10` takes two of the characters
+  const room = RECALL_WIDTH - (power === undefined ? 0 : power.length + 2);
+  if (number.split(mark(setup))[0].length > room) return null;
+  return number.slice(0, room) + (power === undefined ? "" : `×10^${power}`);
+}
+
 /** SHIFT S⇔D: the other way to write a fraction, null when there is none or it is too long. */
-export const otherFraction = ({ exact }, mixed) => (isFraction(exact) ? fractionText(exact, mixed) : null);
+export const otherFraction = ({ exact }, mixed) => (isRatio(exact) ? fractionText(exact, mixed) : null);
 
 /** The value as a number × 10^power. */
 export function shiftedText(dec, power, setup) {

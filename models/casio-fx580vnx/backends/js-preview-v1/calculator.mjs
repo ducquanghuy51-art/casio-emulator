@@ -76,15 +76,12 @@ const FRACTION = 70;
 
 const isDigit = (key) => /^[0-9.]$/.test(key ?? "");
 
-/** Lines the Rust engine reads as something else: `6÷Rnd(4)` as `÷R`, the variable in `3C(2)` as 𝑪. */
-function misread(line) {
-  return line.some((key, at) => {
-    const [previous, following] = [line[at - 1], line[at + 1]];
-    if (key === "Rnd(") return previous === "÷";
-    if (key !== "C" || !(/^\d$/.test(following) || following === "(")) return false;
-    return isDigit(previous) || previous === ")" || previous in POSTFIX || previous in CONSTANTS || VARIABLES.has(previous);
-  });
-}
+/**
+ * `LineO` shows a fraction first when one was typed or read from a memory: 1⌟7, but 1÷7 is
+ * 0.1428571429 (manual, p. 28). The Rust engine counts the 1⌟n in the exponent of ˣ√ too.
+ */
+export const hasFraction = (line, memory) =>
+  line.some((key) => key === "⌟" || key === "ˣ√(" || (VARIABLES.has(key) && v.isFraction(memory[key]?.exact)));
 
 /** Puts the digits of each number together. A badly written number is the first error of a line. */
 function scan(line) {
@@ -117,13 +114,12 @@ function scan(line) {
 }
 
 /**
- * Value of a line given as what each key typed. `memory` has the decimals of the variables, null for
- * one this engine cannot be sure of. The whole line is read before anything is calculated: a Syntax
+ * Value of a line given as what each key typed. `memory` has the stored variables, null for one this
+ * engine cannot be sure of. The whole line is read before anything is calculated: a Syntax
  * ERROR comes before a Math ERROR. The line becomes nodes `{ at, run, brackets }`: the part that ◀ and ▶
  * go to after an error, the calculation, and how many brackets were typed around it.
  */
 export function evaluate(line, memory, setup) {
-  if (misread(line)) throw new NotSupported();
   const parts = scan(line);
   if (parts.length === 0) throw syntax();
   let next = 0;

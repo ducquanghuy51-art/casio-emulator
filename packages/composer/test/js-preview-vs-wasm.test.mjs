@@ -28,7 +28,7 @@ const NAMES = ["SHIFT EXP", "ALPHA EXP", "ANS", "ANS", "ALPHA ANS", "X", ...VARI
 const ON_A_RESULT = [
   "SD", "SD", "SD SD", "SHIFT SD", "SHIFT SD SHIFT SD", "ENG", "ENG ENG", "SHIFT ENG", "ENG SD", "MPLUS", "SHIFT MPLUS",
   "EQ", "SHIFT EQ", "UP", "UP UP", "UP UP DOWN", "UP DOWN", "RIGHT", "RIGHT RIGHT LEFT", "LEFT DEL", "DEL",
-  "SHIFT LEFT", "SHIFT RIGHT", "STO", "SHIFT STO",
+  "SHIFT LEFT", "SHIFT RIGHT", "STO", "SHIFT STO", "ON UP", "SHIFT MENU 1 3 UP", "SHIFT MENU 1 4 UP",
 ];
 
 /** Any key may follow any other: mostly errors, and the editing keys. */
@@ -71,6 +71,7 @@ function expression(pick, depth) {
   const keys = operand();
   for (let n = pick(3); n > 0; n -= 1) {
     if (!pick(4)) keys.push(one(POSTFIX));
+    if (!pick(12)) keys.push(...(pick(2) ? ["ALPHA INV", "LPAREN"] : ["DIV", "SHIFT 0"]), ...expression(pick, 0), "RPAREN");
     if (!pick(6)) keys.push("POW", ...expression(pick, 0), "RPAREN");
     // A factor without × before it must not start with a digit
     if (!pick(6)) keys.push(...(pick(2) ? [one(FUNCTIONS), ...expression(pick, 0), "RPAREN"] : [one(NAMES)]));
@@ -97,11 +98,11 @@ function session(pick, anyKeys) {
     else if (end < 11) keys.push(pick(3) ? "MPLUS" : "SHIFT MPLUS");
     for (let n = Math.max(0, pick(5) - 2); n > 0; n -= 1) keys.push(one(ON_A_RESULT));
     if (!pick(8)) keys.push(`STO ${variable()}`);
-    if (!pick(20)) keys.push(`SHIFT STO ${variable()}`);
+    if (!pick(8)) keys.push(`SHIFT STO ${variable()}`);
     if (!pick(20)) keys.push(one(["MENU 1", "ON", "SHIFT AC", "MENU AC", "SHIFT STO AC", "MENU RIGHT LEFT EQ", one(SETTINGS)]));
     if (pick(3)) keys.push("AC");
     // After a result these go on from it
-    else if (pick(2)) keys.push(one(["PLUS", "MINUS", "MUL", "DIV", "FRAC", "POW", "SQR DIV"]));
+    else if (pick(2)) keys.push(one(["PLUS", "MINUS", "MUL", "DIV", "FRAC", "POW", "SQR DIV", "SHIFT 0", "SHIFT 0 EQ MUL"]));
   }
   return keys;
 }
@@ -116,7 +117,7 @@ function random(seed) {
 const errorOf = (frame) => frame.error?.code ?? frame.outputLines[0];
 
 /** First part of the screen that differs. */
-function difference(js, wasm, erased) {
+function difference(js, wasm) {
   const show = (frame) => ({
     screen: frame.screen,
     inputLine: frame.inputLine,
@@ -128,9 +129,8 @@ function difference(js, wasm, erased) {
     resultScroll: frame.showingResult && frame.screen === "NormalInput" ? frame.resultScroll : null,
     view: ["NormalInput", "ErrorScreen"].includes(frame.screen) ? null : frame.view,
     outputLines: frame.screen.startsWith("Setup") || frame.screen === "RecallScreen" ? frame.outputLines : null,
-    scroll: erased || !frame.scroll ? null : frame.scroll,
-    // ON erases the former calculations by the manual (p. 45), not in the Rust engine
-    indicators: frame.indicators.filter((name) => !(erased && name === "IND_SCROLL_V")).sort(),
+    scroll: frame.scroll ?? null,
+    indicators: [...frame.indicators].sort(),
   });
   const [a, b] = [show(js), show(wasm)];
   return Object.keys(a).find((field) => !isDeepStrictEqual(a[field], b[field])) ?? null;
@@ -156,14 +156,13 @@ test(`js-preview-v1 agrees with the Rust engine on ${ROUNDS} random key sequence
     await wasm.resetAll();
     await press(LINE_INPUT);
     const keys = session(pick, round % 4 === 0);
-    const erasing = keys.findIndex((key) => key === "ON" || key.startsWith("SHIFT MENU 1"));
     for (const [i, key] of keys.entries()) {
       const [a, b] = await press(key);
       if (a.error?.code === NOT_SUPPORTED) {
         count.refused += 1;
         break;
       }
-      const field = difference(a, b, erasing >= 0 && erasing <= i);
+      const field = difference(a, b);
       if (field) {
         const show = (f) => `${f.inputLine} → ${f.screen === "ErrorScreen" ? errorOf(f) : f.display} ${JSON.stringify(f[field])}`;
         wrong.push(`${keys.slice(0, i + 1).join(" ")}\n    ${field}: ${show(a)}  |  Rust: ${show(b)}`);

@@ -12,16 +12,16 @@
  */
 
 import { CONTRACT_VERSION } from "../../../../packages/contracts/src/index.mjs";
-import { NotSupported, evaluate } from "./calculator.mjs";
-import { CalcError, ZERO, add, plainText, stored, sub } from "./decimal.mjs";
+import { NotSupported, evaluate, hasFraction } from "./calculator.mjs";
+import { CalcError, ZERO, same, stored } from "./decimal.mjs";
 import {
-  decimalText, engineeringPower, otherFraction, resultForms, resultText, scrollSteps, shiftedText,
+  decimalText, engineeringPower, otherFraction, recallText, resultForms, resultText, scrollSteps, shiftedText,
 } from "./format.mjs";
 import {
   CONTINUES_ANS, DIFFERENT_IN_MATHI, INITIAL_SETUP, LINE_INPUT, SETUP_PAGES, TEMPLATES, TYPED, VARIABLES,
   VARIABLE_OF_KEY,
 } from "./keys.mjs";
-import { plain } from "./values.mjs";
+import { add, memorized, neg, plain, remembered } from "./values.mjs";
 
 export const PLUGIN_ID = "casio-fx580vnx/backend/js-preview-v1";
 export const MODEL_ID = "casio-fx580vnx";
@@ -60,12 +60,12 @@ const initialState = () => ({
   /** What is shown under the line, or null while it is being typed. */
   result: null,
   sto: false,
-  /** Decimals of Ans, PreAns and the variables. Null: this engine cannot be sure of the value. */
-  memory: Object.fromEntries(["Ans", "PreAns", ...VARIABLES].map((name) => [name, ZERO])),
+  /** Ans, PreAns and the variables, each `memorized`. Null: this engine cannot be sure of the value. */
+  memory: Object.fromEntries(["Ans", "PreAns", ...VARIABLES].map((name) => [name, plain(ZERO)])),
   /** Former calculations `{ line, display, value }`, and the one on the screen. */
   calculations: [],
   calculationIndex: null,
-  /** The manual says older ones are erased (p. 45), the Rust engine still shows them. */
+  /** The other engine has older ones, of lines with templates. */
   olderInDoubt: false,
   /** Every key so far, for another engine to replay. */
   keys: LINE_INPUT,
@@ -83,17 +83,21 @@ const INVISIBLE_TIMES = "\u2062";
 /** Stands before a bracket that the Rust engine closes by itself at the end of a template. */
 const IMPLIED_PARENTHESIS = "\u2063";
 
-/** Same spelling as the Rust engine: `E` after a number is its exponent. */
-function lineText(line) {
+/** Same spelling as the Rust engine: `E` after a number is its exponent. And where the caret is in it. */
+function written(line, caret) {
   let text = "";
-  for (const typed of line) {
+  let cursorIndex = 0;
+  for (const [at, typed] of line.entries()) {
+    if (at === caret) cursorIndex = Array.from(text).length;
     const afterNumber = /[\d.]$/.test(text);
     if (typed === "ᴇ") text += afterNumber ? "E" : typed;
     else if (["e", "E"].includes(typed) && afterNumber) text += INVISIBLE_TIMES + typed;
     else if (typed === "(" && /\.\d*$/.test(text)) text += INVISIBLE_TIMES + typed;
+    // A product: the combinations of 3 and 2 are 3𝑪2
+    else if (typed === "C" && text && /^[\d(]/.test(line[at + 1] ?? "")) text += INVISIBLE_TIMES + typed;
     else text += typed;
   }
-  return text;
+  return { text, cursorIndex: caret < line.length ? cursorIndex : Array.from(text).length };
 }
 
 /** Brackets open at the end of a line, from the first one of a template on. */
@@ -134,7 +138,7 @@ export function createBackend() {
     return Object.entries({
       IND_SHIFT: state.layer === "shift",
       IND_ALPHA: state.layer === "alpha",
-      IND_MEM: state.memory.M?.m !== 0n,
+      IND_MEM: state.memory.M?.dec.m !== 0n,
       IND_STO: state.sto,
       [`IND_${state.setup.unit}`]: true,
       IND_FIX: kind === "Fix",
@@ -186,7 +190,7 @@ export function createBackend() {
   }
 
   function recallFrame() {
-    const values = VARIABLES.map((name) => [name, plainText(state.memory[name])]);
+    const values = VARIABLES.map((name) => [name, recallText(state.memory[name], state.setup)]);
     const lines = [values.slice(0, 3), values.slice(3, 6), values.slice(6)];
     return screenOf({
       screen: "RecallScreen",
@@ -205,8 +209,8 @@ export function createBackend() {
     if (state.screen === "setup") return setupFrame();
     if (state.screen === "recall") return recallFrame();
 
-    const inputLine = lineText(state.line) + (state.result?.suffix ?? "");
-    const cursorIndex = Array.from(lineText(state.line.slice(0, state.caret))).length;
+    const { text, cursorIndex } = written(state.line, state.caret);
+    const inputLine = text + (state.result?.suffix ?? "");
     if (state.screen === "error") {
       return screenOf({
         screen: "ErrorScreen",
@@ -239,9 +243,7 @@ export function createBackend() {
     screen: "line", error: null, line: [], caret: 0, result: null, foreignLine: false, inDoubt: false,
   });
 
-  const eraseCalculations = () => set({
-    calculations: [], calculationIndex: null, olderInDoubt: state.olderInDoubt || state.calculations.length > 0,
-  });
+  const eraseCalculations = () => set({ calculations: [], calculationIndex: null, olderInDoubt: false });
 
   function show(line, value, display, { suffix = "", fresh = false } = {}) {
     const forms = resultForms(value, state.setup);
@@ -266,15 +268,16 @@ export function createBackend() {
     // The same keys may have given something else there, or an error
     const target = splitTarget(state.line)[1];
     remember({ Ans: null, PreAns: null, ...(target && { [target]: null }) });
-    eraseCalculations();
-    return set({ inDoubt: true });
+    return set({ calculations: [], calculationIndex: null, olderInDoubt: true, inDoubt: true });
   }
 
-  /** Value of an expression, which becomes `Ans`. */
-  function answer(expression) {
-    const value = evaluate(expression, state.memory, state.setup);
-    remember({ Ans: value.dec, PreAns: state.memory.Ans });
-    return value;
+  /** Calculates an expression, which becomes `Ans`. Returns what to show. */
+  function answer(expression, approximate = false) {
+    const { memory, setup, mathInput } = state;
+    const value = evaluate(expression, memory, setup);
+    const decimalFirst = setup.output === "LineO" && !approximate && !mathInput && !hasFraction(expression, memory);
+    remember({ Ans: memorized(decimalFirst ? plain(value.dec) : value), PreAns: memory.Ans });
+    return { value, display: decimalFirst || approximate ? decimalText(value.dec, setup) : resultText(value, setup) };
   }
 
   function keepCalculation() {
@@ -286,8 +289,7 @@ export function createBackend() {
   function execute(approximate) {
     return attempt(() => {
       const [expression, target] = splitTarget(state.line);
-      const value = answer(expression);
-      const display = approximate ? decimalText(value.dec, state.setup) : resultText(value, state.setup);
+      const { value, display } = answer(expression, approximate);
       show(state.line, value, display, { fresh: true });
       keepCalculation();
       if (target) remember({ [target]: state.memory.Ans });
@@ -300,41 +302,42 @@ export function createBackend() {
     if (result || line.length === 0) {
       // RECALL shows a variable: that one is stored, not Ans
       const shown = line.length === 1 && VARIABLES.includes(line[0]) ? line[0] : "Ans";
-      if (!memory[shown]) return false;
+      // Of a former calculation the Rust engine stores the last result, not the shown one
+      if (!memory[shown] || (result && !same(memory[shown].dec, stored(result.value.dec)))) return false;
       return remember({ [name]: memory[shown] });
     }
-    const stored = [...splitTarget(line)[0], "→", name];
-    set({ line: stored, caret: stored.length });
+    const assignment = [...splitTarget(line)[0], "→", name];
+    set({ line: assignment, caret: assignment.length });
     return execute(false);
   }
 
+  /** `M+`, `M−`: a shown result is added as it is (manual, p. 51), a line is calculated first. */
   function addToMemory(suffix) {
-    // The manual adds the value on the screen (p. 51), the Rust engine calculates with the new Ans
-    if (state.result && state.line.some((typed) => typed === "Ans" || typed === "PreAns")) return false;
     return attempt(() => {
-      const value = answer(splitTarget(state.line)[0]);
+      const { result, calculationIndex } = state;
+      const former = calculationIndex !== null;
+      const { value, display } = result && !former ? result : answer(splitTarget(state.line)[0]);
       const { M, Ans } = state.memory;
-      if (!M) throw new NotSupported();
-      remember({ M: stored((suffix === "M+" ? add : sub)(M, Ans)) });
-      show(state.line, value, resultText(value, state.setup), { suffix });
+      // Of a former calculation the Rust engine adds what its line gives now, not the shown result
+      if (!M || !Ans || (result && !same(Ans.dec, stored(result.value.dec)))) throw new NotSupported();
+      const number = remembered(Ans);
+      const sum = memorized(add(remembered(M), suffix === "M+" ? number : neg(number)));
+      remember({ M: Ans.exact ? sum : plain(sum.dec) });
+      show(state.line, value, display, { suffix });
       keepCalculation();
       if (state.foreignLine && state.mathInput) remember({ M: null });
     });
   }
 
-  /** The manual shows the variables as Norm 1 does (p. 50), the Rust engine all 15 digits. */
   function openRecall() {
-    const setup = { ...state.setup, number: INITIAL_SETUP.number };
-    const values = VARIABLES.map((name) => state.memory[name]);
-    return values.every((dec) => dec && plainText(dec) === decimalText(dec, setup)) && set({ screen: "recall" });
+    const shown = VARIABLES.map((name) => state.memory[name] && recallText(state.memory[name], state.setup));
+    return !shown.includes(null) && set({ screen: "recall" });
   }
 
+  /** The variable is calculated, and becomes `Ans` (manual, p. 47). */
   function recall(name) {
-    const value = plain(state.memory[name]);
-    set({ line: [name], caret: 1, foreignLine: false });
-    show(state.line, value, resultText(value, state.setup));
-    // The manual has RECALL change Ans (p. 47), the Rust engine does not
-    return remember({ Ans: null, PreAns: null });
+    set({ screen: "line", line: [name], caret: 1, foreignLine: false });
+    return execute(false);
   }
 
   function showCalculation(index) {
@@ -365,6 +368,8 @@ export function createBackend() {
       clearLine();
       set({ calculationIndex: null });
       if (continuesAns) set({ line: ["Ans"], caret: 1 });
+      // Rounds the shown result (manual, p. 73)
+      if (text === "Rnd(") return set({ line: [text, "Ans"], caret: 2 });
     }
     const { line, caret } = state;
     if (line.length >= LINE_BYTES) return true;
@@ -511,8 +516,6 @@ export function createBackend() {
       if (key in VARIABLE_OF_KEY) return storeIn(VARIABLE_OF_KEY[key]);
     }
     const typed = TYPED[layer][key];
-    // The manual goes on with `Rnd(Ans` (p. 73), the Rust engine starts with an empty `Rnd(`
-    if (typed === "Rnd(" && state.result) return false;
     if (typed) return type(typed, CONTINUES_ANS.has(typed) || (typed === "⌟" && layer === "main"));
     return ACTIONS[layer][key]?.(key) ?? false;
   }
@@ -602,7 +605,7 @@ export function createBackend() {
       if (settings(lastFrame.indicators) !== settings(own.indicators)) return false;
     }
     // Both calculated the line on the screen alike
-    if (foreignLine && result.fresh) remember({ Ans: result.value.dec });
+    if (foreignLine && result.fresh) remember({ Ans: memorized(result.value) });
     if (mathInput) {
       eraseCalculations();
       set({ keys: [...state.keys, ...LINE_INPUT], mathInput: false });
