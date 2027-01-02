@@ -18,6 +18,7 @@ casio-emulator/
 │   └── scripts/                                 # 3 script Node.js ESM kiểm định chéo & xuất ngữ cảnh AI
 ├── docs/
 │   ├── emulator-architecture.md                 # Tổng quan kiến trúc 7 lớp & chiến lược kiểm thử
+│   ├── architecture-axes.md                     # Cấu trúc thư mục 4 trục Backend/Faceplate/LCD/Shell (sinh bằng `npm run docs:axes`)
 │   ├── design/                                  # Tài liệu thiết kế (DES-<STT>-<YYYY-MM-DD>-<slug>.md)
 │   │   └── DES-001-2026-12-31-backend-engine-and-strict-testing.md
 │   ├── plans/                                   # Kế hoạch thực thi (PLAN-<STT>-<YYYY-MM-DD>-<slug>.md)
