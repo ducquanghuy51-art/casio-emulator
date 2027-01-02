@@ -370,7 +370,8 @@ fn power_root_negative_base_and_extended_arithmetic() {
     assert_eq!(format_prime_factors(&fac, true), "2×3×13²");
 
     // ÷R, GCD, LCM, nPr, nCr, factorial, Int vs Intg
-    assert_eq!(div_rem(Dec24::from_i64(17), Dec24::from_i64(5)).unwrap(), (3, 2));
+    let int = ExactRational::from_int;
+    assert_eq!(div_rem(int(17), int(5)), Some((3, int(2))));
     assert_eq!(
         gcd_casio(Dec24::from_i64(48), Dec24::from_i64(18)).unwrap().dec,
         Dec24::from_i64(6)

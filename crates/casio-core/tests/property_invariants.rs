@@ -8,6 +8,7 @@ use casio_core::kernel::arithmetic_ext::{
     div_rem, factorial, gcd_casio, lcm_casio, ncr, npr, pol, prime_factorize, rec,
 };
 use casio_core::kernel::dec24::Dec24;
+use casio_core::kernel::exact_rational::ExactRational;
 use casio_core::kernel::transcendental::{
     acos, acosh, asin, asinh, atan, atanh, cbrt, cos, cosh, exp, ln, log10, sin, sinh, sqrt, tan,
     tanh,
@@ -257,10 +258,16 @@ fn inv06_discrete_number_theory_invariants() {
         let l = lcm_casio(da, db).unwrap().dec;
         assert_dec_close(g.mul(l).unwrap(), da.mul(db).unwrap(), 1e-18, 1e-12, "gcd*lcm == a*b");
 
-        // Euclidean division: a == q*b + r, 0 <= r < b
-        let (q, r) = div_rem(da, db).unwrap();
-        assert_eq!(q * b + r, a, "div_rem identity");
-        assert!(r >= 0 && r < b, "div_rem remainder bounds");
+        // a ÷R b: a == q*b + r, 0 < r < b; an ordinary division without quotient or remainder (p. 44)
+        let int = |n: i64| ExactRational::from_int(n.into());
+        match div_rem(int(a), int(b)) {
+            Some((q, r)) => {
+                let r = r.num() as i64;
+                assert_eq!(q * b + r, a, "div_rem identity");
+                assert!(r > 0 && r < b, "div_rem remainder bounds");
+            }
+            None => assert!(a < b || a % b == 0, "{a} ÷R {b}"),
+        }
 
         // Prime factorization reconstructs n and every factor is prime
         let n = rng.range_i64(2, 500_000) as u64;

@@ -6,6 +6,7 @@
 //! - Matrix stack: 3 slots
 //! - Vector stack: 5 slots
 
+use crate::parser::ast::{ExprArena, ExprId, ExprNode};
 use crate::types::{CalcMode, CasioError, CasioErrorCode};
 
 pub const MAX_NUMERIC_STACK: u8 = 10;
@@ -98,6 +99,18 @@ impl StackTracker {
     #[inline]
     pub fn pop_command(&mut self) {
         self.command = self.command.saturating_sub(1);
+    }
+
+    /// Before the value of `id`: each bracket open round it is a command of its own (manual, p. 185).
+    pub fn open_brackets(&mut self, arena: &ExprArena, id: ExprId) -> Result<(), CasioError> {
+        for _ in 0..arena.brackets(id) {
+            self.push_command(arena.get(id).map_or((0, 0), ExprNode::span))?;
+        }
+        Ok(())
+    }
+
+    pub fn close_brackets(&mut self, arena: &ExprArena, id: ExprId) {
+        self.command = self.command.saturating_sub(arena.brackets(id));
     }
 
     #[inline]

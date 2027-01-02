@@ -166,19 +166,33 @@ impl ExprNode {
 #[derive(Debug, Default, Clone)]
 pub struct ExprArena {
     nodes: Vec<ExprNode>,
+    /// Brackets typed round each node. The tree does not need them, the command stack does.
+    brackets: Vec<u8>,
 }
 
 impl ExprArena {
     pub fn with_capacity(cap: usize) -> Self {
         Self {
             nodes: Vec::with_capacity(cap),
+            brackets: Vec::with_capacity(cap),
         }
     }
 
     pub fn alloc(&mut self, node: ExprNode) -> ExprId {
         let id = ExprId(self.nodes.len());
         self.nodes.push(node);
+        self.brackets.push(0);
         id
+    }
+
+    pub(crate) fn add_brackets(&mut self, id: ExprId, count: i8) {
+        if let Some(brackets) = self.brackets.get_mut(id.0) {
+            *brackets = brackets.saturating_add_signed(count);
+        }
+    }
+
+    pub fn brackets(&self, id: ExprId) -> u8 {
+        self.brackets.get(id.0).copied().unwrap_or(0)
     }
 
     pub fn get(&self, id: ExprId) -> Option<&ExprNode> {

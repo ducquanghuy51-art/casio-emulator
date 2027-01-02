@@ -314,7 +314,7 @@ fn boost_kernel_dec24_rational_surd_power_transcendental_ext() {
     assert!(ncr(d("5"), d("6")).is_err());
     assert!(gcd_casio(d("1.5"), d("2")).is_err());
     assert!(lcm_casio(d("-1"), d("2")).is_err());
-    assert!(div_rem(d("10"), Dec24::ZERO).is_err());
+    assert!(div_rem(ExactRational::from_int(10), ExactRational::ZERO).is_none());
     assert!(prime_factorize(1).is_err());
     let pf = prime_factorize(1014).unwrap();
     assert!(format_prime_factors(&pf, true).contains('²'));

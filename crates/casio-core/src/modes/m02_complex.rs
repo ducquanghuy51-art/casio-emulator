@@ -329,6 +329,18 @@ fn eval_node(
     id: ExprId,
     stack: &mut StackTracker,
 ) -> Result<ComplexVal, CasioError> {
+    stack.open_brackets(arena, id)?;
+    let value = eval_unbracketed(state, arena, id, stack)?;
+    stack.close_brackets(arena, id);
+    Ok(value)
+}
+
+fn eval_unbracketed(
+    state: &MachineState,
+    arena: &ExprArena,
+    id: ExprId,
+    stack: &mut StackTracker,
+) -> Result<ComplexVal, CasioError> {
     let node = arena
         .get(id)
         .ok_or_else(|| CasioError::new(CasioErrorCode::SyntaxError))?;

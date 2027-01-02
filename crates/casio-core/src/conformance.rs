@@ -986,7 +986,7 @@ impl ConformanceSession {
                     remainder,
                 } => {
                     outputs.insert("quotient".to_string(), JsonValue::Number(quotient as f64));
-                    outputs.insert("remainder".to_string(), JsonValue::Number(remainder as f64));
+                    outputs.insert("remainder".to_string(), JsonValue::Number(remainder.to_f64()));
                 }
                 SpecialOutput::Pol { r, theta } => {
                     outputs.insert("r".to_string(), JsonValue::Number(r.to_f64()));

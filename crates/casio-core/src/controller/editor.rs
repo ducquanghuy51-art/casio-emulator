@@ -151,6 +151,7 @@ impl ExprEditor {
     fn caret_follows_value(&self) -> bool {
         match self.caret.checked_sub(1).map(|i| &self.line[i]) {
             Some(Element::Close) => true,
+            Some(Element::Text(t)) if t == "÷R" => false,
             Some(Element::Text(t)) => t.chars().next_back().is_some_and(|c| {
                 c.is_ascii_alphanumeric() || matches!(c, ')' | '²' | '³' | '¹' | 'π' | '!' | '%')
             }),

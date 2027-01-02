@@ -7,7 +7,7 @@ use crate::kernel::exact_rational::{ExactRational, gcd_u128};
 use crate::kernel::exact_surd::RealValue;
 use crate::kernel::transcendental;
 use crate::ssot::{ConversionKind, find_constant, find_conversion};
-use crate::types::{AngleUnit, CasioError, CasioErrorCode};
+use crate::types::{AngleUnit, CasioError, CasioErrorCode, FractionResult};
 
 /// Exact factorial `n!` (`0 <= n <= 69`).
 pub fn factorial(x: Dec24) -> Result<RealValue, CasioError> {
@@ -108,17 +108,20 @@ pub fn lcm_casio(a: Dec24, b: Dec24) -> Result<RealValue, CasioError> {
     RealValue::from_rational(ExactRational::from_int(l as i128))
 }
 
-/// Integer division with remainder `a ÷R b` (positive integers `a, b > 0`).
-/// Returns `(quotient, remainder)` satisfying `a = q * b + r` and `0 <= r < b`.
-pub fn div_rem(a: Dec24, b: Dec24) -> Result<(i64, i64), CasioError> {
-    let (Some(ai), Some(bi)) = (a.to_i64_exact(), b.to_i64_exact()) else {
-        return Err(CasioError::new(CasioErrorCode::MathError));
-    };
-    const LIMIT: i64 = 10_000_000_000;
-    if ai <= 0 || bi <= 0 || ai >= LIMIT || bi >= LIMIT {
-        return Err(CasioError::new(CasioErrorCode::MathError));
+/// Division with remainder `a ÷R b`: `(quotient, remainder)` with `a = q * b + r` and `0 < r < b`.
+/// `None` when it is an ordinary division (manual, p. 44): a value is too large, the quotient is not
+/// a positive integer, or the remainder is neither a positive integer nor a positive fraction.
+pub fn div_rem(a: ExactRational, b: ExactRational) -> Option<(i64, ExactRational)> {
+    const LIMIT: i128 = 10_000_000_000;
+    let fits = |v: ExactRational| v.num() > 0 && v.num() / v.den() < LIMIT;
+    if !fits(a) || !fits(b) {
+        return None;
     }
-    Ok((ai / bi, ai % bi))
+    let ratio = a.div(b).ok()??;
+    let quotient = ExactRational::from_int(ratio.num() / ratio.den());
+    let remainder = a.sub(quotient.mul(b)?)?;
+    (fits(quotient) && fits(remainder) && remainder.fits_casio_10_chars(FractionResult::Improper))
+        .then_some((quotient.num() as i64, remainder))
 }
 
 /// Prime factorization (`FACT`: `2 <= n <= 9_999_999_999`).

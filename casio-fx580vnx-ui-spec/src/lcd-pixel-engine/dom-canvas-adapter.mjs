@@ -201,7 +201,7 @@ function buildLinearFields(frame, inputLine, display, prefix) {
 
 /** `r=` and `θ=` take a row each, with the value on the right: manual, pp. 43, 68–69 */
 function resultRows(text) {
-  const pair = text.match(/^([r𝑥])=(.*),([θ𝑦])=(.*)$/u) ?? text.match(/^()(\d+),(R)=(\d+)$/);
+  const pair = text.match(/^([r𝑥])=(.*),([θ𝑦])=(.*)$/u) ?? text.match(/^()(\d+),(R)=(.+)$/);
   if (!pair) return text === "" ? [] : [{ label: "", value: text }];
   return [[pair[1], pair[2]], [pair[3], pair[4]]].map(([label, value]) => ({
     label: label && `${label}=`, value,

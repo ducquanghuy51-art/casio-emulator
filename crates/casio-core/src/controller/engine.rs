@@ -1363,10 +1363,13 @@ impl CalcEngine {
             }
         };
         // The quotient alone is stored, and shown: manual, p. 43, 5÷R2→𝑥
-        if store_target.is_some()
-            && let Some((quotient, _)) = out.display.split_once(", R=")
-        {
-            out.display = quotient.to_string();
+        if let Some((quotient, _)) = out.display.split_once(", R=") {
+            if store_target.is_some() {
+                out.display = quotient.to_string();
+            } else {
+                // `S⇔D` and `°'"` do nothing while the remainder is shown (manual, p. 44)
+                out.real = None;
+            }
         }
         steps.results.push(out.display.clone());
         self.show(out);

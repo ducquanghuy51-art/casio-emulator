@@ -205,3 +205,122 @@ fn long_sum_does_not_fill_the_stack() {
         assert_eq!(result(&format!("MENU {mode} {sum} EQ")), terms.to_string());
     }
 }
+
+fn times(key: &str, count: usize) -> String {
+    vec![key; count].join(" ")
+}
+
+/// Manual, p. 185: in the figure each open bracket is a command, next to the operators that wait.
+#[test]
+fn open_brackets_fill_the_command_stack() {
+    let figure = "2 MUL LPAREN LPAREN 3 PLUS 4 MUL LPAREN 5 PLUS 4 RPAREN DIV 3 RPAREN DIV 5 RPAREN PLUS 8 EQ";
+    assert_eq!(result(figure), "14");
+    // Its 7 commands, and as many brackets in front as still fit
+    for (brackets, shown) in [(17, "14"), (18, "Stack ERROR")] {
+        assert_eq!(result(&format!("{} {figure}", times("LPAREN", brackets))), shown);
+    }
+    // Calculate, Complex, Base-N, Matrix, Vector
+    for mode in ["1", "2", "3", "4 AC", "5 AC"] {
+        for (brackets, shown) in [(24, "7"), (25, "Stack ERROR"), (150, "Stack ERROR")] {
+            let line = format!("MENU {mode} {} 7 EQ", times("LPAREN", brackets));
+            assert_eq!(result(&line), shown, "{line}");
+        }
+        // A closed bracket leaves the stack
+        let closed = vec!["LPAREN 1 RPAREN"; 30].join(" PLUS ");
+        assert_eq!(result(&format!("MENU {mode} {closed} EQ")), "30");
+    }
+}
+
+#[test]
+fn a_function_and_its_bracket_are_one_command() {
+    for (count, shown) in [(24, "0"), (25, "Stack ERROR"), (150, "Stack ERROR")] {
+        assert_eq!(result(&format!("{} 0 EQ", times("SIN", count))), shown);
+    }
+    for (brackets, shown) in [(23, "0"), (24, "Stack ERROR")] {
+        assert_eq!(result(&format!("SIN {} 0 EQ", times("LPAREN", brackets))), shown);
+        assert_eq!(result(&format!("{} SIN 0 EQ", times("LPAREN", brackets))), shown);
+    }
+    // `^(` in LineI too
+    for (brackets, shown) in [(23, "8"), (24, "Stack ERROR")] {
+        let line = format!("{LINE_I} 2 POW {} 3 EQ", times("LPAREN", brackets));
+        assert_eq!(result(&line), shown);
+    }
+}
+
+/// The brackets that the templates write in the text of the line are not typed.
+#[test]
+fn template_slots_take_no_bracket_level() {
+    // 1/2/1/1/… with every new fraction in the numerator of the one before
+    for (nested, shown) in [(10, "1/2"), (20, "1/2")] {
+        let line = format!("{} 1 DOWN 2 {} EQ", times("FRAC", nested), times("RIGHT DOWN 1", nested - 1));
+        assert_eq!(result(&line), shown);
+    }
+    // A bracket typed round a fraction counts, next to the fraction itself
+    for (brackets, shown) in [(23, "1/2"), (24, "Stack ERROR")] {
+        let line = format!("{} FRAC 1 DOWN 2 EQ", times("LPAREN", brackets));
+        assert_eq!(result(&line), shown);
+    }
+}
+
+#[test]
+fn very_deep_lines_are_a_stack_error() {
+    use casio_core::{modes::m01_calculate::eval_expression, state::MachineState};
+    for head in ["(", "-", "sin(", "√", "2^(", "1/(", "root(2,"] {
+        let line = format!("{}1", head.repeat(100_000));
+        let error = eval_expression(&mut MachineState::new(), &line, None).expect_err(head);
+        assert_eq!(error.code.as_str(), "Stack ERROR", "{head}");
+    }
+}
+
+const DIV_R: &str = "ALPHA FRAC";
+
+/// Manual, p. 44: a division with remainder that is calculated as an ordinary one.
+#[test]
+fn remainder_division_falls_back_to_an_ordinary_one() {
+    let div_r = |a: &str, b: &str| result(&format!("{LINE_I} {a} {DIV_R} {b} EQ SD"));
+    // The two examples
+    assert_eq!(div_r("NEG 5", "2"), "-2.5");
+    assert_eq!(result(&format!("NEG 5 {DIV_R} 2 EQ")), "-5/2");
+    assert_eq!(
+        result(&format!("2 {} {DIV_R} 1 7 EQ", times("0", 10))),
+        result(&format!("2 {} DIV 1 7 EQ", times("0", 10))),
+    );
+    // Too large a divisor; ten digits are fine
+    assert_eq!(div_r("5", &format!("2 {}", times("0", 10))), "2.5×10^-10");
+    assert_eq!(div_r("9 9 9 9 9 9 9 9 9 9", "2"), "4999999999, R=1");
+    // No positive quotient, or no positive remainder
+    assert_eq!(div_r("5", "NEG 2"), "-2.5");
+    assert_eq!(div_r("NEG 5", "NEG 2"), "2.5");
+    assert_eq!(div_r("2", "5"), "0.4");
+    assert_eq!(result(&format!("6 {DIV_R} 2 EQ")), "3");
+    assert_eq!(result(&format!("5 {DIV_R} 0 EQ")), "Math ERROR");
+}
+
+/// Manual, p. 44: the remainder may be a positive fraction.
+#[test]
+fn remainder_can_be_a_fraction() {
+    assert_eq!(result(&format!("5 DOT 5 {DIV_R} 2 EQ")), "2, R=3/2");
+    assert_eq!(result(&format!("5 DOT 5 {DIV_R} 2 EQ AC ALPHA TAN EQ")), "3/2");
+    assert_eq!(result(&format!("1 {DIV_R} FRAC 3 DOWN 1 0 RIGHT EQ")), "3, R=1/10");
+    // √5 leaves no fraction
+    assert_eq!(result(&format!("SQRT 5 RIGHT {DIV_R} 2 EQ")), result("SQRT 5 RIGHT DIV 2 EQ"));
+}
+
+/// Manual, p. 43-44: what goes to `Ans`, E and F, and to the rest of a longer calculation.
+#[test]
+fn remainder_division_memory() {
+    assert_eq!(result(&format!("1 0 PLUS 1 7 {DIV_R} 6 EQ")), "12");
+    assert_eq!(result(&format!("1 0 PLUS NEG 5 {DIV_R} 2 EQ")), "15/2");
+    assert_eq!(result(&format!("5 {DIV_R} 2 STO TAN ALPHA TAN EQ")), "2");
+    // An ordinary division leaves E and F alone
+    let kept = format!("5 {DIV_R} 2 EQ AC NEG 5 {DIV_R} 2 EQ");
+    assert_eq!(result(&format!("{kept} AC ALPHA COS EQ")), "2");
+    assert_eq!(result(&format!("{kept} AC ALPHA TAN EQ")), "1");
+    assert_eq!(result(&format!("{kept} AC ANS EQ")), "-5/2");
+    assert_eq!(result(&format!("NEG 5 {DIV_R} 2 STO X")), "-5/2");
+    // `S⇔D` and `°'"` are off while the remainder is shown
+    for key in ["SD", "SHIFT SD", "DMS"] {
+        assert_eq!(result(&format!("5 {DIV_R} 2 EQ {key}")), "2, R=1");
+    }
+    assert_eq!(result(&format!("NEG 5 {DIV_R} 2 EQ DMS")), "-2°30'0\"");
+}

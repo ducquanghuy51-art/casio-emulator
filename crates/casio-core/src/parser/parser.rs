@@ -64,7 +64,7 @@ pub fn parse_program_in(
         tokens,
         pos: 0,
         arena: ExprArena::with_capacity(input.len() / 2 + 8),
-        paren_depth: 0,
+        depth: 0,
     };
     let mut statements = Vec::new();
     loop {
@@ -123,12 +123,15 @@ pub fn parse_program_in(
 /// Left binding power of fractions (Level 4).
 const FRAC_BP: u8 = 70;
 const ROOT_BP: u8 = 81;
+/// How deep the parser calls itself. Far above what the command stack holds: a nested fraction
+/// takes two calls and no command.
+const MAX_DEPTH: usize = 128;
 
 struct PrattParser {
     tokens: Vec<Token>,
     pos: usize,
     arena: ExprArena,
-    paren_depth: usize,
+    depth: usize,
 }
 
 impl PrattParser {
@@ -147,6 +150,17 @@ impl PrattParser {
     }
 
     fn parse_bp(&mut self, min_bp: u8) -> Result<ExprId, CasioError> {
+        if self.depth >= MAX_DEPTH {
+            let tok = self.peek();
+            return Err(CasioError::with_span(CasioErrorCode::StackError, tok.start, tok.end));
+        }
+        self.depth += 1;
+        let expr = self.parse_operators(min_bp);
+        self.depth -= 1;
+        expr
+    }
+
+    fn parse_operators(&mut self, min_bp: u8) -> Result<ExprId, CasioError> {
         let mut lhs = self.parse_prefix()?;
 
         loop {
@@ -230,10 +244,25 @@ impl PrattParser {
             }
             self.advance();
             let rhs = self.parse_bp(r_bp)?;
+            match tok.kind {
+                TokenKind::FracSlash => self.drop_template_brackets(&[lhs, rhs]),
+                // `^(` is one command, like `sin(`
+                TokenKind::Pow => self.drop_template_brackets(&[rhs]),
+                _ => {}
+            }
             lhs = self.alloc_binary(bin_op, lhs, rhs);
         }
 
         Ok(lhs)
+    }
+
+    /// A template writes its slots as `(1)/(2)`: nobody typed those brackets.
+    fn drop_template_brackets(&mut self, slots: &[ExprId]) {
+        if slots.iter().all(|&slot| self.arena.brackets(slot) > 0) {
+            for &slot in slots {
+                self.arena.add_brackets(slot, -1);
+            }
+        }
     }
 
     /// `a⌟b` is a fraction, `w⌟n⌟d` a mixed fraction. A negative whole part negates the whole
@@ -254,6 +283,7 @@ impl PrattParser {
                 bad.end,
             ));
         }
+        self.drop_template_brackets(&[first, second, third]);
         let frac = self.alloc_binary(BinOp::Frac, second, third);
         let Some(ExprNode::Unary { op: UnaryOp::Neg, operand, span }) = self.arena.get(first)
         else {
@@ -385,14 +415,6 @@ impl PrattParser {
                 }))
             }
             TokenKind::LParen => {
-                self.paren_depth += 1;
-                if self.paren_depth > 32 {
-                    return Err(CasioError::with_span(
-                        CasioErrorCode::StackError,
-                        tok.start,
-                        tok.end,
-                    ));
-                }
                 let inner = self.parse_bp(0)?;
                 match self.peek().kind {
                     TokenKind::RParen => {
@@ -409,7 +431,7 @@ impl PrattParser {
                         ));
                     }
                 }
-                self.paren_depth -= 1;
+                self.arena.add_brackets(inner, 1);
                 Ok(inner)
             }
             TokenKind::Func(name) => {
@@ -442,7 +464,6 @@ impl PrattParser {
                     ));
                 }
                 self.advance(); // consume '('
-                self.paren_depth += 1;
                 let mut args = Vec::new();
                 if !matches!(self.peek().kind, TokenKind::RParen | TokenKind::Eof) {
                     loop {
@@ -469,7 +490,6 @@ impl PrattParser {
                 } else {
                     self.peek().end
                 };
-                self.paren_depth -= 1;
                 if name == "root" {
                     let [degree, radicand] = args[..] else {
                         return Err(CasioError::with_span(
@@ -478,6 +498,7 @@ impl PrattParser {
                             end_byte,
                         ));
                     };
+                    self.arena.add_brackets(radicand, 1);
                     return Ok(self.nth_root(degree, radicand));
                 }
                 Ok(self.arena.alloc(ExprNode::Call {
