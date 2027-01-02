@@ -93,20 +93,17 @@ test("js-preview-v1 refuses what it cannot do until AC", () => {
   assert.equal(after("SQRT 9 RIGHT PLUS 7 EQ").display, NOT_SUPPORTED);
 });
 
-test("js-preview-v1 refuses what the Rust engine does against the manual", () => {
-  for (const [why, keys] of [
-    // 6 on the screen; the Rust engine calculates Ans+1 again and adds 7
-    ["p. 51, M+ on a former result", "5 EQ PLUS 1 EQ UP MPLUS"],
-    // 2 on the screen; the Rust engine stores 5
-    ["p. 49, STO on a former result", "1 PLUS 1 EQ 5 EQ UP UP STO NEG"],
-    // The Rust engine shows A=-123456789
-    ["p. 50, ten digits and a sign on the RECALL screen", "NEG 1 2 3 4 5 6 7 8 9 0 STO NEG SHIFT STO"],
+test("js-preview-v1 stores and adds the shown result of a former calculation", () => {
+  for (const [why, keys, name, value] of [
+    ["p. 51", "5 EQ PLUS 1 EQ UP MPLUS SHIFT STO", "M", "6"],
+    ["p. 49", "1 PLUS 1 EQ 5 EQ UP UP STO NEG SHIFT STO", "A", "2"],
+    ["p. 50, ten digits and a sign", "NEG 1 2 3 4 5 6 7 8 9 0 STO NEG SHIFT STO", "A", "-1234567890"],
   ]) {
-    assert.equal(after(keys).display, NOT_SUPPORTED, why);
+    assert.equal(after(keys).view.vars[name], value, why);
   }
 });
 
-test("js-preview-v1 keeps fractions and roots in the memories", () => {
+test("js-preview-v1 keeps fractions in the memories", () => {
   for (const [keys, forms] of [
     // Manual, pp. 28, 29 and 32
     ["SHIFT MENU DOWN DOWN 2 1 1 FRAC 7 EQ", ["1/7", "0.(142857)", "0.1428571429", "1/7"]],
@@ -124,13 +121,13 @@ test("js-preview-v1 keeps fractions and roots in the memories", () => {
       press(js, "SD");
     }
   }
-  // Manual, p. 49, without its 2°15'18". In LineO only the fraction would be kept
+  // Manual, p. 49, without its 2°15'18". The roots are kept only in MathI
   const { view } = after(
     "SHIFT MENU 1 4 3 PLUS 5 STO NEG SQRT 2 RPAREN STO DMS SHIFT EXP STO INV DOT 4 2 8 5 7 1 4 2 8 5 7 STO SIN 1 FRAC 3 STO COS "
     + "SQRT 7 RPAREN STO TAN 7 2 1 5 0 0 0 0 0 0 0 STO MPLUS 4 MUL 6 STO LPAREN NEG 3 STO SD SHIFT STO",
   );
   assert.deepEqual(view.vars, {
-    A: "8", B: "√(2)", C: "3.14159265", D: "0.42857142", E: "1⌟3", F: "√(7)", x: "24", y: "0", z: "-3", M: "7.215×10^10",
+    A: "8", B: "1.41421356", C: "3.14159265", D: "0.42857142", E: "1⌟3", F: "2.64575131", x: "24", y: "0", z: "-3", M: "7.215×10^10",
   });
 });
 

@@ -23,13 +23,13 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | **A6** | `∫` `x` `x²` `▶` `0` `▶` `1` `=` | `0.3333333333` | Tích phân có ra phân số `1/3` không |
 | A7 | `SHIFT` `MENU` `2` `2`, rồi `∫` `1` `▭/▭` `1+x²` `▶` `▶` `0` `▶` `1` `=` | `(1/4)π` | Dạng π của tích phân |
 | A8 | `SHIFT` `∫` `π` `x` `x²` `▶` `1` `=` | `2π` | Dạng π của đạo hàm |
-| A9 | `π` `=` `Ans` `=`, rồi `√` `2` `=` `Ans` `=` (2 ảnh) | `3.141592654`, `1.414213562` | `Ans` có giữ dạng π và căn không |
+| A9 | `π` `=` `Ans` `=`, rồi `π` `STO` `A` `SHIFT` `STO` (2 ảnh) | `3.141592654`, `A=3.14159265` | `Ans` và biến có giữ dạng π không. Căn và phân số thì có (sách tr. 49) |
 | A10 | `𝑒` `−` `2.7182818284589` `=`, rồi `𝑒` `−` `2.718281828459` `=` (2 ảnh) | `1.5×10⁻¹³`, `0` | Số chữ số của `𝑒` và ngưỡng làm tròn về 0 |
 | A11 | `π` `−` `3.14159265358` `=` | `9.8×10⁻¹²` | Số chữ số của π |
 | A12 | `10` `x^■` `15` `▶` `+` `1` `−` `10` `x^■` `15` `=` | `0` | Số nguyên dài hơn 15 chữ số |
 | A13 | `SHIFT` `MENU` `2` `2`, rồi `π` `=` `sin` `Ans` `=` | `0` | `sin` của π đã làm tròn |
 | A14 | `MENU` `2`, rồi `𝑒` `−` `2.7182818` `=` | `2.845904524×10⁻⁸` | Complex có làm tròn 15 chữ số không |
-| A15 | `MENU` `B` (phím `°'"`), rồi `sin` `20` `)` `x²` `+` `cos` `20` `)` `x²` `ALPHA` `CALC` `1` `=` | `True` | Verify so sánh số đã làm tròn |
+| A15 | `MENU` `B` (phím `°'"`), rồi `sin` `20` `)` `x²` `+` `cos` `20` `)` `x²` `ALPHA` `CALC` `1` `=` | `TRUE` | Verify so sánh số đã làm tròn |
 | A16 | `𝑒` `x^■` `x` `▶` `ALPHA` `CALC` `2` `SHIFT` `CALC` `1` `=` `=` | `x=0.6931471806`, `L−R=0` | Nghiệm và `L−R` của SOLVE |
 | A17 | `MENU` `7` `2`, nhập Lower `2`, Upper `1`, σ `1`, μ `0`, `=` | `0` | Normal CD khi Lower lớn hơn Upper |
 | A18 | `MENU` `7` `3`, nhập Area `1`, σ `1`, μ `0`, `=` | `9.99×10⁹⁹` | Inverse Normal khi Area = 1 (K-11) |
@@ -40,6 +40,8 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | A23 | `1+1` `ALPHA` `∫` `=` (dấu `:` ở cuối) | `Syntax ERROR` | Câu lệnh rỗng (K-23) |
 | A24 | `MENU` `3` `log■□`, `1010` `OPTN` `4` `1100` `OPTN` `3` `0101` `=` | `1110` | `and` ưu tiên hơn `or` |
 | A25 | Khuôn hỗn số `SHIFT` `▭/▭`, nhập `−2`, `1`, `3`, `=` | `-7/3` | Phần nguyên âm là −(2⅓) hay −2+⅓ |
+| A26 | `1` `÷` `3` `=` `STO` `A`, `1.23456789×10⁻²⁰` `STO` `B`, `√2+√3` `STO` `C`, rồi `SHIFT` `STO` | `A=1⌟3`, `B=1.234×10⁻²⁰`, `C=√(3)+√(2)` | Giá trị dài bị cắt thế nào trên màn hình `RECALL` |
+| A27 | `SHIFT` `MENU` `1` `3`, rồi `√` `2` `)` `STO` `A`, `SHIFT` `STO` | `A=1.41421356` | Ở LineI/LineO biến có giữ căn không |
 
 ## B. Nhập liệu và thao tác phím
 
@@ -61,6 +63,10 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | B14 | `MENU` `9` `2` `2`, nhập `1=` `0=` `−2=` `=`, rồi `S⇔D` (1 ảnh), `STO` `A` (1 ảnh) | `S⇔D` đổi `√2` thành `1.414213562` | `S⇔D` và `STO` trên màn hình nghiệm (K-17) |
 | B15 | Ratio: `MENU` `C` (phím `x⁻¹`) `1`, nhập `3=` `8=` `12=` `=`, rồi `STO` `A` | Lưu được `9/2` | `STO` trên màn hình nghiệm của Ratio |
 | B16 | `SHIFT` `MENU` `2` `2`, `MENU` `2`, `1+` `ENG` `OPTN` `▼` `1` `=` | `√2∠0.7853981634` | Góc dạng cực có ra `(1/4)π` không (K-17) |
+| B17 | `9` `=` `√`, rồi `9` `=` `sin` (2 ảnh) | Dòng mới `√▭`, `sin(` | Hàm gõ sau kết quả có tự lấy `Ans` như `Rnd` không |
+| B18 | `5` `ALPHA` `AC` | Không có tác dụng | `ALPHA` `AC` có xóa dòng không |
+| B19 | `1+1` `=`, `SHIFT` `MENU` `1` `1` (chọn lại đúng cài đặt cũ), rồi `▲` | Vẫn gọi lại được `1+1` | Chọn lại cùng `Input/Output` có xóa lịch sử không |
+| B20 | `1+1` `=`, `5` `=`, `▲` `▲`, rồi `+` `1` `=` | `6` | Tính tiếp trên phép tính gọi lại lấy `Ans` nào |
 
 ## C. Hình dạng trên màn hình
 

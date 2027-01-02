@@ -81,7 +81,7 @@ pub struct CalcEngine {
     last_real: Option<RealValue>,
     mixed_toggle_showing_mixed: bool,
     eng_exp: Option<i32>,
-    pub(super) history_idx: Option<usize>,
+    history_idx: Option<usize>,
     /// Statements of the line being worked through, kept while their results are shown.
     steps: Option<Steps>,
     /// `M+` or `M−` after the line whose result is shown.
@@ -1240,6 +1240,7 @@ impl CalcEngine {
             expression: expression.to_string(),
             result_display: result_display.to_string(),
             value: self.last_real.clone(),
+            answer: self.state.memory.ans,
         });
         self.history_idx = None;
     }
@@ -1278,17 +1279,34 @@ impl CalcEngine {
     fn store_into(&mut self, name: &str) {
         let line = self.editor.to_expression_string();
         if self.showing_result || line.is_empty() {
-            // `RECALL` shows a variable without making it `Ans`
-            match self.variable(&line) {
-                Some(value) => self.set_variable(name, value),
-                None => self.store_result(name),
-            }
+            self.answer_from_history();
+            self.store_result(name);
             return;
         }
         let expr = split_store_target(&line).0;
         self.editor
             .set_text(&format!("{expr}{STORE_ARROW}{name}"), self.state.line_syntax());
         self.start_line(false, false);
+    }
+
+    /// The shown result of a former calculation is the one that `STO` and `M+` take; both change
+    /// `Ans` (manual, p. 47).
+    fn answer_from_history(&mut self) {
+        let entry = self.history_idx.and_then(|i| self.state.memory.history.get(i));
+        if let Some(answer) = entry.map(|entry| entry.answer)
+            && self.showing_result
+            && answer != self.state.memory.ans
+        {
+            self.state.memory.push_ans_calculate(answer);
+        }
+    }
+
+    /// After the history is erased: a former calculation leaves the screen with it.
+    pub(super) fn forget_former_result(&mut self) {
+        if self.history_idx.take().is_some() {
+            self.editor.clear();
+            self.showing_result = false;
+        }
     }
 
     fn store_result(&mut self, name: &str) {
@@ -1404,8 +1422,10 @@ impl CalcEngine {
                 let output = self.output_setup().input_output;
                 self.state.setup.input_output = match (approx, self.state.mode) {
                     (false, _) => output,
-                    (true, CalcMode::Statistics) => InputOutputFormat::LineIDecimalO,
-                    (true, _) => InputOutputFormat::MathIDecimalO,
+                    (true, _) if output.is_math_output() || setup.is_math_input() => {
+                        InputOutputFormat::MathIDecimalO
+                    }
+                    (true, _) => InputOutputFormat::LineIDecimalO,
                 };
                 let out = eval_expression(&mut self.state, expr, None);
                 self.state.setup.input_output = setup;
@@ -1500,8 +1520,8 @@ impl CalcEngine {
             self.editor.to_expression_string()
         };
         // A shown result is added as it is (manual, p. 51): calculating `Ans+1` again gives another
+        self.answer_from_history();
         let shown = self.showing_result
-            && self.history_idx.is_none()
             && self.steps.as_ref().is_none_or(Steps::finished)
             && !self.last_display.contains(", ");
         let out = if shown {
@@ -1960,7 +1980,7 @@ impl CalcEngine {
             _ => None,
         };
         if let Some(text) = linear
-            && text.chars().count() <= RECALL_WIDTH
+            && text.trim_start_matches('-').chars().count() <= RECALL_WIDTH
         {
             return text;
         }
@@ -1968,10 +1988,12 @@ impl CalcEngine {
         let (number, power) = decimal.split_once("×10^").map_or((decimal.as_str(), None), |(n, p)| (n, Some(p)));
         // `×10` takes two of the ten characters
         let room = RECALL_WIDTH - power.map_or(0, |p| p.len() + 2);
-        let number: String = number.chars().take(room).collect();
+        let sign = usize::from(number.starts_with('-'));
+        let number: String = number.chars().take(sign + room).collect();
+        let number = number.trim_end_matches(['.', ',']);
         match power {
             Some(power) => format!("{number}×10^{power}"),
-            None => number,
+            None => number.to_string(),
         }
     }
 

@@ -168,8 +168,10 @@ pub fn eval_expression(
     };
     let dec15 = val.dec.round_casio_15()?;
     // `LineO` shows a fraction first only when one was typed: 1⌟7, but 1÷7 is 0.1428571429 (p. 28)
-    let as_decimal = state.setup.input_output == InputOutputFormat::LineILineO
-        && !any_node(&prog.arena, root, true, &mut |node| match memory_read(state, node) {
+    let as_decimal = matches!(
+        state.setup.input_output,
+        InputOutputFormat::LineILineO | InputOutputFormat::LineIDecimalO
+    ) && !any_node(&prog.arena, root, true, &mut |node| match memory_read(state, node) {
             Some(stored) => stored.is_fraction(),
             None => matches!(
                 node,

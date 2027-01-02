@@ -134,6 +134,8 @@ pub struct HistoryEntry {
     pub result_display: String,
     /// Real value of the result, for the keys that rewrite it.
     pub value: Option<RealValue>,
+    /// `Ans` after this calculation.
+    pub answer: StoredScalar,
 }
 
 #[derive(Debug, Clone, PartialEq)]

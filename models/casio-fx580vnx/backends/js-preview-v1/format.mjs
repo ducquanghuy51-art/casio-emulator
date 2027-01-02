@@ -120,13 +120,12 @@ function rootsText({ terms, d }) {
  */
 export function recallText({ dec, exact }, setup) {
   const linear = exact?.terms ? rootsText(exact) : isFraction(exact) ? `${exact.n}⌟${exact.d}` : null;
-  if (linear && linear.length <= RECALL_WIDTH) return linear;
+  if (linear && linear.replace(/^-/, "").length <= RECALL_WIDTH) return linear;
   const text = decimalText(dec, { ...setup, number: { kind: "Norm", digits: 1 }, separator: false });
   const [number, power] = text.split("×10^");
-  // `×10` takes two of the characters
-  const room = RECALL_WIDTH - (power === undefined ? 0 : power.length + 2);
-  if (number.split(mark(setup))[0].length > room) return null;
-  return number.slice(0, room) + (power === undefined ? "" : `×10^${power}`);
+  // `×10` takes two of the characters, the sign none
+  const room = RECALL_WIDTH - (power === undefined ? 0 : power.length + 2) + (number.startsWith("-") ? 1 : 0);
+  return number.slice(0, room).replace(/[.,]$/, "") + (power === undefined ? "" : `×10^${power}`);
 }
 
 /** SHIFT S⇔D: the other way to write a fraction, null when there is none or it is too long. */

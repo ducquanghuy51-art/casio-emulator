@@ -2,6 +2,7 @@
 
 - **Mã kế hoạch:** `PLAN-007` · **Ngày lập:** `2027-01-02`
 - **Nguồn:** [`docs/known-issues.md`](../known-issues.md) mục 2 · **Thiết kế liên quan:** [`DES-001`](../design/DES-001-2026-12-31-backend-engine-and-strict-testing.md), [`DES-006`](../design/DES-006-2027-01-02-engine-screen-view-contract.md)
+- **Trạng thái:** Hoàn thành 2027-01-02, báo cáo [`REV-015`](../reviews/REV-015-2027-01-02-plan-007-known-issues-fix.md)
 - **Ngoài phạm vi:** K-01 và mục 3 của sổ lỗi, vì cần ảnh máy thật; menu tiếng Việt (T5.7).
 
 ## 1. Việc

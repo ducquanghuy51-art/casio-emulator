@@ -16,14 +16,14 @@ test("casio-fx580vnx/backend/js-preview-v1 evaluates expressions, S<=>D, ErrorSc
   }
   assert.equal(b.getFrame().display, "14");
 
-  // sin(30) = 1/2 -> S<=>D -> 0.5
+  // LineO without a typed fraction (manual, p. 32): sin(30) = 0.5 -> S<=>D -> 1/2
   b.pressKey("KEY_AC");
   for (const k of ["KEY_SIN", "KEY_3", "KEY_0", "KEY_RPAREN", "KEY_EQ"]) {
     b.pressKey(k);
   }
-  assert.equal(b.getFrame().display, "1/2");
-  b.pressKey("KEY_SD");
   assert.equal(b.getFrame().display, "0.5");
+  b.pressKey("KEY_SD");
+  assert.equal(b.getFrame().display, "1/2");
 
   // 1 / 0 -> ErrorScreen (Math ERROR)
   b.pressKey("KEY_AC");

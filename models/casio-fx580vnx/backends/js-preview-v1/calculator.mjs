@@ -78,10 +78,10 @@ const isDigit = (key) => /^[0-9.]$/.test(key ?? "");
 
 /**
  * `LineO` shows a fraction first when one was typed or read from a memory: 1⌟7, but 1÷7 is
- * 0.1428571429 (manual, p. 28). The Rust engine counts the 1⌟n in the exponent of ˣ√ too.
+ * 0.1428571429 (manual, p. 28).
  */
 export const hasFraction = (line, memory) =>
-  line.some((key) => key === "⌟" || key === "ˣ√(" || (VARIABLES.has(key) && v.isFraction(memory[key]?.exact)));
+  line.some((key) => key === "⌟" || (VARIABLES.has(key) && v.isFraction(memory[key]?.exact)));
 
 /** Puts the digits of each number together. A badly written number is the first error of a line. */
 function scan(line) {

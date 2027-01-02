@@ -307,7 +307,8 @@ impl PrattParser {
             is_sci_literal: false,
             span,
         });
-        let exponent = self.alloc_binary(BinOp::Frac, one, degree);
+        // Not a typed fraction, which `LineO` results would follow
+        let exponent = self.alloc_binary(BinOp::Div, one, degree);
         self.alloc_binary(BinOp::Pow, radicand, exponent)
     }
 

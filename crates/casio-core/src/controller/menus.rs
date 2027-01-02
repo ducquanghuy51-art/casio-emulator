@@ -481,7 +481,7 @@ impl CalcEngine {
                 // Manual, p. 45
                 if std::mem::replace(&mut setup.input_output, format) != format {
                     self.state.memory.clear_history();
-                    self.history_idx = None;
+                    self.forget_former_result();
                 }
             }
             SetupId::AngleUnit => {

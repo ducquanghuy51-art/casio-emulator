@@ -145,3 +145,34 @@ fn letters_that_start_another_word() {
     assert_eq!(result("6 DIV SHIFT 0 4 RPAREN EQ"), "1.5");
     assert_eq!(result("6 DIV SHIFT 0 4 RPAREN EQ UP EQ"), "1.5");
 }
+
+/// Pages 47, 49 and 51: `STO` and `M+` take the shown result, of a former calculation too.
+#[test]
+fn former_results_are_stored_and_added() {
+    assert_eq!(result("1 PLUS 1 EQ 5 EQ UP UP STO NEG AC ALPHA NEG EQ"), "2");
+    assert_eq!(result("5 EQ PLUS 1 EQ UP MPLUS AC ALPHA MPLUS EQ"), "6");
+    assert_eq!(result("1 FRAC 3 EQ 5 EQ UP UP STO NEG AC ALPHA NEG EQ"), "1/3");
+    // It leaves the screen when the history is erased
+    let eng = run("1 PLUS 1 EQ 5 EQ UP UP SHIFT MENU 1 4");
+    assert_eq!(eng.display_frame().input_line, "");
+}
+
+#[test]
+fn recall_screen_keeps_all_ten_digits() {
+    let shown = |keys: &str| recall(&mut run(&format!("{keys} STO NEG")))[0].1.clone();
+    assert_eq!(shown("NEG 1 2 3 4 5 6 7 8 9 0"), "-1234567890");
+    assert_eq!(shown("1 2 3 4 5 6 7 8 9 DOT 1"), "123456789");
+    assert_eq!(shown("NEG 1 DOT 2 3 4 5 6 7 8 9 EXP 2 0"), "-1.2345×10^20");
+}
+
+/// Only a typed fraction counts in `LineI`, and both outputs keep the same number.
+#[test]
+fn line_i_numbers_in_the_memories() {
+    assert_eq!(result(&format!("{LINE_I} 2 SHIFT POW 1 DIV 4 RPAREN EQ")), "0.5");
+    for output in ["SHIFT MENU 1 3", "SHIFT MENU 1 4"] {
+        let stored = |keys: &str| recall(&mut run(&format!("{output} {keys} STO NEG")))[0].1.clone();
+        assert_eq!(stored("SQRT 2 RPAREN"), "1.41421356");
+        assert_eq!(stored("1 DIV 3 SHIFT EQ"), "0.33333333");
+        assert_eq!(stored("1 FRAC 3 SHIFT EQ"), "1⌟3");
+    }
+}

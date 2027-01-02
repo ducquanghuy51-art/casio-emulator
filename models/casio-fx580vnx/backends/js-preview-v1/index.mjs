@@ -243,7 +243,19 @@ export function createBackend() {
     screen: "line", error: null, line: [], caret: 0, result: null, foreignLine: false, inDoubt: false,
   });
 
-  const eraseCalculations = () => set({ calculations: [], calculationIndex: null, olderInDoubt: false });
+  /** A former calculation leaves the screen with the others. */
+  const eraseCalculations = () => {
+    if (state.calculationIndex !== null) clearLine();
+    return set({ calculations: [], calculationIndex: null, olderInDoubt: false });
+  };
+
+  /** `STO` and `M+` take the shown result of a former calculation, and change `Ans` (manual, p. 47). */
+  function answerFromHistory() {
+    const former = state.result && state.calculations[state.calculationIndex]?.answer;
+    const { Ans } = state.memory;
+    if (former === undefined || former === null || former === Ans) return;
+    remember({ Ans: former, PreAns: Ans });
+  }
 
   function show(line, value, display, { suffix = "", fresh = false } = {}) {
     const forms = resultForms(value, state.setup);
@@ -275,14 +287,14 @@ export function createBackend() {
   function answer(expression, approximate = false) {
     const { memory, setup, mathInput } = state;
     const value = evaluate(expression, memory, setup);
-    const decimalFirst = setup.output === "LineO" && !approximate && !mathInput && !hasFraction(expression, memory);
+    const decimalFirst = !mathInput && !hasFraction(expression, memory);
     remember({ Ans: memorized(decimalFirst ? plain(value.dec) : value), PreAns: memory.Ans });
     return { value, display: decimalFirst || approximate ? decimalText(value.dec, setup) : resultText(value, setup) };
   }
 
   function keepCalculation() {
     const { line, result } = state;
-    const calculation = { line, display: result.display, value: result.value };
+    const calculation = { line, display: result.display, value: result.value, answer: state.memory.Ans };
     set({ calculations: [...state.calculations, calculation].slice(-CALCULATIONS_KEPT), calculationIndex: null });
   }
 
@@ -298,13 +310,11 @@ export function createBackend() {
 
   /** `STO` and a variable: a shown result is stored as is, a line becomes `3+5→A` and is calculated. */
   function storeIn(name) {
-    const { line, result, memory } = state;
+    answerFromHistory();
+    const { line, result, memory: { Ans } } = state;
     if (result || line.length === 0) {
-      // RECALL shows a variable: that one is stored, not Ans
-      const shown = line.length === 1 && VARIABLES.includes(line[0]) ? line[0] : "Ans";
-      // Of a former calculation the Rust engine stores the last result, not the shown one
-      if (!memory[shown] || (result && !same(memory[shown].dec, stored(result.value.dec)))) return false;
-      return remember({ [name]: memory[shown] });
+      if (!Ans || (result && !same(Ans.dec, stored(result.value.dec)))) return false;
+      return remember({ [name]: Ans });
     }
     const assignment = [...splitTarget(line)[0], "→", name];
     set({ line: assignment, caret: assignment.length });
@@ -314,12 +324,10 @@ export function createBackend() {
   /** `M+`, `M−`: a shown result is added as it is (manual, p. 51), a line is calculated first. */
   function addToMemory(suffix) {
     return attempt(() => {
-      const { result, calculationIndex } = state;
-      const former = calculationIndex !== null;
-      const { value, display } = result && !former ? result : answer(splitTarget(state.line)[0]);
+      answerFromHistory();
+      const { value, display } = state.result ?? answer(splitTarget(state.line)[0]);
       const { M, Ans } = state.memory;
-      // Of a former calculation the Rust engine adds what its line gives now, not the shown result
-      if (!M || !Ans || (result && !same(Ans.dec, stored(result.value.dec)))) throw new NotSupported();
+      if (!M || !Ans || (state.result && !same(Ans.dec, stored(state.result.value.dec)))) throw new NotSupported();
       const number = remembered(Ans);
       const sum = memorized(add(remembered(M), suffix === "M+" ? number : neg(number)));
       remember({ M: Ans.exact ? sum : plain(sum.dec) });

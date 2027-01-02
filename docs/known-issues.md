@@ -16,7 +16,7 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | --- | --- | --- |
 | K-28 | Complex chỉ bỏ chữ số dư của phép trừ, chưa làm tròn giá trị trung gian về 15 chữ số: `𝑒−2.7182818` ra `2.845904524×10⁻⁸`, các chế độ khác ra `2.845905×10⁻⁸`. Phân số và căn ở Complex được nhận ra từ các chữ số cuối, nên làm tròn sẽ làm mất dạng đó. | Chưa có ảnh (A14) |
 | K-29 | Biểu thức bên trong `∫` `d/dx` `Σ` `∏` bắt đầu với chồng lệnh rỗng, nên `Stack ERROR` có thể đến muộn hơn máy thật. | PDF tr. 185 |
-@@E@@
+| K-25 | Engine dự phòng `js-preview-v1` (chỉ chạy khi trình duyệt không có WebAssembly) làm được Calculate ở LineI. Nó báo `Not Supported` với MathI, các chế độ khác, `÷R`, `:`, `°'"`, `FACT`, `Pol`, `Rec`, số ngẫu nhiên, `INS`, `UNDO`, `CALC`, `SOLVE`, `OPTN`, `CONST`, `CONV`, `RESET`, `Contrast`. | REV-015 |
 
 ## 3. Đang vẽ theo suy đoán, cần ảnh máy thật
 
@@ -42,8 +42,10 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | K-31 | Dòng nhập chứa 199 byte. Khuôn nhập chiếm 1 byte cộng 2 byte mỗi ô, phím khác chiếm 1 byte. Sách chỉ nói con trỏ đổi hình khi còn từ 10 byte trở xuống. |
 | K-32 | `INS` ở MathI: với khuôn hai ô (`log■□`, `■√□`) giá trị vào ô thứ hai; không có giá trị sau con trỏ thì phím này không có tác dụng; số mũ phía sau không được bọc theo. |
 | K-33 | `𝑒` lưu là `2.71828182845905` để khớp ví dụ PDF tr. 66, dù tr. 53 in `…904`. Hiệu chỉ còn chữ số thứ 15 thì thành `0`. |
-| K-34 | `∫` `d/dx` hiện bội của π khi cả 15 chữ số khớp, nhưng không hiện phân số (`∫x²` từ 0 đến 1 ra `0.3333333333`). `Ans` không giữ dạng π và căn. |
+| K-34 | `∫` `d/dx` hiện bội của π khi cả 15 chữ số khớp, nhưng không hiện phân số (`∫x²` từ 0 đến 1 ra `0.3333333333`). Biến nhớ và `Ans` giữ phân số và căn, còn π chỉ giữ số thập phân; suy từ hình PDF tr. 49 (`B=√(2)`, `C=3.14159265`). |
 | K-35 | `Contrast` có 8 nấc mỗi bên; độ đậm của từng nấc là ước lượng. |
+| K-36 | Màn hình `RECALL` cắt mỗi giá trị sau 10 ký tự, `×10` chiếm 2 ký tự. Chữ số mũ ngoài `0` và `1` vẽ theo nét của hai số đó. |
+| K-37 | `ALPHA` `AC` không có tác dụng. Chọn lại đúng `Input/Output` cũ không xóa lịch sử. Hàm gõ sau kết quả không tự lấy `Ans`, trừ `Rnd`. |
 
 Ảnh cần chụp cho từng mục: [`hardware-photos-needed.md`](hardware-photos-needed.md).
 
@@ -74,8 +76,8 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | PLAN-007 | K-06: `1` `▭/▭` `2` `+` `3` `=` | `7/2`, nay `1/5` |
 | PLAN-007 | K-07: dấu `)` tự hiện trong khuôn | Hiện sẵn; nay chỉ hiện những gì đã gõ |
 | PLAN-007 | K-08: `Contrast` | Không đổi độ đậm |
-| PLAN-007 | K-09: dung lượng WASM | 258,92 KB; nay @@W@@ KB, ngân sách trở lại 250 KB |
-| PLAN-007 | K-25: engine dự phòng | @@K25@@ |
+| PLAN-007 | K-09: dung lượng WASM | 258,92 KB; nay 222,50 KB, ngân sách trở lại 250 KB |
+| PLAN-007 | K-25: engine dự phòng | Chưa có biến nhớ, `STO`, `M±`, `log■□`, hỗn số, `▲` `▼`, `SETUP`; nay đã có |
 | PLAN-007 | K-26: ngoặc đơn chiếm chồng lệnh 24 mức (PDF tr. 185) | Bốn chế độ cho tới 32 ngoặc |
 | PLAN-007 | K-27: dòng nhập có giới hạn, con trỏ đổi hình khi gần đầy | Không giới hạn |
 | PLAN-007 | Phân số rồi `x²`: `2/3` `▶` `x²` (PDF tr. 177) | `2/9`, nay `4/9` |
@@ -83,3 +85,15 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | PLAN-007 | Số âm lũy thừa phân số khi số mũ gõ bằng `×10ˣ`, lấy từ `Ans`, hoặc ở Complex, Matrix, Vector (PDF tr. 208) | Math ERROR; nay `(−8)^(1/3)` = `-2` |
 | PLAN-007 | Ngôn ngữ sau khi `RESET` (PDF tr. 3, 16) | Trở về tiếng Anh; nay giữ nguyên |
 | PLAN-007 | Ký hiệu trạng thái (`D`, `Math`) trên các menu của LCD SVG | Vẫn hiện; nay ẩn |
+| PLAN-007 | `3C(2)` với biến C (giá trị sai) | Đọc thành tổ hợp 3𝑪2 = `3`; nay là phép nhân |
+| PLAN-007 | `6÷Rnd(4)` | Đọc thành `÷R`, Syntax ERROR |
+| PLAN-007 | Biến nhớ và `Ans` giữ phân số, căn, độ phút giây (PDF tr. 49) | Chỉ giữ số thập phân; nay `√2 =` `Ans =` ra `√2` |
+| PLAN-007 | Màn hình `RECALL` (PDF tr. 49, 50) | In 15 chữ số, thiếu ký hiệu; nay giống hình trong sách |
+| PLAN-007 | `RECALL` một biến (PDF tr. 47) | Không đổi `Ans` |
+| PLAN-007 | `M+` sau kết quả (PDF tr. 51): `5 =` `+1 =` `M+` | Tính lại `Ans+1` và cộng `7`; nay cộng `6` đang hiện |
+| PLAN-007 | `Rnd` sau kết quả (PDF tr. 73) | Gõ `Rnd(`; nay gõ `Rnd(Ans` |
+| PLAN-007 | `ON` hoặc đổi `Input/Output` (PDF tr. 45) | Vẫn còn lịch sử; nay xóa |
+| PLAN-007 | `1÷5` ở LineI/LineO (PDF tr. 28, 29, 32) | Hiện `1⌟5` trước; nay hiện `0.2` trước, `1⌟5` chỉ hiện trước khi có gõ phân số |
+| PLAN-007 | `M+`, `STO` trên phép tính gọi lại bằng `▲` (PDF tr. 47, 49, 51) | Cộng hoặc lưu kết quả cuối cùng, không phải số đang hiện |
+| PLAN-007 | `RECALL` với số âm 10 chữ số | `-1234567890` hiện thành `-123456789` |
+| PLAN-007 | `ˣ√` ở LineI/LineO (PDF tr. 28, 32) | Hiện phân số trước dù không gõ phân số |
