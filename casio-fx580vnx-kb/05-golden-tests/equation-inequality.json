@@ -79,9 +79,9 @@
       "expected_output": {
         "type": "multi_screen_values",
         "screens": [
-          "x1 ≈ 1.532088886",
-          "x2 ≈ -1.879385242",
-          "x3 ≈ 0.3472963556",
+          "x1 ≈ -1.879385242",
+          "x2 ≈ 1.532088886",
+          "x3 ≈ 0.3472963553",
           "Cực đại x=-1",
           "Cực đại y=3",
           "Cực tiểu x=1",
@@ -93,7 +93,7 @@
         "status": "NEEDS_HARDWARE_CHECK",
         "emulator_verified": false,
         "screenshot_ref": "00-raw-sources/screenshots/EQN_POLY3_EXTREMA_01.png",
-        "todo_check": "Xác nhận thứ tự xuất hiện của x1, x2, x3 và nhãn Tiếng Việt Cực đại / Cực tiểu trên máy thật."
+        "todo_check": "Xác nhận nhãn Tiếng Việt Cực đại / Cực tiểu trên máy thật. Thứ tự x1, x2, x3 đã khớp ảnh 36–38 trong lcd-references/calc-results-and-errors."
       }
     },
     {

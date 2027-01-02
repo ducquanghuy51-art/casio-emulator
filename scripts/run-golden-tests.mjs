@@ -58,26 +58,21 @@ function assertCleanString(s, ctx, diffs) {
   }
 }
 
-function screenMatchesStrict(actual, expected, tol, isExtremaHwCheck = false) {
+function screenMatchesStrict(actual, expected, tol, allowViLabels = false) {
   if (actual === expected) return true;
   const aClean = actual.replace(/\s+/g, "");
   const eClean = expected.replace(/\s+/g, "");
   if (aClean === eClean) return true;
 
-  const aTpl = normTemplate(actual, isExtremaHwCheck);
-  const eTpl = normTemplate(expected, isExtremaHwCheck);
-  const tplMatch =
-    aTpl === eTpl ||
-    (isExtremaHwCheck && aTpl.startsWith("x#=") && eTpl.startsWith("x#="));
-  if (!tplMatch) return false;
+  const aTpl = normTemplate(actual, allowViLabels);
+  const eTpl = normTemplate(expected, allowViLabels);
+  if (aTpl !== eTpl) return false;
 
   const aNums = extractAllNumbers(actual);
   const eNums = extractAllNumbers(expected);
   if (aNums.length !== eNums.length) return false;
 
-  // For x1=, x2=, x3= in EQN_POLY3_EXTREMA_01, skip index #0 (root label number) when comparing unordered roots
-  const startIdx = isExtremaHwCheck && aTpl.startsWith("x#=") ? 1 : 0;
-  for (let i = startIdx; i < aNums.length; i++) {
+  for (let i = 0; i < aNums.length; i++) {
     if (!approxEq(aNums[i], eNums[i], tol)) return false;
   }
   return true;
@@ -148,7 +143,8 @@ async function main() {
         const res = await adapter.runKeystrokes(tc.keystrokes);
         const exp = tc.expected_output;
         const tol = exp.tolerance ?? 1e-7;
-        const isExtremaHwCheck = tc.test_id === "EQN_POLY3_EXTREMA_01";
+        // "Cực đại", "Cực tiểu": the Vietnamese labels have no capture yet
+        const hasViLabels = tc.test_id === "EQN_POLY3_EXTREMA_01";
         const diffs = [];
 
         // Global output & display-frame hygiene assertions
@@ -174,7 +170,7 @@ async function main() {
           if (res.errorCode) {
             diffs.push(`unexpected error "${res.errorCode}"`);
           }
-          if (exp.display !== undefined && !screenMatchesStrict(res.display ?? "", exp.display, tol, isExtremaHwCheck)) {
+          if (exp.display !== undefined && !screenMatchesStrict(res.display ?? "", exp.display, tol, hasViLabels)) {
             diffs.push(`display: expected "${exp.display}", got "${res.display}"`);
           }
           if (exp.decimal !== undefined && !approxEq(res.decimal, exp.decimal, tol)) {
@@ -184,25 +180,10 @@ async function main() {
             const actualScreens = res.screens ?? [];
             if (actualScreens.length !== exp.screens.length) {
               diffs.push(`screens len: expected ${exp.screens.length}, got ${actualScreens.length} (${JSON.stringify(actualScreens)})`);
-            } else if (!isExtremaHwCheck) {
-              // Strict positional matching for all verified golden scenarios
-              for (let i = 0; i < exp.screens.length; i++) {
-                if (!screenMatchesStrict(actualScreens[i], exp.screens[i], tol, false)) {
-                  diffs.push(`screens[${i}]: expected "${exp.screens[i]}", got "${actualScreens[i]}"`);
-                }
-              }
             } else {
-              // Strict 1-to-1 bijective matching for EQN_POLY3_EXTREMA_01 (order NEEDS_HARDWARE_CHECK)
-              const used = new Set();
               for (let i = 0; i < exp.screens.length; i++) {
-                const e = exp.screens[i];
-                const matchIdx = actualScreens.findIndex(
-                  (a, j) => !used.has(j) && screenMatchesStrict(a, e, tol, true)
-                );
-                if (matchIdx === -1) {
-                  diffs.push(`screens[${i}]: no unmatched screen matches "${e}" in ${JSON.stringify(actualScreens)}`);
-                } else {
-                  used.add(matchIdx);
+                if (!screenMatchesStrict(actualScreens[i], exp.screens[i], tol, hasViLabels)) {
+                  diffs.push(`screens[${i}]: expected "${exp.screens[i]}", got "${actualScreens[i]}"`);
                 }
               }
             }

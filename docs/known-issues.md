@@ -6,9 +6,7 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 
 ## 1. Tài liệu mâu thuẫn
 
-| Mã | Nội dung | Engine đang theo |
-| --- | --- | --- |
-| K-01 | Thứ tự nghiệm của x³ − 3x + 1 = 0. Kho tri thức (`05-golden-tests/equation-inequality.json`, `03-specs/modes/09-equation-func.md`, trạng thái `NEEDS_HARDWARE_CHECK`) ghi `1.532; -1.879; 0.347`. Ví dụ x³ − 3x = 0 ở PDF tr. 169 cho thứ tự `-√3; √3; 0`. Kho tri thức còn ghi nghiệm nhỏ là `0.3472963556`; giá trị đúng là `0.3472963553`. | PDF: `-1.879; 1.532; 0.347` |
+Hiện không có mục nào.
 
 ## 2. Lỗi đã biết, chưa sửa
 
@@ -27,9 +25,9 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | K-11 | Inverse Normal với `Area = 1` cho `9.99×10⁹⁹`, suy từ ảnh `Area = 0`. |
 | K-12 | Con trỏ đặt sát mép phải: biểu thức bắt đầu cuộn khi con trỏ vượt cột 190. |
 | K-13 | Chữ số mũ rất nhỏ trong ô bảng ngoài số `3`, và chữ hex đậm `A` `C` `D` trong ô đang gõ. |
-| K-14 | Khuôn lồng nhau không có trong sách: cận của `∫` `Σ` `∏` là phân số, `∫` trong tử số. |
+| K-14 | Khuôn lồng nhau không có trong sách: cận của `∫` `Σ` `∏` là phân số, `∫` trong tử số, phân số ngay sau dấu `∫`. |
 | K-15 | Ký hiệu hằng số còn thiếu chữ cỡ lớn (`ε`, `ħ`, chỉ số dưới). |
-| K-16 | Trang cuối của `OPTN` trong Matrix, Vector, Statistics, Distribution. |
+| K-16 | Trang cuối của `OPTN` trong Distribution, Equation, Inequality, Ratio và các bảng nhập của Matrix, Vector, Statistics. Trang cuối của Matrix đã khớp ảnh. |
 | K-17 | `S⇔D` trên màn hình nghiệm; góc dạng cực khi dùng Radian. |
 | K-18 | Con trỏ khi đang gõ trong thanh đen của form. |
 | K-19 | `P(` `Q(` `R(` trong Statistics dùng công thức xấp xỉ Abramowitz–Stegun 26.2.16. Suy từ hai ví dụ ở PDF tr. 131: `P(3▸t)` in `0.22296`, giá trị chính xác là `0.2229549`. |
@@ -38,11 +36,10 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | K-22 | `ALPHA` `√` (số tuần hoàn) không có tác dụng ở LineI. |
 | K-23 | Câu lệnh rỗng khi dùng `:` (`1+1:`) báo Syntax ERROR. |
 | K-24 | Trong Statistics, `▲` không gọi lại phép tính cũ, và `AC` xóa các phép tính trên màn hình. Suy từ các hình tr. 130–136 không có `▲`. |
-| K-30 | `÷R` có số dư 0 (`6÷R2`) tính như phép chia thường và chỉ hiện `3`, theo nghĩa đen của PDF tr. 44. Phép chia thường không đổi E, F. |
 | K-31 | Dòng nhập chứa 199 byte. Khuôn nhập chiếm 1 byte cộng 2 byte mỗi ô, phím khác chiếm 1 byte. Sách chỉ nói con trỏ đổi hình khi còn từ 10 byte trở xuống. |
 | K-32 | `INS` ở MathI: với khuôn hai ô (`log■□`, `■√□`) giá trị vào ô thứ hai; không có giá trị sau con trỏ thì phím này không có tác dụng; số mũ phía sau không được bọc theo. |
 | K-33 | `𝑒` lưu là `2.71828182845905` để khớp ví dụ PDF tr. 66, dù tr. 53 in `…904`. Hiệu chỉ còn chữ số thứ 15 thì thành `0`. |
-| K-34 | `∫` `d/dx` hiện bội của π khi cả 15 chữ số khớp, nhưng không hiện phân số (`∫x²` từ 0 đến 1 ra `0.3333333333`). Biến nhớ và `Ans` giữ phân số và căn, còn π chỉ giữ số thập phân; suy từ hình PDF tr. 49 (`B=√(2)`, `C=3.14159265`). |
+| K-34 | `∫` `d/dx` hiện phân số có mẫu tới 9999 hoặc bội của π khi 15 chữ số khớp; ảnh mới có một trường hợp `1/3`. `∫√x` từ 0 đến 1 ra `0.666666877`, trong dung sai 10⁻⁵ nhưng chưa rõ máy thật hiện gì. Biến nhớ và `Ans` giữ phân số và căn, còn π chỉ giữ số thập phân; suy từ hình PDF tr. 49 (`B=√(2)`, `C=3.14159265`). |
 | K-35 | `Contrast` có 8 nấc mỗi bên; độ đậm của từng nấc là ước lượng. |
 | K-36 | Màn hình `RECALL` cắt mỗi giá trị sau 10 ký tự, `×10` chiếm 2 ký tự. Chữ số mũ ngoài `0` và `1` vẽ theo nét của hai số đó. |
 | K-37 | `ALPHA` `AC` không có tác dụng. Chọn lại đúng `Input/Output` cũ không xóa lịch sử. Hàm gõ sau kết quả không tự lấy `Ans`, trừ `Rnd`. |
@@ -97,3 +94,7 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | PLAN-007 | `M+`, `STO` trên phép tính gọi lại bằng `▲` (PDF tr. 47, 49, 51) | Cộng hoặc lưu kết quả cuối cùng, không phải số đang hiện |
 | PLAN-007 | `RECALL` với số âm 10 chữ số | `-1234567890` hiện thành `-123456789` |
 | PLAN-007 | `ˣ√` ở LineI/LineO (PDF tr. 28, 32) | Hiện phân số trước dù không gõ phân số |
+| Ảnh 2027-01-02 | K-30: `6÷R2` | `3`; ảnh hiện `3, R=0` |
+| Ảnh 2027-01-02 | `∫x²` từ 0 đến 1 | `0.3333333333`; ảnh hiện `1/3` |
+| Ảnh 2027-01-02 | Vị trí `𝑥²` sau dấu `∫` (PDF tr. 63) | Thấp hơn 4 chấm |
+| Ảnh 2027-01-02 | K-01: thứ tự nghiệm của x³ − 3x + 1 = 0 | Engine đúng, kho tri thức sai thứ tự và sai hai chữ số cuối của nghiệm nhỏ; đã sửa kho tri thức |

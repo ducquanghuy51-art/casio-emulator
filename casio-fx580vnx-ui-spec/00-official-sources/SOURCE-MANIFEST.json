@@ -3482,6 +3482,72 @@
       "dimensions": "582x219",
       "verified_model": "fx-580VN X",
       "note": "Supplied by the project owner on 2027-01-02: Exponent digits 0-9 of the 2D input line"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/35-result-div-remainder-zero.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T11:30:00+00:00",
+      "sha256": "5b24be5ff7f8d4db0b0b48ff8a492b3c524a5b4465ad839515e04263425301fa",
+      "size_bytes": 4584,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: 6÷R2 = 3, R=0: a remainder of 0 is shown"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/36-poly3-three-roots-x1.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T11:30:00+00:00",
+      "sha256": "803fb97ca6980f65926b4368e89b97c700d0d5ad7cfafda33574a7d140f6d0e7",
+      "size_bytes": 5983,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: First root of x³−3x+1=0: −1.879385242"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/37-poly3-three-roots-x2.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T11:30:00+00:00",
+      "sha256": "ba25e0abf397a210062f155ce23c24796af74f51bd1da16b46c64bff517dce9f",
+      "size_bytes": 6205,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: Second root of x³−3x+1=0: 1.532088886"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/38-poly3-three-roots-x3.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T11:30:00+00:00",
+      "sha256": "70931a59e418328bdf4cf396508070245e30e372aa379822a933e404b11c12da",
+      "size_bytes": 6237,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: Third root of x³−3x+1=0: 0.3472963553"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/39-result-integral-one-third.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T11:30:00+00:00",
+      "sha256": "8a3f2fb78bfc02f21822d28777829d13b0f9ddc291d1ef0ce38e1b93bf0f0a5a",
+      "size_bytes": 4576,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: ∫x² from 0 to 1 = 1/3, shown as a fraction"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/40-linei-block-cursor.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T11:30:00+00:00",
+      "sha256": "1d6302d4cda480b8c58f0000c781bc61266f977dd666ff2fc97b029bb75ea506",
+      "size_bytes": 3877,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: LineI: the cursor is a block after 189 digits, 17 on each row"
     }
   ],
   "rejected_low_res_or_watermarked_candidates": [

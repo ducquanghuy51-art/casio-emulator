@@ -108,9 +108,9 @@ pub fn lcm_casio(a: Dec24, b: Dec24) -> Result<RealValue, CasioError> {
     RealValue::from_rational(ExactRational::from_int(l as i128))
 }
 
-/// Division with remainder `a ÷R b`: `(quotient, remainder)` with `a = q * b + r` and `0 < r < b`.
-/// `None` when it is an ordinary division (manual, p. 44): a value is too large, the quotient is not
-/// a positive integer, or the remainder is neither a positive integer nor a positive fraction.
+/// Division with remainder `a ÷R b`: `(quotient, remainder)` with `a = q * b + r` and `0 <= r < b`.
+/// `None` when it is an ordinary division (manual, p. 44): a value is too large, or the quotient is
+/// not a positive integer. A remainder of 0 is shown: 6÷R2 is `3, R=0` on the calculator.
 pub fn div_rem(a: ExactRational, b: ExactRational) -> Option<(i64, ExactRational)> {
     const LIMIT: i128 = 10_000_000_000;
     let fits = |v: ExactRational| v.num() > 0 && v.num() / v.den() < LIMIT;
@@ -120,7 +120,7 @@ pub fn div_rem(a: ExactRational, b: ExactRational) -> Option<(i64, ExactRational
     let ratio = a.div(b).ok()??;
     let quotient = ExactRational::from_int(ratio.num() / ratio.den());
     let remainder = a.sub(quotient.mul(b)?)?;
-    (fits(quotient) && fits(remainder) && remainder.fits_casio_10_chars(FractionResult::Improper))
+    (fits(quotient) && remainder.fits_casio_10_chars(FractionResult::Improper))
         .then_some((quotient.num() as i64, remainder))
 }
 

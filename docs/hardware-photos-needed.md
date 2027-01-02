@@ -15,12 +15,9 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 
 | Mã | Bấm | Mô phỏng đang hiện | Ảnh chốt điều gì |
 | --- | --- | --- | --- |
-| **A1** | `6` `÷R` `2` `=` | `3` | Chia hết có hiện `R=0` không |
 | A2 | `5.5` `÷R` `2` `=` | `2, R=3/2` | Số dư không nguyên |
 | A3 | `9999999999` `÷R` `7` `=`, rồi `10000000000` `÷R` `7` `=` (2 ảnh) | `1428571428, R=3` và `1428571429` | Số lớn từ đâu thì thành phép chia thường |
 | A4 | `5` `÷R` `2` `=` `AC` `(−)` `5` `÷R` `2` `=` `SHIFT` `STO` | `E=2  F=1` | E, F có giữ giá trị cũ không |
-| **A5** | `MENU` `9` `2` `3`, nhập `1=` `0=` `−3=` `1=`, rồi `=` để xem `x₁` `x₂` `x₃` (3 ảnh) | `-1.879385242`, `1.532088886`, `0.3472963553` | Thứ tự nghiệm (K-01) |
-| **A6** | `∫` `x` `x²` `▶` `0` `▶` `1` `=` | `0.3333333333` | Tích phân có ra phân số `1/3` không |
 | A7 | `SHIFT` `MENU` `2` `2`, rồi `∫` `1` `▭/▭` `1+x²` `▶` `▶` `0` `▶` `1` `=` | `(1/4)π` | Dạng π của tích phân |
 | A8 | `SHIFT` `∫` `π` `x` `x²` `▶` `1` `=` | `2π` | Dạng π của đạo hàm |
 | A9 | `π` `=` `Ans` `=`, rồi `π` `STO` `A` `SHIFT` `STO` (2 ảnh) | `3.141592654`, `A=3.14159265` | `Ans` và biến có giữ dạng π không. Căn và phân số thì có (sách tr. 49) |
@@ -42,12 +39,12 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | A25 | Khuôn hỗn số `SHIFT` `▭/▭`, nhập `−2`, `1`, `3`, `=` | `-7/3` | Phần nguyên âm là −(2⅓) hay −2+⅓ |
 | A26 | `1` `÷` `3` `=` `STO` `A`, `1.23456789×10⁻²⁰` `STO` `B`, `√2+√3` `STO` `C`, rồi `SHIFT` `STO` | `A=1⌟3`, `B=1.234×10⁻²⁰`, `C=√(3)+√(2)` | Giá trị dài bị cắt thế nào trên màn hình `RECALL` |
 | A27 | `SHIFT` `MENU` `1` `3`, rồi `√` `2` `)` `STO` `A`, `SHIFT` `STO` | `A=1.41421356` | Ở LineI/LineO biến có giữ căn không |
+| A28 | `∫` `√` `x` `▶` `▶` `0` `▶` `1` `=` | `0.666666877` | Giá trị đúng là 2/3. Máy thật sai số bao nhiêu, có ra phân số không |
 
 ## B. Nhập liệu và thao tác phím
 
 | Mã | Bấm | Mô phỏng đang hiện | Ảnh chốt điều gì |
 | --- | --- | --- | --- |
-| **B1** | `SHIFT` `MENU` `1` `3`, rồi giữ `1`. Chụp lúc con trỏ đổi hình và ghi lại số chữ số gõ được tối đa | Đổi hình từ chữ số 189, tối đa 199 | Giới hạn dòng nhập và hình con trỏ |
 | B2 | `√` `▶` lặp lại tới khi con trỏ đổi hình, ghi số căn. Làm lại với `▭/▭` `▶` `▶` | 3 byte một căn, 5 byte một phân số | Mỗi khuôn chiếm bao nhiêu byte |
 | B3 | `(` 24 lần `1` `=`, rồi `(` 25 lần `1` `=` (2 ảnh) | `1`, `Stack ERROR` | Chồng lệnh 24 mức |
 | B4 | `√` `(` `4` `+` `5`, rồi bấm `=` (2 ảnh) | Không có `)` ở cả hai | Ngoặc chưa đóng trong khuôn (K-07) |
@@ -72,7 +69,7 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 
 | Mã | Bấm | Ảnh chốt điều gì |
 | --- | --- | --- |
-| **C1** | Trang cuối của `OPTN` (bấm `OPTN` rồi `▼` tới hết). Mỗi nơi một ảnh: Complex; Matrix (màn hình nhập số và sau `AC`); Vector (như Matrix); Statistics 1 biến và `y=a+bx` (màn hình nhập số và sau `AC`); Distribution (bảng List và form Variable); Equation; Inequality; Verify; Ratio | Mô phỏng đang dùng chung `Hyperbolic Func`, `Angle Unit`, `Engineer Symbol` (K-16) |
+| **C1** | Trang cuối của menu `OPTN`, sáu ảnh. Xem [mục riêng](#c1-trang-cuối-của-menu-optn) bên dưới | Mô phỏng đang dùng chung trang `Hyperbolic Func`, `Angle Unit`, `Engineer Symbol` (K-16) |
 | C2 | `∫` `x` `x²` `▶` `0` `▶` `1` `▭/▭` `2` `=` | Cận của tích phân là phân số (K-14) |
 | C3 | `SHIFT` `x` `x` `x²` `▶` `1` `▶` `6` `▭/▭` `2` `=` | Cận của `Σ` là phân số |
 | C4 | `ALPHA` `x` `x` `▶` `1` `▶` `10` `▭/▭` `2` `=` | Cận của `∏` là phân số |
@@ -89,12 +86,32 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | C15 | `SHIFT` `MENU` `1` `3`, rồi `SHIFT` `MENU` và cuộn hết các trang | Có mục `MultiLine Font` không |
 | C16 | **Video ngắn:** `SHIFT` `MENU` `▲` `2`, giữ `◀` tới hết, rồi bấm `▶` từng cái tới hết và đếm | Số nấc và độ đậm của `Contrast`. Mô phỏng có 17 nấc |
 | C17 | Để `Contrast` ở nấc đậm nhất, chụp; `AC`, chụp; `SHIFT` `AC` rồi `ON`, chụp | Độ đậm có giữ khi tắt máy không |
+| C18 | `∫` `1` `▭/▭` `x` `▶` `▶` `1` `▶` `2` `=` | Phân số sau dấu `∫` nằm cao hay thấp so với hai cận |
 
-## D. Bàn phím
+### C1. Trang cuối của menu `OPTN`
 
-| Mã | Chụp | Ảnh chốt điều gì |
+Phím `OPTN` mở một danh sách lệnh. Ở nhiều chế độ danh sách dài hơn một màn hình; khi đó có một vạch đen ở mép phải và phím `▼` mở trang sau. Cần biết trang cuối có gì. Làm sáu lần như bảng, mỗi lần bấm `▼` để xem hết các trang rồi chụp trang cuối. Nếu `▼` đưa về trang đầu thì trang vừa xem là trang cuối.
+
+| Ảnh | Chế độ | Bấm | Mô phỏng đang hiện ở trang cuối |
+| --- | --- | --- | --- |
+| C1a | Distribution | `MENU` `7` `2` `OPTN` `▼` | `Hyperbolic Func`, `Angle Unit`, `Engineer Symbol` |
+| C1b | Equation | `MENU` `9` `2` `2` `OPTN` `▼` | Như trên |
+| C1c | Inequality | `MENU` `(−)` `2` `1` `OPTN` `▼` | Như trên |
+| C1d | Ratio | `MENU` `x⁻¹` `1` `OPTN` `▼` | Như trên |
+| C1e | Bảng nhập Matrix | `MENU` `4` `1` `2` `2` `OPTN` `▼` | Như trên |
+| C1f | Bảng nhập Statistics hai biến | `MENU` `6` `2` `OPTN` `▼` `▼` | Như trên |
+
+Nếu không có vạch đen và `▼` không đổi gì thì chế độ đó chỉ có một trang: chụp luôn trang ấy.
+
+## Đã có ảnh
+
+| Mã | Ngày | Ảnh cho thấy |
 | --- | --- | --- |
-| **D1** | Một ảnh thẳng, rõ, đủ cả bàn phím | Nhãn vàng, đỏ của `x` `√` `x²` `log■□` `(−)` `(` `S⇔D` |
+| A1 | 2027-01-02 | `6÷R2` hiện `3, R=0` |
+| A5 | 2027-01-02 | Nghiệm theo thứ tự `-1.879385242`, `1.532088886`, `0.3472963553` |
+| A6 | 2027-01-02 | `∫x²` từ 0 đến 1 hiện `1/3` |
+| B1 | 2027-01-02 | Con trỏ thành khối sau 189 chữ số, 17 chữ số một hàng. Chưa biết gõ được tối đa bao nhiêu |
+| D1 | 2027-01-02 | Mọi nhãn vàng, đỏ, xanh, tím trùng với mô phỏng |
 
 ## E. Chỉ cần khi làm menu tiếng Việt
 

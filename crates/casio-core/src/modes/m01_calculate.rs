@@ -621,7 +621,7 @@ fn eval_call(
                 b,
                 tol,
             )?;
-            Ok(RealValue::recover_pi(val))
+            Ok(RealValue::recover_fraction_or_pi(val))
         }
         "diff" => {
             if in_calculus {
@@ -649,7 +649,7 @@ fn eval_call(
                 a,
                 tol,
             )?;
-            Ok(RealValue::recover_pi(val))
+            Ok(RealValue::recover_fraction_or_pi(val))
         }
         "sum" | "prod" => {
             if in_calculus {
@@ -924,7 +924,10 @@ fn any_node(
                 any_node(arena, *lhs, in_calls, wanted)
                     || any_node(arena, *rhs, in_calls, wanted)
             }
-            ExprNode::Call { args, .. } if in_calls => {
+            // ∫(1⌟x²,1,5) is 0.8 (manual, p. 64)
+            ExprNode::Call { name, args, .. }
+                if in_calls && !matches!(name.as_str(), "integrate" | "diff") =>
+            {
                 args.iter().any(|arg| any_node(arena, *arg, in_calls, wanted))
             }
             _ => false,

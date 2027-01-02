@@ -73,24 +73,16 @@ fn extract_all_numbers_and_template(s: &str, allow_vi_labels: bool) -> (String, 
     (tpl, nums)
 }
 
-fn screen_matches_strict(actual: &str, expected: &str, tol: f64, is_extrema_hw_check: bool) -> bool {
+fn screen_matches_strict(actual: &str, expected: &str, tol: f64, allow_vi_labels: bool) -> bool {
     if actual == expected || actual.replace(' ', "") == expected.replace(' ', "") {
         return true;
     }
-    let (a_tpl, a_nums) = extract_all_numbers_and_template(actual, is_extrema_hw_check);
-    let (e_tpl, e_nums) = extract_all_numbers_and_template(expected, is_extrema_hw_check);
-    let tpl_ok = a_tpl == e_tpl
-        || (is_extrema_hw_check && a_tpl.starts_with("x#=") && e_tpl.starts_with("x#="));
-    if !tpl_ok || a_nums.len() != e_nums.len() {
+    let (a_tpl, a_nums) = extract_all_numbers_and_template(actual, allow_vi_labels);
+    let (e_tpl, e_nums) = extract_all_numbers_and_template(expected, allow_vi_labels);
+    if a_tpl != e_tpl || a_nums.len() != e_nums.len() {
         return false;
     }
-    let start_idx = usize::from(is_extrema_hw_check && a_tpl.starts_with("x#="));
-    for i in start_idx..a_nums.len() {
-        if !approx_eq(a_nums[i], e_nums[i], tol) {
-            return false;
-        }
-    }
-    true
+    a_nums.iter().zip(&e_nums).all(|(a, e)| approx_eq(*a, *e, tol))
 }
 
 fn assert_clean_golden_text(s: &str, ctx: &str) {
@@ -126,7 +118,8 @@ fn gate_g4_all_36_golden_keystroke_tests_native() {
             let pre = tc.get("preconditions").unwrap();
             let keystrokes = tc.get("keystrokes").unwrap().as_array().unwrap();
             let exp = tc.get("expected_output").unwrap();
-            let is_extrema_hw = test_id == "EQN_POLY3_EXTREMA_01";
+            // "Cực đại", "Cực tiểu": the Vietnamese labels have no capture yet
+            let has_vi_labels = test_id == "EQN_POLY3_EXTREMA_01";
 
             engine.reset_all();
             if let Some(au) = pre.get("angle_unit").and_then(JsonValue::as_str) {
@@ -190,7 +183,7 @@ fn gate_g4_all_36_golden_keystroke_tests_native() {
 
             if let Some(exp_disp) = exp.get("display").and_then(JsonValue::as_str) {
                 assert!(
-                    screen_matches_strict(&engine.last_display, exp_disp, tol, is_extrema_hw),
+                    screen_matches_strict(&engine.last_display, exp_disp, tol, has_vi_labels),
                     "{file}/{test_id}: expected display '{exp_disp}', got '{}'",
                     engine.last_display
                 );
@@ -211,29 +204,13 @@ fn gate_g4_all_36_golden_keystroke_tests_native() {
                     exp_screens.len(),
                     "{file}/{test_id}: screen count mismatch: actual={actual_screens:?}, expected={exp_screens:?}"
                 );
-                if !is_extrema_hw {
-                    for (idx, exp_s_val) in exp_screens.iter().enumerate() {
-                        let exp_s = exp_s_val.as_str().unwrap();
-                        assert!(
-                            screen_matches_strict(&actual_screens[idx], exp_s, tol, false),
-                            "{file}/{test_id}: screen[{idx}] expected '{exp_s}', got '{}' (all={actual_screens:?})",
-                            actual_screens[idx]
-                        );
-                    }
-                } else {
-                    let mut used = vec![false; actual_screens.len()];
-                    for (idx, exp_s_val) in exp_screens.iter().enumerate() {
-                        let exp_s = exp_s_val.as_str().unwrap();
-                        let pos = actual_screens.iter().enumerate().position(|(j, a)| {
-                            !used[j] && screen_matches_strict(a, exp_s, tol, true)
-                        });
-                        let j = pos.unwrap_or_else(|| {
-                            panic!(
-                                "{file}/{test_id}: screen[{idx}] '{exp_s}' had no unmatched screen in {actual_screens:?}"
-                            )
-                        });
-                        used[j] = true;
-                    }
+                for (idx, exp_s_val) in exp_screens.iter().enumerate() {
+                    let exp_s = exp_s_val.as_str().unwrap();
+                    assert!(
+                        screen_matches_strict(&actual_screens[idx], exp_s, tol, has_vi_labels),
+                        "{file}/{test_id}: screen[{idx}] expected '{exp_s}', got '{}' (all={actual_screens:?})",
+                        actual_screens[idx]
+                    );
                 }
             }
         }

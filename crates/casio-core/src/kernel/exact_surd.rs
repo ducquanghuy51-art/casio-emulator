@@ -414,6 +414,16 @@ impl RealValue {
         }
     }
 
+    /// Value of an integral or a derivative: `∫x²` from 0 to 1 is shown as 1/3, others as multiples
+    /// of π (manual, p. 63).
+    pub fn recover_fraction_or_pi(dec: Dec24) -> Self {
+        let fraction = Self::recover_rational(dec);
+        if fraction.exact.is_some() {
+            return fraction;
+        }
+        Self::recover_pi(dec)
+    }
+
     /// Like [`Self::recover`], multiples of π only. All 15 digits have to agree.
     pub fn recover_pi(dec: Dec24) -> Self {
         let ratio = dec.div(PI).ok().and_then(|q| ExactRational::nearest(q, 9_999, 13));

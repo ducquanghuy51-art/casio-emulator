@@ -50,7 +50,7 @@ Preconditions:
 - **Chuỗi phím:** `[MENU]` `[9]` `[2] (Polynomial)` `[3] (Bậc 3)` `[1]` `[=]` `[0]` `[=]` `[−]` `[3]` `[=]` `[1]` `[=]` `[=]`
   - Tokens: `KEY_MENU`, `KEY_9`, `KEY_2`, `KEY_3`, `KEY_1`, `KEY_EQ`, `KEY_0`, `KEY_EQ`, `KEY_MINUS`, `KEY_3`, `KEY_EQ`, `KEY_1`, `KEY_EQ`, `KEY_EQ`
 - **Màn hình trung gian:** `ax³+bx²+cx+d=0` với `a=1, b=0, c=-3, d=1`.
-- **Kết quả (cuộn `[▼]`):** `x₁ ≈ 1.532088886`, `x₂ ≈ -1.879385242`, `x₃ ≈ 0.3472963556`, Cực đại `x = -1`, `y = 3`, Cực tiểu `x = 1`, `y = -1`.
+- **Kết quả (cuộn `[▼]`):** `x₁ ≈ -1.879385242`, `x₂ ≈ 1.532088886`, `x₃ ≈ 0.3472963553`, Cực đại `x = -1`, `y = 3`, Cực tiểu `x = 1`, `y = -1`.
 
 ### Ví dụ 2 — Giải hệ phương trình 4 ẩn
 ```text

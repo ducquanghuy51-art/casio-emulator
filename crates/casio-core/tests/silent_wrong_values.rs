@@ -288,12 +288,31 @@ fn remainder_division_falls_back_to_an_ordinary_one() {
     // Too large a divisor; ten digits are fine
     assert_eq!(div_r("5", &format!("2 {}", times("0", 10))), "2.5×10^-10");
     assert_eq!(div_r("9 9 9 9 9 9 9 9 9 9", "2"), "4999999999, R=1");
-    // No positive quotient, or no positive remainder
+    // No positive quotient
     assert_eq!(div_r("5", "NEG 2"), "-2.5");
     assert_eq!(div_r("NEG 5", "NEG 2"), "2.5");
     assert_eq!(div_r("2", "5"), "0.4");
-    assert_eq!(result(&format!("6 {DIV_R} 2 EQ")), "3");
     assert_eq!(result(&format!("5 {DIV_R} 0 EQ")), "Math ERROR");
+}
+
+/// Capture 35-result-div-remainder-zero: a remainder of 0 is shown, and kept in F.
+#[test]
+fn remainder_of_zero_is_shown() {
+    assert_eq!(result(&format!("6 {DIV_R} 2 EQ")), "3, R=0");
+    assert_eq!(result(&format!("5 {DIV_R} 2 EQ AC 6 {DIV_R} 2 EQ AC ALPHA TAN EQ")), "0");
+    assert_eq!(result(&format!("1 0 PLUS 1 2 {DIV_R} 6 EQ")), "12");
+}
+
+/// Capture 39-result-integral-one-third, and the manual, p. 64, in LineI.
+#[test]
+fn integrals_and_derivatives_give_fractions() {
+    assert_eq!(result("INT X SQR RIGHT 0 RIGHT 1 EQ"), "1/3");
+    assert_eq!(result("SHIFT INT 1 FRAC X RIGHT RIGHT 3 EQ"), "-1/9");
+    let comma = "SHIFT RPAREN";
+    assert_eq!(
+        result(&format!("{LINE_I} INT 1 FRAC X SQR {comma} 1 {comma} 5 {comma} 1 EXP NEG 7 RPAREN EQ")),
+        "0.8"
+    );
 }
 
 /// Manual, p. 44: the remainder may be a positive fraction.

@@ -449,7 +449,9 @@ export function buildMathBox(node, atlas) {
       const dx = buildMathBox("d𝑥", atlas);
       const limitX = 12;
       const upperY = 2;
-      const bodyY = upperY + upper.height;
+      // 𝑥² stands on the same line as sin(𝑥), its exponent beside the upper limit: manual, p. 63
+      const textAxis = Math.floor(atlas.fonts.primary.cellHeight / 2);
+      const bodyY = Math.max(0, upperY + upper.height + textAxis - body.axis);
       const lowerY = bodyY + body.height - 2;
       const bodyX = limitX + Math.max(upper.width, lower.width) + 1;
       return {
