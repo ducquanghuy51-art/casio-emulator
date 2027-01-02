@@ -13,21 +13,30 @@ const atlas = loadLcdAtlas();
 const CUBIC = "MENU 9 2 3 1 EQ 0 EQ NEG 3 EQ 1 EQ EQ";
 
 for (const [name, keys] of [
-  ["35-result-div-remainder-zero", "6 ALPHA FRAC 2 EQ"],
-  ["36-poly3-three-roots-x1", CUBIC],
-  ["37-poly3-three-roots-x2", `${CUBIC} EQ`],
-  ["38-poly3-three-roots-x3", `${CUBIC} EQ EQ`],
-  ["39-result-integral-one-third", "INT X SQR RIGHT 0 RIGHT 1 EQ"],
-  ["40-linei-block-cursor", "SHIFT MENU 1 3 1*189"],
+  ["calc-results-and-errors/35-result-div-remainder-zero", "6 ALPHA FRAC 2 EQ"],
+  ["calc-results-and-errors/36-poly3-three-roots-x1", CUBIC],
+  ["calc-results-and-errors/37-poly3-three-roots-x2", `${CUBIC} EQ`],
+  ["calc-results-and-errors/38-poly3-three-roots-x3", `${CUBIC} EQ EQ`],
+  ["calc-results-and-errors/39-result-integral-one-third", "INT X SQR RIGHT 0 RIGHT 1 EQ"],
+  ["calc-results-and-errors/40-linei-block-cursor", "SHIFT MENU 1 3 1*189"],
+  // The last page of OPTN in each mode
+  ["modes-and-editors/07-matrix-optn-p3", "MENU 2 OPTN DOWN*2"],
+  ["modes-and-editors/69-basen-optn-p2", "MENU 3 OPTN DOWN"],
+  ["modes-and-editors/07-matrix-optn-p3", "MENU 4 1 2 2 AC OPTN DOWN*2"],
+  ["modes-and-editors/07-matrix-optn-p3", "MENU 5 1 2 AC OPTN DOWN*2"],
+  ["modes-and-editors/90-optn-last-page-of-two", "MENU 9 2 2 OPTN DOWN"],
+  ["modes-and-editors/90-optn-last-page-of-two", "MENU NEG 2 1 OPTN DOWN"],
+  ["modes-and-editors/90-optn-last-page-of-two", "MENU DMS OPTN DOWN"],
+  ["modes-and-editors/90-optn-last-page-of-two", "MENU INV 1 OPTN DOWN"],
 ]) {
-  test(name, async () => {
+  test(`${name}: ${keys}`, async () => {
     const backend = await createBackend();
     let frame;
     for (const token of keys.split(" ")) {
       const [key, times = "1"] = token.split("*");
       for (let n = 0; n < Number(times); n += 1) frame = await backend.pressKey(`KEY_${key}`);
     }
-    const capture = decodePngRgba(`${REF_ROOT}/calc-results-and-errors/${name}.png`);
+    const capture = decodePngRgba(`${REF_ROOT}/${name}.png`);
     const drawn = renderDisplayFrameToRgba3x(normalizePixelDisplayFrame(frame), atlas, "light-pure-bw", { exactMode: true });
     assert.equal(compareRegion(drawn, capture.rgba, 0, 0, capture.width - 1, capture.height - 1, 1).diffPixels, 0);
   });

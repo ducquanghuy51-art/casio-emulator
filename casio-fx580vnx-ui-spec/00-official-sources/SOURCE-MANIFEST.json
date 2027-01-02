@@ -3548,6 +3548,17 @@
       "dimensions": "582x219",
       "verified_model": "fx-580VN X",
       "note": "Supplied by the project owner on 2027-01-02: LineI: the cursor is a block after 189 digits, 17 on each row"
+    },
+    {
+      "category": "lcd_reference_modes_and_editors",
+      "path": "00-official-sources/lcd-references/modes-and-editors/90-optn-last-page-of-two.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T12:00:00+00:00",
+      "sha256": "2d61641657ca7d6bbbf1119ae5b78a3a2e340e49a54e3a1a304dbedcfa577579",
+      "size_bytes": 5346,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: Last page of OPTN where the list has two pages: Hyperbolic Func, Angle Unit, Engineer Symbol. Same capture from Equation, Inequality, Verify and Ratio"
     }
   ],
   "rejected_low_res_or_watermarked_candidates": [

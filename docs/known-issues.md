@@ -27,7 +27,7 @@ Hiện không có mục nào.
 | K-13 | Chữ số mũ rất nhỏ trong ô bảng ngoài số `3`, và chữ hex đậm `A` `C` `D` trong ô đang gõ. |
 | K-14 | Khuôn lồng nhau không có trong sách: cận của `∫` `Σ` `∏` là phân số, `∫` trong tử số, phân số ngay sau dấu `∫`. |
 | K-15 | Ký hiệu hằng số còn thiếu chữ cỡ lớn (`ε`, `ħ`, chỉ số dưới). |
-| K-16 | Trang cuối của `OPTN` trong Distribution, Equation, Inequality, Ratio và các bảng nhập của Matrix, Vector, Statistics. Trang cuối của Matrix đã khớp ảnh. |
+| K-16 | Trang cuối của `OPTN` trong Distribution và bảng nhập Statistics hai biến. Các chế độ khác đã khớp ảnh. |
 | K-17 | `S⇔D` trên màn hình nghiệm; góc dạng cực khi dùng Radian. |
 | K-18 | Con trỏ khi đang gõ trong thanh đen của form. |
 | K-19 | `P(` `Q(` `R(` trong Statistics dùng công thức xấp xỉ Abramowitz–Stegun 26.2.16. Suy từ hai ví dụ ở PDF tr. 131: `P(3▸t)` in `0.22296`, giá trị chính xác là `0.2229549`. |

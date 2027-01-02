@@ -69,7 +69,7 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 
 | Mã | Bấm | Ảnh chốt điều gì |
 | --- | --- | --- |
-| **C1** | Trang cuối của menu `OPTN`, sáu ảnh. Xem [mục riêng](#c1-trang-cuối-của-menu-optn) bên dưới | Mô phỏng đang dùng chung trang `Hyperbolic Func`, `Angle Unit`, `Engineer Symbol` (K-16) |
+| **C1** | `MENU` `7` `2` `OPTN` `▼` (Distribution), và `MENU` `6` `2` `OPTN`, bấm `▼` từng trang (Statistics hai biến) | Mô phỏng hiện trang `Hyperbolic Func`… là trang 2/2 ở Distribution và trang 3/3 ở Statistics (K-16) |
 | C2 | `∫` `x` `x²` `▶` `0` `▶` `1` `▭/▭` `2` `=` | Cận của tích phân là phân số (K-14) |
 | C3 | `SHIFT` `x` `x` `x²` `▶` `1` `▶` `6` `▭/▭` `2` `=` | Cận của `Σ` là phân số |
 | C4 | `ALPHA` `x` `x` `▶` `1` `▶` `10` `▭/▭` `2` `=` | Cận của `∏` là phân số |
@@ -88,21 +88,6 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | C17 | Để `Contrast` ở nấc đậm nhất, chụp; `AC`, chụp; `SHIFT` `AC` rồi `ON`, chụp | Độ đậm có giữ khi tắt máy không |
 | C18 | `∫` `1` `▭/▭` `x` `▶` `▶` `1` `▶` `2` `=` | Phân số sau dấu `∫` nằm cao hay thấp so với hai cận |
 
-### C1. Trang cuối của menu `OPTN`
-
-Phím `OPTN` mở một danh sách lệnh. Ở nhiều chế độ danh sách dài hơn một màn hình; khi đó có một vạch đen ở mép phải và phím `▼` mở trang sau. Cần biết trang cuối có gì. Làm sáu lần như bảng, mỗi lần bấm `▼` để xem hết các trang rồi chụp trang cuối. Nếu `▼` đưa về trang đầu thì trang vừa xem là trang cuối.
-
-| Ảnh | Chế độ | Bấm | Mô phỏng đang hiện ở trang cuối |
-| --- | --- | --- | --- |
-| C1a | Distribution | `MENU` `7` `2` `OPTN` `▼` | `Hyperbolic Func`, `Angle Unit`, `Engineer Symbol` |
-| C1b | Equation | `MENU` `9` `2` `2` `OPTN` `▼` | Như trên |
-| C1c | Inequality | `MENU` `(−)` `2` `1` `OPTN` `▼` | Như trên |
-| C1d | Ratio | `MENU` `x⁻¹` `1` `OPTN` `▼` | Như trên |
-| C1e | Bảng nhập Matrix | `MENU` `4` `1` `2` `2` `OPTN` `▼` | Như trên |
-| C1f | Bảng nhập Statistics hai biến | `MENU` `6` `2` `OPTN` `▼` `▼` | Như trên |
-
-Nếu không có vạch đen và `▼` không đổi gì thì chế độ đó chỉ có một trang: chụp luôn trang ấy.
-
 ## Đã có ảnh
 
 | Mã | Ngày | Ảnh cho thấy |
@@ -111,6 +96,7 @@ Nếu không có vạch đen và `▼` không đổi gì thì chế độ đó c
 | A5 | 2027-01-02 | Nghiệm theo thứ tự `-1.879385242`, `1.532088886`, `0.3472963553` |
 | A6 | 2027-01-02 | `∫x²` từ 0 đến 1 hiện `1/3` |
 | B1 | 2027-01-02 | Con trỏ thành khối sau 189 chữ số, 17 chữ số một hàng. Chưa biết gõ được tối đa bao nhiêu |
+| C1 | 2027-01-02 | Trang cuối của `OPTN`: 11 ảnh cho 12 chế độ, trùng với mô phỏng. Thiếu ảnh của Statistics hoặc Distribution |
 | D1 | 2027-01-02 | Mọi nhãn vàng, đỏ, xanh, tím trùng với mô phỏng |
 
 ## E. Chỉ cần khi làm menu tiếng Việt
