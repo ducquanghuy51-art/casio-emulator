@@ -1,0 +1,152 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "tile_width": 48,
+  "tile_height": 24,
+  "footer_y": 50,
+  "pages": [
+    [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    [
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "A",
+      "B",
+      "C"
+    ]
+  ],
+  "count": 12,
+  "tiles": {
+    "1": {
+      "code": "1",
+      "label_en": "Calculate",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAAAAAAABAAxgYAABAA7gYAABAAfAAAABAAOD/AABAAfD/AABAA7gAAABAAxgYAABAAAAYAABAAAAAAABAAGAAAD/AAGAAAH/AAGAAAHvAA/z/AHPAA/z/AHvAAGAAAHvAAGAAAHvAAGAAAHvAAAAAAHHAAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f//////+f/Ofn//+f/Efn//+f/g////+f/x8A//+f/g8A//+f/Ef///+f/Ofn//+f///n//+f//////+f/5///8Af/5///4Af/5///4Qf/AMA/4wf/AMA/4Qf/5///4Qf/5///4Qf/5///4Qf/////44P/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/02-menu-2-complex.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/01-menu-1-calculate.png"
+    },
+    "2": {
+      "code": "2",
+      "label_en": "Complex",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAAAAAAABAAAAAAABAP///4ABAP///4ABAMAP/4ABAMMP+4ABAMMP84ABAMAP54ABAMcPz4ABAMMPn4ABAMYPP4D/AMaOf4H/AMcMAYHHAMAP/4G7AP///4H7AP///4H3AAAAAAHvAAAAAAHfAAAAAAGDAAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f//////+f//////+fwAAAH/+fwAAAH/+fz/wAH/+fzzwBH/+fzzwDH/+fz/wGH/+fzjwMH/+fzzwYH/+fznwwH8AfzlxgH4Afzjz/n44fz/wAH5EfwAAAH4EfwAAAH4If/////4Qf/////4gf/////58P/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/01-menu-1-calculate.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/02-menu-2-complex.png"
+    },
+    "3": {
+      "code": "3",
+      "label_en": "Base-N",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAAAAAAABAAeAeAABAAfA/AABAADAzAABAAPAeAABAAeA/AABAAYAzAABAAfA/AABAAfAeAABAAAAAAABADnDnAD/ADvjvAH/ABthsAHHABthvAG7ABthtgH7ABthtgHnABvhvgH7ABnBnAG7AAAAAAHHAAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f//////+f/h/h//+f/g/A//+f/8/M//+f/w/h//+f/h/A//+f/n/M//+f/g/A//+f/g/h//+f//////+f8Y8Y/8Af8QcQ/4Af+SeT/44f+SeQ/5Ef+SeSf4Ef+SeSf4Yf+QeQf4Ef+Y+Y/5Ef/////44P/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/01-menu-1-calculate.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/03-menu-3-base-n.png"
+    },
+    "4": {
+      "code": "4",
+      "label_en": "Matrix",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAAAAAAABAPAAA8ABAPPz88ABAMPz8MABAMMzMMABAMMzMMABAMPz8MABAMPz8MABAMAAAMABAMAAAMABAMPz8MD/AMPz8MH/AMMzMMH3AMMzMMHnAMPz8MHXAPPz88HXAPAAA8G3AAAAAAGDAAAAAAH3AAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f//////+fw///D/+fwwMDD/+fzwMDz/+fzzMzz/+fzzMzz/+fzwMDz/+fzwMDz/+fz///z/+fz///z/+fzwMDz8AfzwMDz4AfzzMzz4IfzzMzz4YfzwMDz4ofwwMDD4ofw///D5If/////58f/////4IP/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/01-menu-1-calculate.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/04-menu-4-matrix.png"
+    },
+    "5": {
+      "code": "5",
+      "label_en": "Vector",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAAAAAAABAAMAAAABAAeD8AABAA/D8AABAB/g8AABABth8AABAAMDsAABAAMHMAABAAMOAAABAAMcAAABAAM4AAD/AANwwAH/AAPg4AGDAAPAcAG/AAP/+AGHAAP/+AH7AAAAcAH7AAAA4AG7AAAAwAHHAAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f//////+f/z////+f/h8D//+f/A8D//+f+AfD//+f+SeD//+f/z8T//+f/z4z//+f/zx///+f/zj///+f/zH//8Af/yPP/4Af/wfH/58f/w/j/5Af/wAB/54f/wAB/4Ef///j/4Ef///H/5Ef///P/44P/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/01-menu-1-calculate.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/05-menu-5-vector.png"
+    },
+    "6": {
+      "code": "6",
+      "label_en": "Statistics",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAAAAAAABADAAAAABADA/AAABADA/AAABADAzAAABADAzAAABADAz8AABADAz8AABADPzMAABADPzMAABADMzPwD/ADMzPwH/ADMzMwHnADMzMwHfADMzMwG/AD///wGHAD///wG7AAAAAAG7AAAAAAHHAAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f//////+f8/////+f8/A///+f8/A///+f8/M///+f8/M///+f8/MD//+f8/MD//+f8wMz//+f8wMz//+f8zMwP8Af8zMwP4Af8zMzP4Yf8zMzP4gf8zMzP5Af8AAAP54f8AAAP5Ef/////5Ef/////44P/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/01-menu-1-calculate.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/06-menu-6-statistics.png"
+    },
+    "7": {
+      "code": "7",
+      "label_en": "Distribution",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAAAYAAABAAAYAAABAAAYAAABAAB+AAABAAD/AAABAAHbgAABAAGZgAABAAMYwAABAAMYwAABAAYYYAABAA4YcAD/AAwYMAH/ADwYPAGDAfgYH4G7AeAYB4H3AAAYAAH3B////+HvB////+HvAAAAAAHvAAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f//n///+f//n///+f//n///+f/+B///+f/8A///+f/4kf//+f/5mf//+f/znP//+f/znP//+f/nnn//+f/Hnj/8Af/Pnz/4Af8Pnw/58fgfn4H5Efh/n+H4If//n//4IeAAAAB4QeAAAAB4Qf/////4QP/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/01-menu-1-calculate.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/07-menu-7-distribution.png"
+    },
+    "8": {
+      "code": "8",
+      "label_en": "Table",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAAAAAAABAD///wABAD///wABADAMAwABAD///wABAD///wABADAMAwABADAMAwABADPM8wABADPM8wABADAMAwD/ADPM8wH/ADPM8wHHADAMAwG7ADAMAwG7AD///wHHAD///wG7AAAAAAG7AAAAAAHHAAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f//////+f8AAAP/+f8AAAP/+f8/z/P/+f8AAAP/+f8AAAP/+f8/z/P/+f8/z/P/+f8wzDP/+f8wzDP/+f8/z/P8Af8wzDP4Af8wzDP44f8/z/P5Ef8/z/P5Ef8AAAP44f8AAAP5Ef/////5Ef/////44P/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/01-menu-1-calculate.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/08-menu-8-table.png"
+    },
+    "9": {
+      "code": "9",
+      "label_en": "Equation/Func",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAAAAAAABAAxhjAABAA7hjAABAAfB3AABAAOA+AABAAOAcAABAAfAcAABAA7h4AABAAxhwAABAAAAAAABAAAA8AD/AAAB+AH/AA/hmAHHAA/hmAG7AAABmAG7AA/hmAHDAA/h+AH7AAAA8AH3AAAAAAHPAAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f//////+f/Oec//+f/Eec//+f/g+I//+f/x/B//+f/x/j//+f/g/j//+f/EeH//+f/OeP//+f//////+f///D/8Af//+B/4Af/AeZ/44f/AeZ/5Ef//+Z/5Ef/AeZ/48f/AeB/4Ef///D/4If/////4wP/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/10-menu-a-inequality.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/09-menu-9-equation-func.png"
+    },
+    "A": {
+      "code": "A",
+      "label_en": "Inequality",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAAAAAAABAAYxjAABAAdxjAABAAPh3AABAAHA+AABAAHAcAABAAPgcAABAAdx4AABAAYxwAABAAAAAAABAAYA8AD/AAeB+AH/AAHhmAHvAAB5mAHXAAB5mAG7AAHhmAG7AAeB+AGDAAYA8AG7AAAAAAG7AAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f//////+f/nOc//+f/iOc//+f/weI//+f/4/B//+f/4/j//+f/wfj//+f/iOH//+f/nOP//+f//////+f/n/D/8Af/h+B/4Af/4eZ/4Qf/+GZ/4of/+GZ/5Ef/4eZ/5Ef/h+B/58f/n/D/5Ef/////5EP/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/09-menu-9-equation-func.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/10-menu-a-inequality.png"
+    },
+    "B": {
+      "code": "B",
+      "label_en": "Verify",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAA4AAAABAA/gAAABAAH+AAABAA4f4AABAA4N/AABABsMHAABABsMAAABADGMHAABADGMHAABAH/MNgABAH/MNgD/AAAMYwH/AAAMYwGHAAAM/4G7AAAM/4G7AAAMAAGHAAB/gAG7AAB/gAG7AAAAAAGHAAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f/H////+f/Af///+f/4B///+f/HgH//+f/HyA//+f+Tz4//+f+Tz///+f85z4//+f85z4//+f4Azyf/+f4Azyf8Af//znP4Af//znP54f//zAH5Ef//zAH5Ef//z//54f/+Af/5Ef/+Af/5Ef/////54P/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/09-menu-9-equation-func.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/11-menu-b-verify.png"
+    },
+    "C": {
+      "code": "C",
+      "label_en": "Ratio",
+      "width": 48,
+      "height": 24,
+      "normal_b64": "AAAAAAAAAAAAAAAAAAAAAAABAAAAAAABAAAAAAABAAAAAAABAAAAAAABAP/A/8ABAP/A/8ABAMDMwMABAMDMwMABAMDAwMABAMDAwMABAMDMwMD/AMDMwMH/AP/A/8HHAP/A/8G7AAAAAAG/AAAAAAG/AAAAAAG/AAAAAAG7AAAAAAHHAAAAAAH/P//////+",
+      "selected_b64": "AAAAAAAAP//////8f//////+f//////+f//////+f//////+f//////+fwA/AD/+fwA/AD/+fz8zPz/+fz8zPz/+fz8/Pz/+fz8/Pz/+fz8zPz8Afz8zPz4AfwA/AD44fwA/AD5Ef/////5Af/////5Af/////5Af/////5Ef/////44P/////4AAAAAAAAA",
+      "normal_source_ref": "00-official-sources/lcd-references/menu/09-menu-9-equation-func.png",
+      "selected_source_ref": "00-official-sources/lcd-references/menu/12-menu-c-ratio.png"
+    }
+  }
+}

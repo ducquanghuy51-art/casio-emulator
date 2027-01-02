@@ -1,0 +1,216 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "scale": 3,
+  "strip_dimensions_3x": [
+    582,
+    27
+  ],
+  "count": 17,
+  "annunciators": {
+    "IND_SHIFT": {
+      "bbox_3x": [
+        4,
+        4,
+        22,
+        23
+      ],
+      "width_3x": 19,
+      "height_3x": 20,
+      "source_ref": "00-official-sources/lcd-references/chars-and-modifiers/02-digits-ops-shift.png",
+      "alpha_b64": "Zv//////////////////////Zv////////////////////////////////+PIAAAACCA//////////////9gAAAAAAAAAGD///////////+/AAAg3//PEAAAv///////////gAAAgP///3AAAID//////////0AAAID///+/gIC///////////+AAAAg3///////////////////zwAAABBg3/////////////////+fAAAAAABAn////////////////79AAAAAAABA7////////////////9+PIAAAAGD///////////////////9QAAAA//////////9AQEDP////vwAAAP//////////QAAAr////78AAAD//////////2AAAEDv//9QAABQ///////////fEAAAEEAQAAAQz////////////88wAAAAAABAz////////////////9+/v7/v/////////2b//////////////////////2Y="
+    },
+    "IND_ALPHA": {
+      "bbox_3x": [
+        28,
+        4,
+        46,
+        23
+      ],
+      "width_3x": 19,
+      "height_3x": 20,
+      "source_ref": "00-official-sources/lcd-references/chars-and-modifiers/03-digits-ops-alpha.png",
+      "alpha_b64": "Zv//////////////////////Zv//////////////////////////////////j0BAQI///////////////////zAAAAAw/////////////////98AACAAAN////////////////+fAACfAACf////////////////UAAQ/xAAUP///////////////xAAQP9AABD//////////////88AAID/gAAAv/////////////+AAAC//78AAID/////////////MAAA7//vAAAw////////////7wAAMP///zAAAO///////////58AABBAQEAQAACf//////////9gAAAAAAAAAAAAYP//////////IAAAcICAgIAAACD/////////zwAAEP//////EAAAz////////48AAFD//////1AAAI////////9AAACA//////+AAABA/////////////////////////////2b//////////////////////2Y="
+    },
+    "IND_MEM": {
+      "bbox_3x": [
+        56,
+        5,
+        72,
+        22
+      ],
+      "width_3x": 17,
+      "height_3x": 18,
+      "source_ref": "00-official-sources/lcd-references/setup-and-indicators/05-ind-mem-1mplus.png",
+      "alpha_b64": "//////+fAAAAAACP/////////////88AAAAAAL///////////////xAAAAAA////////////////QAAAAED////////////f//+AAAAAcP//3////////6///78AAACv//+v////////gP///wAAAN///4D///////+Av///MAAg//+/gP///////4CA//9wAFD//4CA////////gFD//58Aj///UID///////+AEP//3wC///8QgP///////4AA3///IP//3wCA////////gACf//+P//+fAID///////+AAHD//////3AAgP///////4AAQP//////MACA////////gAAA//////8AAID///////+AAAC/////vwAAgP///////4AAAI////+AAACA////"
+    },
+    "IND_STO": {
+      "bbox_3x": [
+        86,
+        5,
+        110,
+        23
+      ],
+      "width_3x": 25,
+      "height_3x": 19,
+      "source_ref": "00-official-sources/lcd-references/primary-keys/16-primary-sto.png",
+      "alpha_b64": "AAAAAAAAAAD//////////////////////wAAAAAAAAAA//////////////////////8AAAAAAAAAAP//TU1NTU1NTU1NTU1NTf//AAAAAAAAAAD//00AAAAAAAAAAAAAAE3//wAAAAAAgGAAYIBNAAAAMDAAAABAMABN//8AAAAAAID/YAAAAAAAn///YBDP//8wTf//QEBAQECf//9gAAAAQP/P/7+P7+//ME3//////////////2AAAK+vMP///1BAYABN////////////////YAAgMADv/78AAAAATf////////////////8gAAAAv/9gAAAAAE3///////////////9gAAAAIP//nwAQQABN//////////////9gACCAEL///98An98ATf//QEBAQECf//9gAACv/9//UP//v/9AAE3//wAAAAAAgP9gAAAAj///cACv//9gAABN//8AAAAAAIBgAGCATQBAMAAAEEAgAAAATf//AAAAAAAAAAD//00AAAAAAAAAAAAAAE3//wAAAAAAAAAA//9NTU1NTU1NTU1NTU1N//8AAAAAAAAAAP//////////////////////AAAAAAAAAAD//////////////////////w=="
+    },
+    "IND_MATH": {
+      "bbox_3x": [
+        124,
+        5,
+        163,
+        22
+      ],
+      "width_3x": 40,
+      "height_3x": 18,
+      "source_ref": "00-official-sources/lcd-references/mode-entry/01-mode-1-calculate.png",
+      "alpha_b64": "AAAAAAAAAAAAAADv//////////////////////9AAAAAAAAAAAAAAAAAAAAAAAAAAABQ////////////////////////QAAAAAAAAAAAAAAAAAAAAAAAAAAAn///r4CAgICAgICAgICAgICAgCAAAAAAACC/gAAAAAAAAAAAAAAAAO///yAAAAAAAAAAAAAAAAAAAAAAAAAAAGDv//9QAAAAAAAAAAAAAFD//88AQICAgICAgICAgICAQAAAAAAAEK//////7yAAAAAAAAAAAACf//9wAID//////////////4AAAAAAUO/////////PAAAAAAAAAAAA7///IACA//////////////+AAAAQr///////////j0BAQAAAAAAAUP//zwAAgP//QAAAAAAAAP//gABA3//////////fQADf//9gAAAAAJ///3AAAID//0AAAAAAAAC/v3CP//////////+fEAAAYP//3wAAAADv//8gAACA//9AAAAAAAAAAEDf/////////+9QAAAAAADf//9gAABQ///PAAAAgP//QAAAAAAAACDP/////////68QAAAAAAAAYP//3wAAn///cAAAAID//0AAAAAAADDfQO//////71AAAAAAAAAAAADf//9gAO///yAAAACA//9AAAAAAACP/69g////vyAAAAAAAAAAAAAAYP//32D//88AAAAAgP//QAAAAAAA3///cI/vcAAAAAAAAAAAAAAAAADf///v//9wAAAAAID//0AAAAAAMP////8gIAAAAAAAAAAAAAAAAAAAYP//////IAAAAACA//9wQEBAQEBAQEAgAAAAAAAAAAAAAAAAAAAAAADf////zwAAAAAAgP//////////////gAAAAAAAAAAAAAAAAAAAAAAAQP///3AAAAAAAID//////////////4AAAAAAAAAAAAAAAAAA"
+    },
+    "IND_DEG": {
+      "bbox_3x": [
+        175,
+        4,
+        193,
+        23
+      ],
+      "width_3x": 19,
+      "height_3x": 20,
+      "source_ref": "00-official-sources/lcd-references/mode-entry/01-mode-1-calculate.png",
+      "alpha_b64": "Zv//////////////////////Zv//////////////////////////////cEBAQEBAQGC//////////////0AAAAAAAAAAAGD///////////9AAABgv69wAAAAr///////////QAAAgP///4AAAFD//////////0AAAID////fAAAA//////////9AAACA/////wAAAN//////////QAAAgP////8AAAC//////////0AAAID/////AAAAv/////////9AAACA/////wAAAL//////////QAAAgP////8AAAC//////////0AAAID/////AAAA7/////////9AAACA////3wAAAP//////////QAAAgP///58AAFD//////////0AAAGC/v58QAACv//////////9AAAAAAAAAAABg////////////QAAAAAAAAECf/////////////////////////////////2b//////////////////////2Y="
+    },
+    "IND_RAD": {
+      "bbox_3x": [
+        196,
+        4,
+        214,
+        23
+      ],
+      "width_3x": 19,
+      "height_3x": 20,
+      "source_ref": "00-official-sources/lcd-references/setup-and-indicators/08-ind-mem-rad.png",
+      "alpha_b64": "Zv//////////////////////Zv//////////////////////////////n0BAQEBAQECP7////////////4AAAAAAAAAAADDv//////////+AAABgv79wEAAAYP//////////gAAAgP///4AAADD//////////4AAAID///+/AAAQ//////////+AAACA////rwAAQP//////////gAAAgP//7zAAAK///////////4AAACBAQAAAEI////////////+AAAAAAAAAAGC/////////////gAAAYL+/nxAAAL///////////4AAAID///9wAABw//////////+AAACA////nwAAQP//////////gAAAgP///78AAED//////////4AAAID///+/AABA//////////+AAACA////vwAAIP//////////gAAAgP///98AAADv/////////////////////////////2b//////////////////////2Y="
+    },
+    "IND_GRA": {
+      "bbox_3x": [
+        217,
+        4,
+        235,
+        23
+      ],
+      "width_3x": 19,
+      "height_3x": 20,
+      "source_ref": "00-official-sources/lcd-references/setup-and-indicators/09-ind-mem-gra.png",
+      "alpha_b64": "Zv//////////////////////Zv////////////////////////////////+vMAAAACCA//////////////+fAAAAAAAAAFD////////////fAAAAv//PEAAAv///////////jwAAYP///3AAAID//////////1AAAJ/////PQEBw//////////8wAAC/////////////////////AAAAv////////////////////wAAAL//v4CAgICf//////////8AAAC//4AAAAAAQP//////////AAAAv/+fQDAAAED//////////yAAAL////+/AABA//////////9AAACf////3wAAQP//////////cAAAYP///68AAED//////////68AABDP/+8wAABA////////////MAAAAEAAADAAQP///////////+9AAAAAEJ+AAED//////////////9+/v+///////////2b//////////////////////2Y="
+    },
+    "IND_FIX": {
+      "bbox_3x": [
+        247,
+        5,
+        282,
+        22
+      ],
+      "width_3x": 36,
+      "height_3x": 18,
+      "source_ref": "00-official-sources/lcd-references/setup-and-indicators/14-ind-mem-deg-fix-i.png",
+      "alpha_b64": "/////////////78AAABA////vwAAAJ/////vAAAAAN////+f/////////////78AAABA////vwAAACD/////YAAAYP////8g/////////////78AAABA////vwAAAACf////zwAAv////58A/////wAAAAAAAAAAAABA////vwAAAAAg/////0Ag/////yAA/////wAAAAAAAAAAAABA////vwAAAAAAn////5+f////nwAA/////wAAAAAAAAAAAABA////vwAAAAAAIP/////v////IAAA/////wAAAAAAAAAAAABA////vwAAAAAAAJ////////+fAAAA/////////////4AAAABA////vwAAAAAAACD///////8gAAAA/////////////4AAAABA////vwAAAAAAAAC//////58AAAAA/////////////4AAAABA////vwAAAAAAAADP/////78AAAAA/////0BAQEBAQCAAAABA////vwAAAAAAAGD///////9AAAAA/////wAAAAAAAAAAAABA////vwAAAAAAAN////////+/AAAA/////wAAAAAAAAAAAABA////vwAAAAAAYP///8/v////QAAA/////wAAAAAAAAAAAABA////vwAAAAAA3////2CP////3wAA/////wAAAAAAAAAAAABA////vwAAAABw////3wAg/////2AA/////wAAAAAAAAAAAABA////vwAAABDv////gAAAn////98A/////wAAAAAAAAAAAABA////vwAAAID////vEAAAMP////9g/////wAAAAAAAAAAAABA////vwAAEO////+PAAAAAL/////f"
+    },
+    "IND_SCI": {
+      "bbox_3x": [
+        287,
+        5,
+        320,
+        22
+      ],
+      "width_3x": 34,
+      "height_3x": 18,
+      "source_ref": "00-official-sources/lcd-references/setup-and-indicators/16-ind-mem-deg-sci-i.png",
+      "alpha_b64": "AABgz//////fgBAAAAAAAABwz//////PcAAAAAAAv7+/vwCf///////////fEAAAAADP//////////+fAAAAAP////9g/////8+//////58AAACA/////7/P/////2AAAAD/////r////4AAAED/////AAAA3////3AAAK////+vAAAA/////7////9AAAAA7////wAAMP///+8AAABA////7wAAAP////+/////YAAAADBAQEAAAFD///+/AAAAAP////8AAAD/////v////++AEAAAAAAAAACA////nwAAAABAQEBAAAAA/////2D///////+fQAAAAAAAgP///4AAAAAAAAAAAAAAAP////8An//////////fUAAAAID///+AAAAAAAAAAAAAAAD/////AABg3/////////+fAACA////gAAAAAAAAAAAAAAA/////wAAAABQn+///////0AAgP///4AAAAAAAAAAAAAAAP////8AAAAAAAAQgP////+PAID///+fAAAAAP////9AAAD/////v7+/vwAAAACv////vwBQ////vwAAAAD/////EAAA//////////8AAAAAj////58AMP///+8AAAAg/////wAAAP//////////cAAAEO////9wAADf////cAAAn////78AAAD/////r//////Pv+/////vIAAAgP////+/z/////9gAAAA/////yDv////////////YAAAAADP//////////+fAAAAAP////8AEI/f/////9+fIAAAAAAAAIDP/////89gAAAAAAC/v7+/"
+    },
+    "IND_ENG_SYM": {
+      "bbox_3x": [
+        333,
+        5,
+        349,
+        22
+      ],
+      "width_3x": 17,
+      "height_3x": 18,
+      "source_ref": "00-official-sources/lcd-references/setup-and-indicators/21-ind-mem-deg-eng-polar.png",
+      "alpha_b64": "/////////////////////wCAgO/////fYEBAUICv////MAAAv////4AAAAAAAABA7/9AAAC/////gAAAAAAAAABw/0AAAL////+AAAAAAAAAABD/gAAAv////4AAAABA/wAAAGBAAAC/////gAAAAK//AAAAAAAAAL////+AACCP//8AAAAAAAAAv////////////wAAAAAAAAC/////v4Cv////AAAAAAAAAL////+AAAAw7/8AAAAAAAAAv////4AAAACA/wAAAAAAAAC/////gAAAADC/AAAAMP8AAL////+AAAAAAAAAAACP/wAAv////4AAAAAAAAAAMO//AAC/////jwAAAAAAAEDv/++AgO/////vcEBAUIDP////v/////////////////////+/"
+    },
+    "IND_COMPLEX_RECT": {
+      "bbox_3x": [
+        361,
+        4,
+        370,
+        22
+      ],
+      "width_3x": 10,
+      "height_3x": 19,
+      "source_ref": "00-official-sources/lcd-references/setup-and-indicators/11-ind-mem-deg-complex-i.png",
+      "alpha_b64": "AAAAEL///78QAAAAAJ//////cAAAAACv/////4AAAAAAUP////9AAAAAAABAgIAgAAAAAAAAADBAMAAAII+/3////3AAAECf//////8gAAAAAN/////PAAAAACD/////cAAAAABw/////zAAAAAA3////98AAAAAMP////+PAAAAAI//////MAAAAADf////3wAAAAAg/////48AACC/7/////+/UJ//71Df////////zzAAMN////+/YAAAAA=="
+    },
+    "IND_COMPLEX_POLAR": {
+      "bbox_3x": [
+        378,
+        5,
+        395,
+        21
+      ],
+      "width_3x": 18,
+      "height_3x": 17,
+      "source_ref": "00-official-sources/lcd-references/setup-and-indicators/18-ind-mem-deg-polar.png",
+      "alpha_b64": "AAAAAAAAAAAAAAAAAAAAABDPAAAAAAAAAAAAAAAAAAAAEM//AAAAAAAAAAAAAAAAAAAQz///AAAAAAAAAAAAAAAAABDP////AAAAAAAAAAAAAAAAMN///+9gAAAAAAAAAAAAAAAw7///7zAAAAAAAAAAAAAAADDv///vMAAAAAAAAAAAAAAAMO///+8wAAAAAAAAAAAAAABQ7///zyAAAAAAAAAAAAAAAGD////PEAAAAAAAAAAAAAAAYP///88QAAAAAAAAAAAAAABg////vxAAAAAAAAAAAAAAAHD///+fAAAAAAAAAAAAAAAAn////58AAAAAAAAAAAAAAACf////74CAgICAgICAgICAAJ//////////////////////n///////////////////////"
+    },
+    "IND_SCROLL_LEFT": {
+      "bbox_3x": [
+        431,
+        6,
+        446,
+        20
+      ],
+      "width_3x": 16,
+      "height_3x": 15,
+      "source_ref": "00-official-sources/lcd-references/setup-and-indicators/06-setup-input-output.png",
+      "alpha_b64": "AAAAAAAAAAAAAAAAEIDv7wAAAAAAAAAAAAAgn/////8AAAAAAAAAACCf////////AAAAAAAAQJ///////////wAAAABAv/////////////8AAEC/////////////////UM////////////////////////////////////////9Qz///////////////////AABAv////////////////wAAAABAv/////////////8AAAAAAABAn///////////AAAAAAAAAAAgn////////wAAAAAAAAAAAAAgn/////8AAAAAAAAAAAAAAAAggO/v"
+    },
+    "IND_SCROLL_DOWN": {
+      "bbox_3x": [
+        452,
+        6,
+        468,
+        20
+      ],
+      "width_3x": 17,
+      "height_3x": 15,
+      "source_ref": "00-official-sources/lcd-references/menu/01-menu-1-calculate.png",
+      "alpha_b64": "7////////////////////+/v////////////////////72D///////////////////9gAL//////////////////vwAAQP////////////////9AAAAAn///////////////nwAAAAAg7////////////+8gAAAAAACA////////////gAAAAAAAABDf/////////98QAAAAAAAAAGD/////////UAAAAAAAAAAAAL///////78AAAAAAAAAAAAAMP//////MAAAAAAAAAAAAAAAn////58AAAAAAAAAAAAAAAAQ7//vEAAAAAAAAAAAAAAAAACA/3AAAAAAAAAA"
+    },
+    "IND_SCROLL_UP": {
+      "bbox_3x": [
+        473,
+        6,
+        489,
+        20
+      ],
+      "width_3x": 17,
+      "height_3x": 15,
+      "source_ref": "00-official-sources/lcd-references/menu/09-menu-9-equation-func.png",
+      "alpha_b64": "AAAAAAAAAID/cAAAAAAAAAAAAAAAAAAQ7//vEAAAAAAAAAAAAAAAAJ////+fAAAAAAAAAAAAAAAw//////8wAAAAAAAAAAAAAL///////78AAAAAAAAAAABg/////////1AAAAAAAAAAEN//////////3xAAAAAAAACA////////////gAAAAAAAIO/////////////vIAAAAACf//////////////+fAAAAQP////////////////9AAAC//////////////////78AYP///////////////////2Dv////////////////////7+/////////////////////v"
+    },
+    "IND_DISP": {
+      "bbox_3x": [
+        521,
+        4,
+        543,
+        22
+      ],
+      "width_3x": 23,
+      "height_3x": 19,
+      "source_ref": "00-official-sources/lcd-references/calc-results-and-errors/14-ind-disp-multistatement-1colon2.png",
+      "alpha_b64": "Zv///////////////////////////2b//////////////////////////////////////////////////////////////////////4CAgP///4CAgP//////////////////AAAA////AAAA//////////////////8AAAD///8AAAD//////////////////wAAAP///wAAAP//////////////////AAAA////AAAA//////////////////8AAAD///8AAAD//////////////////wAAAP///wAAAP//////////////////AAAA////AAAA//////////////////8AAAD///8AAAD//////////////////wAAAP///wAAAP//////////////////AAAA////AAAA//////////////////8AAAD///8AAAD//////////////////4CAgP///4CAgP//////////////////////////////////////////////////////////////////////Zv///////////////////////////2Y="
+    }
+  }
+}

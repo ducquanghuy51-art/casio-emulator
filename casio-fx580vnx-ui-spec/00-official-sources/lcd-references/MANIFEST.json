@@ -1,7 +1,7 @@
 {
   "model": "Casio fx-580VN X",
   "schema_version": "1.0.0",
-  "updated_at": "2027-01-02T01:55:16.109900+00:00",
+  "updated_at": "2027-01-02T02:34:23.028233+00:00",
   "capture_format": {
     "image_dimensions_px": {
       "width": 582,
@@ -1446,7 +1446,7 @@
       "behavioral_notes": [
         "SHIFT + SOLVE (KEY_CALC): triggers numerical solver only when an expression/equation is present in the input buffer; pressing on an empty screen does nothing."
       ],
-      "count": 30,
+      "count": 38,
       "screens": [
         {
           "order": 1,
@@ -2115,6 +2115,126 @@
           "dimensions": "582x219",
           "size_bytes": 3862,
           "sha256": "bdfc32de8644a309766749a7960de7e3e36d3d16076da3cfb4f90f06e20c459c",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 31,
+          "id": "31_shift_conv_energy",
+          "token": "CONV>Energy",
+          "active_annunciators": [
+            "IND_SCROLL_LEFT"
+          ],
+          "description": "SHIFT+CONV > Energy 2-column compact menu: 1:kgf·m▶J, 2:J▶kgf·m, 3:J▶cal, 4:cal▶J + ◀",
+          "path": "00-official-sources/lcd-references/shift-keys/31-shift-conv-energy.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4194,
+          "sha256": "7a0218d13f5ccc1478bbb8b03dbeee36a24f3a0afe4c79251d57d7718d55b41e",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 32,
+          "id": "32_shift_conv_power",
+          "token": "CONV>Power",
+          "active_annunciators": [
+            "IND_SCROLL_LEFT"
+          ],
+          "description": "SHIFT+CONV > Power 2-column compact menu: 1:hp▶kW, 2:kW▶hp + ◀",
+          "path": "00-official-sources/lcd-references/shift-keys/32-shift-conv-power.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3580,
+          "sha256": "b6636e84cf64244277645b2c11e554071a1a804c75da466fa8f952b430d553ce",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 33,
+          "id": "33_shift_const_universal",
+          "token": "CONST>Universal",
+          "active_annunciators": [
+            "IND_SCROLL_LEFT"
+          ],
+          "description": "SHIFT+CONST > Universal 3-column compact menu (1:h, 2:ħ, 3:c0, 4:ε0, 5:μ0, 6:Z0, 7:G, 8:lP, 9:tP) + ◀",
+          "path": "00-official-sources/lcd-references/shift-keys/33-shift-const-universal.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4337,
+          "sha256": "a69d3411f7fda9b6b4e9eb86ca6fa9014b45b47036a663363702be8510842e28",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 34,
+          "id": "34_shift_const_electromagnetic",
+          "token": "CONST>Electromagnetic",
+          "active_annunciators": [
+            "IND_SCROLL_LEFT"
+          ],
+          "description": "SHIFT+CONST > Electromagnetic 3-column compact menu (1:μN, 2:μB, 3:e, 4:Φ0, 5:G0, 6:KJ, 7:RK) + ◀",
+          "path": "00-official-sources/lcd-references/shift-keys/34-shift-const-electromagnetic.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4153,
+          "sha256": "c3fa0c57cf7fd16e7dad89016898a7f1f1b518f1b620a09884a21f462967fa6a",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 35,
+          "id": "35_shift_const_atomic_nuclear",
+          "token": "CONST>Atomic&Nuclear",
+          "active_annunciators": [
+            "IND_SCROLL_LEFT"
+          ],
+          "description": "SHIFT+CONST > Atomic&Nuclear 3-column 6-row compact menu (1..9, A..F, M, x — 17 constants) + ◀",
+          "path": "00-official-sources/lcd-references/shift-keys/35-shift-const-atomic-nuclear.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5525,
+          "sha256": "975e5246fc0ce88935968038d8b0d0a4b54389727192eca2936a8975e2a8fd5d",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 36,
+          "id": "36_shift_const_physico_chem",
+          "token": "CONST>Physico-Chem",
+          "active_annunciators": [
+            "IND_SCROLL_LEFT"
+          ],
+          "description": "SHIFT+CONST > Physico-Chem 3-column compact menu (1:u, 2:F, 3:NA, 4:k, 5:Vm, 6:R, 7:c1, 8:c2, 9:σ) + ◀",
+          "path": "00-official-sources/lcd-references/shift-keys/36-shift-const-physico-chem.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4306,
+          "sha256": "71b1e6f8d31c5a2a4c8430b61f94f55bbe370b96c6d48f3d5fba12b3eb588b95",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 37,
+          "id": "37_shift_const_adopted_values",
+          "token": "CONST>Adopted Values",
+          "active_annunciators": [
+            "IND_SCROLL_LEFT"
+          ],
+          "description": "SHIFT+CONST > Adopted Values 3-column compact menu (1:g, 2:atm, 3:RK-90, 4:KJ-90) + ◀",
+          "path": "00-official-sources/lcd-references/shift-keys/37-shift-const-adopted-values.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3909,
+          "sha256": "99d910cbdd8290b521a8e7ad1f61b17cdac4b9e7d59477e284bb51a9777c04c5",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 38,
+          "id": "38_shift_const_other",
+          "token": "CONST>Other",
+          "active_annunciators": [
+            "IND_SCROLL_LEFT"
+          ],
+          "description": "SHIFT+CONST > Other submenu: 1:t (Celsius temperature constant) + ◀",
+          "path": "00-official-sources/lcd-references/shift-keys/38-shift-const-other.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3184,
+          "sha256": "445d9175936a0fd2b2d976e3c7020ae9b0ae2b2bab10bc8db324df6a7848d340",
           "verified_dotmatrix_192x63_errors": 0
         }
       ]
@@ -3454,7 +3574,7 @@
     },
     "modes_and_editors": {
       "description": "Mode-specific wizards, grid editors, OPTN menus, and results (Matrix, Vector, Statistics, Table, Equation, Inequality, Verify, Ratio, CALC/SOLVE)",
-      "count": 63,
+      "count": 67,
       "screens": [
         {
           "order": 1,
@@ -4471,6 +4591,64 @@
           "size_bytes": 5217,
           "sha256": "72cf4cef633a4374a14bfdb7bba8bf6110ba133cc4c915e971bd8a25b1775667",
           "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 64,
+          "id": "64_complex_optn_p1",
+          "token": "Complex OPTN p1/2",
+          "active_annunciators": [],
+          "description": "Complex OPTN page 1/2: 1:Argument, 2:Conjugate, 3:Real Part, 4:Imaginary Part + 2-page scrollbar",
+          "path": "00-official-sources/lcd-references/modes-and-editors/64-complex-optn-p1.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5429,
+          "sha256": "f94990332140cdb0533c13dad12b3b5f970207f0627b9eb448c14a094c6d0cbc",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 65,
+          "id": "65_complex_optn_p2",
+          "token": "Complex OPTN p2/2",
+          "active_annunciators": [],
+          "description": "Complex OPTN page 2/2: 1:▶r∠θ, 2:▶a+bi + 2-page scrollbar",
+          "path": "00-official-sources/lcd-references/modes-and-editors/65-complex-optn-p2.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3593,
+          "sha256": "9e04641d68b53b7a92c62ac027c9def7d7b043fe650fb1173d1aaf48c51f809b",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 66,
+          "id": "66_complex_conjg_input",
+          "token": "Complex Conjg(",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_COMPLEX_RECT"
+          ],
+          "description": "Complex mode input Conjg( with IND_MATH, IND_DEG, IND_COMPLEX_RECT i",
+          "path": "00-official-sources/lcd-references/modes-and-editors/66-complex-conjg-input.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4425,
+          "sha256": "206d557b923ca521ac02be5eb68c258b35f72bd2a6f4d26e1f665b4b0504a873",
+          "verified_dotmatrix_192x63_errors": 0
+        },
+        {
+          "order": 67,
+          "id": "67_stat_1var_optn_norm_dist",
+          "token": "Stat>Norm Dist",
+          "active_annunciators": [
+            "IND_SCROLL_LEFT"
+          ],
+          "description": "Statistics 1-Var OPTN > Norm Dist 2-column primary-font menu: 1:P(, 2:Q(, 3:R(, 4:▶t + ◀",
+          "path": "00-official-sources/lcd-references/modes-and-editors/67-stat-1var-optn-norm-dist.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4037,
+          "sha256": "2b8e30807f03c44f1c8dc4eb9755fb1affa79f1bb3359e8f78c8eab527c5eadb",
+          "verified_dotmatrix_192x63_errors": 0
         }
       ]
     },
@@ -5147,9 +5325,9 @@
   },
   "summary": {
     "root_directory": "casio-fx580vnx-ui-spec/00-official-sources/lcd-references/",
-    "tier_a_pixel_exact_3x_count": 210,
+    "tier_a_pixel_exact_3x_count": 222,
     "tier_b_manual_web_count": 51,
-    "total_lcd_reference_files": 261,
+    "total_lcd_reference_files": 273,
     "related_zone_crop": "casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png",
     "coverage_inventory_doc": "docs/lcd-reference-inventory.md"
   }

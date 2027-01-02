@@ -12,9 +12,9 @@
 
 ---
 
-## 1. Tổng Quan Kho Dữ Liệu Đã Tổng Hợp (261 Tệp Ảnh Gốc)
+## 1. Tổng Quan Kho Dữ Liệu Đã Tổng Hợp (273 Tệp Ảnh Gốc)
 
-Toàn bộ ảnh gốc đối chiếu LCD (bao gồm **210 ảnh chụp pixel-exact mới** từ phần mềm giả lập chính hãng Casio fx-580VN X và **51 ảnh minh họa từ hướng dẫn trực tuyến chính hãng Casio** trước đây nằm rải ở `00-official-sources/lcd-screens/`) đã được gom về **một thư mục duy nhất** [`00-official-sources/lcd-references/`](../casio-fx580vnx-ui-spec/00-official-sources/lcd-references/), khóa SHA-256 toàn phần và xác thực qua `npm run test:ui:integrity`:
+Toàn bộ ảnh gốc đối chiếu LCD (bao gồm **222 ảnh chụp pixel-exact mới** từ phần mềm giả lập chính hãng Casio fx-580VN X và **51 ảnh minh họa từ hướng dẫn trực tuyến chính hãng Casio** trước đây nằm rải ở `00-official-sources/lcd-screens/`) đã được gom về **một thư mục duy nhất** [`00-official-sources/lcd-references/`](../casio-fx580vnx-ui-spec/00-official-sources/lcd-references/), khóa SHA-256 toàn phần và xác thực qua `npm run test:ui:integrity`:
 
 | Hạng mục | Thư mục con trong `lcd-references/` | Số tệp | Độ phân giải | Chất lượng / Vai trò đối chiếu |
 | --- | --- | ---: | --- | --- |
@@ -22,13 +22,13 @@ Toàn bộ ảnh gốc đối chiếu LCD (bao gồm **210 ảnh chụp pixel-ex
 | **Tier A — 02** | `mode-entry/` | 14 | `582×219` (`3×`) | **Pixel-exact** — Màn hình vừa bước vào cả 12 chế độ (gồm trang 1 & 2 của `Statistics` và `Distribution`) |
 | **Tier A — 03** | `chars-and-modifiers/` | 3 | `582×219` (`3×`) | **Pixel-exact** — Bộ chữ số/phép toán cơ bản + bật `SHIFT` (`[S]`) + bật `ALPHA` (`[A]`) |
 | **Tier A — 04** | `alpha-keys/` | 13 | `582×219` (`3×`) | **Pixel-exact** — Toàn bộ phím đỏ `ALPHA` (biến `A..F,M,x,y,z`, `=`, `:`, `÷R`, `PreAns`, `RanInt#`, `π`, `e`, `∏`, ...) |
-| **Tier A — 05** | `shift-keys/` | 30 | `582×219` (`3×`) | **Pixel-exact** — Toàn bộ phím vàng `SHIFT` (hỗn số, đạo hàm, căn bậc 3, căn bậc `n`, `10^□`, `e^□`, `FACT`, `Abs`, `sin⁻¹/cos⁻¹/tan⁻¹`, `RECALL`, `CONST`, `CONV`, `RESET`, `INS`, `Pol/Rec`, `nPr/nCr`, `%`, ...) |
+| **Tier A — 05** | `shift-keys/` | 38 | `582×219` (`3×`) | **Pixel-exact** — Toàn bộ phím vàng `SHIFT`, **đủ 6/6 nhóm hằng số `CONST` (47 hằng số)**, `CONV` (`Energy`, `Power` & 3 trang chính), `RECALL`, `RESET`, `INS`, `Pol/Rec`, `nPr/nCr`, `%`, ... |
 | **Tier A — 06** | `primary-keys/` | 20 | `582×219` (`3×`) | **Pixel-exact** — Toàn bộ phím trắng chính (`OPTN`, tích phân 2D, `x`, phân số 2D, căn 2D, `□²`, `□^□`, `log_□(□)`, `ln(`, `(-)`, `°`, `□⁻¹`, `sin/cos/tan`, `STO`, `(`, `)`, `×10`, `Ans`) |
 | **Tier A — 07** | `setup-and-indicators/` | 36 | `582×219` (`3×`) | **Pixel-exact** — 4 trang `SETUP`, 14/14 menu con, 6 hộp thoại `RESET` (Xác nhận + Hoàn tất), và tổ hợp kích hoạt **17/17 chỉ báo phần cứng** trên thanh trạng thái |
 | **Tier A — 08** | `calc-results-and-errors/` | 19 | `582×219` (`3×`) | **Pixel-exact** — Tràn ngang (`◀`/`▶`), con trỏ chèn/đè (`▸`)/`LineI` (`_`), kết quả 2D căn/phân số, thập phân tuần hoàn `0.₍142857₎`, khoa học, `÷R`, `FACT`, `Pol`, `Disp` `[||]`, `Math ERROR`, `Syntax ERROR`, `SOLVE` prompt + `L-R=0`, `CALC` result |
-| **Tier A — 09** | `modes-and-editors/` | 63 | `582×219` (`3×`) | **Pixel-exact** — Trình soạn thảo & kết quả chuyên sâu cho `Matrix`, `Statistics 1-Var`, `Table`, `OPTN` (Calculate), `Equation/Func` (Hệ PT 2–4 ẩn, Đa thức bậc 2–3 + nghiệm phức + cực trị 2D), `Inequality` (bậc 2–4 + cuộn nghiệm) |
+| **Tier A — 09** | `modes-and-editors/` | 67 | `582×219` (`3×`) | **Pixel-exact** — Trình soạn thảo & kết quả chuyên sâu cho `Complex` (`OPTN` 2 trang + `Conjg(`), `Matrix`, `Statistics 1-Var` (`+ Norm Dist`), `Table`, `OPTN` (Calculate), `Equation/Func` (Hệ PT 2–4 ẩn, Đa thức bậc 2–3 + nghiệm phức + cực trị 2D), `Inequality` (bậc 2–4 + cuộn nghiệm) |
 | **Tier B — 10** | `manual-official-web/` *(gộp từ `lcd-screens/`)* | 51 | `331×130`, `98×47`, biểu đồ | **Minh họa chính hãng** từ `support.casio.com/global/vi/fx/manual/fx-580VNX_VI/` (33 màn hình mẫu, 12 icon MENU tách rời, 6 sơ đồ chú thích phần cứng/luồng thao tác) |
-| **Tổng cộng** | **`lcd-references/`** | **261** | **210 Tier A + 51 Tier B** | **100% khóa SHA-256** (`0` lỗi điểm ảnh dot-matrix trên 210/210 ảnh Tier A) |
+| **Tổng cộng** | **`lcd-references/`** | **273** | **222 Tier A + 51 Tier B** | **100% khóa SHA-256** (`0` lỗi điểm ảnh dot-matrix trên 222/222 ảnh Tier A) |
 
 > **Ghi chú tệp liên quan ngoài thư mục:** Ảnh cắt khung vỏ + màn hình LCD [`casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png`](../casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png) vẫn giữ nguyên tại `01-zone-crops/` để phục vụ Gate V2/V4 kiểm định mặt máy (faceplate), đồng thời được tham chiếu trong `MANIFEST.json`.
 

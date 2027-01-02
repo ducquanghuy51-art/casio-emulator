@@ -1,0 +1,223 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "font_id": "compact_6x9",
+  "cell_width": 6,
+  "cell_height": 9,
+  "chars_per_row": 32,
+  "row_pitch_5row": 12,
+  "row_pitch_6row": 10,
+  "count": 42,
+  "glyphs": {
+    " ": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAAAAAAAA=="
+    },
+    "0": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "ciiiiiiicA=="
+    },
+    "1": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "IYIIIIIIcA=="
+    },
+    "2": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "ciiCEIQg+A=="
+    },
+    "3": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "ciiCMCiicA=="
+    },
+    "4": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "EMMUUk+EEA=="
+    },
+    "5": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "+gg8iCCicA=="
+    },
+    "6": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "MQgg8iiicA=="
+    },
+    "7": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "+iCEEEIIIA=="
+    },
+    "8": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "ciiiciiicA=="
+    },
+    "9": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "ciiieCCEYA=="
+    },
+    ":": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AYYAAYYAAA=="
+    },
+    "=": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAA+A+AAAA=="
+    },
+    "A": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "IUUii+iiiA=="
+    },
+    "B": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "cigggggicA=="
+    },
+    "C": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "+ggg8ggg+A=="
+    },
+    "D": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "ii22qqiiiA=="
+    },
+    "E": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAaqKKEoQA=="
+    },
+    "F": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "8iii8iii8A=="
+    },
+    "G": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "cigguiimaA=="
+    },
+    "J": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "eEEEEEkkYA=="
+    },
+    "K": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "ikkowokkiA=="
+    },
+    "M": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AASqMIYqkA=="
+    },
+    "N": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "iyyqqmmiiA=="
+    },
+    "R": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "8iii8okkiA=="
+    },
+    "V": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "iiiiUUUIIA=="
+    },
+    "W": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "iiqqqqUUUA=="
+    },
+    "Z": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "+CEEIQQg+A=="
+    },
+    "a": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAciOSimaA=="
+    },
+    "c": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAcigggicA=="
+    },
+    "e": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAcii+gicA=="
+    },
+    "f": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "GIcIIIIIIA=="
+    },
+    "g": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAeiiieCcA=="
+    },
+    "h": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "gggsyiiiiA=="
+    },
+    "k": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "ggikowokiA=="
+    },
+    "l": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "YIIIIIIIcA=="
+    },
+    "m": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AA0qqqqqqA=="
+    },
+    "p": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AA8iiiysgA=="
+    },
+    "t": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "QQ8QQQQSMA=="
+    },
+    "u": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAiiiiimaA=="
+    },
+    "·": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAAMMAAAAA=="
+    },
+    "▶": {
+      "width": 6,
+      "height": 9,
+      "bits_b64": "AAQYcYQAAA=="
+    }
+  }
+}

@@ -1,0 +1,417 @@
+{
+  "model": "Casio fx-580VN X",
+  "schema_version": "1.0.0",
+  "font_id": "primary_11x13",
+  "cell_width": 11,
+  "cell_height": 13,
+  "chars_per_row": 17,
+  "list_row_pitch": 16,
+  "count": 81,
+  "glyphs": {
+    " ": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAAAAAAAAAAAAAAAAAAA"
+    },
+    "!": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "BgDAGAMAYAwBgDAAAAAYAwAA"
+    },
+    "&": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "HgZgzBmDYDvOM2ZnjGGenmAA"
+    },
+    "(": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AYBgGAMAwBgDAGAGAMAMAMAA"
+    },
+    ")": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "DADADAGAGAMAYAwDAGAYBgAA"
+    },
+    "+": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AADAGAMAYP/f+DAGAMAYAAAA"
+    },
+    ",": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAAAAAAAAAAcA4BwBgGA"
+    },
+    "-": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAAAAP/f+AAAAAAAAAAA"
+    },
+    "/": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AYAwDAGAMAwBgGAMAYBgDAAA"
+    },
+    "0": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "D4MYQRgzBmDMGYMwYghjB8AA"
+    },
+    "1": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "BgPAGAMAYAwBgDAGAMAYD8AA"
+    },
+    "2": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "D4MYwZgwBgGA4DAMAwT/n/AA"
+    },
+    "3": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "H4cYwYAwDB8AMAMAZgzjD8AA"
+    },
+    "4": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AYBwFgLAmBMEYIw/4DAGAeAA"
+    },
+    "5": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "H+P4QAgB+GGIGAMAZgzjD8AA"
+    },
+    "6": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "D8McwZgDeHGMGYMwZgxjB8AA"
+    },
+    "7": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "P+f8gJBgGAMAwBgGAMAYAwAA"
+    },
+    "8": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "D4MYwZgzhj+H8YcwZgxjB8AA"
+    },
+    "9": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "D4MYwZgzBmDGOHsAZgzjD8AA"
+    },
+    ":": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAHAOAcAAAAAAHAOAcAAAA"
+    },
+    "=": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAD/3/gAAA/9/4AAAAAAA"
+    },
+    "?": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "DwMwwxhgGAYBgDAAAAAYAwAA"
+    },
+    "A": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "BgDALAWAsCMEYPwgxBiDOPAA"
+    },
+    "B": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "f4YYwZgzDH8MMYMwZgzDP8AA"
+    },
+    "C": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "D6McwZgWAMAYAwAwJgRhB8AA"
+    },
+    "D": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "fwYwwxhjBmDMGYMwxhjGP4AA"
+    },
+    "E": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "f+YMwJiDEH4MQYgwBgTBv/AA"
+    },
+    "F": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "f+YMwJiDEH4MQYgwBgDAPgAA"
+    },
+    "G": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "D6McwZgWAMAYewMwZgxih5AA"
+    },
+    "I": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "DwDAGAMAYAwBgDAGAMAYB4AA"
+    },
+    "K": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "eOYIwhiDIGwPwZgxhjjDPPAA"
+    },
+    "L": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "eAYAwBgDAGAMAYAwJgTBv/AA"
+    },
+    "M": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "YOY4xxjjnHWOsXYuxdiTOvAA"
+    },
+    "N": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "YOYI4RwixEyJkRohxDiDOCAA"
+    },
+    "O": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "H4YYwzA2BsDYGwNgZhjDD8AA"
+    },
+    "P": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "f4YYwZgzBmGP4YAwBgDAPAAA"
+    },
+    "Q": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "H4YYwzA2BsDYGwNmZyjHD8Ac"
+    },
+    "R": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "fwYwwxhjDGMPwZgxhjDGvGAA"
+    },
+    "S": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "D6McwZgTgD4B8AcgZgzjF8AA"
+    },
+    "T": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "f+zNGIMAYAwBgDAGAMAYB4AA"
+    },
+    "U": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "eOYIwRgjBGCMEYIwRghiB4AA"
+    },
+    "V": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "POMIYQwgyBkDIDgHAOAIAQAA"
+    },
+    "X": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "eOYIYg6A0AwBgFgLgjCDOPAA"
+    },
+    "Y": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "eOYIwQxBiBoDwDAGAMAYB4AA"
+    },
+    "[": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "D4GAMAYAwBgDAGAMAYAwB8AA"
+    },
+    "]": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "D4AwBgDAGAMAYAwBgDAGB8AA"
+    },
+    "a": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAA/DDEGD8MYwxhjHD7AA"
+    },
+    "b": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "cAYAwBuDmGGMMYYwxhjmG4AA"
+    },
+    "c": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAfBnGGMAYAwBghiB4AA"
+    },
+    "d": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AcAYAwdhnGGMMYYwxhhnB3AA"
+    },
+    "e": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAeBmGGMMf4wBghiB4AA"
+    },
+    "f": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "A4DYGA/AYAwBgDAGAMAYD8AA"
+    },
+    "g": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAA+zHmMMYPgwB/GDMGP4"
+    },
+    "h": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "cAYAwBuDmGGMMYYwxhjDPPAA"
+    },
+    "i": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "BgDAAA8AYAwBgDAGAMAYD8AA"
+    },
+    "j": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AYAwAAPAGAMAYAwBgDBmDMDw"
+    },
+    "k": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "cAYAwBnjEGQNAfAzBmDGPeAA"
+    },
+    "l": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "DgDAGAMAYAwBgDAGAMAYD8AA"
+    },
+    "m": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAADbDbG2NsbY2xtjbO3AA"
+    },
+    "n": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAADuDmGGMMYYwxhjDPPAA"
+    },
+    "o": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAeBmGGMMYYwxhhmB4AA"
+    },
+    "p": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAADuDmGGMMYYwxzDcGAeA"
+    },
+    "q": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAehnGGMMYYwwzg7AGAe"
+    },
+    "r": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAA7A7BmDAGAMAYAwDwAA"
+    },
+    "s": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAA+jDGCPAPwDxBjDF8AA"
+    },
+    "t": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAGAMB/AwBgDAGAMAZA2A4AA"
+    },
+    "u": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAADjjDGGMMYYwxhhnB3AA"
+    },
+    "v": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAB5xhDCDIGQHAOAIAQAA"
+    },
+    "w": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAD2zMmZN2Kodw7giBEAA"
+    },
+    "x": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAB5xhBkDwDgHgTBDHPAA"
+    },
+    "y": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAB5xhDiDIHQHAOAIGwHA"
+    },
+    "z": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAB/jGEcBwDAOA4hjH+AA"
+    },
+    "~": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAADwszQ8AAAAAAAAAAA"
+    },
+    "÷": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "BgDAGAAAAP/f+AAAAMAYAwAA"
+    },
+    "θ": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "B4GYYYwzDn+cMwZhjDDMDwAA"
+    },
+    "∠": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAQBwHAcBwHAcBwH/v/AA"
+    },
+    "▶": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAwB4D8H+P8fg8BgAAAAAA"
+    },
+    "▸": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAAwB4D8H4PAYAAAAAAAA"
+    },
+    "◀": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAwHg/H+P8H4DwBgAAAAA"
+    },
+    "𝑖": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "A4BwAAeAcA4DgHAOA5B2B4AA"
+    },
+    "𝑥": {
+      "width": 11,
+      "height": 13,
+      "bits_b64": "AAAAAB427p8BwDAOA+XdseAA"
+    }
+  }
+}

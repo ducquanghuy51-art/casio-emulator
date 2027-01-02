@@ -18,6 +18,25 @@
     "background_hex": "#D6E5DA",
     "pixel_ink_hex": "#000100"
   },
+  "hardware_matrix_v2_pixel_exact": {
+    "spec_ref": "docs/design/DES-005-2027-01-02-pixel-exact-fx580vnx-lcd-engine.md",
+    "logical_width": 194,
+    "logical_height": 73,
+    "integer_scale": 3,
+    "image_width_3x": 582,
+    "image_height_3x": 219,
+    "annunciator_strip_rows": 9,
+    "annunciator_strip_3x_rect": [0, 0, 581, 26],
+    "dot_matrix_width": 192,
+    "dot_matrix_height": 63,
+    "dot_matrix_3x_rect": [3, 27, 578, 215],
+    "margins_logical_px": { "left": 1, "right": 1, "bottom": 1 },
+    "fonts": {
+      "primary": { "id": "primary_11x13", "cell_w": 11, "cell_h": 13, "chars_per_row": 17, "list_row_pitch": 16, "menu_footer_y": 50 },
+      "compact": { "id": "compact_6x9", "cell_w": 6, "cell_h": 9, "chars_per_row": 32, "row_pitch_5row": 12, "row_pitch_6row": 10 }
+    },
+    "assets_manifest": "02-extracted-blueprint/lcd-assets/assets-manifest.json"
+  },
   "status_bar": {
     "height_logical_px": 10,
     "height_pct_of_lcd": 15.87,
