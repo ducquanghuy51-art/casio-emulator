@@ -37,6 +37,7 @@ function normalizeFrame(raw) {
       ? byteOffsetToCharIndex(frame.inputLine ?? "", frame.cursorIndex)
       : (frame.inputLine ?? "").length,
     overwrite: Boolean(frame.overwrite),
+    lineNearlyFull: Boolean(frame.lineNearlyFull),
     showingResult: Boolean(frame.showingResult),
     resultScroll: frame.resultScroll ?? 0,
     display: frame.display ?? null,

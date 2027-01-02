@@ -242,7 +242,7 @@ export function renderDisplayFrame(svgContainer, frame, lcdTokens, options = {})
       );
     }
 
-    // Input line (top-left) with blinking insert/overwrite cursor when editing
+    // Input line (top-left) with blinking cursor when editing: a block when the line is nearly full, else the one of INS
     const inText = el("text", {
       x: 3.5,
       y: 25.5,
@@ -256,10 +256,12 @@ export function renderDisplayFrame(svgContainer, frame, lcdTokens, options = {})
       inText.textContent = rawIn;
       svgContainer.append(inText);
     } else {
+      const ins = frame.indicators?.includes("IND_MATH") ? "▸" : "▁";
+      const cursor = frame.lineNearlyFull ? "█" : frame.overwrite ? ins : "│";
       const displayExpr = rawIn.length === 0 ? "" : before;
       inText.append(
         el("tspan", {}, displayExpr),
-        el("tspan", { class: "lcd-cursor-blink", fill: ink }, frame.overwrite ? "█" : "│"),
+        el("tspan", { class: "lcd-cursor-blink", fill: ink }, cursor),
         el("tspan", {}, after)
       );
       svgContainer.append(inText);

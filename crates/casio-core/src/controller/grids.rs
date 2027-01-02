@@ -925,7 +925,10 @@ pub(super) fn param_form(dist_type: DistType, x_list: Option<Vec<String>>) -> Sc
 
 /// Cells take one line of text, so a fraction is typed as `1⌟2` there.
 fn edit_cell(editor: &mut ExprEditor, action: KeyAction) {
-    apply_expr_edit(editor, action, false);
+    // The cursor of a cell has no overwrite form
+    if action != KeyAction::ToggleIns {
+        apply_expr_edit(editor, action, false);
+    }
 }
 
 /// Value typed for a variable: in Complex it can be a complex number.

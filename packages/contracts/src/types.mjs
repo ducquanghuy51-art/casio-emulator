@@ -37,7 +37,8 @@ const ENTRY_RE = /^\.\/.+\.m?js$/;
  * @property {string} [modeCode]
  * @property {string} [inputLine]
  * @property {number} [cursorIndex]
- * @property {boolean} [overwrite]
+ * @property {boolean} [overwrite] the cursor is the one of INS: `_` in LineI, `▸` in MathI
+ * @property {boolean} [lineNearlyFull] 10 bytes or less are left in the line: the cursor is a block
  * @property {boolean} [showingResult]
  * @property {string|null} [display]
  * @property {string[]} [outputLines]

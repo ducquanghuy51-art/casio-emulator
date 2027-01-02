@@ -726,6 +726,11 @@ pub enum LineSyntax {
 /// `2E3`. It has no width.
 pub const INVISIBLE_TIMES: char = '\u{2062}';
 
+/// Written in front of a parenthesis that was never typed. The parser needs it, the LCD does not show
+/// it: the `)` of a parenthesis left open in a box of a template, and the pair around a fraction with a
+/// power.
+pub const IMPLIED_PARENTHESIS: char = '\u{2063}';
+
 /// What key `×10ˣ` types. After a digit the line has `E` instead, as in `2E3`.
 pub const EXPONENT_MARK: &str = "ᴇ";
 

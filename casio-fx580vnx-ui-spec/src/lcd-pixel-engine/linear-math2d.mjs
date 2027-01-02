@@ -29,6 +29,11 @@ const WORD_LABELS = {
 const POSTFIX_MARKS = new Set(["!", "%", "°", "◦", "′", "″"]);
 
 const INVISIBLE_TIMES = "\u2062";
+/** In front of a parenthesis that was not typed: the parser needs it, the LCD does not show it. */
+const IMPLIED_PARENTHESIS = "\u2063";
+/** Such a parenthesis, as one character. */
+const HIDDEN_OPEN = "⦅";
+const HIDDEN_CLOSE = "⦆";
 /** What key ×10ˣ types, drawn as a small ×10 two cells wide. */
 const EXPONENT_MARK = "ᴇ";
 /** The coefficient `a` in front of `cos(`, which is not `acos(`. */
@@ -47,6 +52,7 @@ export function modeSymbols(text, mode) {
 
 const isDigit = (ch) => ch !== undefined && ch >= "0" && ch <= "9";
 const isNumberChar = (ch) => isDigit(ch) || ch === ".";
+const closesGroup = (ch) => ch === ")" || ch === HIDDEN_CLOSE;
 const isLetter = (ch) => ch !== undefined && /^[A-Za-z]$/.test(ch);
 
 /** Word starting at `pos`, a letter on its own included; null for anything else. */
@@ -70,8 +76,8 @@ function readNamedSymbol(chars, pos) {
 
 /**
  * Engine text -> characters with one meaning each: `E` after a number is the exponent mark, the
- * same letter after the invisible times sign a variable, `a` before that sign a coefficient. Returns
- * the cursor moved along.
+ * same letter after the invisible times sign a variable, `a` before that sign a coefficient, and a
+ * parenthesis that was not typed is hidden. Returns the cursor moved along.
  */
 function readLine(line, cursorIndex) {
   const raw = Array.from(String(line ?? ""));
@@ -81,6 +87,10 @@ function readLine(line, cursorIndex) {
     if (ch === INVISIBLE_TIMES) {
       if (cursorIndex !== null && i < cursorIndex) cursor -= 1;
       if (raw[i - 1] === "a") chars[chars.length - 1] = COEFFICIENT_A;
+    } else if (raw[i - 1] === IMPLIED_PARENTHESIS) {
+      if (cursorIndex !== null && i < cursorIndex) cursor -= 1;
+    } else if (ch === IMPLIED_PARENTHESIS) {
+      chars.push(raw[i + 1] === "(" ? HIDDEN_OPEN : HIDDEN_CLOSE);
     } else {
       chars.push(ch === "E" && isNumberChar(raw[i - 1]) ? EXPONENT_MARK : ch);
     }
@@ -98,7 +108,7 @@ class LinearParser {
 
   parseSequence(insideParens) {
     const items = [];
-    while (this.pos < this.chars.length && !(insideParens && this.chars[this.pos] === ")")) {
+    while (this.pos < this.chars.length && !(insideParens && closesGroup(this.chars[this.pos]))) {
       items.push(this.parseFraction());
     }
     return items;
@@ -127,7 +137,7 @@ class LinearParser {
   parseFractionOperand() {
     this.pos += 1;
     const next = this.chars[this.pos];
-    return next === undefined || next === ")" || this.isOperator(next) ? null : this.parseOperand();
+    return next === undefined || closesGroup(next) || this.isOperator(next) ? null : this.parseOperand();
   }
 
   isOperator(ch) {
@@ -179,8 +189,9 @@ class LinearParser {
     const items = this.parseSequence(true);
     const hi = this.pos;
     const closed = this.chars[this.pos] === ")";
-    if (closed) this.pos += 1;
-    return { kind: "group", start, end: this.pos, lo, hi, items, closed };
+    if (closesGroup(this.chars[this.pos])) this.pos += 1;
+    const hidden = this.chars[start] === HIDDEN_OPEN;
+    return { kind: "group", start, end: this.pos, lo, hi, items, closed, hidden };
   }
 
   parseNumber() {
@@ -233,7 +244,7 @@ class LinearParser {
       }
       return number;
     }
-    if (ch === "(") return this.parseGroup();
+    if (ch === "(" || ch === HIDDEN_OPEN) return this.parseGroup();
     if (ch === "₍" && !this.isResult) return this.parseRecurring();
     if (ch === "√" || ch === "∛") return this.parseRoot();
     if (isLetter(ch)) return this.parseWord();
@@ -273,11 +284,11 @@ class LinearParser {
 
 /** Turns parsed nodes into the box engine's AST, placing the cursor exactly once. */
 class Math2dEmitter {
-  constructor(chars, { isResult = false, cursor = null, overwrite = false, hidden = false } = {}) {
+  constructor(chars, { isResult = false, cursor = null, cursorStyle = "insert", hidden = false } = {}) {
     this.chars = chars;
     this.isResult = isResult;
     this.cursor = cursor;
-    this.overwrite = overwrite;
+    this.cursorStyle = cursorStyle;
     this.hidden = hidden;
   }
 
@@ -290,8 +301,7 @@ class Math2dEmitter {
   row(items, lo, hi, compact = false) {
     const out = [];
     for (const item of items) {
-      const overwritesText = this.overwrite && item.kind === "text";
-      if (!overwritesText && this.takeCursor(item.start, item.start)) out.push(this.cursorNode(compact));
+      if (this.takeCursor(item.start, item.start)) out.push(this.cursorNode(compact));
       out.push(...this.node(item, compact));
     }
     if (this.takeCursor(lo, hi)) out.push(this.cursorNode(compact));
@@ -299,12 +309,12 @@ class Math2dEmitter {
   }
 
   cursorNode(compact) {
-    return { type: "cursor", style: "insert", compact, hidden: this.hidden };
+    return { type: "cursor", style: this.cursorStyle, compact, hidden: this.hidden };
   }
 
   /** Template slot: shows the □ placeholder when empty. */
   slot(items, lo, hi, compact = false) {
-    if (items.length === 0) return { type: "placeholder", active: this.takeCursor(lo, hi), compact, hidden: this.hidden };
+    if (items.length === 0) return { type: "placeholder", active: this.takeCursor(lo, hi), compact, hidden: this.hidden, block: this.cursorStyle === "block" };
     return this.row(items, lo, hi, compact);
   }
 
@@ -322,17 +332,9 @@ class Math2dEmitter {
   textNodes(item, compact) {
     const { start, end } = item;
     const c = this.cursor;
-    const from = this.overwrite ? start : start + 1;
-    if (c === null || c < from || c >= end) return [this.text(start, end, compact, item)];
-    if (this.overwrite && (item.word ?? item.label)) {
-      this.cursor = null;
-      return [{ type: "cursor", style: "overwrite", char: this.text(start, end, compact, item).value, hidden: this.hidden }];
-    }
+    if (c === null || c <= start || c >= end) return [this.text(start, end, compact, item)];
     this.cursor = null;
-    const before = c > start ? [this.text(start, c, compact)] : [];
-    if (!this.overwrite) return [...before, this.cursorNode(compact), this.text(c, end, compact)];
-    const after = c + 1 < end ? [this.text(c + 1, end, compact)] : [];
-    return [...before, { type: "cursor", style: "overwrite", char: this.chars[c], hidden: this.hidden }, ...after];
+    return [this.text(start, c, compact), this.cursorNode(compact), this.text(c, end, compact)];
   }
 
   /** Fraction operand: the parentheses a template writes around its slots are not displayed. */
@@ -349,7 +351,7 @@ class Math2dEmitter {
   }
 
   base(item, at, compact) {
-    if (!item) return { type: "placeholder", active: this.takeCursor(at, at), compact, hidden: this.hidden };
+    if (!item) return { type: "placeholder", active: this.takeCursor(at, at), compact, hidden: this.hidden, block: this.cursorStyle === "block" };
     return { type: "row", items: this.node(item, compact) };
   }
 
@@ -379,6 +381,8 @@ class Math2dEmitter {
         }];
       case "sup": {
         const base = this.base(item.base, item.start, compact);
+        const mark = item.base?.end;
+        if (item.base && this.takeCursor(mark, mark)) base.items.push(this.cursorNode(compact));
         const exp = item.literal ?? this.slot(item.group.items, item.group.lo, item.group.hi, true);
         return [{ type: "sup", base, exp }];
       }
@@ -391,6 +395,7 @@ class Math2dEmitter {
       case "call":
         return this.template(item, compact) ?? [...this.node(item.name, compact), this.group(item.group, compact)];
       case "group":
+        if (item.hidden) return this.row(item.items, item.lo, item.hi, compact).items;
         if (this.isResult && item.items.length === 1 && item.items[0].kind === "frac") {
           return this.node(item.items[0], compact); // "(1/2)π" displays as ½π
         }
@@ -406,6 +411,7 @@ class Math2dEmitter {
       case "postfix":
         return [
           ...(item.base ? this.node(item.base, compact) : []),
+          ...(this.takeCursor(item.end - 1, item.end - 1) ? [this.cursorNode(compact)] : []),
           this.text(item.end - 1, item.end, compact),
         ];
       default:
@@ -472,13 +478,21 @@ class Math2dEmitter {
   }
 }
 
+/** `▸` after INS, a block when the line is nearly full: manual, pp. 18 and 23. */
+export const mathCursorStyle = ({ overwrite, lineNearlyFull }) =>
+  lineNearlyFull ? "block" : overwrite ? "overwrite" : "insert";
+
 /**
  * Input line -> AST. Pass `cursorIndex: null` when the line has no cursor, `hidden` while the
  * blinking cursor is off.
  */
-export function inputLineToMath2d(line, { cursorIndex = null, overwrite = false, hidden = false } = {}) {
+export function inputLineToMath2d(line, {
+  cursorIndex = null, overwrite = false, lineNearlyFull = false, hidden = false,
+} = {}) {
   const { chars, cursor } = readLine(line, cursorIndex);
-  const emitter = new Math2dEmitter(chars, { cursor, overwrite, hidden });
+  const emitter = new Math2dEmitter(chars, {
+    cursor, cursorStyle: mathCursorStyle({ overwrite, lineNearlyFull }), hidden,
+  });
   return emitter.row(new LinearParser(chars, false).parseSequence(false), 0, chars.length);
 }
 

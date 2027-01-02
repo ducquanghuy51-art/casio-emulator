@@ -65,6 +65,10 @@ const TYPED = {
 /** After a result these go on from `Ans`; anything else starts a new line. */
 const CONTINUES_ANS = new Set(["+", "-", "×", "÷", "²", "³", "⁻¹", "^(", "⌟"]);
 
+/** Same limits as the Rust engine. Every key of LineI takes one byte. */
+const LINE_BYTES = 199;
+const LOW_BYTES = 10;
+
 const MENU_ORDER = "123456789ABC";
 const MENU_KEYS = { KEY_NEG: "A", KEY_DMS: "B", KEY_INV: "C" };
 const MENU_STEPS = { KEY_RIGHT: 1, KEY_LEFT: 11, KEY_DOWN: 4, KEY_UP: 8 };
@@ -192,6 +196,7 @@ export function createBackend() {
       inputLine,
       cursorIndex: Array.from(lineText(state.line.slice(0, state.caret))).length,
       overwrite: false,
+      lineNearlyFull: state.line.length >= LINE_BYTES - LOW_BYTES,
       showingResult: state.forms !== null,
       display,
       outputLines: state.forms ? [display] : [],
@@ -229,6 +234,7 @@ export function createBackend() {
       state.caret = state.line.length;
       state.forms = null;
     }
+    if (state.line.length >= LINE_BYTES) return;
     state.line.splice(state.caret, 0, text);
     state.caret += 1;
   }
@@ -238,7 +244,9 @@ export function createBackend() {
       state.forms = null;
       state.caret = key === "KEY_LEFT" ? state.line.length : 0;
     } else {
-      state.caret = Math.min(state.line.length, Math.max(0, state.caret + (key === "KEY_LEFT" ? -1 : 1)));
+      // From either end of the line the caret goes on at the other one
+      const places = state.line.length + 1;
+      state.caret = (state.caret + (key === "KEY_LEFT" ? places - 1 : 1)) % places;
     }
   }
 

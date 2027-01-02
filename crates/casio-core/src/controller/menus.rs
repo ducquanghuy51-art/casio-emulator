@@ -301,30 +301,62 @@ fn turn_page(page: u8, pages: usize, action: &KeyAction) -> Option<u8> {
     }
 }
 
+/// Editor of a screen reference, shared or mutable.
+macro_rules! editor_of {
+    ($screen:expr) => {
+        match $screen {
+            ScreenState::TableInputFx { editor } | ScreenState::TableInputGx { editor, .. } => {
+                Some(editor)
+            }
+            ScreenState::CalcPrompt { cell_editor, .. }
+            | ScreenState::SolvePrompt { cell_editor, .. }
+            | ScreenState::MatrixGrid { cell_editor, .. }
+            | ScreenState::VectorGrid { cell_editor, .. }
+            | ScreenState::StatTable { cell_editor, .. }
+            | ScreenState::DistListEditor { cell_editor, .. }
+            | ScreenState::DistParamForm { cell_editor, .. }
+            | ScreenState::TableRangeForm { cell_editor, .. }
+            | ScreenState::TableResult { cell_editor, .. }
+            | ScreenState::EqnSimulGrid { cell_editor, .. }
+            | ScreenState::EqnPolyGrid { cell_editor, .. }
+            | ScreenState::IneqGrid { cell_editor, .. }
+            | ScreenState::RatioGrid { cell_editor, .. } => Some(cell_editor),
+            _ => None,
+        }
+    };
+}
+
 /// Editor that receives typed text on screens other than `NormalInput`.
 fn entry_editor(screen: &mut ScreenState) -> Option<&mut ExprEditor> {
-    match screen {
-        ScreenState::TableInputFx { editor } | ScreenState::TableInputGx { editor, .. } => {
-            Some(editor)
-        }
-        ScreenState::CalcPrompt { cell_editor, .. }
-        | ScreenState::SolvePrompt { cell_editor, .. }
-        | ScreenState::MatrixGrid { cell_editor, .. }
-        | ScreenState::VectorGrid { cell_editor, .. }
-        | ScreenState::StatTable { cell_editor, .. }
-        | ScreenState::DistListEditor { cell_editor, .. }
-        | ScreenState::DistParamForm { cell_editor, .. }
-        | ScreenState::TableRangeForm { cell_editor, .. }
-        | ScreenState::TableResult { cell_editor, .. }
-        | ScreenState::EqnSimulGrid { cell_editor, .. }
-        | ScreenState::EqnPolyGrid { cell_editor, .. }
-        | ScreenState::IneqGrid { cell_editor, .. }
-        | ScreenState::RatioGrid { cell_editor, .. } => Some(cell_editor),
-        _ => None,
-    }
+    editor_of!(screen)
 }
 
 impl CalcEngine {
+    /// Editor that takes what is typed now, and whether it takes templates.
+    fn typing_editor(&self) -> (&ExprEditor, bool) {
+        let math_input = self.state.is_math_input();
+        match &self.screen {
+            ScreenState::TableInputFx { editor } | ScreenState::TableInputGx { editor, .. } => {
+                (editor, math_input)
+            }
+            screen => match editor_of!(screen) {
+                Some(cell) => (cell, false),
+                None => (&self.editor, math_input),
+            },
+        }
+    }
+
+    /// The cursor is the one of `INS`: `_` in `LineI`, `▸` in `MathI`.
+    pub fn is_overwrite(&self) -> bool {
+        let (editor, math_input) = self.typing_editor();
+        editor.is_overwrite(math_input)
+    }
+
+    /// 10 bytes or less are left in the line: the cursor is a block.
+    pub fn is_line_nearly_full(&self) -> bool {
+        self.typing_editor().0.is_nearly_full()
+    }
+
     /// Routes a key to the current screen and keeps the trail that `LEFT` follows back through lists.
     pub(super) fn dispatch(&mut self, key_id: &str, action: KeyAction) {
         if matches!(action, KeyAction::OpenOptn)

@@ -4,9 +4,16 @@
 //! elements (`sin(`, `Ans`, a slot border), as on the calculator. Modes read the line through
 //! [`ExprEditor::flatten_with_cursor`].
 
-use crate::controller::keymap::TemplateKind;
+use std::ops::Range;
+
+use crate::controller::keymap::{KeyAction, TemplateKind};
 use crate::parser::lexer::group;
-use crate::types::{EXPONENT_MARK, INVISIBLE_TIMES, LineSyntax, VarSlot};
+use crate::types::{EXPONENT_MARK, IMPLIED_PARENTHESIS, INVISIBLE_TIMES, LineSyntax, VarSlot};
+
+/// Room in the line. The manual gives no number: this is the known one of the ClassWiz series.
+const LINE_BYTES: usize = 199;
+/// The cursor becomes a block when this much room or less is left: manual, p. 18.
+const LOW_BYTES: usize = 10;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Element {
@@ -15,6 +22,42 @@ enum Element {
     Open(TemplateKind),
     NextSlot,
     Close,
+}
+
+impl Element {
+    /// Each digit, symbol and function takes one byte. The manual has no sizes: two more for each box
+    /// of a template is a guess.
+    fn bytes(&self) -> usize {
+        match self {
+            Self::Text(_) => 1,
+            Self::Open(kind) => 1 + 2 * slot_count(*kind),
+            Self::NextSlot | Self::Close => 0,
+        }
+    }
+
+    /// `²`, `³`, `⁻¹`, `!`, `%`: they belong to the value in front of them.
+    fn is_postfix(&self) -> bool {
+        matches!(self, Self::Text(t) if matches!(t.as_str(), "²" | "³" | "⁻¹" | "!" | "%"))
+    }
+
+    fn is_number_part(&self) -> bool {
+        matches!(self, Self::Text(t) if t.chars().all(|c| c.is_ascii_digit() || c == '.'))
+    }
+
+    /// `Ans`, `π`, `𝑥`, `CONST(c₀)`…: a value in one key.
+    fn is_symbol_value(&self) -> bool {
+        matches!(self, Self::Text(t) if !matches!(t.as_str(), ")" | "÷R")
+            && !self.is_number_part()
+            && t.ends_with(|c: char| c.is_ascii_alphanumeric() || matches!(c, ')' | 'π')))
+    }
+
+    fn opens_parenthesis(&self) -> bool {
+        matches!(self, Self::Text(t) if t.ends_with('('))
+    }
+
+    fn closes_parenthesis(&self) -> bool {
+        matches!(self, Self::Text(t) if t == ")")
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -30,7 +73,10 @@ pub struct ExprEditor {
     /// Index of the element after the caret.
     caret: usize,
     overwrite_mode: bool,
-    undo_stack: Vec<Snapshot>,
+    /// `INS` in `MathI`: the next template takes the value after the caret (manual, p. 23).
+    wraps_next: bool,
+    /// The line before the last key that changed it, or after it once that key is undone.
+    other_line: Option<Snapshot>,
 }
 
 /// Template around an element position.
@@ -49,7 +95,8 @@ impl ExprEditor {
     pub fn clear(&mut self) {
         self.line.clear();
         self.caret = 0;
-        self.undo_stack.clear();
+        self.wraps_next = false;
+        self.other_line = None;
     }
 
     pub fn set_text(&mut self, text: &str, syntax: LineSyntax) {
@@ -67,12 +114,34 @@ impl ExprEditor {
         self.flatten_with_cursor().1
     }
 
-    pub fn toggle_overwrite(&mut self) {
-        self.overwrite_mode = !self.overwrite_mode;
+    /// Ends what `INS` started when `action` is not for it. Call it with every key.
+    pub fn begin_key(&mut self, action: &KeyAction, math_input: bool) {
+        self.overwrite_mode &= !math_input;
+        self.wraps_next &=
+            math_input && matches!(action, KeyAction::InsertTemplate(_) | KeyAction::ToggleIns);
     }
 
-    pub fn is_overwrite(&self) -> bool {
-        self.overwrite_mode
+    /// `INS`: insert or overwrite in `LineI`. In `MathI` the next template takes the value after the
+    /// caret; without one the key has no effect.
+    pub fn toggle_ins(&mut self, math_input: bool) {
+        if math_input {
+            self.wraps_next = !self.wraps_next && self.value_end().is_some();
+        } else {
+            self.overwrite_mode = !self.overwrite_mode;
+        }
+    }
+
+    /// The cursor of `INS`: `_` in `LineI`, `▸` in `MathI`.
+    pub fn is_overwrite(&self, math_input: bool) -> bool {
+        if math_input { self.wraps_next } else { self.overwrite_mode }
+    }
+
+    fn bytes_left(&self) -> usize {
+        LINE_BYTES.saturating_sub(self.line.iter().map(Element::bytes).sum())
+    }
+
+    pub fn is_nearly_full(&self) -> bool {
+        self.bytes_left() <= LOW_BYTES
     }
 
     /// Puts the caret before the element that holds byte `byte_pos` of `to_expression_string()`.
@@ -82,26 +151,28 @@ impl ExprEditor {
     }
 
     fn save_undo(&mut self) {
-        if self.undo_stack.len() >= 32 {
-            self.undo_stack.remove(0);
-        }
-        self.undo_stack.push(Snapshot { line: self.line.clone(), caret: self.caret });
+        self.other_line = Some(Snapshot { line: self.line.clone(), caret: self.caret });
     }
 
+    /// Undoes the last key; a second time, does it again (manual, p. 23).
     pub fn undo(&mut self) {
-        if let Some(Snapshot { line, caret }) = self.undo_stack.pop() {
+        if let Some(Snapshot { line, caret }) = self.other_line.take() {
+            self.save_undo();
             self.line = line;
             self.caret = caret;
         }
     }
 
-    /// Inserts one key's text at the caret.
+    /// Inserts one key's text at the caret. A full line takes nothing more.
     pub fn insert_text(&mut self, text: &str) {
-        if text.is_empty() {
+        let replaces =
+            self.overwrite_mode && matches!(self.line.get(self.caret), Some(Element::Text(_)));
+        if text.is_empty() || (self.bytes_left() == 0 && !replaces) {
             return;
         }
+        self.wraps_next = false;
         self.save_undo();
-        if self.overwrite_mode && matches!(self.line.get(self.caret), Some(Element::Text(_))) {
+        if replaces {
             self.line.remove(self.caret);
         }
         // The constant 𝑒 and the variable E are not the exponent mark of `2E3`
@@ -114,10 +185,11 @@ impl ExprEditor {
     /// base and leaves the caret there (`06-primary-square-2d.png`).
     pub fn insert_key(&mut self, text: &str, math_input: bool) {
         let needs_base =
-            math_input && ["²", "³", "⁻¹"].contains(&text) && !self.caret_follows_value();
+            math_input && ["²", "³", "⁻¹"].contains(&text) && self.value_start().is_none();
+        let caret = self.caret;
         self.insert_text(text);
         if needs_base {
-            self.caret -= 1;
+            self.caret = caret;
         }
     }
 
@@ -135,27 +207,151 @@ impl ExprEditor {
             self.insert_text(linear_form(kind));
             return;
         }
-        // `1 [a/b] 2` continues the value as `1/2`; elsewhere the key opens the fraction ■/□
-        if kind == TemplateKind::Frac && self.caret_follows_value() {
-            self.insert_text("/");
+        if Element::Open(kind).bytes() > self.bytes_left() {
             return;
         }
+        // `1 [a/b]` takes the value before the caret as the numerator; elsewhere the key opens ■/□
+        let (taken, slot, next_slot) = match self.value_start() {
+            _ if self.wraps_next => {
+                (self.caret..self.value_end().unwrap_or(self.caret), argument_slot(kind), false)
+            }
+            Some(start) if kind == TemplateKind::Frac => (start..self.caret, 0, true),
+            _ => (self.caret..self.caret, 0, false),
+        };
+        self.wraps_next = false;
         self.save_undo();
+        self.caret = taken.start + 1 + if next_slot { taken.len() + 1 } else { 0 };
+        let value: Vec<Element> = self.line.drain(taken.clone()).collect();
         let mut template = vec![Element::Open(kind)];
         template.extend((1..slot_count(kind)).map(|_| Element::NextSlot));
         template.push(Element::Close);
-        self.line.splice(self.caret..self.caret, template);
-        self.caret += 1;
+        template.splice(1 + slot..1 + slot, value);
+        self.line.splice(taken.start..taken.start, template);
     }
 
-    fn caret_follows_value(&self) -> bool {
-        match self.caret.checked_sub(1).map(|i| &self.line[i]) {
-            Some(Element::Close) => true,
-            Some(Element::Text(t)) if t == "÷R" => false,
-            Some(Element::Text(t)) => t.chars().next_back().is_some_and(|c| {
-                c.is_ascii_alphanumeric() || matches!(c, ')' | '²' | '³' | '¹' | 'π' | '!' | '%')
-            }),
-            _ => false,
+    /// Elements of the box around the caret, or of the line.
+    fn box_around_caret(&self) -> Range<usize> {
+        match self.enclosing() {
+            Some(at) => {
+                let start = at.slot.checked_sub(1).map_or(at.open, |i| at.borders[i]) + 1;
+                start..at.borders[at.slot]
+            }
+            None => 0..self.line.len(),
+        }
+    }
+
+    /// Position of the parenthesis or template border that belongs to the one at `from`, searched
+    /// forwards (from an opening one) or backwards.
+    fn partner(&self, from: usize, within: &Range<usize>) -> Option<usize> {
+        let first = &self.line[from];
+        let forwards = matches!(first, Element::Open(_)) || first.opens_parenthesis();
+        let (mut templates, mut parentheses) = (0i32, 0i32);
+        let mut reached = |i: &usize| {
+            match &self.line[*i] {
+                Element::Open(_) => templates += 1,
+                Element::Close => templates -= 1,
+                // A parenthesis inside a template has no partner outside
+                e if templates == 0 && e.opens_parenthesis() => parentheses += 1,
+                e if templates == 0 && e.closes_parenthesis() => parentheses -= 1,
+                _ => {}
+            }
+            templates == 0 && parentheses == 0
+        };
+        if forwards {
+            (from..within.end).find(|i| reached(i))
+        } else {
+            (within.start..=from).rev().find(|i| reached(i))
+        }
+    }
+
+    /// Start of the value that ends at the caret, its powers and marks included.
+    fn value_start(&self) -> Option<usize> {
+        let within = self.box_around_caret();
+        let mut at = self.caret;
+        // `²` or `^(…)` and the value in front of it
+        while at > within.start {
+            let last = at - 1;
+            let start = match &self.line[last] {
+                e if e.is_postfix() => last,
+                Element::Close => self.partner(last, &within)?,
+                _ => break,
+            };
+            at = start;
+            match self.line[start] {
+                Element::Open(TemplateKind::Pow) | Element::Text(_) => {}
+                Element::Open(TemplateKind::Recurring) => break,
+                _ => return Some(at),
+            }
+        }
+        let typed = (at < self.caret).then_some(at);
+        let Some(last) = at.checked_sub(1).filter(|&i| i >= within.start) else {
+            return typed;
+        };
+        if self.line[last].closes_parenthesis() {
+            return Some(self.partner(last, &within).unwrap_or(last));
+        }
+        if self.line[last].is_symbol_value() {
+            return Some(last);
+        }
+        let number_start = |mut at: usize| {
+            while at > within.start && self.line[at - 1].is_number_part() {
+                at -= 1;
+            }
+            at
+        };
+        let mut start = number_start(at);
+        if start == at {
+            return typed;
+        }
+        // The digits may be an exponent: `2×10⁻³`
+        let signed = start > within.start
+            && matches!(&self.line[start - 1], Element::Text(t) if t == "-" || t == "−");
+        if let Some(mark) = (start - usize::from(signed)).checked_sub(1)
+            && mark >= within.start
+            && self.line[mark] == Element::Text(EXPONENT_MARK.to_string())
+        {
+            start = number_start(mark);
+        }
+        Some(start)
+    }
+
+    /// End of the value that starts at the caret: a number, a symbol, a parenthesis, a function with
+    /// its argument or a template.
+    fn value_end(&self) -> Option<usize> {
+        let within = self.box_around_caret();
+        let first = self.line[..within.end].get(self.caret)?;
+        match first {
+            Element::Open(TemplateKind::Pow) => return None,
+            // The repeating digits alone are no value
+            Element::Open(kind) if *kind != TemplateKind::Recurring => {
+                return self.partner(self.caret, &within).map(|close| close + 1);
+            }
+            e if e.opens_parenthesis() => {
+                return Some(self.partner(self.caret, &within).map_or(within.end, |i| i + 1));
+            }
+            e if e.is_symbol_value() => return Some(self.caret + 1),
+            _ => {}
+        }
+        let number_end = |mut at: usize| {
+            while at < within.end && self.line[at].is_number_part() {
+                at += 1;
+            }
+            at
+        };
+        let end = number_end(self.caret);
+        if end == self.caret {
+            return None;
+        }
+        match self.line[..within.end].get(end) {
+            Some(Element::Open(TemplateKind::Recurring)) => {
+                self.partner(end, &within).map(|close| close + 1)
+            }
+            Some(Element::Text(mark)) if mark == EXPONENT_MARK => {
+                let sign = self.line[..within.end].get(end + 1);
+                let signed = matches!(sign, Some(Element::Text(t)) if t == "-" || t == "−");
+                Some(number_end(end + 1 + usize::from(signed)))
+            }
+            _ => Some(end),
         }
     }
 
@@ -224,12 +420,13 @@ impl ExprEditor {
         true
     }
 
+    /// From the end of the line `▶` goes on at its start: manual, p. 23, `1+(2+3)+4 ▶▶▶`.
     pub fn move_right(&mut self) {
-        self.caret = (self.caret + 1).min(self.line.len());
+        self.caret = if self.caret < self.line.len() { self.caret + 1 } else { 0 };
     }
 
     pub fn move_left(&mut self) {
-        self.caret = self.caret.saturating_sub(1);
+        self.caret = self.caret.checked_sub(1).unwrap_or(self.line.len());
     }
 
     /// `SHIFT ◀`: just before the template around the caret, else to the start of the line.
@@ -292,13 +489,15 @@ impl ExprEditor {
     }
 
     /// The expression text and the byte offset where each element starts, then the text length.
-    /// Parentheses left open inside a slot are closed at its end.
+    /// Parentheses left open inside a slot are closed at its end, and a fraction with a power gets a
+    /// pair, both marked by `IMPLIED_PARENTHESIS`.
     fn flatten(&self) -> (String, Vec<usize>) {
         let mut text = String::new();
         let mut starts = Vec::with_capacity(self.line.len() + 1);
         // (template, slot, parentheses open in that slot)
         let mut open: Vec<(TemplateKind, usize, usize)> = Vec::new();
-        for element in &self.line {
+        let mut with_power = Vec::new();
+        for (i, element) in self.line.iter().enumerate() {
             starts.push(text.len());
             match element {
                 Element::Text(t) => {
@@ -322,12 +521,16 @@ impl ExprEditor {
                 }
                 Element::Open(kind) => {
                     separate_group(&mut text, template_head(*kind));
+                    if self.is_base_of_power(i, *kind) {
+                        with_power.push(open.len());
+                        text.extend([IMPLIED_PARENTHESIS, '(']);
+                    }
                     text.push_str(template_head(*kind));
                     open.push((*kind, 0, 0));
                 }
                 Element::NextSlot => {
                     if let Some((kind, slot, depth)) = open.last_mut() {
-                        text.push_str(&")".repeat(*depth));
+                        close_parentheses(&mut text, *depth);
                         text.push_str(slot_separator(*kind));
                         *slot += 1;
                         *depth = 0;
@@ -335,8 +538,12 @@ impl ExprEditor {
                 }
                 Element::Close => {
                     if let Some((kind, _, depth)) = open.pop() {
-                        text.push_str(&")".repeat(depth));
+                        close_parentheses(&mut text, depth);
                         text.push(template_end(kind));
+                        if with_power.last() == Some(&open.len()) {
+                            with_power.pop();
+                            close_parentheses(&mut text, 1);
+                        }
                     }
                 }
             }
@@ -345,12 +552,33 @@ impl ExprEditor {
         (text, starts)
     }
 
+    /// `²`, `^(`, `!`… right after a fraction belong to all of it.
+    fn is_base_of_power(&self, open: usize, kind: TemplateKind) -> bool {
+        matches!(kind, TemplateKind::Frac | TemplateKind::MixedFrac)
+            && self
+                .borders(open)
+                .last()
+                .and_then(|close| self.line.get(close + 1))
+                .is_some_and(|e| e.is_postfix() || *e == Element::Open(TemplateKind::Pow))
+    }
+
     /// Text typed so far with the caret position in characters, `None` before the first key.
     pub fn typed(&self) -> Option<(String, usize)> {
         let (text, offset) = self.flatten_with_cursor();
         let caret = text[..offset].chars().count();
         (!self.is_empty()).then_some((text, caret))
     }
+}
+
+fn close_parentheses(text: &mut String, count: usize) {
+    for _ in 0..count {
+        text.extend([IMPLIED_PARENTHESIS, ')']);
+    }
+}
+
+/// The box that `INS` fills: the antilogarithm of `log`, the radicand of `ˣ√`, else the first one.
+fn argument_slot(kind: TemplateKind) -> usize {
+    usize::from(matches!(kind, TemplateKind::LogBase | TemplateKind::NthRoot))
 }
 
 fn slot_count(kind: TemplateKind) -> usize {
@@ -472,9 +700,14 @@ fn split_elements(text: &str, syntax: LineSyntax) -> Vec<Element> {
             rest = after;
             continue;
         }
+        // `flatten` writes this parenthesis again
+        if let Some(after) = rest.strip_prefix(IMPLIED_PARENTHESIS) {
+            rest = after.strip_prefix(['(', ')']).unwrap_or(after);
+            continue;
+        }
         // `separate_group` writes this mark again
         if let Some(after) = rest.strip_prefix(INVISIBLE_TIMES)
-            && (after.starts_with('(') || starts_trigonometric(after))
+            && (after.starts_with(['(', IMPLIED_PARENTHESIS]) || starts_trigonometric(after))
         {
             rest = after;
             continue;
@@ -617,7 +850,7 @@ mod tests {
     #[test]
     fn parentheses_left_open_in_a_slot_end_with_it() {
         let ed = typed(&["√", "sin(", "3", "0", ">", "+", "5"]);
-        assert_eq!(ed.to_expression_string(), "√(sin(30))+5");
+        assert_eq!(ed.to_expression_string(), "√(sin(30\u{2063}))+5");
     }
 
     #[test]

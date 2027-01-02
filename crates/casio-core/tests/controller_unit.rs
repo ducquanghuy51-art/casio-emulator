@@ -45,6 +45,11 @@ fn controller_ins_overwrite_mode_toggle() {
     run_keys(
         &mut eng,
         &[
+            // Overwriting exists in LineI only: manual, p. 20
+            "KEY_SHIFT",
+            "KEY_MENU",
+            "KEY_1",
+            "KEY_3",
             "KEY_1",
             "KEY_2",
             "KEY_3",
@@ -54,19 +59,19 @@ fn controller_ins_overwrite_mode_toggle() {
             "KEY_DEL",
         ],
     );
-    assert!(eng.editor.is_overwrite(), "INS should enable overwrite mode");
+    assert!(eng.is_overwrite(), "INS should enable overwrite mode");
     run_keys(&mut eng, &["KEY_9"]);
     assert_eq!(eng.editor.to_expression_string(), "923");
 
     // Toggle INS off -> normal insertion before '2'
     run_keys(&mut eng, &["KEY_SHIFT", "KEY_DEL"]);
-    assert!(!eng.editor.is_overwrite(), "second INS should disable overwrite mode");
+    assert!(!eng.is_overwrite(), "second INS should disable overwrite mode");
     run_keys(&mut eng, &["KEY_0", "KEY_EQ"]);
     assert_eq!(eng.last_display, "9023");
 
     run_keys(&mut eng, &["KEY_SHIFT", "KEY_DEL"]);
     eng.reset_all();
-    assert!(!eng.editor.is_overwrite(), "a reset should disable overwrite mode");
+    assert!(!eng.is_overwrite(), "a reset should disable overwrite mode");
 }
 
 #[test]

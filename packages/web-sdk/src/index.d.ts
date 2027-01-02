@@ -48,6 +48,7 @@ export interface VirtualDisplayFrame {
   outputLines?: string[];
   cursorIndex?: number;
   overwrite?: boolean;
+  lineNearlyFull?: boolean;
   showingResult?: boolean;
   angleUnit?: "Degree" | "Radian" | "Gradian";
   ioFormat?: "MathI/MathO" | "MathI/DecimalO" | "LineI/LineO" | "LineI/DecimalO";

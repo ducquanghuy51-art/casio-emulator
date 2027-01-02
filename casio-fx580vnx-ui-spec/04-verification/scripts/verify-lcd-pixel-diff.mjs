@@ -724,7 +724,7 @@ function runLinearMath2dChecks() {
     switch (n.type) {
       case "row": return n.items.map(show).join("");
       case "text": return n.value;
-      case "cursor": return n.style === "overwrite" ? `▸${n.char}` : "|";
+      case "cursor": return n.style === "overwrite" ? "▸" : "|";
       case "placeholder": return n.active ? "■" : "□";
       case "frac": return `{${show(n.num)}/${show(n.den)}}`;
       case "mixed_frac": return `${show(n.whole)}{${show(n.num)}/${show(n.den)}}`;

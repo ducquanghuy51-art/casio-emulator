@@ -862,6 +862,7 @@ impl CalcEngine {
 
     pub(super) fn handle_normal_input(&mut self, key_id: &str, action: KeyAction) {
         self.screen = ScreenState::NormalInput;
+        self.editor.begin_key(&action, self.state.is_math_input());
 
         // Pending `STO` target variable assignment (`STO + A..F/x/y/z/M`)
         if self.state.sto_active {
@@ -936,7 +937,7 @@ impl CalcEngine {
                 self.editor.delete_back();
             }
             KeyAction::ToggleIns => {
-                self.editor.toggle_overwrite();
+                self.editor.toggle_ins(self.state.is_math_input());
             }
             KeyAction::Undo => {
                 self.edit_line();
@@ -1977,6 +1978,7 @@ pub(super) fn sto_key_target(key_id: &str) -> Option<&'static str> {
 }
 
 pub(super) fn apply_expr_edit(editor: &mut ExprEditor, action: KeyAction, math_input: bool) {
+    editor.begin_key(&action, math_input);
     match action {
         KeyAction::InsertText(t) => editor.insert_key(t, math_input),
         KeyAction::InsertVar(slot) => editor.insert_var(slot),
@@ -1992,6 +1994,7 @@ pub(super) fn apply_expr_edit(editor: &mut ExprEditor, action: KeyAction, math_i
         KeyAction::Down => {
             editor.move_down_slot();
         }
+        KeyAction::ToggleIns => editor.toggle_ins(math_input),
         KeyAction::Undo => editor.undo(),
         KeyAction::Ac => editor.clear(),
         _ => {}

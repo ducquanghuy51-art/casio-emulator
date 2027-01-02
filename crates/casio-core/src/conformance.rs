@@ -1227,7 +1227,11 @@ impl ConformanceSession {
         );
         map.insert(
             "overwrite".to_string(),
-            JsonValue::Bool(self.engine.editor.is_overwrite()),
+            JsonValue::Bool(self.engine.is_overwrite()),
+        );
+        map.insert(
+            "lineNearlyFull".to_string(),
+            JsonValue::Bool(self.engine.is_line_nearly_full()),
         );
         map.insert(
             "showingResult".to_string(),

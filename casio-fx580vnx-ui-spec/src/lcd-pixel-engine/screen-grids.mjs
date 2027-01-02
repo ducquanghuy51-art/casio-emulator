@@ -212,7 +212,7 @@ export function renderParamFormScreen(fb, frame, atlas) {
     const highlighted = i === activeIndex;
     const [label, value] = Array.isArray(field) ? field : ["", field];
     const cursor = highlighted ? frame?.cursor ?? null : null;
-    paintField(fb, { label, value, cursor, highlighted }, (i + 1) * 16, atlas);
+    paintField(fb, { label, value, cursor, block: frame?.lineNearlyFull, highlighted }, (i + 1) * 16, atlas);
   });
 }
 

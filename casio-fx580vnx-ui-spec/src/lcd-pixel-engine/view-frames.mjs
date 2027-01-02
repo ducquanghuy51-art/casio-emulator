@@ -51,6 +51,7 @@ const bottomLine = (view, frame) => ({
   activeValue: view.value,
   typingText: view.typing,
   typingCursor: caret(view, frame),
+  lineNearlyFull: frame.lineNearlyFull,
 });
 
 /** Caret position, or null in the dark half of its blinking. */
@@ -157,6 +158,7 @@ const formFrame = (view, frame) => ({
   }),
   activeIndex: view.row,
   cursor: caret(view, frame),
+  lineNearlyFull: frame.lineNearlyFull,
   indicators: frame.indicators,
 });
 
@@ -184,7 +186,12 @@ const variable = (name) => ITALIC_VARIABLES[name] ?? name;
 const promptFrame = (view, frame) => ({
   screen: "CalcPrompt",
   ...expressionFields(view.expression, frame),
-  calcPrompt: { varName: variable(view.name), value: modeSymbols(view.value, frame.mode), cursor: caret(view, frame) },
+  calcPrompt: {
+    varName: variable(view.name),
+    value: modeSymbols(view.value, frame.mode),
+    cursor: caret(view, frame),
+    block: frame.lineNearlyFull,
+  },
   indicators: frame.indicators,
 });
 

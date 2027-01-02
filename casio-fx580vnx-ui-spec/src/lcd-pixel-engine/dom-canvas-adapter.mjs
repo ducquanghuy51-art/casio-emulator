@@ -189,6 +189,7 @@ function buildLinearFields(frame, inputLine, display, prefix) {
       cells: line.cells,
       cursor: showCursor ? line.cursor ?? line.cells.length : null,
       overwrite: Boolean(frame.overwrite),
+      lineNearlyFull: Boolean(frame.lineNearlyFull),
       results: [...before.map((text) => modeSymbols(text, frame.mode)), resultText(frame, display)].flatMap(resultRows),
       // Statistics, manual, p. 130: the calculations before this one
       transcript: (frame.view?.transcript ?? []).map(([expression, result]) => ({
@@ -216,6 +217,7 @@ function buildMath2dFields(frame, inputLine, display, prefix) {
     inputLineToMath2d(inputLine, {
       cursorIndex: frame.showingResult ? null : frame.cursorIndex ?? Array.from(String(inputLine)).length,
       overwrite: Boolean(frame.overwrite),
+      lineNearlyFull: Boolean(frame.lineNearlyFull),
       hidden: frame.cursorVisible === false,
     });
   return {
