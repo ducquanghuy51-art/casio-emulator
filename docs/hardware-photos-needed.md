@@ -69,7 +69,6 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 
 | Mã | Bấm | Ảnh chốt điều gì |
 | --- | --- | --- |
-| **C1** | `MENU` `7` `2` `OPTN` `▼` (Distribution), và `MENU` `6` `2` `OPTN`, bấm `▼` từng trang (Statistics hai biến) | Mô phỏng hiện trang `Hyperbolic Func`… là trang 2/2 ở Distribution và trang 3/3 ở Statistics (K-16) |
 | C2 | `∫` `x` `x²` `▶` `0` `▶` `1` `▭/▭` `2` `=` | Cận của tích phân là phân số (K-14) |
 | C3 | `SHIFT` `x` `x` `x²` `▶` `1` `▶` `6` `▭/▭` `2` `=` | Cận của `Σ` là phân số |
 | C4 | `ALPHA` `x` `x` `▶` `1` `▶` `10` `▭/▭` `2` `=` | Cận của `∏` là phân số |
@@ -96,7 +95,7 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | A5 | 2027-01-02 | Nghiệm theo thứ tự `-1.879385242`, `1.532088886`, `0.3472963553` |
 | A6 | 2027-01-02 | `∫x²` từ 0 đến 1 hiện `1/3` |
 | B1 | 2027-01-02 | Con trỏ thành khối sau 189 chữ số, 17 chữ số một hàng. Chưa biết gõ được tối đa bao nhiêu |
-| C1 | 2027-01-02 | Trang cuối của `OPTN`: 11 ảnh cho 12 chế độ, trùng với mô phỏng. Thiếu ảnh của Statistics hoặc Distribution |
+| C1 | 2027-01-02 | Trang cuối của `OPTN` ở cả 12 chế độ, trùng với mô phỏng. Distribution có hai trang (sách tr. 156), bảng Statistics hai biến có ba trang (sách tr. 122) |
 | D1 | 2027-01-02 | Mọi nhãn vàng, đỏ, xanh, tím trùng với mô phỏng |
 
 ## E. Chỉ cần khi làm menu tiếng Việt

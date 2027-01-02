@@ -24,6 +24,9 @@ for (const [name, keys] of [
   ["modes-and-editors/69-basen-optn-p2", "MENU 3 OPTN DOWN"],
   ["modes-and-editors/07-matrix-optn-p3", "MENU 4 1 2 2 AC OPTN DOWN*2"],
   ["modes-and-editors/07-matrix-optn-p3", "MENU 5 1 2 AC OPTN DOWN*2"],
+  // Three pages in the table of Statistics with two variables, two in Distribution (manual, pp. 122, 156)
+  ["modes-and-editors/07-matrix-optn-p3", "MENU 6 2 OPTN DOWN*2"],
+  ["modes-and-editors/90-optn-last-page-of-two", "MENU 7 2 OPTN DOWN"],
   ["modes-and-editors/90-optn-last-page-of-two", "MENU 9 2 2 OPTN DOWN"],
   ["modes-and-editors/90-optn-last-page-of-two", "MENU NEG 2 1 OPTN DOWN"],
   ["modes-and-editors/90-optn-last-page-of-two", "MENU DMS OPTN DOWN"],

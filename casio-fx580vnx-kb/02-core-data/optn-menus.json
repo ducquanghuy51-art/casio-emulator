@@ -53,7 +53,7 @@
               ]
             }
           ],
-          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Tính toán số phức", "emulator_verified": false, "notes": "Trang 1, 2 theo ảnh 64-complex-optn-p1.png và 65-complex-optn-p2.png. Trang cuối có ba mục chung giống ảnh 07-matrix-optn-p3.png; suy ra từ thanh cuộn, chưa có ảnh riêng.", "todo_check": "Vào MENU 2, bấm OPTN ▼ ▼ và đọc trang 3." }
+          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Tính toán số phức", "emulator_verified": false, "notes": "Trang 1, 2 theo ảnh 64-complex-optn-p1.png và 65-complex-optn-p2.png. Trang cuối có ba mục chung trùng ảnh 07-matrix-optn-p3.png, chụp ở chế độ này ngày 2027-01-02.", "todo_check": "Vào MENU 2, bấm OPTN ▼ ▼ và đọc trang 3." }
         }
       ]
     },
@@ -188,7 +188,7 @@
               ]
             }
           ],
-          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Các mục menu véc-tơ", "emulator_verified": false, "notes": "Trang 1, 2 theo ảnh 70, 71-vector-optn. Trang cuối có ba mục chung giống ảnh 07-matrix-optn-p3.png; suy ra từ thanh cuộn, chưa có ảnh riêng.", "todo_check": "Vào MENU 5, bấm AC rồi OPTN, xác nhận số trang và số phím chọn từng mục." }
+          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Các mục menu véc-tơ", "emulator_verified": false, "notes": "Trang 1, 2 theo ảnh 70, 71-vector-optn. Trang cuối có ba mục chung trùng ảnh 07-matrix-optn-p3.png, chụp ở chế độ này ngày 2027-01-02.", "todo_check": "Vào MENU 5, bấm AC rồi OPTN, xác nhận số trang và số phím chọn từng mục." }
         },
         {
           "context_name": "vector_editor",
@@ -355,7 +355,7 @@
               ]
             }
           ],
-          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Tính toán phân phối", "emulator_verified": false, "notes": "Mục 1 theo fx-580VNX_VI.pdf tr. 156. Trang cuối có ba mục chung giống ảnh 07-matrix-optn-p3.png; suy ra từ thanh cuộn, chưa có ảnh riêng.", "todo_check": "Vào một form Distribution, bấm OPTN và đọc các trang." }
+          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Tính toán phân phối", "emulator_verified": false, "notes": "Mục 1 theo fx-580VNX_VI.pdf tr. 156. Trang cuối có ba mục chung trùng ảnh 90-optn-last-page-of-two.png, chụp ở chế độ này ngày 2027-01-02.", "todo_check": "Vào một form Distribution, bấm OPTN và đọc các trang." }
         },
         {
           "context_name": "distribution_list",
@@ -421,7 +421,7 @@
               ]
             }
           ],
-          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Thay đổi cài đặt kiểu phương trình hiện tại", "emulator_verified": false, "notes": "Trang 1 theo ảnh ở fx-580VNX_VI.pdf tr. 165. Trang cuối có ba mục chung giống ảnh 07-matrix-optn-p3.png; suy ra từ thanh cuộn, chưa có ảnh riêng.", "todo_check": "Mở lưới hệ số, bấm OPTN ▼ và đọc trang 2." }
+          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Thay đổi cài đặt kiểu phương trình hiện tại", "emulator_verified": false, "notes": "Trang 1 theo ảnh ở fx-580VNX_VI.pdf tr. 165. Trang cuối có ba mục chung trùng ảnh 90-optn-last-page-of-two.png, chụp ở chế độ này ngày 2027-01-02.", "todo_check": "Mở lưới hệ số, bấm OPTN ▼ và đọc trang 2." }
         }
       ]
     },
@@ -446,7 +446,7 @@
               ]
             }
           ],
-          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Để thay đổi loại bất phương trình", "emulator_verified": false, "notes": "Trang 1 theo ảnh ở fx-580VNX_VI.pdf tr. 172. Trang cuối có ba mục chung giống ảnh 07-matrix-optn-p3.png; suy ra từ thanh cuộn, chưa có ảnh riêng.", "todo_check": "Mở lưới hệ số, bấm OPTN ▼ và đọc trang 2." }
+          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Để thay đổi loại bất phương trình", "emulator_verified": false, "notes": "Trang 1 theo ảnh ở fx-580VNX_VI.pdf tr. 172. Trang cuối có ba mục chung trùng ảnh 90-optn-last-page-of-two.png, chụp ở chế độ này ngày 2027-01-02.", "todo_check": "Mở lưới hệ số, bấm OPTN ▼ và đọc trang 2." }
         }
       ]
     },
@@ -477,7 +477,7 @@
               ]
             }
           ],
-          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Kiểm tra tính đúng đắn của biểu thức", "emulator_verified": false, "notes": "Trang 1 theo ảnh 72-verify-optn-p1.png và fx-580VNX_VI.pdf tr. 176. Trang cuối có ba mục chung giống ảnh 07-matrix-optn-p3.png; suy ra từ thanh cuộn, chưa có ảnh riêng.", "todo_check": "Vào MENU B, bấm OPTN ▼ và đọc trang 2." }
+          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Kiểm tra tính đúng đắn của biểu thức", "emulator_verified": false, "notes": "Trang 1 theo ảnh 72-verify-optn-p1.png và fx-580VNX_VI.pdf tr. 176. Trang cuối có ba mục chung trùng ảnh 90-optn-last-page-of-two.png, chụp ở chế độ này ngày 2027-01-02.", "todo_check": "Vào MENU B, bấm OPTN ▼ và đọc trang 2." }
         }
       ]
     },
@@ -502,7 +502,7 @@
               ]
             }
           ],
-          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Thay đổi loại biểu thức tỷ lệ", "emulator_verified": false, "notes": "Trang cuối có ba mục chung giống ảnh 07-matrix-optn-p3.png; suy ra từ thanh cuộn, chưa có ảnh riêng.", "todo_check": "Mở lưới tỷ lệ, bấm OPTN và đọc các trang." }
+          "verification": { "status": "NEEDS_HARDWARE_CHECK", "manual_ref": "fx-580VNX_VI: Thay đổi loại biểu thức tỷ lệ", "emulator_verified": false, "notes": "Trang cuối có ba mục chung trùng ảnh 90-optn-last-page-of-two.png, chụp ở chế độ này ngày 2027-01-02.", "todo_check": "Mở lưới tỷ lệ, bấm OPTN và đọc các trang." }
         }
       ]
     }

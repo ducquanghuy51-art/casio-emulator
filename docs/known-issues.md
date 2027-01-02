@@ -27,7 +27,6 @@ Hiện không có mục nào.
 | K-13 | Chữ số mũ rất nhỏ trong ô bảng ngoài số `3`, và chữ hex đậm `A` `C` `D` trong ô đang gõ. |
 | K-14 | Khuôn lồng nhau không có trong sách: cận của `∫` `Σ` `∏` là phân số, `∫` trong tử số, phân số ngay sau dấu `∫`. |
 | K-15 | Ký hiệu hằng số còn thiếu chữ cỡ lớn (`ε`, `ħ`, chỉ số dưới). |
-| K-16 | Trang cuối của `OPTN` trong Distribution và bảng nhập Statistics hai biến. Các chế độ khác đã khớp ảnh. |
 | K-17 | `S⇔D` trên màn hình nghiệm; góc dạng cực khi dùng Radian. |
 | K-18 | Con trỏ khi đang gõ trong thanh đen của form. |
 | K-19 | `P(` `Q(` `R(` trong Statistics dùng công thức xấp xỉ Abramowitz–Stegun 26.2.16. Suy từ hai ví dụ ở PDF tr. 131: `P(3▸t)` in `0.22296`, giá trị chính xác là `0.2229549`. |
@@ -98,3 +97,4 @@ Hiện không có mục nào.
 | Ảnh 2027-01-02 | `∫x²` từ 0 đến 1 | `0.3333333333`; ảnh hiện `1/3` |
 | Ảnh 2027-01-02 | Vị trí `𝑥²` sau dấu `∫` (PDF tr. 63) | Thấp hơn 4 chấm |
 | Ảnh 2027-01-02 | K-01: thứ tự nghiệm của x³ − 3x + 1 = 0 | Engine đúng, kho tri thức sai thứ tự và sai hai chữ số cuối của nghiệm nhỏ; đã sửa kho tri thức |
+| Ảnh 2027-01-02 | K-16: trang cuối của `OPTN` | Mô phỏng đã đúng; 12 ảnh xác nhận |
