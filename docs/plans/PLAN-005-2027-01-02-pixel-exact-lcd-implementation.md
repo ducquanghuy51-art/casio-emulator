@@ -68,7 +68,7 @@ M-LCD-6 (Kiểm định toàn hệ thống + Báo cáo REV-007)            ─�
 - **Tiêu chí nghiệm thu (Gates L2 & L3):**
   - `14/14` ảnh `mode-entry/01..14` đạt **`0` pixel lệch**.
   - `36/36` ảnh `setup-and-indicators/01..36` đạt **`0` pixel lệch**.
-  - `calc-results-and-errors/13, 15` (`Math ERROR`, `Syntax ERROR`) & `shift-keys/16, 26` đạt **`0` pixel lệch**.
+  - `calc-results-and-errors/13, 15` (`Math ERROR`, `Syntax ERROR`) & `shift-keys/14, 22` đạt **`0` pixel lệch**.
 
 ---
 
