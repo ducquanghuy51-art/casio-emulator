@@ -69,12 +69,18 @@ function normalizeFrame(frame) {
     return { ...frame, screen: "ErrorScreen", errorCode: frame.error?.code || frame.errorCode || frame.display || "ERROR" };
   }
   if (frame?.screen === "MainMenu" && Number.isInteger(frame.selectedIndex)) {
-    return { ...frame, modeCode: MODE_CODES[frame.selectedIndex] || frame.modeCode || "1" };
+    return {
+      ...frame,
+      modeCode: MODE_CODES[frame.selectedIndex] || frame.modeCode || "1",
+      indicators: normalizePixelDisplayFrame(frame).indicators,
+    };
   }
+  // The pixel engine knows which symbols a menu leaves out; its scroll arrows have names of their own
+  const shown = frame && normalizePixelDisplayFrame(frame).indicators;
   // The dot matrix shows where a line continues
   return frame && {
     ...frame,
-    indicators: frame.indicators?.filter((id) => id !== "IND_SCROLL_H"),
+    indicators: frame.indicators?.filter((id) => id === "IND_SCROLL_V" || (id !== "IND_SCROLL_H" && shown?.includes(id))),
     scroll: { ...frame.scroll, left: false, right: false },
   };
 }
