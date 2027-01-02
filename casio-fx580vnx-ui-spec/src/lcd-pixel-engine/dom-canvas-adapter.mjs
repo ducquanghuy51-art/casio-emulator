@@ -17,7 +17,7 @@ import {
   IMAGE_WIDTH_3X,
   IMAGE_HEIGHT_3X,
 } from "./framebuffer.mjs";
-import { resolveTheme } from "./themes.mjs";
+import { resolveTheme, themeAtContrast } from "./themes.mjs";
 import { inputLineToCells, inputLineToMath2d, modeSymbols, resultToMath2d } from "./linear-math2d.mjs";
 import { renderDisplayFrameToFramebuffer } from "./index.mjs";
 import { frameFromView } from "./view-frames.mjs";
@@ -312,6 +312,7 @@ export async function mountPixelExactLcd(lcdSlotEl, ctx = {}, {
   const ctx2d = canvas.getContext("2d", { alpha: false });
   const fb = new LcdFramebuffer();
   let lastOpts = {};
+  let contrast;
   let reportedThemeId = null;
 
   function compositeToCanvas(opts = {}) {
@@ -320,10 +321,11 @@ export async function mountPixelExactLcd(lcdSlotEl, ctx = {}, {
     targetSvg.setAttribute("data-lcd-theme", theme.id);
     if (theme.id !== reportedThemeId) {
       reportedThemeId = theme.id;
+      // The glass around the dots does not follow the contrast
       ctx.onBackgroundChange?.(backgroundHex(theme));
     }
     if (!ctx2d) return;
-    const rgba = fb.compositeRgba3x(atlas, theme, {
+    const rgba = fb.compositeRgba3x(atlas, themeAtContrast(theme, contrast), {
       exactMode: Boolean(opts.exactMode),
       subpixelGrid: opts.subpixelGrid !== false && !opts.exactMode,
     });
@@ -333,6 +335,7 @@ export async function mountPixelExactLcd(lcdSlotEl, ctx = {}, {
 
   function paint(rawFrame, opts = {}) {
     lastOpts = opts;
+    contrast = rawFrame?.contrast;
     const normalized = normalizePixelDisplayFrame(rawFrame);
     renderDisplayFrameToFramebuffer(fb, normalized, atlas);
     compositeToCanvas(opts);

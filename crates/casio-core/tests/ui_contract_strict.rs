@@ -13,7 +13,7 @@ use casio_core::controller::CalcEngine;
 use casio_core::controller::menu_fsm::ScreenState;
 use casio_core::json::{JsonValue, parse_json};
 use casio_core::modes::m01_calculate::eval_expression;
-use casio_core::state::MachineState;
+use casio_core::state::{MachineState, SetupState};
 use casio_core::types::{
     AngleUnit, ComplexFormat, DecimalMark, FractionResult, InputOutputFormat, NumberFormat,
     StatusIndicatorId, TableMode, UiLanguage, VarSlot,
@@ -235,6 +235,52 @@ fn ui_contract_full_4_page_setup_submenus_via_physical_keys() {
     assert_eq!(eng.screen, ScreenState::Contrast);
     press_all(&mut eng, &["KEY_AC"]);
     assert_eq!(eng.screen, ScreenState::NormalInput);
+}
+
+/// Manual, pp. 4-5, 3 and 16; the number of steps is a guess (K-08).
+#[test]
+fn contrast_keys_change_the_level_and_only_they_do() {
+    const OPEN: [&str; 4] = ["KEY_SHIFT", "KEY_MENU", "KEY_UP", "KEY_2"];
+    const LIMIT: i8 = SetupState::CONTRAST_LIMIT;
+    let frame_contrast = |sess: &mut ConformanceSession| {
+        let frame = parse_json(&sess.dispatch_json(r#"{"cmd":"get_frame"}"#)).unwrap();
+        frame.get("contrast").and_then(JsonValue::as_f64)
+    };
+    let mut sess = ConformanceSession::new();
+    assert_eq!(frame_contrast(&mut sess), Some(0.0));
+
+    press_all(&mut sess.engine, &OPEN);
+    press_all(&mut sess.engine, &["KEY_RIGHT", "KEY_RIGHT", "KEY_LEFT", "KEY_5", "KEY_EQ", "KEY_UP"]);
+    assert_eq!(sess.engine.screen, ScreenState::Contrast);
+    assert_eq!(sess.engine.state.setup.contrast, 1);
+    for _ in 0..40 {
+        press_all(&mut sess.engine, &["KEY_RIGHT"]);
+    }
+    assert_eq!(frame_contrast(&mut sess), Some(1.0));
+    for _ in 0..LIMIT {
+        press_all(&mut sess.engine, &["KEY_LEFT"]);
+    }
+    assert_eq!(frame_contrast(&mut sess), Some(0.0));
+    for _ in 0..40 {
+        press_all(&mut sess.engine, &["KEY_LEFT"]);
+    }
+    assert_eq!(frame_contrast(&mut sess), Some(-1.0));
+
+    // Also Vietnamese, which the resets keep as well
+    press_all(&mut sess.engine, &["KEY_AC", "KEY_SHIFT", "KEY_MENU", "KEY_UP", "KEY_1", "KEY_2"]);
+    let kept: [&[&str]; 6] = [
+        &["KEY_1", "KEY_PLUS", "KEY_LEFT", "KEY_RIGHT", "KEY_AC"],
+        &["KEY_MENU", "KEY_2"],
+        &["KEY_SHIFT", "KEY_AC", "KEY_ON"],
+        &["KEY_SHIFT", "KEY_9", "KEY_1", "KEY_EQ", "KEY_AC"],
+        &["KEY_SHIFT", "KEY_9", "KEY_2", "KEY_EQ", "KEY_AC"],
+        &["KEY_SHIFT", "KEY_9", "KEY_3", "KEY_EQ", "KEY_AC"],
+    ];
+    for keys in kept {
+        press_all(&mut sess.engine, keys);
+        assert_eq!(sess.engine.state.setup.contrast, -LIMIT, "{keys:?}");
+        assert_eq!(sess.engine.state.setup.language, UiLanguage::Vietnamese, "{keys:?}");
+    }
 }
 
 #[test]

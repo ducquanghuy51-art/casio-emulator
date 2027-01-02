@@ -9,6 +9,7 @@ import {
   DOT_HEIGHT, DOT_WIDTH, LcdFramebuffer,
 } from "./lcd-pixel-engine/framebuffer.mjs";
 import { renderDisplayFrameToFramebuffer } from "./lcd-pixel-engine/index.mjs";
+import { themeAtContrast } from "./lcd-pixel-engine/themes.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "casio-svg-lcd-style";
@@ -78,6 +79,16 @@ function normalizeFrame(frame) {
   };
 }
 
+const toRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toHex = (rgb) => `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+
+/** `{ bg, ink }` of a theme at the contrast of a frame. */
+function colorsAt(theme, contrast) {
+  if (!contrast) return theme;
+  const { bg, ink } = themeAtContrast({ bg: toRgb(theme.bg), ink: toRgb(theme.ink) }, contrast);
+  return { bg: toHex(bg), ink: toHex(ink) };
+}
+
 /** Implements the LcdPlugin interface of @casio/contracts. `themes` maps ids to `{ bg, ink }`. */
 export async function mountSvgLcd(lcdSlotEl, ctx = {}, { pluginId, modelId, themes, defaultTheme }) {
   if (!lcdSlotEl) throw new TypeError(`${pluginId}: lcdSlotEl is required`);
@@ -132,7 +143,7 @@ export async function mountSvgLcd(lcdSlotEl, ctx = {}, { pluginId, modelId, them
   function paint(frame, opts = {}) {
     lastFrame = frame;
     lastOpts = opts;
-    const { bg, ink } = themes[themeId];
+    const { bg, ink } = colorsAt(themes[themeId], frame?.contrast);
     background.setAttribute("fill", bg);
     const tokens = { ...lcdTokens, hardware_matrix: { ...matrix, pixel_ink_hex: ink, background_hex: bg } };
     renderDisplayFrame(content, normalizeFrame(frame), tokens, { ...opts, renderBody });

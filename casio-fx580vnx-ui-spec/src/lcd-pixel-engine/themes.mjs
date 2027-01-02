@@ -79,6 +79,23 @@ export function resolveTheme(themeOrId = "stn-classic") {
   return LCD_THEMES[themeOrId] || LCD_THEMES["stn-classic"];
 }
 
+/** Strength of the written dots at the lightest level, and of the empty ones at the darkest. */
+const LIGHTEST_INK = 0.4;
+const DARKEST_BACKGROUND = 0.45;
+
+/**
+ * Colours of `theme` at the `contrast` of a DisplayFrame, as on a real LCD: below the default level
+ * the written dots fade, above it the empty dots fill in. Returns `theme` itself at the default.
+ */
+export function themeAtContrast(theme, contrast = 0) {
+  const level = Math.max(-1, Math.min(1, Number(contrast) || 0));
+  if (level === 0) return theme;
+  const mix = (strength) => theme.bg.map((c, i) => Math.round(c + strength * (theme.ink[i] - c)));
+  return level < 0
+    ? { ...theme, ink: mix(1 + level * (1 - LIGHTEST_INK)) }
+    : { ...theme, bg: mix(level * DARKEST_BACKGROUND) };
+}
+
 /**
  * Maps an ink coverage byte `alphaByte` in [0..255] onto the target theme palette.
  * Exact integer identity:

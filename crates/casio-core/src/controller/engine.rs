@@ -769,8 +769,12 @@ impl CalcEngine {
             ScreenState::SetupSubMenu { item, asking } => {
                 self.handle_setup_submenu(item, asking, key_id, &action);
             }
-            // The LCD contrast itself belongs to the shell; the engine only keeps the screen open
             ScreenState::Contrast => {
+                match action {
+                    KeyAction::Left => self.state.setup.adjust_contrast(-1),
+                    KeyAction::Right => self.state.setup.adjust_contrast(1),
+                    _ => {}
+                }
                 if !matches!(action, KeyAction::Ac) {
                     self.screen = ScreenState::Contrast;
                 }

@@ -48,6 +48,7 @@ function normalizeFrame(raw) {
     selectedIndex: frame.view?.kind === "menu" ? MENU_ORDER.indexOf(frame.view.selected) : undefined,
     baseNRadix: frame.baseNRadix ?? null,
     ioFormat: frame.ioFormat,
+    contrast: frame.contrast,
     view: frame.view ?? null,
   };
   const check = validateDisplayFrame(normalized);

@@ -22,6 +22,8 @@ pub struct SetupState {
     pub digit_separator: bool,
     pub multiline_font: MultiLineFont,
     pub language: UiLanguage,
+    /// `SETUP` › Contrast: steps from the factory level, negative is lighter.
+    pub contrast: i8,
 }
 
 impl Default for SetupState {
@@ -42,11 +44,30 @@ impl Default for SetupState {
             digit_separator: false,
             multiline_font: MultiLineFont::Normal,
             language: UiLanguage::English,
+            contrast: 0,
         }
     }
 }
 
 impl SetupState {
+    /// Steps of `contrast` in each direction. The manual does not give the number.
+    pub const CONTRAST_LIMIT: i8 = 8;
+
+    /// Level that `◀` (`steps` = -1) and `▶` (`steps` = 1) lead to on the Contrast screen.
+    pub fn adjust_contrast(&mut self, steps: i8) {
+        let level = self.contrast.saturating_add(steps);
+        self.contrast = level.clamp(-Self::CONTRAST_LIMIT, Self::CONTRAST_LIMIT);
+    }
+
+    /// `RESET` › Setup Data and Initialize All leave Language and Contrast alone: manual, pp. 3, 16.
+    pub fn reset(&mut self) {
+        *self = Self {
+            language: self.language,
+            contrast: self.contrast,
+            ..Self::default()
+        };
+    }
+
     /// Apply partial SETUP overrides from JSON (compatible with `tests/conformance/suites/*.json`).
     pub fn apply_json(&mut self, obj: &JsonValue) -> Result<(), CasioError> {
         let Some(map) = obj.as_object() else {

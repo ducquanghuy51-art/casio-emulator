@@ -28,7 +28,7 @@ use crate::ssot::{
     ERROR_SPECS, KEYS, METRIC_CONVERSIONS, MODES, OPTN_MODE_COUNT, SCIENTIFIC_CONSTANTS,
     SETUP_ITEM_COUNT, SETUP_PAGE_COUNT, SSOT_MODEL, STATUS_INDICATORS,
 };
-use crate::state::{MachineState, MatrixData, ResetKind, StoredScalar, VectorData};
+use crate::state::{MachineState, MatrixData, ResetKind, SetupState, StoredScalar, VectorData};
 use crate::types::{BaseNRadix, CalcMode, CasioError, CasioErrorCode, MatSlot, ScreenView, VarSlot, VctSlot};
 
 #[derive(Debug, Default)]
@@ -1248,6 +1248,11 @@ impl ConformanceSession {
         map.insert(
             "baseNRadix".to_string(),
             JsonValue::String(self.engine.state.memory.base_n_radix.as_str().to_string()),
+        );
+        let contrast = f64::from(self.engine.state.setup.contrast);
+        map.insert(
+            "contrast".to_string(),
+            JsonValue::Number(contrast / f64::from(SetupState::CONTRAST_LIMIT)),
         );
         let mut scroll_map = BTreeMap::new();
         scroll_map.insert("up".to_string(), JsonValue::Bool(frame.scroll.up));

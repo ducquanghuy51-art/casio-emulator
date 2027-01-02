@@ -52,6 +52,8 @@ export interface VirtualDisplayFrame {
   angleUnit?: "Degree" | "Radian" | "Gradian";
   ioFormat?: "MathI/MathO" | "MathI/DecimalO" | "LineI/LineO" | "LineI/DecimalO";
   baseNRadix?: "DEC" | "HEX" | "BIN" | "OCT";
+  /** LCD darkness: -1 lightest, 0 default, 1 darkest. */
+  contrast?: number;
   scroll?: ScrollFlags;
   display?: string;
   decimal?: number;
