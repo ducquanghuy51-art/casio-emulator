@@ -332,9 +332,9 @@ fn integrals_and_derivatives_give_fractions() {
 /// Manual, p. 44: the remainder may be a positive fraction.
 #[test]
 fn remainder_can_be_a_fraction() {
-    assert_eq!(result(&format!("5 DOT 5 {DIV_R} 2 EQ")), "2, R=3/2");
+    assert_eq!(result(&format!("5 DOT 5 {DIV_R} 2 EQ")), "2, R=1.5");
     assert_eq!(result(&format!("5 DOT 5 {DIV_R} 2 EQ AC ALPHA TAN EQ")), "3/2");
-    assert_eq!(result(&format!("1 {DIV_R} FRAC 3 DOWN 1 0 RIGHT EQ")), "3, R=1/10");
+    assert_eq!(result(&format!("1 {DIV_R} FRAC 3 DOWN 1 0 RIGHT EQ")), "3, R=0.1");
     // √5 leaves no fraction
     assert_eq!(result(&format!("SQRT 5 RIGHT {DIV_R} 2 EQ")), result("SQRT 5 RIGHT DIV 2 EQ"));
 }

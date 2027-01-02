@@ -6,7 +6,7 @@ import { normalizePixelDisplayFrame } from "../../../casio-fx580vnx-ui-spec/src/
 
 test("LineO gives the quotient and the remainder a row each (manual, p. 43)", async () => {
   const backend = await createBackend();
-  for (const [dividend, remainder] of [["5", "1"], ["5 DOT 5", "3/2"]]) {
+  for (const [dividend, remainder] of [["5", "1"], ["5 DOT 5", "1.5"]]) {
     await backend.resetAll();
     let frame;
     for (const key of `SHIFT MENU 1 3 ${dividend} ALPHA FRAC 2 EQ`.split(" ")) {

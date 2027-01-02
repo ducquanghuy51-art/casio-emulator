@@ -181,7 +181,7 @@ export const remembered = ({ dec, exact }) => ({
  * as its numerator has no more digits than that.
  */
 export function kept({ dec, exact }) {
-  if (!exact) return plain(stored(dec));
+  if (!exact) return plain(same(dec, f.E) ? f.STORED_E : stored(dec));
   if (exact.pi) return { dec: stored(times(ratioDecimal(exact), f.STORED_PI)), exact };
   if (exact.terms) return { dec: stored(rootsDecimal(exact)), exact };
   const full = ratioDecimal(exact);

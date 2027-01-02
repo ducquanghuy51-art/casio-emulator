@@ -15,7 +15,7 @@ pub const HALF_PI: Dec24 = Dec24::from_raw_normalized(157_079_632_679_489_661_92
 pub const QUARTER_PI: Dec24 = Dec24::from_raw_normalized(785_398_163_397_448_309_615_661, -24);
 /// Stored as 2.71828182845905: p. 53 of the manual prints ...904, but p. 66 (`e-Σ(1/x!)`) needs ...905.
 pub const E: Dec24 = Dec24::from_raw_normalized(271_828_182_845_904_523_536_029, -23);
-/// 𝑒 as Complex uses it: 𝑒−2.7182818 is 2.845904×10⁻⁸ there, the digits of p. 53 of the manual.
+/// 𝑒 as the calculator stores it (manual, p. 53): 𝑒−2.7182818 is 2.845904×10⁻⁸.
 pub const STORED_E: Dec24 = Dec24::from_raw_normalized(271_828_182_845_904_000_000_000, -23);
 pub const LN2: Dec24 = Dec24::from_raw_normalized(693_147_180_559_945_309_417_232, -24);
 pub const LN10: Dec24 = Dec24::from_raw_normalized(230_258_509_299_404_568_401_799, -23);
@@ -185,6 +185,9 @@ pub fn ln(x: Dec24) -> Result<Dec24, CasioError> {
     }
     if x == Dec24::ONE {
         return Ok(Dec24::ZERO);
+    }
+    if x == STORED_E {
+        return Ok(Dec24::ONE);
     }
     // Write x = m * 10^e with m in [1, 10)
     let e = x.sci_exp();

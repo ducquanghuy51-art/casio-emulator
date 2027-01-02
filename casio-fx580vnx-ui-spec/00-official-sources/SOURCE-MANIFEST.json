@@ -3603,6 +3603,61 @@
       "dimensions": "582x219",
       "verified_model": "fx-580VN X",
       "note": "Supplied by the project owner on 2027-01-02: Complex: e−2.7182818 = 2.845904×10⁻⁸, so e has 15 digits ending in 04"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/45-calculate-e-digits.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T14:00:00+00:00",
+      "sha256": "79346fce6f814885e1c07ab32f37d7fd4cde1ffd45020a9c9e41cbb8d28a452f",
+      "size_bytes": 5384,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: Calculate: e−2.7182818 = 2.845904×10⁻⁸, the same as in Complex"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/46-result-remainder-decimal.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T14:00:00+00:00",
+      "sha256": "1e43107b07914dfbcd171009b2cf541243cef21f4e8126d4961f0458e8d56240",
+      "size_bytes": 4720,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: 5.5÷R2 = 2, R=1.5: the remainder is a decimal"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/47-result-remainder-ten-digits.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T14:00:00+00:00",
+      "sha256": "5c1595c5570d916efbf2d1baac0623214df1d12113fa429d3500c945bfcffe54",
+      "size_bytes": 5651,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: 9999999999÷R7 = 1428571428, R=3: ten digits still have a remainder"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/48-result-remainder-eleven-digits.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T14:00:00+00:00",
+      "sha256": "0cf2def0a97b777a3d050173cbb37eadd0f12512bc372c910071d0f82f8f095c",
+      "size_bytes": 5244,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: 10000000000÷R7 = 1428571429: an ordinary division from 10¹⁰ on"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/49-recall-after-remainder.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T14:00:00+00:00",
+      "sha256": "8288a09d5f07e5bb12cca6594d6e0ce8e3e4c6974bbcc7f723e9cbe9a3ade232",
+      "size_bytes": 3998,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: RECALL after 5÷R2 and −5÷R2: E=2 and F=1 stay"
     }
   ],
   "rejected_low_res_or_watermarked_candidates": [

@@ -1,7 +1,7 @@
 {
   "model": "Casio fx-580VN X",
   "schema_version": "1.0.0",
-  "updated_at": "2027-01-02T13:00:00+00:00",
+  "updated_at": "2027-01-02T14:00:00+00:00",
   "capture_format": {
     "image_dimensions_px": {
       "width": 582,
@@ -3251,7 +3251,7 @@
     },
     "calc_results_and_errors": {
       "description": "Horizontal overflow arrows, insert/overwrite/LineI cursors, 2D & formatted Calculate results, and Error screen layout",
-      "count": 44,
+      "count": 49,
       "screens": [
         {
           "order": 1,
@@ -3995,6 +3995,92 @@
           "dimensions": "582x219",
           "size_bytes": 5667,
           "sha256": "055c1e403f1a63fd70c8fd0c22a43e3445a9b1e9b0c94648a6f75c987e1d7164",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 45,
+          "id": "45_calculate_e_digits",
+          "token": "𝑒−2.7182818",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "Calculate: e−2.7182818 = 2.845904×10⁻⁸, the same as in Complex",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/45-calculate-e-digits.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5384,
+          "sha256": "79346fce6f814885e1c07ab32f37d7fd4cde1ffd45020a9c9e41cbb8d28a452f",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 46,
+          "id": "46_result_remainder_decimal",
+          "token": "5.5÷R2",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "5.5÷R2 = 2, R=1.5: the remainder is a decimal",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/46-result-remainder-decimal.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4720,
+          "sha256": "1e43107b07914dfbcd171009b2cf541243cef21f4e8126d4961f0458e8d56240",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 47,
+          "id": "47_result_remainder_ten_digits",
+          "token": "9999999999÷R7",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "9999999999÷R7 = 1428571428, R=3: ten digits still have a remainder",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/47-result-remainder-ten-digits.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5651,
+          "sha256": "5c1595c5570d916efbf2d1baac0623214df1d12113fa429d3500c945bfcffe54",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 48,
+          "id": "48_result_remainder_eleven_digits",
+          "token": "10000000000÷R7",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "10000000000÷R7 = 1428571429: an ordinary division from 10¹⁰ on",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/48-result-remainder-eleven-digits.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5244,
+          "sha256": "0cf2def0a97b777a3d050173cbb37eadd0f12512bc372c910071d0f82f8f095c",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 49,
+          "id": "49_recall_after_remainder",
+          "token": "SHIFT STO",
+          "active_annunciators": [],
+          "description": "RECALL after 5÷R2 and −5÷R2: E=2 and F=1 stay",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/49-recall-after-remainder.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 3998,
+          "sha256": "8288a09d5f07e5bb12cca6594d6e0ce8e3e4c6974bbcc7f723e9cbe9a3ade232",
           "verified_dotmatrix_192x63_errors": 0,
           "provenance": "Capture supplied by the project owner on 2027-01-02"
         }
@@ -6100,9 +6186,9 @@
   },
   "summary": {
     "root_directory": "casio-fx580vnx-ui-spec/00-official-sources/lcd-references/",
-    "tier_a_pixel_exact_3x_count": 270,
+    "tier_a_pixel_exact_3x_count": 275,
     "tier_b_manual_web_count": 51,
-    "total_lcd_reference_files": 321,
+    "total_lcd_reference_files": 326,
     "related_zone_crop": "casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png",
     "coverage_inventory_doc": "docs/lcd-reference-inventory.md"
   }

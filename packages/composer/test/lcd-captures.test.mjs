@@ -23,6 +23,11 @@ for (const [name, keys] of [
   ["calc-results-and-errors/42-result-integral-fraction", "INT 1 FRAC X RIGHT*2 1 RIGHT 2 EQ"],
   ["calc-results-and-errors/43-result-integral-quarter-pi", "SHIFT MENU 2 2 INT 1 FRAC 1 PLUS X SQR RIGHT*2 0 RIGHT 1 EQ"],
   ["calc-results-and-errors/44-complex-e-digits", "MENU 2 ALPHA EXP MINUS 2 DOT 7 1 8 2 8 1 8 EQ"],
+  ["calc-results-and-errors/45-calculate-e-digits", "ALPHA EXP MINUS 2 DOT 7 1 8 2 8 1 8 EQ"],
+  ["calc-results-and-errors/46-result-remainder-decimal", "5 DOT 5 ALPHA FRAC 2 EQ"],
+  ["calc-results-and-errors/47-result-remainder-ten-digits", "9*10 ALPHA FRAC 7 EQ"],
+  ["calc-results-and-errors/48-result-remainder-eleven-digits", "1 0*10 ALPHA FRAC 7 EQ"],
+  ["calc-results-and-errors/49-recall-after-remainder", "5 ALPHA FRAC 2 EQ AC NEG 5 ALPHA FRAC 2 EQ SHIFT STO"],
   // The last page of OPTN in each mode
   ["modes-and-editors/07-matrix-optn-p3", "MENU 2 OPTN DOWN*2"],
   ["modes-and-editors/69-basen-optn-p2", "MENU 3 OPTN DOWN"],

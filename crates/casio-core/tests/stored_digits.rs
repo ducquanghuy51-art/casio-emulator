@@ -38,6 +38,16 @@ fn differences_have_the_digits_of_the_stored_numbers() {
     assert_eq!(result("SHIFT EXP EQ ANS MINUS SHIFT EXP EQ"), "0");
     assert_eq!(result("SIN 2 0 RPAREN SQR PLUS COS 2 0 RPAREN SQR MINUS 1 EQ"), "0");
     assert_eq!(result("MENU 2 1 DIV 3 MUL 3 MINUS 1 EQ"), "0");
+    // Captures 44 and 45: 𝑒 is 2.71828182845904, in Ans and in a memory too
+    for mode in ["", "MENU 2", "MENU 4 AC", "MENU 5 AC"] {
+        assert_eq!(result(&format!("{mode} ALPHA EXP MINUS 2 DOT 7 1 8 2 8 1 8 EQ")), "2.845904×10^-8", "{mode}");
+    }
+    assert_eq!(result("ALPHA EXP EQ ANS MINUS 2 DOT 7 1 8 2 8 1 8 EQ"), "2.845904×10^-8");
+    assert_eq!(result("ALPHA EXP STO NEG ALPHA NEG MINUS 2 DOT 7 1 8 2 8 1 8 EQ"), "2.845904×10^-8");
+    assert_eq!(result("ALPHA EXP MINUS ALPHA EXP EQ"), "0");
+    assert_eq!(result("ALPHA PLUS LN ALPHA EXP RPAREN RPAREN EQ"), "1");
+    let logs = "SHIFT X LN ALPHA EXP POW X RIGHT RPAREN RIGHT 1 RIGHT 3 RIGHT";
+    assert_eq!(result(&format!("ALPHA PLUS {logs} RPAREN EQ")), "6");
     // A number next to nothing is no residue
     assert_eq!(result("1 EXP NEG 2 0 PLUS 0 EQ"), "1×10^-20");
     assert_eq!(result("1 EXP NEG 2 0 MINUS 3 EXP NEG 2 0 EQ"), "-2×10^-20");

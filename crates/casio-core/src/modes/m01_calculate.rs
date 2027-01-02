@@ -8,7 +8,7 @@ use crate::kernel::arithmetic_ext::{
     intg_floor, lcm_casio, ncr, npr, percent_add_sub, percent_unary, pol, rec,
     scientific_constant_dec,
 };
-use crate::kernel::dec24::Dec24;
+use crate::kernel::dec24::{CASIO_INTERNAL_DIGITS, Dec24};
 use crate::kernel::exact_rational::ExactRational;
 use crate::kernel::exact_surd::{ExactValue, RealValue};
 use crate::kernel::exact_trig::{acos_val, asin_val, atan_val, cos_val, sin_val, tan_val};
@@ -21,7 +21,7 @@ use crate::modes::m06_statistics::{normal_area, statistic, statistical_estimate}
 use crate::parser::parser::{Statement, parse_program, parse_program_in};
 use crate::parser::stack_tracker::StackTracker;
 use crate::state::{MachineState, StoredForm, StoredScalar};
-use crate::types::{InputOutputFormat, AngleUnit, CasioError, CasioErrorCode, VarSlot};
+use crate::types::{InputOutputFormat, AngleUnit, CasioError, CasioErrorCode, FractionResult, VarSlot};
 
 #[derive(Debug, Clone)]
 pub enum SpecialOutput {
@@ -96,10 +96,11 @@ pub fn eval_expression(
         if let Some((q, r)) = quotient_and_remainder(&lv, &rv) {
             let q_val = RealValue::from_int(q);
             let remainder = r.to_dec24()?.round_casio_15()?;
+            // A remainder is never a fraction: 5.5÷R2 is `2, R=1.5`
             let r_text = if r.is_integer() {
                 r.num().to_string()
             } else {
-                format_real(&RealValue::from_rational(r)?, &state.setup)?
+                format_real(&RealValue::from_dec(remainder), &state.setup)?
             };
             state.memory.push_ans_calculate(StoredScalar::from_dec(q_val.dec));
             // Manual, p. 43: the quotient is kept in E and the remainder in F
@@ -675,12 +676,28 @@ fn eval_call(
             if lo > hi || lo.abs() >= LIMIT || hi.abs() >= LIMIT {
                 return Err(CasioError::new(CasioErrorCode::ArgumentError));
             }
+            // A sum with no form to show is the sum of its terms cut to 14 digits:
+            // 𝑒−Σ(1÷𝑥!) from 0 to 10 is 2.731267×10⁻⁸ (manual, p. 66)
+            const TERM_DIGITS: u32 = 14;
+            let mut cut_sum = Dec24::ZERO;
             let is_sum = name == "sum";
             let mut acc = if is_sum { RealValue::ZERO } else { RealValue::ONE };
             for k in lo..=hi {
                 let term =
                     eval_single_expr(state, arena, body_id, false, Some((VarSlot::X, Dec24::from_i64(k))))?;
-                acc = if is_sum { acc.add_stored(&term)? } else { acc.mul(&term)?.stored()? };
+                if is_sum {
+                    cut_sum = cut_sum.add(term.dec.round_casio_15()?.cut_sig_figs(TERM_DIGITS)?)?;
+                    acc = acc.add_stored(&term)?;
+                } else {
+                    acc = acc.mul(&term)?.stored()?;
+                }
+            }
+            let has_form = match &acc.exact {
+                Some(ExactValue::Rational(r)) => r.is_integer() || r.fits_casio_10_chars(FractionResult::Improper),
+                form => form.is_some(),
+            };
+            if is_sum && !has_form && !acc.dec.is_zero() {
+                acc = RealValue::from_dec(cut_sum.cut_sig_figs(CASIO_INTERNAL_DIGITS)?);
             }
             Ok(acc)
         }

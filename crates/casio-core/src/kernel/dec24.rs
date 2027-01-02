@@ -11,6 +11,7 @@
 use std::cmp::Ordering;
 use std::fmt;
 
+use crate::kernel::transcendental::{E, STORED_E};
 use crate::types::{CasioError, CasioErrorCode};
 
 pub const PRECISION_DIGITS: u32 = 24;
@@ -459,9 +460,23 @@ impl Dec24 {
     }
 
     /// Rounds to Casio fx-580VN X's 15 internal digits and enforces hardware range `±1e-99..±1e100`.
+    /// 𝑒 alone is cut instead of rounded: 𝑒−2.7182818 is 2.845904×10⁻⁸ on the calculator.
     pub fn round_casio_15(self) -> Result<Self, CasioError> {
+        if self == E {
+            return Ok(STORED_E);
+        }
         self.round_sig_figs(CASIO_INTERNAL_DIGITS)?
             .check_casio_range()
+    }
+
+    /// Cuts to `digits` significant digits, towards zero.
+    pub fn cut_sig_figs(self, digits: u32) -> Result<Self, CasioError> {
+        if self.is_zero() || digits >= PRECISION_DIGITS {
+            return Ok(self);
+        }
+        let unit = POW10_U128[(PRECISION_DIGITS - digits.max(1)) as usize];
+        let magnitude = self.mantissa.unsigned_abs();
+        Self::normalize_u128(self.is_negative(), magnitude - magnitude % unit, self.exp as i32)
     }
 
     /// `sum` of the stored numbers `self` and `rhs`, or `0` if only its 15th digit is left:

@@ -12,7 +12,7 @@ Hiện không có mục nào.
 
 | Mã | Lỗi | Nguồn đối chiếu |
 | --- | --- | --- |
-| K-28 | Complex chưa làm tròn mọi giá trị trung gian về 15 chữ số, chỉ bỏ chữ số dư của phép cộng trừ và dùng `𝑒` 15 chữ số. Phân số và căn ở Complex được nhận ra từ các chữ số cuối, nên làm tròn hết sẽ làm mất dạng đó. | Chưa có ví dụ cho kết quả sai |
+| K-28 | Complex chưa làm tròn mọi giá trị trung gian về 15 chữ số, chỉ bỏ chữ số dư của phép cộng trừ, và dùng `𝑒` 15 chữ số. Phân số và căn ở Complex được nhận ra từ các chữ số cuối, nên làm tròn hết sẽ làm mất dạng đó. | Chưa có ví dụ cho kết quả sai |
 | K-29 | Biểu thức bên trong `∫` `d/dx` `Σ` `∏` bắt đầu với chồng lệnh rỗng, nên `Stack ERROR` có thể đến muộn hơn máy thật. | PDF tr. 185 |
 | K-25 | Engine dự phòng `js-preview-v1` (chỉ chạy khi trình duyệt không có WebAssembly) làm được Calculate ở LineI. Nó báo `Not Supported` với MathI, các chế độ khác, `÷R`, `:`, `°'"`, `FACT`, `Pol`, `Rec`, số ngẫu nhiên, `INS`, `UNDO`, `CALC`, `SOLVE`, `OPTN`, `CONST`, `CONV`, `RESET`, `Contrast`. | REV-015 |
 
@@ -37,7 +37,7 @@ Hiện không có mục nào.
 | K-24 | Trong Statistics, `▲` không gọi lại phép tính cũ, và `AC` xóa các phép tính trên màn hình. Suy từ các hình tr. 130–136 không có `▲`. |
 | K-31 | Dòng nhập chứa 199 byte. Khuôn nhập chiếm 1 byte cộng 2 byte mỗi ô, phím khác chiếm 1 byte. Sách chỉ nói con trỏ đổi hình khi còn từ 10 byte trở xuống. |
 | K-32 | `INS` ở MathI: với khuôn hai ô (`log■□`, `■√□`) giá trị vào ô thứ hai; không có giá trị sau con trỏ thì phím này không có tác dụng; số mũ phía sau không được bọc theo. |
-| K-33 | `𝑒` ở Calculate lưu là `2.71828182845905` để khớp ví dụ PDF tr. 66 (`2.731267×10⁻⁸`), còn tr. 53 và ảnh ở Complex cho `…904`. Có thể máy dùng `…904` ở mọi chế độ và cắt bớt thay vì làm tròn khi tính `Σ`. Ảnh A10 sẽ cho biết. Hiệu chỉ còn chữ số thứ 15 thì thành `0`. |
+| K-33 | `Σ` không có dạng phân số thì cộng các số hạng đã cắt còn 14 chữ số. Đây là cách duy nhất tìm được khớp cả PDF tr. 66 (`2.731267×10⁻⁸`) lẫn ảnh `𝑒−2.7182818`. Hiệu chỉ còn chữ số thứ 15 thì thành `0`; ảnh A29 sẽ cho biết ngưỡng. |
 | K-34 | `∫` `d/dx` hiện phân số có mẫu tới 9999 hoặc bội của π khi 15 chữ số khớp; ảnh có `1/3`, `(1/4)π`, và `0.6666666667` cho `∫√x`. Biến nhớ và `Ans` giữ phân số và căn, còn π chỉ giữ số thập phân; suy từ hình PDF tr. 49 (`B=√(2)`, `C=3.14159265`). |
 | K-35 | `Contrast` có 8 nấc mỗi bên; độ đậm của từng nấc là ước lượng. |
 | K-36 | Màn hình `RECALL` cắt mỗi giá trị sau 10 ký tự, `×10` chiếm 2 ký tự. Chữ số mũ ngoài `0` và `1` vẽ theo nét của hai số đó. |
@@ -102,3 +102,5 @@ Hiện không có mục nào.
 | Ảnh 2027-01-02 | Dấu `∫` bên cạnh căn và phân số | Kéo dài, cận dưới thấp tới 13 chấm |
 | Ảnh 2027-01-02 | `𝑒−2.7182818` ở Complex | `2.845904524×10⁻⁸`; ảnh hiện `2.845904×10⁻⁸` |
 | Ảnh 2027-01-02 | Số mũ âm của `×10ⁿ` trên LCD | Dấu trừ chiếm hẳn một ô và chỉ dày một chấm; trong ảnh dấu trừ nằm trên số `10`, dày hai chấm, `×10` viết sát lại |
+| Ảnh 2027-01-02 | `𝑒−2.7182818` ở Calculate | `2.845905×10⁻⁸`; ảnh hiện `2.845904×10⁻⁸` |
+| Ảnh 2027-01-02 | Số dư không nguyên: `5.5÷R2` | `2, R=3/2`; ảnh hiện `2, R=1.5` |

@@ -21,6 +21,7 @@ const HALF_PI = constant("157_079_632_679_489_661_923_132", -23);
 const HALF_PI_HIGH = constant("157_079_632_679", -11);
 const HALF_PI_LOW = constant("489_661_923_132_169_163_975_144", -35);
 export const E = constant("271_828_182_845_904_523_536_029", -23);
+export const STORED_E = constant("271_828_182_845_904_000_000_000", -23);
 const LN2 = constant("693_147_180_559_945_309_417_232", -24);
 const LN10 = constant("230_258_509_299_404_568_401_799", -23);
 const SQRT2 = constant("141_421_356_237_309_504_880_169", -23);
@@ -78,6 +79,7 @@ export function exp(x) {
 export function ln(x) {
   if (x.m <= 0n) throw mathError();
   if (same(x, ONE)) return ZERO;
+  if (same(x, STORED_E)) return ONE;
   // x = m × 2^twos × 10^power, with m near 1
   let m = { m: x.m, e: ONE.e };
   let twos = 0;
