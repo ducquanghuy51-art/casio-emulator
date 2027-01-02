@@ -324,9 +324,9 @@ fn eval_node(
             }
         }
         ExprNode::Postfix { op, operand, span } => {
-            stack.push_command(*span)?;
+            stack.enter_left(*span)?;
             let v = eval_node(state, arena, *operand, stack)?;
-            stack.pop_command();
+            stack.leave_left();
             match (op, v) {
                 (PostfixOp::Square, VctEvalValue::Scalar(s)) => Ok(VctEvalValue::Scalar(
                     pow_real(&RealValue::from_dec(s), &RealValue::from_int(2))?.dec,
@@ -353,8 +353,10 @@ fn eval_node(
             rhs,
             span,
         } => {
-            stack.push_command(*span)?;
+            stack.enter_left(*span)?;
             let lv = eval_node(state, arena, *lhs, stack)?;
+            stack.leave_left();
+            stack.push_command(*span)?;
             match lv {
                 VctEvalValue::Vector(_) => stack.push_vector(*span)?,
                 VctEvalValue::Scalar(_) => stack.push_numeric(*span)?,

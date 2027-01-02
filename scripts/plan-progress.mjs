@@ -89,7 +89,7 @@ const KINDS = {
   },
   async val(check) {
     const frame = await press(check.keys[0], check.backend);
-    if (check.orUnsupported && /không hỗ trợ/i.test(String(frame.display))) return null;
+    if (check.orUnsupported && /not supported/i.test(String(frame.display))) return null;
     const got = String(frame.display);
     const ok = frame.screen !== "ErrorScreen" && (check.want instanceof RegExp ? check.want.test(got) : got === check.want);
     return ok ? null : `ra "${got}", cần ${check.want}`;

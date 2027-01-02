@@ -378,9 +378,9 @@ fn eval_node(
             }
         }
         ExprNode::Postfix { op, operand, span } => {
-            stack.push_command(*span)?;
+            stack.enter_left(*span)?;
             let v = eval_node(state, arena, *operand, stack)?;
-            stack.pop_command();
+            stack.leave_left();
             match op {
                 PostfixOp::Square => v.mul(v),
                 PostfixOp::Cube => v.mul(v)?.mul(v),
@@ -415,9 +415,9 @@ fn eval_node(
             operand,
             span,
         } => {
-            stack.push_command(*span)?;
+            stack.enter_left(*span)?;
             let v = eval_node(state, arena, *operand, stack)?;
-            stack.pop_command();
+            stack.leave_left();
             let r = require_real(v)?;
             Ok(ComplexVal::from_real(
                 apply_metric_conversion(&RealValue::from_dec(r), code)?.dec,
@@ -429,8 +429,10 @@ fn eval_node(
             rhs,
             span,
         } => {
-            stack.push_command(*span)?;
+            stack.enter_left(*span)?;
             let lv = eval_node(state, arena, *lhs, stack)?;
+            stack.leave_left();
+            stack.push_command(*span)?;
             stack.push_numeric(*span)?;
             let rv = eval_node(state, arena, *rhs, stack)?;
             stack.push_numeric(*span)?;

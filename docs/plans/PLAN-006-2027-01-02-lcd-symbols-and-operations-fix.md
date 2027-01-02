@@ -3,7 +3,7 @@
 - **Mã kế hoạch:** `PLAN-006` · **Ngày lập:** `2027-01-02`
 - **Thiết kế:** [`DES-006`](../design/DES-006-2027-01-02-engine-screen-view-contract.md)
 - **Vấn đề cần sửa:** [`REV-008`](../reviews/REV-008-2027-01-02-lcd-symbols-and-operations-audit.md)
-- **Báo cáo:** mỗi mốc một báo cáo trong `docs/reviews/`. M1: [`REV-009`](../reviews/REV-009-2027-01-02-plan-006-m1-silent-wrong-values.md) · M2: [`REV-010`](../reviews/REV-010-2027-01-02-plan-006-m2-menus-and-lists.md) · M3: [`REV-011`](../reviews/REV-011-2027-01-02-plan-006-m3-grids-forms-results.md) · M4: [`REV-012`](../reviews/REV-012-2027-01-02-plan-006-m4-2d-math-notation.md) · M5: [`REV-013`](../reviews/REV-013-2027-01-02-plan-006-m5-keys-and-operations.md)
+- **Báo cáo:** mỗi mốc một báo cáo trong `docs/reviews/`. M1: [`REV-009`](../reviews/REV-009-2027-01-02-plan-006-m1-silent-wrong-values.md) · M2: [`REV-010`](../reviews/REV-010-2027-01-02-plan-006-m2-menus-and-lists.md) · M3: [`REV-011`](../reviews/REV-011-2027-01-02-plan-006-m3-grids-forms-results.md) · M4: [`REV-012`](../reviews/REV-012-2027-01-02-plan-006-m4-2d-math-notation.md) · M5: [`REV-013`](../reviews/REV-013-2027-01-02-plan-006-m5-keys-and-operations.md) · M6 và tổng kết: [`REV-014`](../reviews/REV-014-2027-01-02-plan-006-m6-fallback-engine-and-summary.md)
 - **Lỗi để lại:** [`docs/known-issues.md`](../known-issues.md)
 
 ## 1. Tiến độ
@@ -15,7 +15,7 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 - Chống lệch: `npm run plan:006:check` nằm trong `test:platform`, báo lỗi khi bảng không khớp thực tế (kể cả khi có phần đã xong bị hỏng lại).
 
 <!-- progress:begin -->
-**Tổng: 34/36 việc xong · 309/314 kiểm tra đạt (98%)**
+**Tổng: 36/36 việc xong · 314/314 kiểm tra đạt (100%)**
 
 | Mốc | Việc xong | Kiểm tra đạt | |
 | --- | :---: | :---: | --- |
@@ -25,7 +25,7 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | **M3** Lưới nhập, form, kết quả | 9/9 | 82/82 | `██████████` |
 | **M4** Ký hiệu toán 2D | 7/7 | 90/90 | `██████████` |
 | **M5** Phím và phép toán còn thiếu | 7/7 | 26/26 | `██████████` |
-| **M6** Engine dự phòng và nghiệm thu | 0/2 | 0/5 | `░░░░░░░░░░` |
+| **M6** Engine dự phòng và nghiệm thu | 2/2 | 5/5 | `██████████` |
 
 | Mã | Việc | Kiểm tra đạt | Trạng thái |
 | --- | --- | :---: | --- |
@@ -64,8 +64,8 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | T5.6 | Tách nhóm chữ số | 2/2 | Xong |
 | T5.7 | Menu tiếng Việt | kiểm tay | Tạm hoãn |
 | T5.8 | `ENG←` lần bấm đầu | 4/4 | Xong |
-| T6.1 | `js-preview-v1` không trả số sai | 0/5 | Chưa đạt |
-| T6.2 | Chạy đủ cổng kiểm định, viết báo cáo | kiểm tay | Chưa làm |
+| T6.1 | `js-preview-v1` không trả số sai | 5/5 | Xong |
+| T6.2 | Chạy đủ cổng kiểm định, viết báo cáo | kiểm tay | Xong |
 
 <!-- progress:end -->
 
@@ -84,6 +84,7 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 | 2027-01-02 | 28/36 | 293/314 |
 | 2027-01-02 | 31/36 | 300/314 |
 | 2027-01-02 | 34/36 | 309/314 |
+| 2027-01-02 | 36/36 | 314/314 |
 <!-- progress-log:end -->
 
 ### Việc kiểm tay
@@ -93,7 +94,7 @@ Phần này do máy đo, **không sửa tay**. Mỗi kiểm tra là một lần 
 - [x] **T0.1** Bộ đo `tests/lcd-e2e/` và `scripts/plan-progress.mjs`, baseline đã ghi.
 - [x] **T4.7** LCD Classic và Math2D: chụp trong trình duyệt các ca của M4, không còn chữ thô, không cắt mép.
 - [ ] **T5.7** (tạm hoãn) Menu tiếng Việt: chủ dự án chưa cần (2027-01-02). Không tính vào tổng số việc.
-- [ ] **T6.2** `npm run test:everything` đạt và có báo cáo tổng kết.
+- [x] **T6.2** `npm run test:everything` đạt và có báo cáo tổng kết.
 
 ## 2. Thứ tự
 

@@ -399,11 +399,20 @@ fn scan_number_or_special(
             } else {
                 input.len()
             };
+            // `7E3` `×10ˣ`: no number has two exponents
+            if let Some(&(at, 'E')) = chars.get(e_i) {
+                return Err(CasioError::with_span(CasioErrorCode::SyntaxError, at, at + 1));
+            }
             let normalized = input[start_byte..end_byte].replace('−', "-");
             return Ok((
                 Token::new(TokenKind::SciLiteral(normalized), start_byte, end_byte),
                 e_i,
             ));
+        }
+        // `2` `×10ˣ` without an exponent. The variable E comes after a mark: `2⁢E`
+        if chars[i].1 == 'E' {
+            let at = chars[i].0;
+            return Err(CasioError::with_span(CasioErrorCode::SyntaxError, at, at + 1));
         }
     }
 

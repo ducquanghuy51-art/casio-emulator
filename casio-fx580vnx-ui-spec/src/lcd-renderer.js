@@ -176,7 +176,7 @@ export function renderMainMenuGrid(container, lcdTokens, activeCode = "1", indic
 
 /**
  * Main live LCD frame renderer driven by casio-core DisplayFrame JSON. `options.renderBody` draws
- * what is below the status bar of every screen but MENU and the errors; without it the text is
+ * what is below the status bar of every screen but MENU; without it the text is
  * written in the browser's font.
  */
 export function renderDisplayFrame(svgContainer, frame, lcdTokens, options = {}) {
@@ -208,20 +208,19 @@ export function renderDisplayFrame(svgContainer, frame, lcdTokens, options = {})
   // Always draw status bar for all other screens
   renderStatusBar(svgContainer, frame.indicators, frame.scroll, ink, bg);
 
-  // 2. Error Screen (Math ERROR / Syntax ERROR / etc.)
-  if (frame.screen === "ErrorScreen") {
-    const title = frame.errorCode || frame.display || "ERROR";
-    svgContainer.append(
-      el("rect", { x: 16, y: 17, width: 160, height: 15, fill: ink, rx: 1.2 }),
-      el("text", { x: 96, y: 27.6, "text-anchor": "middle", fill: bg, "font-family": "Arial, sans-serif", "font-size": "10.2", "font-weight": "700" }, title),
-      el("text", { x: 16, y: 45, fill: ink, "font-family": "monospace", "font-size": "8.4", "font-weight": "700" }, "[AC]  :Cancel"),
-      el("text", { x: 16, y: 56.5, fill: ink, "font-family": "monospace", "font-size": "8.4", "font-weight": "700" }, "[◀][▶]:Goto")
-    );
+  if (options.renderBody) {
+    options.renderBody(svgContainer, frame, ink);
     return;
   }
 
-  if (options.renderBody) {
-    options.renderBody(svgContainer, frame, ink);
+  // 2. Error Screen (Math ERROR / Syntax ERROR / etc.): plain text from the left edge
+  if (frame.screen === "ErrorScreen") {
+    const title = frame.errorCode || frame.display || "ERROR";
+    svgContainer.append(
+      el("text", { x: 3.5, y: 20, fill: ink, "font-family": "monospace", "font-size": "10.2", "font-weight": "700" }, title),
+      el("text", { x: 3.5, y: 45, fill: ink, "font-family": "monospace", "font-size": "8.4", "font-weight": "700" }, "[AC]  :Cancel"),
+      el("text", { x: 3.5, y: 56.5, fill: ink, "font-family": "monospace", "font-size": "8.4", "font-weight": "700" }, "[◀][▶]:Goto")
+    );
     return;
   }
 

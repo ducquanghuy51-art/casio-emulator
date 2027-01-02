@@ -28,6 +28,8 @@ export function renderErrorScreen(fb, frame, atlas) {
   const title = frame?.error?.code || frame?.errorCode || frame?.display || "Math ERROR";
   fb.drawText(0, 0, title, font, { transparentZero: true });
   fb.drawText(0, 32, "[AC]  :Cancel", font, { transparentZero: true });
+  // A message of the fallback engine has no place in the line to go to
+  if (frame?.error?.actions?.every((action) => !action.includes("Goto"))) return;
   fb.drawText(0, 48, "[◀][▶]:Goto", font, { transparentZero: true });
 }
 

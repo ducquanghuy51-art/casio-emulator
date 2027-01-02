@@ -332,7 +332,7 @@ fn boost_kernel_dec24_rational_surd_power_transcendental_ext() {
 #[test]
 fn boost_parser_lexer_ast_stack_tracker() {
     for expr in [
-        "1f+2p+3n+4μ+5m+6k+7M+8G+9T+1P+2E",
+        "1f+2p+3n+4μ+5m+6k+7M+8G+9T+1P+2\u{2062}E",
         "10°20'30\"",
         "90°+1r+100g",
         "2×10^3+1E-2",

@@ -1,5 +1,5 @@
 /**
- * LCD with a smooth SVG status bar, MENU and error screen around the dots of the pixel engine
+ * LCD with a smooth SVG status bar and MENU around the dots of the pixel engine
  * (DES-006 / PLAN-006 T4.7). STN Classic and STN Math2D are themes of it.
  */
 

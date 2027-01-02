@@ -24,6 +24,7 @@ casio-emulator/
 │   │   ├── model.manifest.json
 │   │   ├── backends/  # Trục 1: Backend
 │   │   │   ├── js-preview-v1/
+│   │   │   │   ├── calculator.mjs
 │   │   │   │   ├── index.mjs
 │   │   │   │   └── plugin.manifest.json
 │   │   │   └── rust-wasm-v1/

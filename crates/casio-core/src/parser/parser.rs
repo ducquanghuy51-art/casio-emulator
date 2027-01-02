@@ -8,7 +8,9 @@
 //! - L6 : `CONV(...)` postfix             -> 50        <-- lower than unary minus (L5)!
 //! - L5 : Unary `-`, `+`                  -> prefix 60 <-- lower than `^` / `²` (L3)!
 //! - L4 : Fraction `/`, `⌟`               -> (70, 71)
-//! - L3 : Power `^` (right-assoc)         -> (81, 80)  <-- tighter than unary minus (`-2^2 = -4`)!
+//! - L3 : Power `^`                       -> (81, 86)  <-- tighter than unary minus (`-2^2 = -4`)!
+//!   The same level as the postfix operators, from left to right (manual, p. 183): typed after the
+//!   exponent is left, `2^(3)²` is (2³)² and `2^(3)^(2)` too. A nested exponent is `2^(3^(2))`.
 //!   Postfix `²`, `³`, `⁻¹`, `!`, `%`, `°/r/g`, SI prefixes -> 85
 
 use crate::parser::ast::{BinOp, ExprArena, ExprId, ExprNode, PostfixOp, UnaryOp};
@@ -522,7 +524,7 @@ fn infix_binding_power(kind: &TokenKind) -> Option<(u8, u8, BinOp)> {
         TokenKind::PolarAngle => Some((30, 31, BinOp::PolarAngle)),
         TokenKind::ImplicitMul => Some((40, 41, BinOp::ImplicitMul)),
         TokenKind::FracSlash => Some((FRAC_BP, FRAC_BP + 1, BinOp::Frac)),
-        TokenKind::Pow => Some((81, 80, BinOp::Pow)),
+        TokenKind::Pow => Some((81, 86, BinOp::Pow)),
         _ => None,
     }
 }

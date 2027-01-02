@@ -177,3 +177,31 @@ fn eng_left_shifts_on_the_first_press() {
     press(&mut eng, "ENG");
     assert_eq!(eng.last_display, "1234×10^0");
 }
+
+/// PLAN-006 M6, found by comparing with the fallback engine.
+#[test]
+fn exponent_key_without_digits_is_not_the_variable_e() {
+    assert_eq!(result("2 EXP EQ"), "Syntax ERROR");
+    assert_eq!(result("7 EXP 3 EXP EQ"), "Syntax ERROR");
+    assert_eq!(result("3 STO COS AC 2 ALPHA COS EQ"), "6");
+}
+
+/// Manual, p. 183: powers and the functions typed after a value share a level, from left to right.
+#[test]
+fn what_follows_a_power_applies_to_all_of_it() {
+    assert_eq!(result(&format!("{LINE_I} 2 POW 3 RPAREN SQR EQ")), "64");
+    assert_eq!(result("2 POW 3 RIGHT SQR EQ"), "64");
+    assert_eq!(result("2 POW 3 RIGHT INV EQ"), "1/8");
+    assert_eq!(result("2 POW 3 SQR EQ"), "512");
+    assert_eq!(result("2 POW 3 POW 2 EQ"), "512");
+    assert_eq!(result("NEG 2 POW 2 RIGHT EQ"), "-4");
+}
+
+/// Manual, p. 184: the stacks hold what waits, and nothing waits in a sum.
+#[test]
+fn long_sum_does_not_fill_the_stack() {
+    for (mode, terms) in [("1", 60), ("2", 40)] {
+        let sum = vec!["1"; terms].join(" PLUS ");
+        assert_eq!(result(&format!("MENU {mode} {sum} EQ")), terms.to_string());
+    }
+}

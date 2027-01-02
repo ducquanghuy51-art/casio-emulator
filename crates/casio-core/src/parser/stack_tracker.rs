@@ -12,6 +12,9 @@ pub const MAX_NUMERIC_STACK: u8 = 10;
 pub const MAX_COMMAND_STACK: u8 = 24;
 pub const MAX_MATRIX_STACK: u8 = 3;
 pub const MAX_VECTOR_STACK: u8 = 5;
+/// Longest run of operators calculated from left to right (`1+1+1+…`). The calculator does not keep
+/// them, so this is no limit of its own: it bounds how deep the evaluator calls itself.
+const MAX_LEFT_DEPTH: u8 = 200;
 
 #[derive(Debug, Clone, Copy)]
 pub struct StackTracker {
@@ -20,6 +23,7 @@ pub struct StackTracker {
     command: u8,
     matrix: u8,
     vector: u8,
+    left: u8,
 }
 
 impl StackTracker {
@@ -30,6 +34,7 @@ impl StackTracker {
             command: 0,
             matrix: 0,
             vector: 0,
+            left: 0,
         }
     }
 
@@ -58,6 +63,22 @@ impl StackTracker {
     #[inline]
     pub fn pop_numeric(&mut self) {
         self.numeric = self.numeric.saturating_sub(self.numeric_slot_cost());
+    }
+
+    /// Before the left operand of an operator. Only an operator that waits for its right operand is on
+    /// the command stack (manual, p. 184): `1+1+1+…` never holds more than one.
+    #[inline]
+    pub fn enter_left(&mut self, span: (usize, usize)) -> Result<(), CasioError> {
+        if self.left >= MAX_LEFT_DEPTH {
+            return Err(CasioError::with_span(CasioErrorCode::StackError, span.0, span.1));
+        }
+        self.left += 1;
+        Ok(())
+    }
+
+    #[inline]
+    pub fn leave_left(&mut self) {
+        self.left = self.left.saturating_sub(1);
     }
 
     #[inline]

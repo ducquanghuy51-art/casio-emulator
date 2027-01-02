@@ -1,412 +1,343 @@
 /**
  * Plugin: casio-fx580vnx/backend/js-preview-v1
  *
- * 100% CSP-safe pure JavaScript scientific calculator backend (ZERO eval, ZERO Function, ZERO WASM).
- * Uses a recursive-descent parser with authentic Casio fx-580VN X DisplayFrame state,
- * 12-mode MENU grid, SHIFT/ALPHA modifiers, S⇔D fraction toggle, and full state export/import.
+ * Fallback for hosts that block WebAssembly: plain JavaScript, no eval, no Function, no WASM.
+ * Calculate mode only, in LineI/LineO, where every key types one symbol and nothing depends on the
+ * 2D templates. A key or a calculation outside that shows `Not Supported`; it is never skipped, so a
+ * result on the screen always belongs to the keys that were pressed.
+ * `packages/composer/test/js-preview-vs-wasm.test.mjs` compares it with the Rust engine.
  */
 
 import { CONTRACT_VERSION } from "../../../../packages/contracts/src/index.mjs";
+import { CalcError, NotSupported, ZERO, evaluate, resultForms } from "./calculator.mjs";
 
 export const PLUGIN_ID = "casio-fx580vnx/backend/js-preview-v1";
 export const MODEL_ID = "casio-fx580vnx";
 export const CONTRACT = CONTRACT_VERSION;
+export const NOT_SUPPORTED = "Not Supported";
 
-const MODES = {
-  "1": "Calculate",
-  "2": "Complex",
-  "3": "Base-N",
-  "4": "Matrix",
-  "5": "Vector",
-  "6": "Statistics",
-  "7": "Distribution",
-  "8": "Table",
-  "9": "Equation/Func",
-  "A": "Inequality",
-  "B": "Verify",
-  "C": "Ratio",
+/** SETUP → Input/Output → LineI/LineO, which another engine needs to replay keys typed here. */
+const LINE_INPUT = ["KEY_SHIFT", "KEY_MENU", "KEY_1", "KEY_3"];
+
+/** What each key types, in the spelling of the Rust engine. A key that is not here is refused. */
+const TYPED = {
+  main: {
+    ...Object.fromEntries(Array.from("0123456789", (digit) => [`KEY_${digit}`, digit])),
+    KEY_DOT: ".",
+    KEY_PLUS: "+",
+    KEY_MINUS: "-",
+    KEY_MUL: "×",
+    KEY_DIV: "÷",
+    KEY_LPAREN: "(",
+    KEY_RPAREN: ")",
+    KEY_NEG: "−",
+    KEY_FRAC: "⌟",
+    KEY_SQRT: "√(",
+    KEY_SQR: "²",
+    KEY_POW: "^(",
+    KEY_INV: "⁻¹",
+    KEY_LN: "ln(",
+    KEY_SIN: "sin(",
+    KEY_COS: "cos(",
+    KEY_TAN: "tan(",
+    KEY_EXP: "ᴇ",
+    KEY_ANS: "Ans",
+  },
+  shift: {
+    KEY_SQRT: "∛(",
+    KEY_SQR: "³",
+    KEY_LOG_BASE: "⏨^(",
+    KEY_LN: "e^(",
+    KEY_NEG: "log(",
+    KEY_INV: "!",
+    KEY_SIN: "asin(",
+    KEY_COS: "acos(",
+    KEY_TAN: "atan(",
+    KEY_LPAREN: "Abs(",
+    KEY_MUL: "𝑷",
+    KEY_DIV: "𝑪",
+    KEY_EXP: "π",
+    KEY_ANS: "%",
+  },
+  alpha: { KEY_EXP: "e" },
 };
 
-const MODE_ORDER = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C"];
+/** After a result these go on from `Ans`; anything else starts a new line. */
+const CONTINUES_ANS = new Set(["+", "-", "×", "÷", "²", "³", "⁻¹", "^(", "⌟"]);
 
-function tokenizeExpr(expr) {
-  const tokens = [];
-  let i = 0;
-  const s = expr
-    .replace(/×/g, "*")
-    .replace(/÷/g, "/")
-    .replace(/−/g, "-")
-    .replace(/π/g, "pi");
+const MENU_ORDER = "123456789ABC";
+const MENU_KEYS = { KEY_NEG: "A", KEY_DMS: "B", KEY_INV: "C" };
+const MENU_STEPS = { KEY_RIGHT: 1, KEY_LEFT: 11, KEY_DOWN: 4, KEY_UP: 8 };
 
-  while (i < s.length) {
-    const ch = s[i];
-    if (ch === " ") {
-      i += 1;
-      continue;
-    }
-    if ((ch >= "0" && ch <= "9") || ch === ".") {
-      let start = i;
-      while (i < s.length && ((s[i] >= "0" && s[i] <= "9") || s[i] === ".")) i += 1;
-      if (i < s.length && (s[i] === "E" || s[i] === "e") && (s[i + 1] === "+" || s[i + 1] === "-" || (s[i + 1] >= "0" && s[i + 1] <= "9"))) {
-        i += 1;
-        if (s[i] === "+" || s[i] === "-") i += 1;
-        while (i < s.length && s[i] >= "0" && s[i] <= "9") i += 1;
-      }
-      tokens.push({ type: "NUM", value: Number(s.slice(start, i)) });
-      continue;
-    }
-    if (ch === "√") {
-      tokens.push({ type: "IDENT", value: "sqrt" });
-      i += 1;
-      continue;
-    }
-    if ((ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z")) {
-      let start = i;
-      while (i < s.length && ((s[i] >= "a" && s[i] <= "z") || (s[i] >= "A" && s[i] <= "Z") || s[i] === "⁻" || s[i] === "¹")) {
-        i += 1;
-      }
-      tokens.push({ type: "IDENT", value: s.slice(start, i) });
-      continue;
-    }
-    if ("+-*/^()!".includes(ch)) {
-      tokens.push({ type: "OP", value: ch });
-      i += 1;
-      continue;
-    }
-    throw new Error("Syntax ERROR");
-  }
-  return tokens;
-}
-
-function evaluatePureExpression(expr, ansValue, angleUnit = "DEG") {
-  const tokens = tokenizeExpr(expr);
-  if (tokens.length === 0) return 0;
-  let pos = 0;
-
-  const peek = () => tokens[pos] || null;
-  const consume = () => tokens[pos++];
-  const toRad = (v) => (angleUnit === "DEG" ? (v * Math.PI) / 180 : angleUnit === "GRA" ? (v * Math.PI) / 200 : v);
-  const fromRad = (v) => (angleUnit === "DEG" ? (v * 180) / Math.PI : angleUnit === "GRA" ? (v * 200) / Math.PI : v);
-
-  function parseAdd() {
-    let left = parseMul();
-    while (peek()?.type === "OP" && (peek().value === "+" || peek().value === "-")) {
-      const op = consume().value;
-      const right = parseMul();
-      left = op === "+" ? left + right : left - right;
-    }
-    return left;
-  }
-
-  function parseMul() {
-    let left = parseUnary();
-    while (true) {
-      const t = peek();
-      if (!t) break;
-      if (t.type === "OP" && (t.value === "*" || t.value === "/")) {
-        const op = consume().value;
-        const right = parseUnary();
-        if (op === "/") {
-          if (right === 0) throw new Error("Math ERROR");
-          left = left / right;
-        } else {
-          left = left * right;
-        }
-      } else if (t.type === "IDENT" || (t.type === "OP" && t.value === "(")) {
-        // Implicit multiplication (e.g. 2pi, 3(4+5), 2sin(30))
-        left = left * parseUnary();
-      } else {
-        break;
-      }
-    }
-    return left;
-  }
-
-  function parseUnary() {
-    if (peek()?.type === "OP" && (peek().value === "+" || peek().value === "-")) {
-      const op = consume().value;
-      const val = parseUnary();
-      return op === "-" ? -val : val;
-    }
-    return parsePow();
-  }
-
-  function parsePow() {
-    let base = parsePostfix();
-    if (peek()?.type === "OP" && peek().value === "^") {
-      consume();
-      const exp = parseUnary();
-      const res = Math.pow(base, exp);
-      if (!Number.isFinite(res)) throw new Error("Math ERROR");
-      return res;
-    }
-    return base;
-  }
-
-  function parsePostfix() {
-    let val = parsePrimary();
-    while (peek()?.type === "OP" && peek().value === "!") {
-      consume();
-      if (val < 0 || !Number.isInteger(val) || val > 170) throw new Error("Math ERROR");
-      let f = 1;
-      for (let k = 2; k <= val; k += 1) f *= k;
-      val = f;
-    }
-    return val;
-  }
-
-  function parsePrimary() {
-    const t = peek();
-    if (!t) throw new Error("Syntax ERROR");
-    if (t.type === "NUM") {
-      consume();
-      return t.value;
-    }
-    if (t.type === "OP" && t.value === "(") {
-      consume();
-      const val = parseAdd();
-      if (peek()?.type === "OP" && peek().value === ")") consume();
-      return val;
-    }
-    if (t.type === "IDENT") {
-      const name = consume().value;
-      if (name === "pi") return Math.PI;
-      if (name === "e") return Math.E;
-      if (name === "Ans") return ansValue;
-
-      const arg = peek()?.type === "OP" && peek().value === "(" ? parsePrimary() : parseUnary();
-      switch (name) {
-        case "sqrt":
-          if (arg < 0) throw new Error("Math ERROR");
-          return Math.sqrt(arg);
-        case "sin":
-          return Math.sin(toRad(arg));
-        case "cos":
-          return Math.cos(toRad(arg));
-        case "tan": {
-          const c = Math.cos(toRad(arg));
-          if (Math.abs(c) < 1e-12) throw new Error("Math ERROR");
-          return Math.sin(toRad(arg)) / c;
-        }
-        case "asin":
-        case "sin⁻¹":
-          if (arg < -1 || arg > 1) throw new Error("Math ERROR");
-          return fromRad(Math.asin(arg));
-        case "acos":
-        case "cos⁻¹":
-          if (arg < -1 || arg > 1) throw new Error("Math ERROR");
-          return fromRad(Math.acos(arg));
-        case "atan":
-        case "tan⁻¹":
-          return fromRad(Math.atan(arg));
-        case "log":
-          if (arg <= 0) throw new Error("Math ERROR");
-          return Math.log10(arg);
-        case "ln":
-          if (arg <= 0) throw new Error("Math ERROR");
-          return Math.log(arg);
-        case "abs":
-          return Math.abs(arg);
-        default:
-          throw new Error("Syntax ERROR");
-      }
-    }
-    throw new Error("Syntax ERROR");
-  }
-
-  const out = parseAdd();
-  if (pos < tokens.length) throw new Error("Syntax ERROR");
-  if (!Number.isFinite(out)) throw new Error("Math ERROR");
-  return Math.abs(out) < 1e-14 ? 0 : out;
-}
-
-function formatNumber(n) {
-  if (!Number.isFinite(n)) return "Math ERROR";
-  const rounded = Math.abs(n) < 1e-13 ? 0 : Number(n.toPrecision(10));
-  return String(rounded);
-}
-
-function toSimpleFraction(n) {
-  if (!Number.isFinite(n) || Number.isInteger(n)) return null;
-  const sign = n < 0 ? "-" : "";
-  const x = Math.abs(n);
-  let bestNum = 1;
-  let bestDen = 1;
-  let bestErr = Infinity;
-  for (let d = 2; d <= 1000; d += 1) {
-    const num = Math.round(x * d);
-    const err = Math.abs(x - num / d);
-    if (err < 1e-9 && err < bestErr) {
-      bestNum = num;
-      bestDen = d;
-      bestErr = err;
-      break;
-    }
-  }
-  if (bestErr < 1e-9) return `${sign}${bestNum}/${bestDen}`;
-  return null;
-}
-
-const KEY_INSERT_MAP = {
-  KEY_0: "0",
-  KEY_1: "1",
-  KEY_2: "2",
-  KEY_3: "3",
-  KEY_4: "4",
-  KEY_5: "5",
-  KEY_6: "6",
-  KEY_7: "7",
-  KEY_8: "8",
-  KEY_9: "9",
-  KEY_DOT: ".",
-  KEY_PLUS: "+",
-  KEY_MINUS: "−",
-  KEY_MUL: "×",
-  KEY_DIV: "÷",
-  KEY_LPAREN: "(",
-  KEY_RPAREN: ")",
-  KEY_NEG: "-",
-  KEY_SQRT: "√(",
-  KEY_SQR: "^2",
-  KEY_POW: "^",
-  KEY_RECIP: "^(-1)",
-  KEY_FRAC: "/",
-  KEY_SIN: "sin(",
-  KEY_COS: "cos(",
-  KEY_TAN: "tan(",
-  KEY_LN: "ln(",
-  KEY_LOG: "log(",
-  KEY_LOG_BASE: "log(",
-  KEY_X10X: "×10^",
-  KEY_ANS: "Ans",
-  KEY_X: "x",
+/** The SETUP lists this engine can use, and what their items do. */
+const LISTS = {
+  setup: {
+    screen: "SetupMenu",
+    rows: ["1:Input/Output", "2:Angle Unit", "3:Number Format", "4:Engineer Symbol"],
+    choose: { KEY_1: { list: "format" }, KEY_2: { list: "angle" } },
+  },
+  format: {
+    screen: "SetupSubMenu",
+    rows: ["1:MathI/MathO", "2:MathI/DecimalO", "3:LineI/LineO", "4:LineI/DecimalO"],
+    choose: { KEY_3: {} },
+  },
+  angle: {
+    screen: "SetupSubMenu",
+    rows: ["1:Degree", "2:Radian", "3:Gradian"],
+    choose: { KEY_1: { unit: "DEG" }, KEY_2: { unit: "RAD" }, KEY_3: { unit: "GRA" } },
+  },
 };
 
-const SHIFT_INSERT_MAP = {
-  KEY_X10X: "π",
-  KEY_SIN: "sin⁻¹(",
-  KEY_COS: "cos⁻¹(",
-  KEY_TAN: "tan⁻¹(",
-  KEY_SQR: "^3",
-  KEY_RECIP: "!",
-  KEY_LN: "e^",
-  KEY_LOG: "10^",
-  KEY_LPAREN: "abs(",
-};
+const initialState = () => ({
+  /** "line", "menu", "list" or "error" */
+  screen: "line",
+  list: null,
+  error: null,
+  /** What each key typed, and the caret between two of them. */
+  line: [],
+  caret: 0,
+  /** Forms of the result on the screen, or null while a line is being typed. */
+  forms: null,
+  form: 0,
+  ans: ZERO,
+  unit: "DEG",
+  layer: "main",
+  menuIndex: 0,
+  history: [],
+});
+
+/** Keeps two typed parts apart that would read as something else. */
+const INVISIBLE_TIMES = "\u2062";
+
+/** Same spelling as the Rust engine: `E` after a number is its exponent. */
+function lineText(line) {
+  let text = "";
+  for (const typed of line) {
+    const afterNumber = /[\d.]$/.test(text);
+    if (typed === "ᴇ") text += afterNumber ? "E" : typed;
+    else if ((typed === "e" && afterNumber) || (typed === "(" && /\.\d*$/.test(text))) text += INVISIBLE_TIMES + typed;
+    else text += typed;
+  }
+  return text;
+}
+
+/** Value of a displayed result, to compare two engines: `-4/3`, `0.(3)`, `1.5×10^12`. */
+function displayedValue(text) {
+  const plain = String(text).replace(/\((\d+)\)$/, (_, period) => period.repeat(Math.ceil(16 / period.length)));
+  const match = plain.match(/^(-?[\d.]+)(?:\/(\d+)|×10\^(-?\d+))?$/);
+  return match ? (Number(match[1]) / Number(match[2] ?? 1)) * 10 ** Number(match[3] ?? 0) : NaN;
+}
+
+function showsTheSame(frame, other) {
+  if (frame.screen !== "NormalInput" || other.screen !== "NormalInput") return false;
+  if (Boolean(other.showingResult) !== frame.showingResult) return false;
+  if (!frame.showingResult) return other.inputLine === frame.inputLine;
+  const [a, b] = [displayedValue(frame.display), displayedValue(other.display)];
+  return Math.abs(a - b) <= 1e-9 * Math.abs(b);
+}
 
 export function createBackend() {
-  let state = {
-    screen: "NormalInput",
-    modeCode: "1",
-    inputLine: "",
-    cursorIndex: 0,
-    showingResult: false,
-    display: "0",
-    lastNum: 0,
-    ans: 0,
-    showFraction: false,
-    shift: false,
-    alpha: false,
-    angleUnit: "DEG",
-    selectedIndex: 0,
-    error: null,
-    keyHistory: [],
-  };
-
+  let state = initialState();
   let disposed = false;
 
-  function buildFrame() {
-    const indicators = ["IND_MATH"];
-    if (state.shift) indicators.push("IND_SHIFT");
-    if (state.alpha) indicators.push("IND_ALPHA");
-    indicators.push(
-      state.angleUnit === "RAD" ? "IND_RAD" : state.angleUnit === "GRA" ? "IND_GRA" : "IND_DEG"
-    );
-    if (state.modeCode === "2") indicators.push("IND_COMPLEX_RECT");
-    if (state.modeCode === "B") indicators.push("IND_VERIFY");
+  const assertAlive = () => {
+    if (disposed) throw new Error(`${PLUGIN_ID} has been disposed`);
+  };
 
-    if (state.screen === "MainMenu") {
+  function frame() {
+    const indicators = [`IND_${state.unit}`];
+    if (state.layer === "shift") indicators.push("IND_SHIFT");
+    if (state.layer === "alpha") indicators.push("IND_ALPHA");
+    const common = { mode: "Calculate", modeCode: "1", ioFormat: "LineI/LineO", indicators, error: null };
+
+    if (state.screen === "menu") {
       return {
+        ...common,
         screen: "MainMenu",
-        mode: MODES[state.modeCode] || "Calculate",
-        modeCode: state.modeCode,
-        inputLine: `${state.selectedIndex + 1}:${MODES[MODE_ORDER[state.selectedIndex]]}`,
-        selectedIndex: state.selectedIndex,
-        indicators,
+        inputLine: "",
+        selectedIndex: state.menuIndex,
+        view: { kind: "menu", selected: MENU_ORDER[state.menuIndex] },
         display: null,
         outputLines: [],
       };
     }
-
-    if (state.screen === "SetupMenu") {
+    if (state.screen === "list") {
+      const { screen, rows } = LISTS[state.list];
       return {
-        screen: "SetupMenu",
-        mode: "SETUP",
-        modeCode: state.modeCode,
-        inputLine: "1:Input/Output",
-        outputLines: [
-          "1:Input/Output (MathI/MathO)",
-          `2:Angle Unit (${state.angleUnit})`,
-          "3:Number Format (Norm 1)",
-          "4:Engineer Symbol (Off)",
-        ],
-        view: {
-          kind: "list",
-          rows: [["1:Input/Output"], ["2:Angle Unit"], ["3:Number Format"], ["4:Engineer Symbol"]],
-          columns: 1,
-          page: 0,
-          pages: 1,
-        },
-        indicators,
+        ...common,
+        screen,
+        inputLine: "SETUP",
         display: null,
+        outputLines: rows,
+        view: { kind: "list", rows: rows.map((row) => [row]), columns: 1, page: 0, pages: 1 },
       };
     }
 
-    if (state.screen === "ErrorScreen") {
+    const inputLine = lineText(state.line);
+    if (state.screen === "error") {
       return {
+        ...common,
         screen: "ErrorScreen",
-        mode: MODES[state.modeCode] || "Calculate",
-        modeCode: state.modeCode,
-        inputLine: state.inputLine,
-        errorCode: state.error?.code || "Syntax ERROR",
-        error: state.error,
-        indicators,
-        display: state.error?.code || "Syntax ERROR",
+        inputLine,
+        errorCode: state.error,
+        error: { code: state.error, actions: ["[AC]:Cancel", ...(state.refusedOn ? [] : ["[◀][▶]:Goto"])] },
+        display: state.error,
         outputLines: [],
       };
     }
-
+    const display = state.forms?.[state.form] ?? "0";
     return {
+      ...common,
       screen: "NormalInput",
-      mode: MODES[state.modeCode] || "Calculate",
-      modeCode: state.modeCode,
-      inputLine: state.inputLine,
-      cursorIndex: state.cursorIndex,
+      inputLine,
+      cursorIndex: Array.from(lineText(state.line.slice(0, state.caret))).length,
       overwrite: false,
-      showingResult: state.showingResult,
-      display: state.display,
-      outputLines: state.showingResult ? [state.display] : [],
-      indicators,
-      error: null,
-      baseNRadix: state.modeCode === "3" ? "DEC" : null,
+      showingResult: state.forms !== null,
+      display,
+      outputLines: state.forms ? [display] : [],
+      baseNRadix: null,
     };
   }
 
-  function insertText(str) {
-    if (state.showingResult) {
-      if (/^[+−×÷^]/.test(str)) {
-        state.inputLine = `Ans${str}`;
-      } else {
-        state.inputLine = str;
-      }
-      state.cursorIndex = state.inputLine.length;
-      state.showingResult = false;
-      state.showFraction = false;
-      return;
+  function clearLine() {
+    Object.assign(state, { screen: "line", list: null, error: null, line: [], caret: 0, forms: null, form: 0 });
+  }
+
+  function showError(code) {
+    state.error = code;
+    state.screen = "error";
+  }
+
+  function execute(approximate) {
+    try {
+      if (state.line.length === 0) throw new CalcError("Syntax ERROR");
+      const value = evaluate(state.line, state.ans, state.unit);
+      const forms = resultForms(value);
+      Object.assign(state, { ans: value, forms, form: approximate ? forms.length - 1 : 0 });
+    } catch (error) {
+      if (error instanceof NotSupported) return false;
+      if (!(error instanceof CalcError)) throw error;
+      state.forms = null;
+      showError(error.message);
     }
-    state.inputLine =
-      state.inputLine.slice(0, state.cursorIndex) + str + state.inputLine.slice(state.cursorIndex);
-    state.cursorIndex += str.length;
+    return true;
+  }
+
+  function type(text) {
+    if (state.forms) {
+      state.line = CONTINUES_ANS.has(text) ? ["Ans"] : [];
+      state.caret = state.line.length;
+      state.forms = null;
+    }
+    state.line.splice(state.caret, 0, text);
+    state.caret += 1;
+  }
+
+  function moveCaret(key) {
+    if (state.forms) {
+      state.forms = null;
+      state.caret = key === "KEY_LEFT" ? state.line.length : 0;
+    } else {
+      state.caret = Math.min(state.line.length, Math.max(0, state.caret + (key === "KEY_LEFT" ? -1 : 1)));
+    }
+  }
+
+  function pressInMenu(key) {
+    if (key in MENU_STEPS) {
+      state.menuIndex = (state.menuIndex + MENU_STEPS[key]) % 12;
+      return true;
+    }
+    const digit = key.match(/^KEY_([1-9])$/)?.[1];
+    const mode = key === "KEY_EQ" ? MENU_ORDER[state.menuIndex] : digit ?? MENU_KEYS[key];
+    if (mode !== "1") return false;
+    clearLine();
+    return true;
+  }
+
+  function pressInList(key) {
+    const item = LISTS[state.list].choose[key];
+    if (!item) return false;
+    if (item.unit) state.unit = item.unit;
+    state.list = item.list ?? null;
+    state.screen = item.list ? "list" : "line";
+    return true;
+  }
+
+  /** Carries out one key. False when this engine has nothing to do the same as the calculator. */
+  function press(key, layer) {
+    if (key === "KEY_ON" || key === "KEY_AC") {
+      clearLine();
+      return true;
+    }
+    if (key === "KEY_MENU") {
+      if (layer === "alpha") return false;
+      if (layer === "shift") Object.assign(state, { screen: "list", list: "setup" });
+      else Object.assign(state, { screen: "menu", list: null, menuIndex: 0 });
+      return true;
+    }
+    if (state.screen === "menu") return pressInMenu(key);
+    if (state.screen === "list") return pressInList(key);
+
+    const typed = TYPED[layer][key];
+    if (typed) {
+      type(typed);
+      return true;
+    }
+    if (layer === "alpha") return false;
+    if (key === "KEY_EQ") return execute(layer === "shift");
+    if (layer === "shift") return false;
+    if (key === "KEY_LEFT" || key === "KEY_RIGHT") {
+      moveCaret(key);
+      return true;
+    }
+    if (key === "KEY_DEL") {
+      state.forms = null;
+      if (state.caret > 0) state.line.splice((state.caret -= 1), 1);
+      return true;
+    }
+    if (key === "KEY_SD") {
+      if (state.forms) state.form = (state.form + 1) % state.forms.length;
+      return state.forms !== null;
+    }
+    return false;
+  }
+
+  /** Shows that the key has no effect here. The state before it stays for another engine to take. */
+  function refuse(before) {
+    state = { ...before, screen: "error", error: NOT_SUPPORTED, layer: "main", refusedOn: before };
+  }
+
+  function pressKey(key) {
+    if (state.screen === "error") {
+      if (key === "KEY_ON" || key === "KEY_AC") {
+        clearLine();
+        state.refusedOn = undefined;
+      } else if (state.refusedOn || (key !== "KEY_LEFT" && key !== "KEY_RIGHT")) {
+        // ▶ may be part of what is being typed: `log₂8` must not go on as `8`
+        return frame();
+      } else {
+        Object.assign(state, { screen: "line", error: null, caret: state.line.length });
+      }
+      state.history.push(key);
+      return frame();
+    }
+
+    const layer = { KEY_SHIFT: "shift", KEY_ALPHA: "alpha" }[key];
+    if (layer) {
+      state.layer = state.layer === layer ? "main" : layer;
+      return frame();
+    }
+
+    const before = { ...state, line: [...state.line], history: [...state.history] };
+    const pressed = state.layer;
+    state.layer = "main";
+    if (!press(key, pressed)) {
+      refuse(before);
+      return frame();
+    }
+    if (pressed !== "main") state.history.push(`KEY_${pressed.toUpperCase()}`);
+    state.history.push(key);
+    return frame();
   }
 
   return {
@@ -414,216 +345,63 @@ export function createBackend() {
     modelId: MODEL_ID,
 
     pressKey(keyId) {
-      if (disposed) throw new Error(`${PLUGIN_ID} has been disposed`);
-      state.keyHistory.push(keyId);
-      if (state.keyHistory.length > 512) state.keyHistory = state.keyHistory.slice(-512);
-
-      if (keyId === "KEY_ON" || keyId === "KEY_AC") {
-        state.screen = "NormalInput";
-        state.inputLine = "";
-        state.cursorIndex = 0;
-        state.showingResult = false;
-        state.display = "0";
-        state.shift = false;
-        state.alpha = false;
-        state.error = null;
-        return buildFrame();
-      }
-
-      if (state.screen === "ErrorScreen") {
-        if (keyId === "KEY_LEFT" || keyId === "KEY_RIGHT") {
-          state.screen = "NormalInput";
-          state.error = null;
-          state.showingResult = false;
-        }
-        return buildFrame();
-      }
-
-      if (keyId === "KEY_SHIFT") {
-        state.shift = !state.shift;
-        state.alpha = false;
-        return buildFrame();
-      }
-      if (keyId === "KEY_ALPHA") {
-        state.alpha = !state.alpha;
-        state.shift = false;
-        return buildFrame();
-      }
-
-      if (keyId === "KEY_MENU") {
-        if (state.shift) {
-          state.shift = false;
-          state.screen = "SetupMenu";
-        } else {
-          state.screen = state.screen === "MainMenu" ? "NormalInput" : "MainMenu";
-        }
-        return buildFrame();
-      }
-
-      if (state.screen === "SetupMenu") {
-        if (keyId === "KEY_2") {
-          state.angleUnit = state.angleUnit === "DEG" ? "RAD" : state.angleUnit === "RAD" ? "GRA" : "DEG";
-          state.screen = "NormalInput";
-        } else if (keyId === "KEY_1" || keyId === "KEY_3" || keyId === "KEY_4") {
-          state.screen = "NormalInput";
-        }
-        return buildFrame();
-      }
-
-      if (state.screen === "MainMenu") {
-        if (keyId === "KEY_RIGHT") state.selectedIndex = (state.selectedIndex + 1) % 12;
-        else if (keyId === "KEY_LEFT") state.selectedIndex = (state.selectedIndex + 11) % 12;
-        else if (keyId === "KEY_DOWN") state.selectedIndex = (state.selectedIndex + 4) % 12;
-        else if (keyId === "KEY_UP") state.selectedIndex = (state.selectedIndex + 8) % 12;
-        else if (keyId === "KEY_EQ") {
-          state.modeCode = MODE_ORDER[state.selectedIndex];
-          state.screen = "NormalInput";
-          state.inputLine = "";
-          state.cursorIndex = 0;
-          state.showingResult = false;
-          state.display = "0";
-        } else if (/^KEY_[1-9]$/.test(keyId)) {
-          state.modeCode = keyId.slice(4);
-          state.selectedIndex = MODE_ORDER.indexOf(state.modeCode);
-          state.screen = "NormalInput";
-        }
-        return buildFrame();
-      }
-
-      // NormalInput editing
-      if (keyId === "KEY_LEFT") {
-        state.showingResult = false;
-        state.cursorIndex = Math.max(0, state.cursorIndex - 1);
-        return buildFrame();
-      }
-      if (keyId === "KEY_RIGHT") {
-        state.showingResult = false;
-        state.cursorIndex = Math.min(state.inputLine.length, state.cursorIndex + 1);
-        return buildFrame();
-      }
-      if (keyId === "KEY_DEL") {
-        state.showingResult = false;
-        if (state.cursorIndex > 0) {
-          state.inputLine =
-            state.inputLine.slice(0, state.cursorIndex - 1) + state.inputLine.slice(state.cursorIndex);
-          state.cursorIndex -= 1;
-        }
-        return buildFrame();
-      }
-      if (keyId === "KEY_SD" && state.showingResult) {
-        const frac = toSimpleFraction(state.lastNum);
-        if (frac) {
-          state.showFraction = !state.showFraction;
-          state.display = state.showFraction ? frac : formatNumber(state.lastNum);
-        }
-        return buildFrame();
-      }
-      if (keyId === "KEY_EQ") {
-        state.shift = false;
-        state.alpha = false;
-        if (state.inputLine.trim().length === 0) {
-          state.showingResult = true;
-          state.display = formatNumber(state.ans);
-          return buildFrame();
-        }
-        try {
-          const val = evaluatePureExpression(state.inputLine, state.ans, state.angleUnit);
-          state.lastNum = val;
-          state.ans = val;
-          const frac = toSimpleFraction(val);
-          state.showFraction = Boolean(frac);
-          state.display = frac || formatNumber(val);
-          state.showingResult = true;
-        } catch (err) {
-          state.screen = "ErrorScreen";
-          state.error = {
-            code: err.message || "Syntax ERROR",
-            actions: ["[AC] :Cancel", "[◀][▶]:Goto"],
-          };
-        }
-        return buildFrame();
-      }
-
-      if (state.shift) {
-        state.shift = false;
-        const tok = SHIFT_INSERT_MAP[keyId];
-        if (tok) insertText(tok);
-        return buildFrame();
-      }
-
-      const tok = KEY_INSERT_MAP[keyId];
-      if (tok) insertText(tok);
-      return buildFrame();
+      assertAlive();
+      return pressKey(keyId);
     },
 
     setMode(nextModeCode) {
-      if (disposed) throw new Error(`${PLUGIN_ID} has been disposed`);
-      const code = String(nextModeCode).toUpperCase();
-      if (MODES[code]) {
-        state.modeCode = code;
-        state.selectedIndex = MODE_ORDER.indexOf(code);
-        state.screen = "NormalInput";
-        state.inputLine = "";
-        state.cursorIndex = 0;
-        state.showingResult = false;
-        state.display = "0";
-      }
-      return buildFrame();
+      assertAlive();
+      clearLine();
+      if (String(nextModeCode) !== "1") refuse({ ...state });
+      return frame();
     },
 
     getFrame() {
-      if (disposed) throw new Error(`${PLUGIN_ID} has been disposed`);
-      return buildFrame();
+      assertAlive();
+      return frame();
     },
 
     exportState() {
-      if (disposed) throw new Error(`${PLUGIN_ID} has been disposed`);
+      assertAlive();
+      const { refusedOn, ...own } = state;
       return {
         modelId: MODEL_ID,
         sourceBackend: PLUGIN_ID,
-        modeCode: state.modeCode,
-        keyHistory: [...state.keyHistory],
-        internal: { ...state, keyHistory: [...state.keyHistory] },
+        modeCode: "1",
+        keyHistory: [...LINE_INPUT, ...state.history],
+        internal: structuredClone(refusedOn ?? own),
       };
     },
 
+    /**
+     * Another engine's state arrives as its keys. They count only when replaying them here needs no
+     * refused key and ends on the same screen; otherwise this engine starts empty and says so.
+     */
     importState(snapshot) {
-      if (disposed) throw new Error(`${PLUGIN_ID} has been disposed`);
+      assertAlive();
       if (!snapshot || typeof snapshot !== "object") return;
+      state = initialState();
       if (snapshot.sourceBackend === PLUGIN_ID && snapshot.internal) {
-        state = { ...snapshot.internal, keyHistory: [...(snapshot.internal.keyHistory || [])] };
+        state = structuredClone(snapshot.internal);
         return;
       }
-      // Cross-backend import via deterministic key replay
-      this.resetAll();
-      if (snapshot.modeCode) this.setMode(snapshot.modeCode);
-      if (Array.isArray(snapshot.keyHistory)) {
-        for (const k of snapshot.keyHistory) {
-          this.pressKey(k);
-        }
+      const keys = Array.isArray(snapshot.keyHistory) ? snapshot.keyHistory : [];
+      let same = String(snapshot.modeCode ?? "1") === "1";
+      for (const key of keys) {
+        if (!same) break;
+        pressKey(key);
+        same = state.error !== NOT_SUPPORTED;
       }
+      if (same && snapshot.lastFrame) same = showsTheSame(frame(), snapshot.lastFrame);
+      if (same) return;
+      state = initialState();
+      refuse(state);
     },
 
     resetAll() {
-      if (disposed) throw new Error(`${PLUGIN_ID} has been disposed`);
-      state = {
-        screen: "NormalInput",
-        modeCode: "1",
-        inputLine: "",
-        cursorIndex: 0,
-        showingResult: false,
-        display: "0",
-        lastNum: 0,
-        ans: 0,
-        showFraction: false,
-        shift: false,
-        alpha: false,
-        angleUnit: "DEG",
-        selectedIndex: 0,
-        error: null,
-        keyHistory: [],
-      };
-      return buildFrame();
+      assertAlive();
+      state = initialState();
+      return frame();
     },
 
     dispose() {

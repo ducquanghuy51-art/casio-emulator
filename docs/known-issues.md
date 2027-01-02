@@ -21,7 +21,10 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | K-06 | Gõ `1` `▭/▭` `2` `+` ở MathI: con trỏ tự ra khỏi mẫu số. Trên máy thật phải bấm `▶`. | PDF tr. 23 |
 | K-07 | Ngoặc mở chưa đóng trong một ô của khuôn hiện sẵn dấu `)`. | Chưa có ảnh |
 | K-08 | `Contrast` không đổi độ đậm của màn hình. | REV-008 |
-| K-09 | WASM 258,75 KB. Ngân sách tạm nâng lên 300 KB, cần tinh gọn về dưới 250 KB. | DES-001 §6.1 |
+| K-09 | WASM 258,92 KB. Ngân sách tạm nâng lên 300 KB, cần tinh gọn về dưới 250 KB. | DES-001 §6.1 |
+| K-25 | Engine dự phòng `js-preview-v1` chỉ có chế độ Calculate ở LineI/LineO. Nó báo `Not Supported` với: `log■□`, biến, `STO`, `M±`, hỗn số, tích phân, `▲` `▼`, các chế độ và menu khác, và phép tính mà số thực 64 bit không đủ 10 chữ số đúng. | REV-014 |
+| K-26 | Ngoặc đơn không chiếm chỗ trong chồng lệnh 24 mức, nên `Stack ERROR` có thể đến muộn hơn máy thật. | PDF tr. 184 |
+| K-27 | Chưa giới hạn độ dài dòng nhập, và con trỏ không đổi hình khi còn từ 10 byte trở xuống. | PDF, phần nhập biểu thức |
 
 ## 3. Đang vẽ theo suy đoán, cần ảnh máy thật
 
@@ -59,3 +62,7 @@ PDF = `casio-fx580vnx-ui-spec/00-official-sources/manuals/fx-580VNX_VI.pdf`, s�
 | M5 | Gọi lại phép tính cũ bằng `▲` rồi bấm `S⇔D`, `ENG`, `FACT` | Đổi dạng của kết quả mới nhất, không phải kết quả đang hiện |
 | M5 | `1.5` rồi `(3)` | Dễ lẫn với số tuần hoàn `1.5₍3₎`; nay là phép nhân, ra `9/2` |
 | M5 | Trong Statistics, `a` rồi `cos(` (cả `sin(`, `tan(`) | Đọc thành `cos⁻¹(` |
+| M6 | Cộng, nhân liền hơn 25 số (`1+1+…+1`) | `Stack ERROR` |
+| M6 | `2^(3)²`, `2^(3)⁻¹` ở LineI, hoặc bấm `▶` ra khỏi số mũ rồi bấm `x²` (PDF tr. 183: cùng mức, tính từ trái sang phải) | Tính thành `2^(3²)` = `512`; đúng là `64` |
+| M6 | `2` `×10ˣ` `=` khi chưa nhập số mũ | Ra `0` vì đọc thành biến E; nay là Syntax ERROR |
+| M6 | Màn hình lỗi trên LCD Classic và Math2D | Băng đen, chữ giữa; ảnh chính hãng là chữ thường căn trái |

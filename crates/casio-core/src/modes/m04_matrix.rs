@@ -472,9 +472,10 @@ fn eval_node(
             }
         }
         ExprNode::Postfix { op, operand, span } => {
-            stack.push_command(*span)?;
+            stack.enter_left(*span)?;
             let v = eval_node(state, arena, *operand, stack)?;
-            let out = match (op, v) {
+            stack.leave_left();
+            match (op, v) {
                 (PostfixOp::Square, MatEvalValue::Matrix(m)) => {
                     stack.push_matrix(*span)?;
                     let r = m.mat_mul(m)?;
@@ -510,9 +511,7 @@ fn eval_node(
                     span.0,
                     span.1,
                 )),
-            };
-            stack.pop_command();
-            out
+            }
         }
         ExprNode::Binary {
             op,
@@ -520,8 +519,10 @@ fn eval_node(
             rhs,
             span,
         } => {
-            stack.push_command(*span)?;
+            stack.enter_left(*span)?;
             let lv = eval_node(state, arena, *lhs, stack)?;
+            stack.leave_left();
+            stack.push_command(*span)?;
             match lv {
                 MatEvalValue::Matrix(_) => stack.push_matrix(*span)?,
                 MatEvalValue::Scalar(_) => stack.push_numeric(*span)?,

@@ -420,9 +420,9 @@ fn eval_node(
             }
         }
         ExprNode::Postfix { op, operand, span } => {
-            stack.push_command(*span)?;
+            stack.enter_left(*span)?;
             let v = eval_node(state, arena, *operand, stack, in_calculus, bound_var)?;
-            stack.pop_command();
+            stack.leave_left();
             match op {
                 PostfixOp::Factorial => factorial(v.dec),
                 PostfixOp::Percent => percent_unary(&v),
@@ -451,9 +451,9 @@ fn eval_node(
             operand,
             span,
         } => {
-            stack.push_command(*span)?;
+            stack.enter_left(*span)?;
             let v = eval_node(state, arena, *operand, stack, in_calculus, bound_var)?;
-            stack.pop_command();
+            stack.leave_left();
             apply_metric_conversion(&v, code)
         }
         ExprNode::Binary {
@@ -470,8 +470,10 @@ fn eval_node(
                     ..
                 }) = arena.get(*rhs)
             {
-                stack.push_command(*span)?;
+                stack.enter_left(*span)?;
                 let lv = eval_node(state, arena, *lhs, stack, in_calculus, bound_var)?;
+                stack.leave_left();
+                stack.push_command(*span)?;
                 stack.push_numeric(*span)?;
                 let bv = eval_node(state, arena, *pct_inner, stack, in_calculus, bound_var)?;
                 stack.pop_numeric();
@@ -479,8 +481,10 @@ fn eval_node(
                 return percent_add_sub(&lv, &bv, matches!(op, BinOp::Sub));
             }
 
-            stack.push_command(*span)?;
+            stack.enter_left(*span)?;
             let lv = eval_node(state, arena, *lhs, stack, in_calculus, bound_var)?;
+            stack.leave_left();
+            stack.push_command(*span)?;
             // Holding `lv` on the Casio numeric stack while evaluating `rhs`
             stack.push_numeric(*span)?;
             let rv = eval_node(state, arena, *rhs, stack, in_calculus, bound_var)?;

@@ -282,8 +282,8 @@
       "multi_root_scroll": "IND_SCROLL_V"
     },
     "error_screen": {
-      "verified_ref": "fx-580VNX_VI.pdf: Thông báo lỗi",
-      "title_style": "centered_bold_or_inverted",
+      "verified_ref": "lcd-references #13 error-math-error.png",
+      "title_style": "plain_left_aligned",
       "footer_hints": [
         "[AC] :Cancel",
         "[◀][▶]:Goto"
