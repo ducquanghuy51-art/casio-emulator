@@ -370,7 +370,7 @@ fn eval_unbracketed(
             Ok(ComplexVal::from_real(dms_to_dec(d, m, s)?.dec))
         }
         ExprNode::Pi { .. } => Ok(ComplexVal::from_real(transcendental::PI)),
-        ExprNode::EulerE { .. } => Ok(ComplexVal::from_real(transcendental::E)),
+        ExprNode::EulerE { .. } => Ok(ComplexVal::from_real(transcendental::STORED_E)),
         ExprNode::ImagI { .. } => Ok(ComplexVal::I),
         ExprNode::ConstRef { symbol, .. } => {
             Ok(ComplexVal::from_real(scientific_constant_dec(symbol)?))

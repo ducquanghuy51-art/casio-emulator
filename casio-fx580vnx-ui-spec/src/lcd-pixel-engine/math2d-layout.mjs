@@ -25,6 +25,19 @@ const COMPACT_TIMES10_ROWS = [
   "#....#....##...###..",
 ];
 
+// ×10 under the minus sign of a negative exponent: 44-complex-e-digits.png. The sign takes no cell of
+// its own, it stands above the 0.
+const COMPACT_TIMES10_TIGHT_ROWS = [
+  "#....#............",
+  "##..##...##..###..",
+  ".####....##.##.##.",
+  "..##.....##.##.##.",
+  ".####....##.##.##.",
+  "##..##...##.##.##.",
+  "#....#...##..###..",
+];
+const SCI_EXP_MINUS = { dx: -7, dy: 2, width: 5, height: 2 };
+
 // Exponent font of ×10ⁿ, 7 rows in 9-pixel cells: 07-result-scientific-2pow50.png,
 // 33-dist-inverse-normal-area-0.png
 const SCI_EXP_PITCH = 9;
@@ -39,7 +52,6 @@ const SCI_EXP_GLYPHS = {
   "7": ["#######.", ".....##.", "....##..", "...##...", "..##....", "..##....", "..##...."],
   "8": [".#####..", "##...##.", "##...##.", ".#####..", "##...##.", "##...##.", ".#####.."],
   "9": [".#####..", "##...##.", "##...##.", ".######.", ".....##.", "##...##.", ".#####.."],
-  "-": ["........", "........", "........", "######..", "........", "........", "........"],
 };
 
 // Signs of 07-shift-summation.png and 13-alpha-product-2d.png, 13 rows
@@ -66,7 +78,7 @@ function paintRows(fb, x, y, rows) {
   });
 }
 
-/** ∫ of 02-primary-integral-2d.png, 28 rows there; the stem stretches with the integrand. */
+/** ∫ of 02-primary-integral-2d.png, 28 rows; only a tall upper limit makes it longer. */
 function paintIntegralSign(fb, x, y, height) {
   paintRows(fb, x + 3, y, [".###", "##.##"]);
   const bend = Math.floor((height * 17) / 28);
@@ -452,11 +464,12 @@ export function buildMathBox(node, atlas) {
       // 𝑥² stands on the same line as sin(𝑥), its exponent beside the upper limit: manual, p. 63
       const textAxis = Math.floor(atlas.fonts.primary.cellHeight / 2);
       const bodyY = Math.max(0, upperY + upper.height + textAxis - body.axis);
-      const lowerY = bodyY + body.height - 2;
+      // The sign and its limits stay where they are beside √ and tall fractions
+      const lowerY = upperY + upper.height + atlas.fonts.primary.cellHeight - 2;
       const bodyX = limitX + Math.max(upper.width, lower.width) + 1;
       return {
         width: bodyX + body.width + dx.width,
-        height: lowerY + lower.height,
+        height: Math.max(lowerY + lower.height, bodyY + body.height),
         axis: bodyY + body.axis,
         paint(fb, x, y) {
           paintIntegralSign(fb, x + 2, y + 1, lowerY + 6);
@@ -601,7 +614,9 @@ export function buildMathBox(node, atlas) {
 
     case "sci_exp": {
       const mant = buildMathBox(node.mantissa, atlas);
-      const expStr = String(node.exponent ?? "");
+      const negative = String(node.exponent ?? "").startsWith("-");
+      const expStr = String(node.exponent ?? "").replace("-", "");
+      const times10 = negative ? COMPACT_TIMES10_TIGHT_ROWS : COMPACT_TIMES10_ROWS;
       const prefixW = 24; // 3px gap + 20px compact ×10 + 1px gap
       const expW = expStr.length * SCI_EXP_PITCH;
       const width = mant.width + prefixW + expW;
@@ -613,14 +628,10 @@ export function buildMathBox(node, atlas) {
           mant.paint(fb, x, y);
           // Paint compact ×10 at (x + mant.width + 3, y + 5..y + 11)
           const t10X = x + mant.width + 3;
-          for (let dy = 0; dy < COMPACT_TIMES10_ROWS.length; dy++) {
-            const row = COMPACT_TIMES10_ROWS[dy];
-            for (let dx = 0; dx < row.length; dx++) {
-              if (row[dx] === "#") fb.setPixel(t10X + dx, y + 5 + dy, 1);
-            }
-          }
+          paintRows(fb, t10X, y + 5, times10);
           // Paint the scientific exponent digits at (x + mant.width + 24, y..y + 6)
           let ex = x + mant.width + prefixW;
+          if (negative) fb.fillRect(ex + SCI_EXP_MINUS.dx, y + SCI_EXP_MINUS.dy, SCI_EXP_MINUS.width, SCI_EXP_MINUS.height, 1);
           for (const ch of expStr) {
             const rows = SCI_EXP_GLYPHS[ch];
             if (rows) {

@@ -1380,6 +1380,49 @@ fn boost_kernel_strict_95_90_gate() {
         Some(d("1e-13")),
     );
     assert_eq!(tiny_int.unwrap_err().code, CasioErrorCode::TimeOut);
+    // Within 1e-5 already, but not refinable: the value stands, whether the panels can no longer be
+    // halved or the evaluations for refining are used up
+    let mut call_n = 0usize;
+    let narrow = integrate_gk15(
+        |_x| {
+            call_n += 1;
+            Ok(if call_n.is_multiple_of(2) { d("1e16") } else { d("-1e16") })
+        },
+        Dec24::ONE,
+        ulp_hi,
+        None,
+    );
+    assert!(narrow.unwrap().abs() < d("1e-5"));
+    let mut call_n = 0usize;
+    let noisy = integrate_gk15(
+        |_x| {
+            call_n += 1;
+            Ok(if (call_n / 3).is_multiple_of(2) { d("1e-6") } else { d("-1e-6") })
+        },
+        Dec24::ZERO,
+        Dec24::ONE,
+        None,
+    );
+    assert!(noisy.unwrap().abs() < d("1e-5"));
+    assert!((2_900..3_100).contains(&call_n), "{call_n}");
+    // An error of the integrand at any point is the error of the integral: the centre, either side of
+    // it, and in the left or right half once √x needs halving
+    for failing_call in [1, 2, 3, 16, 31] {
+        let mut call_n = 0usize;
+        let failed = integrate_gk15(
+            |x| {
+                call_n += 1;
+                if call_n == failing_call {
+                    return Err(CasioError::new(CasioErrorCode::MathError));
+                }
+                casio_core::kernel::transcendental::sqrt(x)
+            },
+            Dec24::ZERO,
+            Dec24::ONE,
+            None,
+        );
+        assert_eq!(failed.unwrap_err().code, CasioErrorCode::MathError, "call {failing_call}");
+    }
 
     // Richardson with explicit valid tol
     let d_valid = differentiate_richardson(|x| x.mul(x), d("3"), Some(d("1e-6"))).unwrap();

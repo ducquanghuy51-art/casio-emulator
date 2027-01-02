@@ -3559,6 +3559,50 @@
       "dimensions": "582x219",
       "verified_model": "fx-580VN X",
       "note": "Supplied by the project owner on 2027-01-02: Last page of OPTN where the list has two pages: Hyperbolic Func, Angle Unit, Engineer Symbol. Same capture from Equation, Inequality, Verify and Ratio"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/41-result-integral-sqrt.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T13:00:00+00:00",
+      "sha256": "e2f2572b1b93edd3ae6ea917d53e2f6e219ae563fbdb5d12c9313eaee12f44b1",
+      "size_bytes": 5073,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: ∫√x from 0 to 1 = 0.6666666667, not shown as 2/3"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/42-result-integral-fraction.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T13:00:00+00:00",
+      "sha256": "438c6934a082b1ad2d047c3151d0407f24168f5b2f848d74fea4cd3c6aa81f1f",
+      "size_bytes": 5189,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: Fraction beside ∫: the sign and its limits do not move"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/43-result-integral-quarter-pi.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T13:00:00+00:00",
+      "sha256": "23bac0374936d47d43ddfa3526640264e1f8bab6d7cc27802a26cc6291e9130d",
+      "size_bytes": 4838,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: ∫1/(1+x²) from 0 to 1 = (1/4)π"
+    },
+    {
+      "category": "lcd_reference_calc_results_and_errors",
+      "path": "00-official-sources/lcd-references/calc-results-and-errors/44-complex-e-digits.png",
+      "url": "user-captured://official-casio-fx-580vn-x-emulator-lcd-light",
+      "downloaded_at": "2027-01-02T13:00:00+00:00",
+      "sha256": "055c1e403f1a63fd70c8fd0c22a43e3445a9b1e9b0c94648a6f75c987e1d7164",
+      "size_bytes": 5667,
+      "dimensions": "582x219",
+      "verified_model": "fx-580VN X",
+      "note": "Supplied by the project owner on 2027-01-02: Complex: e−2.7182818 = 2.845904×10⁻⁸, so e has 15 digits ending in 04"
     }
   ],
   "rejected_low_res_or_watermarked_candidates": [

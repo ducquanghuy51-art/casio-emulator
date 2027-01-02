@@ -18,14 +18,12 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | A2 | `5.5` `÷R` `2` `=` | `2, R=3/2` | Số dư không nguyên |
 | A3 | `9999999999` `÷R` `7` `=`, rồi `10000000000` `÷R` `7` `=` (2 ảnh) | `1428571428, R=3` và `1428571429` | Số lớn từ đâu thì thành phép chia thường |
 | A4 | `5` `÷R` `2` `=` `AC` `(−)` `5` `÷R` `2` `=` `SHIFT` `STO` | `E=2  F=1` | E, F có giữ giá trị cũ không |
-| A7 | `SHIFT` `MENU` `2` `2`, rồi `∫` `1` `▭/▭` `1+x²` `▶` `▶` `0` `▶` `1` `=` | `(1/4)π` | Dạng π của tích phân |
 | A8 | `SHIFT` `∫` `π` `x` `x²` `▶` `1` `=` | `2π` | Dạng π của đạo hàm |
 | A9 | `π` `=` `Ans` `=`, rồi `π` `STO` `A` `SHIFT` `STO` (2 ảnh) | `3.141592654`, `A=3.14159265` | `Ans` và biến có giữ dạng π không. Căn và phân số thì có (sách tr. 49) |
-| A10 | `𝑒` `−` `2.7182818284589` `=`, rồi `𝑒` `−` `2.718281828459` `=` (2 ảnh) | `1.5×10⁻¹³`, `0` | Số chữ số của `𝑒` và ngưỡng làm tròn về 0 |
+| **A10** | Ở Calculate: `𝑒` `−` `2.7182818` `=` | `2.845905×10⁻⁸` | Complex ra `2.845904×10⁻⁸`. Calculate có khác không (K-33) |
 | A11 | `π` `−` `3.14159265358` `=` | `9.8×10⁻¹²` | Số chữ số của π |
 | A12 | `10` `x^■` `15` `▶` `+` `1` `−` `10` `x^■` `15` `=` | `0` | Số nguyên dài hơn 15 chữ số |
 | A13 | `SHIFT` `MENU` `2` `2`, rồi `π` `=` `sin` `Ans` `=` | `0` | `sin` của π đã làm tròn |
-| A14 | `MENU` `2`, rồi `𝑒` `−` `2.7182818` `=` | `2.845904524×10⁻⁸` | Complex có làm tròn 15 chữ số không |
 | A15 | `MENU` `B` (phím `°'"`), rồi `sin` `20` `)` `x²` `+` `cos` `20` `)` `x²` `ALPHA` `CALC` `1` `=` | `TRUE` | Verify so sánh số đã làm tròn |
 | A16 | `𝑒` `x^■` `x` `▶` `ALPHA` `CALC` `2` `SHIFT` `CALC` `1` `=` `=` | `x=0.6931471806`, `L−R=0` | Nghiệm và `L−R` của SOLVE |
 | A17 | `MENU` `7` `2`, nhập Lower `2`, Upper `1`, σ `1`, μ `0`, `=` | `0` | Normal CD khi Lower lớn hơn Upper |
@@ -39,7 +37,6 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | A25 | Khuôn hỗn số `SHIFT` `▭/▭`, nhập `−2`, `1`, `3`, `=` | `-7/3` | Phần nguyên âm là −(2⅓) hay −2+⅓ |
 | A26 | `1` `÷` `3` `=` `STO` `A`, `1.23456789×10⁻²⁰` `STO` `B`, `√2+√3` `STO` `C`, rồi `SHIFT` `STO` | `A=1⌟3`, `B=1.234×10⁻²⁰`, `C=√(3)+√(2)` | Giá trị dài bị cắt thế nào trên màn hình `RECALL` |
 | A27 | `SHIFT` `MENU` `1` `3`, rồi `√` `2` `)` `STO` `A`, `SHIFT` `STO` | `A=1.41421356` | Ở LineI/LineO biến có giữ căn không |
-| A28 | `∫` `√` `x` `▶` `▶` `0` `▶` `1` `=` | `0.666666877` | Giá trị đúng là 2/3. Máy thật sai số bao nhiêu, có ra phân số không |
 
 ## B. Nhập liệu và thao tác phím
 
@@ -85,7 +82,6 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | C15 | `SHIFT` `MENU` `1` `3`, rồi `SHIFT` `MENU` và cuộn hết các trang | Có mục `MultiLine Font` không |
 | C16 | **Video ngắn:** `SHIFT` `MENU` `▲` `2`, giữ `◀` tới hết, rồi bấm `▶` từng cái tới hết và đếm | Số nấc và độ đậm của `Contrast`. Mô phỏng có 17 nấc |
 | C17 | Để `Contrast` ở nấc đậm nhất, chụp; `AC`, chụp; `SHIFT` `AC` rồi `ON`, chụp | Độ đậm có giữ khi tắt máy không |
-| C18 | `∫` `1` `▭/▭` `x` `▶` `▶` `1` `▶` `2` `=` | Phân số sau dấu `∫` nằm cao hay thấp so với hai cận |
 
 ## Đã có ảnh
 
@@ -94,6 +90,10 @@ Danh sách đầy đủ các chỗ trình mô phỏng đang đoán. Mỗi ảnh 
 | A1 | 2027-01-02 | `6÷R2` hiện `3, R=0` |
 | A5 | 2027-01-02 | Nghiệm theo thứ tự `-1.879385242`, `1.532088886`, `0.3472963553` |
 | A6 | 2027-01-02 | `∫x²` từ 0 đến 1 hiện `1/3` |
+| A7 | 2027-01-02 | `∫1/(1+x²)` từ 0 đến 1 hiện `(1/4)π` |
+| A14 | 2027-01-02 | Ở Complex `𝑒−2.7182818` ra `2.845904×10⁻⁸` |
+| A28 | 2027-01-02 | `∫√x` từ 0 đến 1 ra `0.6666666667`, không hiện `2/3` |
+| C18 | 2027-01-02 | Dấu `∫` và hai cận đứng yên khi biểu thức là căn hoặc phân số |
 | B1 | 2027-01-02 | Con trỏ thành khối sau 189 chữ số, 17 chữ số một hàng. Chưa biết gõ được tối đa bao nhiêu |
 | C1 | 2027-01-02 | Trang cuối của `OPTN` ở cả 12 chế độ, trùng với mô phỏng. Distribution có hai trang (sách tr. 156), bảng Statistics hai biến có ba trang (sách tr. 122) |
 | D1 | 2027-01-02 | Mọi nhãn vàng, đỏ, xanh, tím trùng với mô phỏng |

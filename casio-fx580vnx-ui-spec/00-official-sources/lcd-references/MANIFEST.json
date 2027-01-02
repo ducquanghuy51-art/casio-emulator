@@ -1,7 +1,7 @@
 {
   "model": "Casio fx-580VN X",
   "schema_version": "1.0.0",
-  "updated_at": "2027-01-02T12:00:00+00:00",
+  "updated_at": "2027-01-02T13:00:00+00:00",
   "capture_format": {
     "image_dimensions_px": {
       "width": 582,
@@ -3251,7 +3251,7 @@
     },
     "calc_results_and_errors": {
       "description": "Horizontal overflow arrows, insert/overwrite/LineI cursors, 2D & formatted Calculate results, and Error screen layout",
-      "count": 40,
+      "count": 44,
       "screens": [
         {
           "order": 1,
@@ -3922,6 +3922,79 @@
           "dimensions": "582x219",
           "size_bytes": 3877,
           "sha256": "1d6302d4cda480b8c58f0000c781bc61266f977dd666ff2fc97b029bb75ea506",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 41,
+          "id": "41_result_integral_sqrt",
+          "token": "∫₀¹√𝑥d𝑥",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "∫√x from 0 to 1 = 0.6666666667, not shown as 2/3",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/41-result-integral-sqrt.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5073,
+          "sha256": "e2f2572b1b93edd3ae6ea917d53e2f6e219ae563fbdb5d12c9313eaee12f44b1",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 42,
+          "id": "42_result_integral_fraction",
+          "token": "∫₁²1/𝑥 d𝑥",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_SCROLL_UP"
+          ],
+          "description": "Fraction beside ∫: the sign and its limits do not move",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/42-result-integral-fraction.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5189,
+          "sha256": "438c6934a082b1ad2d047c3151d0407f24168f5b2f848d74fea4cd3c6aa81f1f",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 43,
+          "id": "43_result_integral_quarter_pi",
+          "token": "∫₀¹1/(1+𝑥²)d𝑥",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_RAD",
+            "IND_SCROLL_UP"
+          ],
+          "description": "∫1/(1+x²) from 0 to 1 = (1/4)π",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/43-result-integral-quarter-pi.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 4838,
+          "sha256": "23bac0374936d47d43ddfa3526640264e1f8bab6d7cc27802a26cc6291e9130d",
+          "verified_dotmatrix_192x63_errors": 0,
+          "provenance": "Capture supplied by the project owner on 2027-01-02"
+        },
+        {
+          "order": 44,
+          "id": "44_complex_e_digits",
+          "token": "𝑒−2.7182818",
+          "active_annunciators": [
+            "IND_MATH",
+            "IND_DEG",
+            "IND_COMPLEX_RECT",
+            "IND_SCROLL_UP"
+          ],
+          "description": "Complex: e−2.7182818 = 2.845904×10⁻⁸, so e has 15 digits ending in 04",
+          "path": "00-official-sources/lcd-references/calc-results-and-errors/44-complex-e-digits.png",
+          "theme_captured": "light_pure_bw",
+          "dimensions": "582x219",
+          "size_bytes": 5667,
+          "sha256": "055c1e403f1a63fd70c8fd0c22a43e3445a9b1e9b0c94648a6f75c987e1d7164",
           "verified_dotmatrix_192x63_errors": 0,
           "provenance": "Capture supplied by the project owner on 2027-01-02"
         }
@@ -6027,9 +6100,9 @@
   },
   "summary": {
     "root_directory": "casio-fx580vnx-ui-spec/00-official-sources/lcd-references/",
-    "tier_a_pixel_exact_3x_count": 266,
+    "tier_a_pixel_exact_3x_count": 270,
     "tier_b_manual_web_count": 51,
-    "total_lcd_reference_files": 317,
+    "total_lcd_reference_files": 321,
     "related_zone_crop": "casio-fx580vnx-ui-spec/01-zone-crops/z2-lcd-frame.png",
     "coverage_inventory_doc": "docs/lcd-reference-inventory.md"
   }

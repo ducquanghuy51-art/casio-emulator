@@ -19,6 +19,10 @@ for (const [name, keys] of [
   ["calc-results-and-errors/38-poly3-three-roots-x3", `${CUBIC} EQ EQ`],
   ["calc-results-and-errors/39-result-integral-one-third", "INT X SQR RIGHT 0 RIGHT 1 EQ"],
   ["calc-results-and-errors/40-linei-block-cursor", "SHIFT MENU 1 3 1*189"],
+  ["calc-results-and-errors/41-result-integral-sqrt", "INT SQRT X RIGHT*2 0 RIGHT 1 EQ"],
+  ["calc-results-and-errors/42-result-integral-fraction", "INT 1 FRAC X RIGHT*2 1 RIGHT 2 EQ"],
+  ["calc-results-and-errors/43-result-integral-quarter-pi", "SHIFT MENU 2 2 INT 1 FRAC 1 PLUS X SQR RIGHT*2 0 RIGHT 1 EQ"],
+  ["calc-results-and-errors/44-complex-e-digits", "MENU 2 ALPHA EXP MINUS 2 DOT 7 1 8 2 8 1 8 EQ"],
   // The last page of OPTN in each mode
   ["modes-and-editors/07-matrix-optn-p3", "MENU 2 OPTN DOWN*2"],
   ["modes-and-editors/69-basen-optn-p2", "MENU 3 OPTN DOWN"],

@@ -114,6 +114,11 @@ where
     let flipped = a > b;
     let (lo, hi) = if flipped { (b, a) } else { (a, b) };
 
+    // The calculator is far more exact than its tolerance of 1e-5: ∫√x from 0 to 1 is 0.6666666667.
+    // So a converged integral is refined further, as long as that takes few evaluations.
+    const REFINED_EVALS: usize = 3_000;
+    let fine_tol = tol.mul(DEFAULT_INT_TOL)?.max(MIN_CALC_TOL);
+
     const MAX_EVALS: usize = 15_000;
     const MAX_PANELS: usize = 512;
     let mut evals = 0usize;
@@ -126,8 +131,12 @@ where
     let mut total_err = first.err;
 
     loop {
-        let target_err = tol.mul(total_val.abs().max(Dec24::ONE))?;
-        if total_err <= target_err {
+        let size = total_val.abs().max(Dec24::ONE);
+        if total_err <= fine_tol.mul(size)? {
+            break;
+        }
+        let converged = total_err <= tol.mul(size)?;
+        if converged && (evals >= REFINED_EVALS || panels.len() >= MAX_PANELS) {
             break;
         }
         if evals >= MAX_EVALS || panels.len() >= MAX_PANELS {
@@ -144,6 +153,9 @@ where
         let worst = panels.swap_remove(worst_idx);
         let mid = worst.a.add(worst.b)?.mul(Dec24::HALF)?;
         if mid == worst.a || mid == worst.b {
+            if converged {
+                break;
+            }
             return Err(CasioError::new(CasioErrorCode::TimeOut));
         }
 

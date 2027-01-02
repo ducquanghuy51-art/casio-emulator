@@ -303,6 +303,20 @@ fn remainder_of_zero_is_shown() {
     assert_eq!(result(&format!("1 0 PLUS 1 2 {DIV_R} 6 EQ")), "12");
 }
 
+/// Capture 41-result-integral-sqrt: all ten digits are right, also where the slope is infinite.
+#[test]
+fn integrals_have_ten_right_digits() {
+    for (body, from, to, expected) in [
+        ("SQRT X RIGHT", "0", "1", "0.6666666667"),
+        ("SQRT 1 MINUS X SQR RIGHT", "0", "1", "0.7853981634"),
+        ("1 FRAC SQRT X RIGHT RIGHT", "0", "1", "2"),
+        ("LN X RPAREN", "0", "1", "-1"),
+        ("SHIFT LPAREN X RIGHT", "NEG 1", "2", "2.5"),
+    ] {
+        assert_eq!(result(&format!("INT {body} RIGHT {from} RIGHT {to} EQ")), expected, "{body}");
+    }
+}
+
 /// Capture 39-result-integral-one-third, and the manual, p. 64, in LineI.
 #[test]
 fn integrals_and_derivatives_give_fractions() {
